@@ -64583,13 +64583,22 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
      extraído de filtradosTR para reutilizarlo en esVistaBloquesTR. */
   function topePrecioTR() {
     try {
+      /* window.vgPriceMax es la intención actual: vgApplyPriceFilter lo
+         fija ANTES de llamar a renderProducts. La pastilla activa se
+         mueve DESPUÉS (vgSetActiveChip es la segunda sentencia del
+         onclick), así que al picar «Todos los precios» la pastilla aún
+         dice 300 durante ese renderProducts y leerla primero pintaba
+         la lista plana ≤$300 en vez de los bloques. La pastilla solo
+         se usa si window.vgPriceMax no es número (no ocurre: el filtro
+         de precio se define mucho antes que este módulo). */
+      if (typeof window.vgPriceMax === 'number') {
+        return isFinite(window.vgPriceMax) ? window.vgPriceMax : Infinity;
+      }
       var chipActivo = document.querySelector('.vg-filter-bar .vg-filter-chip.active');
       var vTope = chipActivo && chipActivo.getAttribute('data-price');
       if (vTope && vTope !== 'all') {
         var nTope = Number(vTope);
         if (isFinite(nTope) && nTope > 0) return nTope;
-      } else if (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) {
-        return window.vgPriceMax;
       }
     } catch (e) {}
     return Infinity;
@@ -65196,17 +65205,66 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     };
   }
 
-  var origRP = window.renderProducts;
-  window.renderProducts = function () {
-    var r = (typeof origRP === 'function') ? origRP.apply(this, arguments) : undefined;
+  /* ── Re-afirmar los envoltorios de renderProducts (F-repintado) ──
+     v112 envuelve renderProducts en DOMContentLoaded (su arrancar solo
+     corre ahí), o sea DESPUÉS de que este módulo ya instaló sus dos
+     envoltorios en parse. Su nuevaR queda POR ENCIMA de TR y para retro
+     hace short-circuit (pintar() + return sin llamar a orig), así que
+     pintarTR() jamás corre en ningún renderProducts() estando en retro:
+     la rejilla vieja se queda hasta que el cliente pica una pastilla.
+     Por eso TR se re-afirma después de DCL: si el envoltorio más
+     externo ya no es TR (bandera __vgTR), se vuelve a instalar el par
+     por encima del chain actual —que conserva a v112 y a todos los
+     demás por dentro, así que nada de ellos cambia— y se repinta con
+     repintarSeguro si la rejilla no trae tarjetas TR. Con apagado
+     propio: son timeouts de un solo disparo, no un intervalo. */
+  function instalarEnvoltoriosRP() {
+    if (window.renderProducts && window.renderProducts.__vgTR) return;
+    var origRP = window.renderProducts;
+    var envolturaInternaRP = function () {
+      var r = (typeof origRP === 'function') ? origRP.apply(this, arguments) : undefined;
+      try {
+        if (typeof activeCategory !== 'undefined' && activeCategory === 'retro') {
+          if (state.listo) pintarTR();
+          else mostrarCargando();
+        }
+      } catch (e) {}
+      return r;
+    };
+    envolturaInternaRP.__vgTR = true;
+    window.renderProducts = envolturaInternaRP;
+    var origRenderProductsTR = window.renderProducts;
+    var envolturaBusquedaRP = function () {
+      var q = '';
+      try { var inp = document.getElementById('globalSearch'); q = inp ? String(inp.value || '').trim() : ''; } catch (e) {}
+      if (!q) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
+      /* Si el catálogo aún no llegó, se pide (una sola vez, por la guarda
+         de cargar) y se buscará de nuevo cuando llegue (ver cargar). */
+      if (!state.listo && !state.cargando) { try { cargar(); } catch (e2) {} }
+      var tr = buscarTR(q);
+      if (!tr.length) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
+      var list = [];
+      try { list = (typeof window.filteredServices === 'function') ? (window.filteredServices() || []) : []; } catch (e3) {}
+      var grid = document.getElementById('productsGrid');
+      if (!grid) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
+      var htmlServ = '';
+      try { if (typeof window.cardHTML === 'function') htmlServ = list.map(window.cardHTML).join(''); } catch (e4) {}
+      grid.innerHTML = htmlServ + tr.map(tarjetaTR).join('');
+      var vacio = document.getElementById('emptyState');
+      if (vacio) vacio.style.display = (list.length || tr.length) ? 'none' : 'block';
+      try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e5) {}
+    };
+    envolturaBusquedaRP.__vgTR = true;
+    window.renderProducts = envolturaBusquedaRP;
+  }
+  function reafirmarRP() {
     try {
-      if (typeof activeCategory !== 'undefined' && activeCategory === 'retro') {
-        if (state.listo) pintarTR();
-        else mostrarCargando();
-      }
+      if (window.renderProducts && window.renderProducts.__vgTR) return;
+      instalarEnvoltoriosRP();
+      repintarSeguro();
     } catch (e) {}
-    return r;
-  };
+  }
+  instalarEnvoltoriosRP();
 
   var origFiltrar = window.vgxrFiltrar;
   window.vgxrFiltrar = function (id) {
@@ -65448,27 +65506,9 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     } catch (e2) {}
     return res.slice(0, 24);
   }
-  var origRenderProductsTR = window.renderProducts;
-  window.renderProducts = function () {
-    var q = '';
-    try { var inp = document.getElementById('globalSearch'); q = inp ? String(inp.value || '').trim() : ''; } catch (e) {}
-    if (!q) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
-    /* Si el catálogo aún no llegó, se pide (una sola vez, por la guarda
-       de cargar) y se buscará de nuevo cuando llegue (ver cargar). */
-    if (!state.listo && !state.cargando) { try { cargar(); } catch (e2) {} }
-    var tr = buscarTR(q);
-    if (!tr.length) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
-    var list = [];
-    try { list = (typeof window.filteredServices === 'function') ? (window.filteredServices() || []) : []; } catch (e3) {}
-    var grid = document.getElementById('productsGrid');
-    if (!grid) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
-    var htmlServ = '';
-    try { if (typeof window.cardHTML === 'function') htmlServ = list.map(window.cardHTML).join(''); } catch (e4) {}
-    grid.innerHTML = htmlServ + tr.map(tarjetaTR).join('');
-    var vacio = document.getElementById('emptyState');
-    if (vacio) vacio.style.display = (list.length || tr.length) ? 'none' : 'block';
-    try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e5) {}
-  };
+  /* La instalación del par de envoltorios de renderProducts (interno +
+     búsqueda) vive en instalarEnvoltoriosRP, arriba: se instala en
+     parse y se re-afirma después de DCL (ver comentario ahí). */
   function entradasTRBuscador() {
     var salida = [];
     trPorIdBuscador = {};
@@ -65548,6 +65588,28 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     vigilarSeccion();
     if (vigilancias >= 40) clearInterval(vigilarTimer);
   }, 500);
+
+  /* Re-afirmación de renderProducts (F-repintado): v112 envuelve en
+     DCL por encima de TR, así que aquí se programa la re-afirmación
+     para DCL+100ms y DCL+3000ms (después de los re-envoltorios de
+     v91/v138, que llegan hasta DCL+2400ms) y para load+500ms. Si DCL
+     ya disparó cuando este módulo corre, se programa directo. Cada
+     disparo es de un solo uso y reafirmarRP no hace nada si el
+     envoltorio más externo ya es TR. */
+  (function programarReafirmarRP() {
+    var disparar = function () {
+      setTimeout(reafirmarRP, 100);
+      setTimeout(reafirmarRP, 3000);
+    };
+    try {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', disparar, { once: true });
+      } else { disparar(); }
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', function () { setTimeout(reafirmarRP, 500); }, { once: true });
+      } else { setTimeout(reafirmarRP, 500); }
+    } catch (e) {}
+  })();
 
   /* El catálogo se pide desde que el módulo existe (antes de que la
      página termine de cargar), no al abrir la sección: así cuando el
