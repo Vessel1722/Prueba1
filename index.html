@@ -10182,135 +10182,6 @@ window.vgProofPick=function(fuente){
 <div class="modal" id="retroModal" aria-hidden="true"></div>
 <!-- Login modal -->
 <!-- VG PRO DASHBOARD MODAL -->
-<div class="vg-pro-overlay" id="vgProModal">
-<div class="vg-pro-card" id="vgProCard">
-<!-- ── LOGIN STATE (not authenticated) ── -->
-<div id="vgProLoginState">
-<div class="vg-pro-header" style="padding:24px 24px 0">
-<div>
-<div style="font-size:2.125rem;margin-bottom:4px">👾</div>
-<div style="font-size:0.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b5cf6;margin-bottom:4px">VESSEL PRO</div>
-</div>
-<button class="x" onclick="vgProClose()">×</button>
-</div>
-<div class="vg-pro-body">
-<div class="vg-pro-login-wrap">
-<h3>Accede a tu cuenta</h3>
-<p>Registrate para acumular tokens, canjear servicios y referir amigos.</p>
-<div class="vg-input-group">
-<label>Numero de WhatsApp</label>
-<input id="vgProPhone" maxlength="15" placeholder="Ej: 6611234567" type="tel"/>
-</div>
-<div class="vg-input-group" id="vgProNameWrap" style="display:none">
-<label>Tu nombre</label>
-<input id="vgProName" maxlength="40" placeholder="Ej: Carlos" type="text"/>
-</div>
-<button class="vg-pro-login-btn" onclick="vgProAuth()">Continuar</button>
-<button class="vg-pro-skip-btn" onclick="vgProClose()">Omitir por ahora</button>
-<p style="font-size:0.75rem;color:#5a6180;text-align:center;margin-top:14px">
-            Tu numero se usa solo para vincular tus pedidos y tokens.
-          </p>
-</div>
-</div>
-</div>
-<!-- ── DASHBOARD STATE (authenticated) ── -->
-<div id="vgProDashState" style="display:none;flex-direction:column;flex:1;overflow:hidden">
-<div class="vg-pro-header">
-<div>
-<div class="vg-pro-user-info">
-<div class="vg-pro-avatar" id="vgProAvatarLetter">?</div>
-<div>
-<div class="vg-pro-name" id="vgProDisplayName">Usuario</div>
-<div class="vg-pro-phone" id="vgProDisplayPhone"></div>
-<div class="vg-token-pill" id="vgProTokenPill">
-                🪙 <span class="tp-num" id="vgProTokenBal">0</span> tokens
-              </div>
-</div>
-</div>
-</div>
-<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-<button class="x" onclick="vgProClose()">×</button>
-<button class="vg-logout-btn" onclick="vgProLogout()">Cerrar sesion</button>
-</div>
-</div>
-<div class="vg-pro-tabs">
-<button class="vg-pro-tab active" data-ptab="orders">Mis Pedidos</button>
-<button class="vg-pro-tab" data-ptab="wallet">Mi Wallet</button>
-<button class="vg-pro-tab" data-ptab="referrals">Referidos</button>
-</div>
-<div class="vg-pro-body">
-<!-- ORDERS -->
-<div class="vg-pro-section active" data-ptab="orders">
-<div id="vgProOrdersContent">
-<div style="text-align:center;padding:32px;color:#5a6180">Cargando pedidos...</div>
-</div>
-</div>
-<!-- WALLET -->
-<div class="vg-pro-section" data-ptab="wallet">
-<div class="vg-wallet-header">
-<div class="vg-wallet-stat">
-<div class="ws-val" id="vgWalBal">0</div>
-<div class="ws-lbl">Tokens disponibles</div>
-</div>
-<div class="vg-wallet-stat">
-<div class="ws-val" id="vgWalPurch">0</div>
-<div class="ws-lbl">Compras realizadas</div>
-</div>
-<div class="vg-wallet-stat">
-<div class="ws-val" id="vgWalEarned">0</div>
-<div class="ws-lbl">Tokens ganados total</div>
-</div>
-</div>
-<div class="vg-progress-wrap"><div class="vg-progress-bar" id="vgWalProgress" style="width:0%"></div></div>
-<p class="vg-progress-hint" id="vgWalHint">Cargando...</p>
-<p class="vg-redeem-title">Catalogo de canje</p>
-<div class="vg-redeem-grid" id="vgRedeemGrid"></div>
-<p class="vg-redeem-title" style="margin-top:16px">Historial de tokens</p>
-<div class="vg-tx-list" id="vgTxList">
-<div style="text-align:center;padding:20px;color:#5a6180">Sin movimientos aun.</div>
-</div>
-</div>
-<!-- REFERRALS -->
-<div class="vg-pro-section" data-ptab="referrals">
-<div class="vg-ref-link-box">
-<label>Tu enlace de referido</label>
-<div class="vg-ref-link-row">
-<input class="vg-ref-link-input" id="vgRefLinkInput" readonly=""/>
-<button class="vg-ref-copy-btn" onclick="vgCopyRefLink()">Copiar</button>
-</div>
-</div>
-<div class="vg-ref-steps">
-<div class="vg-ref-step">
-<div class="vg-ref-step-num">1</div>
-<b>Comparte tu link</b>
-<p>Enviale tu enlace unico a amigos o publiqalo</p>
-</div>
-<div class="vg-ref-step">
-<div class="vg-ref-step-num">2</div>
-<b>Tu amigo compra</b>
-<p>Cuando complete su primera compra el token se acredita</p>
-</div>
-<div class="vg-ref-step">
-<div class="vg-ref-step-num">3</div>
-<b>Ganas 1 token</b>
-<p>Automaticamente al confirmar el pago</p>
-</div>
-</div>
-<div class="vg-ref-stats">
-<div class="vg-ref-stat">
-<div class="rs-num" id="vgRefCount">0</div>
-<div class="rs-lbl">Referidos</div>
-</div>
-<div class="vg-ref-stat">
-<div class="rs-num" id="vgRefTokens">0</div>
-<div class="rs-lbl">Tokens por referidos</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
 <section class="conditions-service-section" id="condiciones-servicio">
 <div class="conditions-service-head">
 <div>
@@ -10955,8 +10826,8 @@ window.vgProofPick=function(fuente){
     function toggleRetroGame(id){ const g=RETRO_GAMES.find(x=>x.id===id); if(!g)return; const i=selectedRetroGames.findIndex(x=>x.id===id); if(i>=0) selectedRetroGames.splice(i,1); else selectedRetroGames.push(g); renderRetroGrid(); updateRetroTotals(); }
     function retroTotals(){ const subtotal=selectedRetroGames.reduce((s,g)=>s+g.price,0); const discount=selectedRetroGames.length>=3 ? Math.round(subtotal*0.10) : 0; return {subtotal,discount,total:subtotal-discount}; }
     function updateRetroTotals(){ const t=retroTotals(); retroCount.textContent=selectedRetroGames.length; retroSubtotal.textContent=fmt(t.subtotal); retroDiscount.textContent='-'+fmt(t.discount); retroTotal.textContent=fmt(t.total); }
-    function addRetroToCart(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); cart.push({title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total, image:retroFallbackImage()}); updateCartCount(); selectedRetroGames=[]; renderRetroGrid(); showToast('Juegos agregados', 'Colección Xbox Retro se agregó al carrito.'); }
-    function buyRetroNow(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); pendingPaymentOrder={items:[{title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total}], total:t.total, source:'retro'}; closeRetroModal(); openPaymentModal(pendingPaymentOrder); }
+    function addRetroToCart(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); cart.push({title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total, image:retroFallbackImage(), retro_ids:selectedRetroGames.map(g=>g.id)}); updateCartCount(); selectedRetroGames=[]; renderRetroGrid(); showToast('Juegos agregados', 'Colección Xbox Retro se agregó al carrito.'); }
+    function buyRetroNow(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); pendingPaymentOrder={items:[{title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total, retro_ids:selectedRetroGames.map(g=>g.id)}], total:t.total, source:'retro'}; closeRetroModal(); openPaymentModal(pendingPaymentOrder); }
 
     function openWhatsAppGeneral(){ window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola, quiero información sobre el catálogo de Vessel Games')}`,'_blank'); }
     function escapeHtml(str){ return String(str||'').replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
@@ -10990,6 +10861,9 @@ window.vgProofPick=function(fuente){
     if(typeof window.escapeHtml === 'function') return window.escapeHtml(s);
     return String(s||'').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
   }
+  /* S-10: esc() solo escapa HTML y el navegador decodifica las entidades
+     antes de que JS parsee el onclick; escJS escapa para string JS. */
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   function makeCover(name, platform){
     const title = String(name||'Xbox Retro').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const plat = String(platform||'Xbox').toUpperCase();
@@ -11094,10 +10968,10 @@ window.vgProofPick=function(fuente){
     box.innerHTML = list.map(g => {
       const active = retroSelected.some(x => x.id === g.id);
       const img = getRetroGameImage(g);
-      return `<article class="vg-retro-game ${active ? 'active' : ''}" onclick="toggleRetroGame('${g.id}')">
+      return `<article class="vg-retro-game ${active ? 'active' : ''}" onclick="toggleRetroGame('${esc(escJS(g.id))}')">
         <div class="vg-retro-cover">
-          <div class="vg-retro-cover-bg" style="background-image:url('${img}')"></div>
-          <img decoding="async" class="vg-retro-cover-img" loading="lazy" src="${img}" alt="${esc(g.name)}" referrerpolicy="no-referrer" onload="adjustRetroImage(this)" onerror="this.onerror=null;this.src=makeCover(this.alt||'Xbox Retro', this.closest('.vg-retro-game')?.querySelector('.vg-retro-platform')?.textContent||'Xbox'); if(this.previousElementSibling){this.previousElementSibling.style.backgroundImage='none';}">
+          <div class="vg-retro-cover-bg" style="background-image:url('${esc(img)}')"></div>
+          <img decoding="async" class="vg-retro-cover-img" loading="lazy" src="${esc(img)}" alt="${esc(g.name)}" referrerpolicy="no-referrer" onload="adjustRetroImage(this)" onerror="this.onerror=null;this.src=makeCover(this.alt||'Xbox Retro', this.closest('.vg-retro-game')?.querySelector('.vg-retro-platform')?.textContent||'Xbox'); if(this.previousElementSibling){this.previousElementSibling.style.backgroundImage='none';}">
         </div>
         <div class="vg-retro-info">
           <h4>${esc(g.name)}</h4>
@@ -11146,7 +11020,7 @@ window.vgProofPick=function(fuente){
   window.buyRetroNow = function buyRetroNow(){
     if(!retroSelected.length){ alert('Selecciona al menos un juego.'); return; }
     const t = calcTotals();
-    const order = { items:[{ title:'Colección Xbox Retro', option:retroSelected.map(g=>`${g.name} (${fmtMoney(g.price)})`).join(', '), price:t.total }], total:t.total, source:'retro' };
+    const order = { items:[{ title:'Colección Xbox Retro', option:retroSelected.map(g=>`${g.name} (${fmtMoney(g.price)})`).join(', '), price:t.total, retro_ids:retroSelected.map(g=>g.id) }], total:t.total, source:'retro' };
     window.closeRetroModal();
     if(typeof window.openPaymentModal === 'function') window.openPaymentModal(order);
     else {
@@ -11210,7 +11084,7 @@ window.vgProofPick=function(fuente){
       : (typeof window.makeRetroCover === 'function' ? window.makeRetroCover(name, platform) : 'portada.png');
 
     return `<article class="service-carousel-card retro-carousel-card" onclick="openRetroGameFromCarousel('${safeClickName(name)}')" title="${escapeHtmlLocal(name)}">
-      <img decoding="async" loading="lazy" src="${img}" alt="${escapeHtmlLocal(name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='portada.png'">
+      <img decoding="async" loading="lazy" src="${escapeHtmlLocal(img)}" alt="${escapeHtmlLocal(name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='portada.png'">
       <div class="service-carousel-info">
         <span class="tag">${escapeHtmlLocal(platform)}</span>
         <b>${escapeHtmlLocal(name)}</b>
@@ -11691,7 +11565,7 @@ window.vgProofPick=function(fuente){
     const list = matches.map(p => `
       <article class="search-result-item" onclick="openSearchResultProduct(${p.id})">
         <div class="search-result-thumb">
-          <img loading="lazy" decoding="async" src="${p.image}" alt="${escapeHtmlLocal(p.alt || p.title)}" referrerpolicy="no-referrer" onerror="this.src='portada.png'">
+          <img loading="lazy" decoding="async" src="${escapeHtmlLocal(p.image)}" alt="${escapeHtmlLocal(p.alt || p.title)}" referrerpolicy="no-referrer" onerror="this.src='portada.png'">
         </div>
         <div class="search-result-main">
           <strong>${escapeHtmlLocal(p.title)}</strong>
@@ -11703,7 +11577,7 @@ window.vgProofPick=function(fuente){
         </div>
         <div class="search-result-side">
           <div class="from">Desde</div>
-          <div class="price">${p.priceLabel || (typeof window.fmt === 'function' ? window.fmt(typeof window.minPrice === 'function' ? window.minPrice(p) : 0) : '$0 MXN')}</div>
+          <div class="price">${escapeHtmlLocal(p.priceLabel || (typeof window.fmt === 'function' ? window.fmt(typeof window.minPrice === 'function' ? window.minPrice(p) : 0) : '$0 MXN'))}</div>
         </div>
       </article>
     `).join('');
@@ -12274,12 +12148,12 @@ window.vgAdminLoadConfig=function(){let c=cfg(); if($('#vgSupabaseUrl'))$('#vgSu
       campo.parentNode.insertBefore(b, campo.nextSibling);
     }
   }
-  if($('#vgSupabaseSQL'))$('#vgSupabaseSQL').value=SQL_TEXT.trim()};
+};
 window.vgAdminTestSupabase=async function(){let client=needSB(); if(!client){alert('Falta URL o anon key');return} let {error}=await client.from('orders').select('id').limit(1); alert(error?'Error: '+error.message:'Conexión OK')};
 window.vgAdminLoadAll=async function(){await vgAdminLoadOrders();await vgAdminLoadProducts()};
 window.vgAdminLoadOrders=async function(){let client=needSB(); if(!client){vgAdminRenderOrders('Configura Supabase primero.');return} let {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(500); if(error){vgAdminRenderOrders(error.message);return} adminOrders=data||[];vgAdminRenderStats();vgAdminRenderOrders()};
 window.vgAdminRenderStats=function(){let total=adminOrders.reduce((s,o)=>s+Number(o.total||0),0),pend=adminOrders.filter(o=>o.status==='pendiente').length,proof=adminOrders.filter(o=>o.proof&&o.proof.url).length;let b=$('#vgAdminStats');if(b)b.innerHTML=`<div class="vg-admin-stat"><b>${adminOrders.length}</b><span>Compras</span></div><div class="vg-admin-stat"><b>${money(total)}</b><span>Total</span></div><div class="vg-admin-stat"><b>${pend}</b><span>Pendientes</span></div><div class="vg-admin-stat"><b>${proof}</b><span>Comprobantes</span></div>`};
-window.vgAdminRenderOrders=function(msg){let b=$('#vgAdminOrdersList');if(!b)return;if(msg){b.innerHTML=`<div class="vg-admin-note">${msg}</div>`;return}let q=($('#vgOrderSearch')?.value||'').toLowerCase(),f=$('#vgOrderFilter')?.value||'all';let a=adminOrders.filter(o=>(f==='all'||o.status===f)&&(!q||JSON.stringify(o).toLowerCase().includes(q))); if(!a.length){b.innerHTML='<div class="vg-admin-note">Sin compras registradas.</div>';return}b.innerHTML=`<table class="vg-admin-table"><thead><tr><th>Pedido</th><th>Artículos</th><th>Total</th><th>Comprobante</th><th>Estado</th></tr></thead><tbody>${a.map(o=>`<tr><td><b>${VG.esc(o.id)}</b><br><small>${VG.esc(new Date(o.created_at).toLocaleString('es-MX'))}</small><br>${VG.esc(o.source||'')}</td><td>${(o.items||[]).map(i=>`${VG.esc(i.title)}<br><small>${VG.esc(i.option||'')}</small>`).join('<hr>')}</td><td><b>${money(o.total)}</b></td><td>${o.proof?.url?`<a href="${VG.esc(VG.url(o.proof.url))}" target="_blank" rel="noopener noreferrer">Ver comprobante</a><br><small>${VG.esc(o.proof.filename||'')}</small>`:'No'}</td><td><select class="vg-admin-select" onchange="vgAdminUpdateOrder('${VG.esc(o.id)}',this.value)">${['pendiente','validado','entregado','cancelado'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`};
+window.vgAdminRenderOrders=function(msg){let b=$('#vgAdminOrdersList');if(!b)return;if(msg){b.innerHTML=`<div class="vg-admin-note">${window.VG.esc(msg)}</div>`;return}let q=($('#vgOrderSearch')?.value||'').toLowerCase(),f=$('#vgOrderFilter')?.value||'all';let a=adminOrders.filter(o=>(f==='all'||o.status===f)&&(!q||JSON.stringify(o).toLowerCase().includes(q))); if(!a.length){b.innerHTML='<div class="vg-admin-note">Sin compras registradas.</div>';return}b.innerHTML=`<table class="vg-admin-table"><thead><tr><th>Pedido</th><th>Artículos</th><th>Total</th><th>Comprobante</th><th>Estado</th></tr></thead><tbody>${a.map(o=>`<tr><td><b>${VG.esc(o.id)}</b><br><small>${VG.esc(new Date(o.created_at).toLocaleString('es-MX'))}</small><br>${VG.esc(o.source||'')}</td><td>${(o.items||[]).map(i=>`${VG.esc(i.title)}<br><small>${VG.esc(i.option||'')}</small>`).join('<hr>')}</td><td><b>${money(o.total)}</b></td><td>${o.proof?.url?`<a href="${VG.esc(VG.url(o.proof.url))}" target="_blank" rel="noopener noreferrer">Ver comprobante</a><br><small>${VG.esc(o.proof.filename||'')}</small>`:'No'}</td><td><select class="vg-admin-select" onchange="vgAdminUpdateOrder('${VG.esc(o.id)}',this.value)">${['pendiente','validado','entregado','cancelado'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`};
 window.vgAdminUpdateOrder=async function(id,status){let client=needSB(); if(!client)return; let {error}=await client.from('orders').update({status}).eq('id',id); if(error)alert(error.message); await vgAdminLoadOrders()};
 window.vgAdminLoadProducts=async function(){let client=needSB(); if(!client){vgAdminRenderProducts();return} let {data,error}=await client.from('products_admin').select('*'); if(error){adminProducts=[]}else{adminProducts=data||[]} applyAdminProducts(); vgAdminRenderProducts()};
 function applyAdminProducts(){let map=Object.fromEntries(adminProducts.map(p=>[String(p.product_id),p]));services().forEach(p=>{let ov=map[String(p.id)];if(!ov)return;if(ov.price_label)p.priceLabel=ov.price_label;if(ov.stock)p.adminStock=ov.stock;if(ov.badge)p.adminBadge=ov.badge;if(Array.isArray(ov.options)&&Array.isArray(p.options)){ov.options.forEach((x,i)=>{if(p.options[i]){p.options[i].name=x.name;p.options[i].price=Number(x.price||0)}})}}); if(typeof window.renderProducts==='function')window.renderProducts()}
@@ -12289,85 +12163,6 @@ window.vgAdminSyncProducts=async function(){let client=needSB(); if(!client){ale
 window.vgAdminExportOrders=()=>$('#vgAdminExportBox').value=JSON.stringify(adminOrders,null,2);
 window.vgAdminExportCSV=function(){let rows=[['id','fecha','estado','total','fuente','comprobante','articulos']];adminOrders.forEach(o=>rows.push([o.id,o.created_at,o.status,o.total,o.source,o.proof?.url||'',(o.items||[]).map(i=>`${i.title} - ${i.option} - ${i.price}`).join(' | ')]));$('#vgAdminExportBox').value=rows.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(',')).join('\n')};
 function bind(){ $$('.vg-admin-tab').forEach(btn=>btn.onclick=()=>{$$('.vg-admin-tab').forEach(b=>b.classList.remove('active'));$$('.vg-admin-section').forEach(s=>s.classList.remove('active'));btn.classList.add('active');$('#vgAdmin'+btn.dataset.tab.charAt(0).toUpperCase()+btn.dataset.tab.slice(1))?.classList.add('active')}); let l=$('#vgAdminOpenBtn');if(l)l.onclick=vgAdminOpen;if(location.hash==='#admin')l?.classList.add('visible');document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){l?.classList.add('visible');vgAdminOpen()}})}
-const SQL_TEXT=`
-create table if not exists public.orders (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz default now(),
-  source text,
-  status text default 'pendiente',
-  total numeric default 0,
-  items jsonb default '[]'::jsonb,
-  proof jsonb
-);
-
-alter table public.orders add column if not exists client_name text;
-alter table public.orders add column if not exists client_phone text;
-alter table public.orders add column if not exists notes text;
-
-create table if not exists public.products_admin (
-  product_id text primary key,
-  title text,
-  category text,
-  image text,
-  price_label text,
-  stock text,
-  badge text,
-  options jsonb default '[]'::jsonb,
-  updated_at timestamptz default now()
-);
-
-insert into storage.buckets (id, name, public)
-values ('comprobantes', 'comprobantes', true)
-on conflict (id) do nothing;
-
-alter table public.orders enable row level security;
-alter table public.products_admin enable row level security;
-
-drop policy if exists "allow insert orders" on public.orders;
-drop policy if exists "allow read orders" on public.orders;
-drop policy if exists "allow update orders" on public.orders;
-drop policy if exists "allow products all" on public.products_admin;
-drop policy if exists "allow upload comprobantes" on storage.objects;
-drop policy if exists "allow read comprobantes" on storage.objects;
-
-create policy "allow insert orders"
-on public.orders
-for insert
-to anon
-with check (true);
-
-create policy "allow read orders"
-on public.orders
-for select
-to anon
-using (true);
-
-create policy "allow update orders"
-on public.orders
-for update
-to anon
-using (true)
-with check (true);
-
-create policy "allow products all"
-on public.products_admin
-for all
-to anon
-using (true)
-with check (true);
-
-create policy "allow upload comprobantes"
-on storage.objects
-for insert
-to anon
-with check (bucket_id = 'comprobantes');
-
-create policy "allow read comprobantes"
-on storage.objects
-for select
-to anon
-using (bucket_id = 'comprobantes');
-`;
 function boot(){bind();vgAdminLoadConfig();initSB();patchWhats();setTimeout(patchWhats,1000);setTimeout(patchWhats,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
@@ -12416,6 +12211,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const services=()=>Array.isArray(window.SERVICES)?window.SERVICES:[];
 const money=n=>'$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0})+' MXN';
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
 
 function readCfg(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');return {url:c.url||window.VG_SUPABASE_URL||'',anon:c.anon||window.VG_SUPABASE_ANON_KEY||''}}catch(e){return {url:window.VG_SUPABASE_URL||'',anon:window.VG_SUPABASE_ANON_KEY||''}}}
 function getSB(){const c=readCfg(); if(!window.supabase||!c.url||!c.anon) return null; const sig=c.url+'|'+c.anon.slice(0,10); if(!state.sb||state.sig!==sig){state.sb=window.supabase.createClient(c.url,c.anon); state.sig=sig;} return state.sb;}
@@ -12571,7 +12367,7 @@ window.addRetroToCart=function(){
   if(!t.games.length){alert('Selecciona al menos un juego.'); return;}
   const option=t.games.map(g=>`${g.name} (${money(g.price)})`).join(', ');
   if(Array.isArray(window.cart)){
-    window.cart.push({title:'Colección Xbox Retro',option,price:t.total});
+    window.cart.push({title:'Colección Xbox Retro',option,price:t.total,retro_ids:t.games.map(g=>g.id)});
     if(typeof window.updateCartCount==='function') window.updateCartCount();
     if(typeof window.closeRetroModal==='function') window.closeRetroModal();
     if(typeof window.openCart==='function') window.openCart();
@@ -12580,13 +12376,13 @@ window.addRetroToCart=function(){
 setInterval(()=>{ if($('#retroModal.active')) updateRetroDOMTotals(); },800);
 
 /* Admin orders */
-function orderCard(o){ const active=String(o.id)===String(state.selectedOrderId); const img=proofUrl(o); return `<div class="vg-order-card ${active?'active':''}" data-order-id="${esc(o.id)}"><div class="vg-order-col"><h5>Pedido</h5><div class="vg-order-id-badge">Pedido #${esc(o.id)}</div><div class="vg-order-sub">${esc(new Date(o.created_at).toLocaleString('es-MX'))}</div><div class="vg-order-sub">${esc(cleanSource(o.source))}</div></div><div class="vg-order-col"><h5>Artículo</h5><div class="vg-order-main-title">${esc(orderTitle(o))}</div><div class="vg-order-sub">${orderOptionText(o)||'<span style="opacity:.65">Sin detalle extra</span>'}</div></div><div class="vg-order-col"><h5>Total</h5><div class="vg-order-main-title">${money(deriveTotal(o))}</div></div><div class="vg-order-col"><h5>Comprobante</h5>${img?`<button class="vg-order-proof-btn" onclick="vgAdminSelectOrder('${esc(o.id)}')">Ver imagen</button><div class="vg-order-sub" style="margin-top:8px">${esc(proofName(o))}</div>`:'<div class="vg-order-sub">Sin comprobante</div>'}</div><div class="vg-order-col"><h5>Estado</h5><select class="vg-admin-select vg-order-status" onchange="vgAdminUpdateOrder('${esc(o.id)}',this.value)">${['pendiente','validado','entregado','cancelado'].map(s=>`<option value="${s}" ${String(o.status||'')===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="vg-order-col"><h5>Acciones</h5><div class="vg-order-actions"><button class="vg-order-action-btn" onclick="vgAdminSelectOrder('${esc(o.id)}')">Detalle</button><button class="vg-order-action-btn" onclick="navigator.clipboard.writeText('Pedido #${esc(o.id)}')">Copiar ID</button></div></div></div>`; }
+function orderCard(o){ const active=String(o.id)===String(state.selectedOrderId); const img=proofUrl(o); return `<div class="vg-order-card ${active?'active':''}" data-order-id="${esc(o.id)}"><div class="vg-order-col"><h5>Pedido</h5><div class="vg-order-id-badge">Pedido #${esc(o.id)}</div><div class="vg-order-sub">${esc(new Date(o.created_at).toLocaleString('es-MX'))}</div><div class="vg-order-sub">${esc(cleanSource(o.source))}</div></div><div class="vg-order-col"><h5>Artículo</h5><div class="vg-order-main-title">${esc(orderTitle(o))}</div><div class="vg-order-sub">${orderOptionText(o)||'<span style="opacity:.65">Sin detalle extra</span>'}</div></div><div class="vg-order-col"><h5>Total</h5><div class="vg-order-main-title">${money(deriveTotal(o))}</div></div><div class="vg-order-col"><h5>Comprobante</h5>${img?`<button class="vg-order-proof-btn" onclick="vgAdminSelectOrder('${esc(escJS(o.id))}')">Ver imagen</button><div class="vg-order-sub" style="margin-top:8px">${esc(proofName(o))}</div>`:'<div class="vg-order-sub">Sin comprobante</div>'}</div><div class="vg-order-col"><h5>Estado</h5><select class="vg-admin-select vg-order-status" onchange="vgAdminUpdateOrder('${esc(escJS(o.id))}',this.value)">${['pendiente','validado','entregado','cancelado'].map(s=>`<option value="${s}" ${String(o.status||'')===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="vg-order-col"><h5>Acciones</h5><div class="vg-order-actions"><button class="vg-order-action-btn" onclick="vgAdminSelectOrder('${esc(escJS(o.id))}')">Detalle</button><button class="vg-order-action-btn" onclick="navigator.clipboard.writeText('Pedido #${esc(escJS(o.id))}')">Copiar ID</button></div></div></div>`; }
 function renderOrderPreview(){ const box=$('#vgOrderPreview'); if(!box) return; const o=state.orders.find(x=>String(x.id)===String(state.selectedOrderId)); if(!o){box.innerHTML='<div class="vg-empty-state">Selecciona un pedido para ver el comprobante.</div>';return;} const img=proofUrl(o); box.innerHTML=`<h3>Pedido #${esc(o.id)}</h3><div class="vg-preview-grid"><div class="vg-preview-pill"><b>Total</b>${money(deriveTotal(o))}</div><div class="vg-preview-pill"><b>Estado</b>${esc(o.status||'pendiente')}</div><div class="vg-preview-pill"><b>Fuente</b>${esc(cleanSource(o.source))}</div><div class="vg-preview-pill"><b>Fecha</b>${esc(new Date(o.created_at).toLocaleString('es-MX'))}</div></div><p><b>Artículo:</b><br>${esc(orderTitle(o))}</p>${orderOptionText(o)?`<p><b>Opciones:</b><br>${orderOptionText(o)}</p>`:''}${img?`<a class="vg-order-proof-btn" href="${VG.esc(VG.url(img))}" target="_blank" rel="noopener noreferrer">Abrir comprobante completo</a><img class="vg-proof-preview-img" src="${VG.esc(VG.url(img))}" alt="Comprobante" onerror="this.style.display='none'">`:'<div class="vg-empty-state">Este pedido todavía no tiene comprobante.</div>'}`; }
 function dedupeOrders(list){ const map=new Map(); for(const o of list||[]){ const sec=(new Date(o.created_at||0)).toISOString().slice(0,19); const sig=[sec,orderTitle(o),deriveTotal(o),proofName(o)].join('|'); if(!map.has(sig)) map.set(sig,o); } return [...map.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)||Number(b.id||0)-Number(a.id||0)); }
 window.vgAdminSelectOrder=function(id){state.selectedOrderId=String(id); window.vgAdminRenderOrders(); renderOrderPreview();};
 window.vgAdminRenderOrders=function(msg){ const box=$('#vgAdminOrdersList'); if(!box) return; if(msg){box.innerHTML=`<div class="vg-empty-state">${esc(msg)}</div>`;return;} const q=($('#vgOrderSearch')?.value||'').toLowerCase(); const f=$('#vgOrderFilter')?.value||'all'; let arr=state.orders.filter(o=>(f==='all'||o.status===f)&&(!q||[o.id,o.source,o.status,orderTitle(o),proofName(o),JSON.stringify(orderItems(o))].join(' ').toLowerCase().includes(q))); if(!arr.length){box.innerHTML='<div class="vg-empty-state">No encontré pedidos.</div>';renderOrderPreview();return;} if(!arr.some(o=>String(o.id)===String(state.selectedOrderId))) state.selectedOrderId=String(arr[0].id); box.innerHTML=arr.map(orderCard).join(''); renderOrderPreview(); };
 window.vgAdminLoadOrders=async function(){ const client=getSB(); if(!client){window.vgAdminRenderOrders('Configura Supabase primero.');return;} const {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(500); if(error){window.vgAdminRenderOrders(error.message);return;} state.orders=dedupeOrders(data||[]); if(!state.selectedOrderId&&state.orders[0]) state.selectedOrderId=String(state.orders[0].id); const stats=$('#vgAdminStats'); if(stats){ const total=state.orders.reduce((s,o)=>s+deriveTotal(o),0); const pending=state.orders.filter(o=>String(o.status||'')==='pendiente').length; const proofs=state.orders.filter(o=>proofUrl(o)).length; stats.innerHTML=`<div class="vg-admin-stat"><b>${state.orders.length}</b><span>Pedidos reales</span></div><div class="vg-admin-stat"><b>${money(total)}</b><span>Total registrado</span></div><div class="vg-admin-stat"><b>${pending}</b><span>Pendientes</span></div><div class="vg-admin-stat"><b>${proofs}</b><span>Con comprobante</span></div>`; } window.vgAdminRenderOrders(); };
-window.vgAdminUpdateOrder=async function(id,status){ const client=getSB(); if(!client)return; const {error}=await client.from('orders').update({status}).eq('id',id); if(error){alert(error.message);return;} const o=state.orders.find(x=>String(x.id)===String(id)); if(o)o.status=status; window.vgAdminRenderOrders(); };
+window.vgAdminUpdateOrder=async function(id,status){ const client=getSB(); if(!client)return; const _adm=await client.rpc('is_admin'); if(!_adm.data){alert('No autorizado');return;} const {error}=await client.from('orders').update({status}).eq('id',id); if(error){alert(error.message);return;} const o=state.orders.find(x=>String(x.id)===String(id)); if(o)o.status=status; window.vgAdminRenderOrders(); };
 
 /* Admin products / settings */
 function ensureSections(){
@@ -12596,7 +12392,7 @@ function ensureSections(){
 }
 function renderSettings(){ ensureSections(); const box=$('#vgAdminSettings .vg-settings-grid'); if(!box)return; const total=services().length, custom=(state.products||[]).length; const hidden=services().filter(s=>s.__hidden).length; const soldout=services().filter(s=>String(s.adminBadge||'').toLowerCase()==='agotado').length; box.innerHTML=`<div class="vg-setting-card"><h4>Resumen rápido</h4><p>Tienes <b>${total}</b> servicios, <b>${custom}</b> modificados, <b>${hidden}</b> ocultos y <b>${soldout}</b> agotados.</p><button class="vg-admin-btn primary" onclick="vgAdminSyncProducts()">Sincronizar catálogo</button><button class="vg-admin-btn" onclick="vgAdminLoadProducts()">Recargar</button></div><div class="vg-setting-card"><h4>Control de servicios</h4><p>En <b>Artículos</b> puedes cambiar precios, opciones, stock, ocultar servicios o marcarlos como agotados.</p><button class="vg-admin-btn" onclick="vgAdminIrA('catalogo')">Ir a artículos</button></div>`; }
 function applyProductsToCatalog(){ const map=Object.fromEntries((state.products||[]).map(p=>[String(p.product_id),p])); services().forEach(p=>{ const ov=map[String(p.id)]||{}; const meta=normalizeMeta(ov.stock||p.adminStock||''); if(ov.price_label) p.priceLabel=ov.price_label; if(ov.badge) p.adminBadge=ov.badge; if(meta.soldout) p.adminBadge='Agotado'; p.adminStock=meta.raw||ov.stock||p.adminStock||''; p.__hidden=meta.hidden; if(Array.isArray(ov.options)&&Array.isArray(p.options)&&ov.options.length===p.options.length){ ov.options.forEach((x,i)=>{ if(p.options[i]){p.options[i].name=x?.name??p.options[i].name; p.options[i].price=Number(x?.price??p.options[i].price??0);} }); } /* Las opciones guardadas en products_admin se pegan por POSICIÓN. Al fusionar Cuentas con Streaming, Netflix pasó de 2 opciones a 3, y un override viejo de 2 le devolvía los nombres de antes a las dos primeras. Si el número de opciones no coincide, el override ya no describe este producto: se ignora hasta que se vuelva a guardar desde el panel. */ }); if(typeof window.renderProducts==='function'){ window.renderProducts(); services().filter(s=>s.__hidden).forEach(s=>document.querySelectorAll(`[onclick="openProduct(${s.id})"]`).forEach(el=>el.closest('.card,.service-carousel-card,article')?.remove())); } }
-function productCard(p){ const ov=(state.products||[]).find(x=>String(x.product_id)===String(p.id))||{}; const meta=normalizeMeta(ov.stock||p.adminStock||''); const opts=Array.isArray(ov.options)&&ov.options.length?ov.options:(p.options||[]); return `<div class="vg-product-admin-card" data-pid="${esc(p.id)}"><div class="vg-product-admin-head"><img src="${esc(p.image||'portada.png')}" onerror="this.src='portada.png'"><div><b>${esc(p.title)}</b><small>${esc(p.categoryName||p.category||'Servicio')} · ID ${esc(p.id)}</small><span class="vg-status-chip">Estado: ${meta.hidden?'Oculto':meta.soldout?'Agotado':'Activo'}</span></div><button class="vg-admin-btn primary" onclick="vgAdminSaveProduct('${esc(p.id)}')">Guardar</button></div><div class="vg-product-admin-fields"><input class="vg-admin-input" data-field="price_label" placeholder="Precio visible" value="${esc(ov.price_label||p.priceLabel||'')}"><input class="vg-admin-input" data-field="stock" placeholder="Stock / nota" value="${esc(meta.raw||'')}"><select class="vg-admin-select" data-field="badge">${['','Más vendido','Disponible','Nuevo','Oferta','Bajo pedido','Stock limitado','Agotado'].map(x=>`<option value="${x}" ${String(ov.badge||p.adminBadge||'')===x?'selected':''}>${x||'Sin badge'}</option>`).join('')}</select></div><div class="vg-product-admin-options">${opts.map((op,i)=>`<div class="vg-product-admin-oprow"><input class="vg-admin-input" data-on="${i}" value="${esc(op.name||'')}" placeholder="Nombre de opción"><input class="vg-admin-input" type="number" data-op="${i}" value="${Number(op.price||0)}" placeholder="Precio"></div>`).join('')}</div><div class="vg-product-admin-actions"><button class="vg-admin-btn" onclick="vgAdminMarkSoldOut('${esc(p.id)}')">Marcar agotado</button><button class="vg-admin-btn" onclick="vgAdminHideProduct('${esc(p.id)}')">Ocultar</button><button class="vg-admin-btn" onclick="vgAdminActivateProduct('${esc(p.id)}')">Activar</button><button class="vg-admin-btn danger" onclick="vgAdminResetProduct('${esc(p.id)}')">Restablecer</button></div></div>`; }
+function productCard(p){ const ov=(state.products||[]).find(x=>String(x.product_id)===String(p.id))||{}; const meta=normalizeMeta(ov.stock||p.adminStock||''); const opts=Array.isArray(ov.options)&&ov.options.length?ov.options:(p.options||[]); return `<div class="vg-product-admin-card" data-pid="${esc(p.id)}"><div class="vg-product-admin-head"><img src="${esc(p.image||'portada.png')}" onerror="this.src='portada.png'"><div><b>${esc(p.title)}</b><small>${esc(p.categoryName||p.category||'Servicio')} · ID ${esc(p.id)}</small><span class="vg-status-chip">Estado: ${meta.hidden?'Oculto':meta.soldout?'Agotado':'Activo'}</span></div><button class="vg-admin-btn primary" onclick="vgAdminSaveProduct('${esc(escJS(p.id))}')">Guardar</button></div><div class="vg-product-admin-fields"><input class="vg-admin-input" data-field="price_label" placeholder="Precio visible" value="${esc(ov.price_label||p.priceLabel||'')}"><input class="vg-admin-input" data-field="stock" placeholder="Stock / nota" value="${esc(meta.raw||'')}"><select class="vg-admin-select" data-field="badge">${['','Más vendido','Disponible','Nuevo','Oferta','Bajo pedido','Stock limitado','Agotado'].map(x=>`<option value="${x}" ${String(ov.badge||p.adminBadge||'')===x?'selected':''}>${x||'Sin badge'}</option>`).join('')}</select></div><div class="vg-product-admin-options">${opts.map((op,i)=>`<div class="vg-product-admin-oprow"><input class="vg-admin-input" data-on="${i}" value="${esc(op.name||'')}" placeholder="Nombre de opción"><input class="vg-admin-input" type="number" data-op="${i}" value="${Number(op.price||0)}" placeholder="Precio"></div>`).join('')}</div><div class="vg-product-admin-actions"><button class="vg-admin-btn" onclick="vgAdminMarkSoldOut('${esc(escJS(p.id))}')">Marcar agotado</button><button class="vg-admin-btn" onclick="vgAdminHideProduct('${esc(escJS(p.id))}')">Ocultar</button><button class="vg-admin-btn" onclick="vgAdminActivateProduct('${esc(escJS(p.id))}')">Activar</button><button class="vg-admin-btn danger" onclick="vgAdminResetProduct('${esc(escJS(p.id))}')">Restablecer</button></div></div>`; }
 window.vgAdminRenderProducts=function(){ const box=$('#vgAdminProductsList'); if(!box)return; const q=($('#vgProductSearch')?.value||'').toLowerCase(); const list=services().filter(p=>!q||[p.id,p.title,p.description,p.categoryName].join(' ').toLowerCase().includes(q)); box.innerHTML=list.length?list.map(productCard).join(''):'<div class="vg-empty-state">No encontré productos.</div>'; };
 window.vgAdminLoadProducts=async function(){ const client=getSB(); if(!client){window.vgAdminRenderProducts();renderSettings();return;} const {data,error}=await client.from('products_admin').select('*'); if(error){alert(error.message);state.products=[];} else state.products=data||[]; applyProductsToCatalog(); window.vgAdminRenderProducts(); renderSettings(); };
 async function saveProductWithMeta(id,kind){ const client=getSB(); if(!client){alert('Configura Supabase');return;} const card=document.querySelector(`[data-pid="${id}"]`), p=services().find(x=>String(x.id)===String(id)); if(!card||!p)return; const existing=(state.products||[]).find(x=>String(x.product_id)===String(id))||{}; const old=normalizeMeta(existing.stock||''); let raw=card.querySelector('[data-field="stock"]')?.value?.trim()||old.raw||''; let hidden=old.hidden, soldout=old.soldout; if(kind==='hidden') hidden=true; if(kind==='soldout') soldout=true; if(kind==='active'){hidden=false;soldout=false;} const badge=card.querySelector('[data-field="badge"]')?.value||''; const tokens=[hidden?'[HIDDEN]':'',soldout?'[SOLDOUT]':''].filter(Boolean).join(' '); const payload={product_id:String(id),title:p.title,category:p.categoryName||p.category||'',image:p.image||'',price_label:card.querySelector('[data-field="price_label"]')?.value?.trim()||'',stock:(tokens+' '+raw).trim(),badge:kind==='soldout'?'Agotado':badge,options:(p.options||[]).map((op,i)=>({name:card.querySelector(`[data-on="${i}"]`)?.value||op.name||'',price:Number(card.querySelector(`[data-op="${i}"]`)?.value||op.price||0)})),updated_at:new Date().toISOString()}; const {error}=await client.from('products_admin').upsert(payload,{onConflict:'product_id'}); if(error){alert(error.message);return;} await window.vgAdminLoadProducts(); if(!kind) alert('Producto actualizado'); }
@@ -12707,7 +12503,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
         </div>
         <div class="offers-grid">
           <article class="offer-card offer-freefire">
-            <div class="offer-media"><img src="${ffImage}" alt="Diamantes Free Fire" referrerpolicy="no-referrer"></div>
+            <div class="offer-media"><img src="${window.VG.esc(window.vgUrlSegura(ffImage))}" alt="Diamantes Free Fire" referrerpolicy="no-referrer"></div>
             <div class="offer-body">
               <div class="offer-title-row">
                 <div>
@@ -12891,7 +12687,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       <article class="offer-card">
         <div class="ff-only-wrapper">
           <div class="ff-only-media">
-            <img src="${ffImage}" alt="Oferta Free Fire" referrerpolicy="no-referrer">
+            <img src="${window.VG.esc(window.vgUrlSegura(ffImage))}" alt="Oferta Free Fire" referrerpolicy="no-referrer">
           </div>
           <div class="ff-only-body">
             <div class="ff-only-title-row">
@@ -13020,6 +12816,14 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       };
       if(it.product_id != null)   x.product_id = it.product_id;
       if(it.option_index != null) x.option_index = it.option_index;
+      /* S-5 (2026-11-28): los identificadores viajan hasta el servidor. */
+      if(it.vg_tr != null)       x.vg_tr = it.vg_tr;
+      if(it.tr_slugs != null)    x.tr_slugs = it.tr_slugs;
+      if(it.xbox_game_id != null) x.xbox_game_id = it.xbox_game_id;
+      if(it.fortnite_id != null)  x.fortnite_id = it.fortnite_id;
+      if(it.ff_pack != null)      x.ff_pack = it.ff_pack;
+      if(it.retro_ids != null)    x.retro_ids = it.retro_ids;
+      if(it.slug != null)         x.slug = it.slug;
       return x;
     }) : [];
     const total = Number(parseMoney(order.total)) || items.reduce((s,it)=>s+Number(it.price||0),0);
@@ -13238,7 +13042,9 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
           title:'Oferta Diamantes Free Fire',
           option:`${pack[0]} diamantes · Recarga vía ID directo de Garena`,
           price:Number(pack[1]),
-          image:img
+          image:img,
+          /* S-5 (2026-11-28): índice del paquete en FF_PACKAGES. */
+          ff_pack: FF_PACKAGES.indexOf(pack)
         }]
       };
       window.openPaymentModal(order);
@@ -14643,6 +14449,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
 
   async function saveProduct(id, forcedStatus){
     var client = getSB();
+    if (client) { var _adm = await client.rpc('is_admin'); if (!_adm.data) { alert('No autorizado'); return; } }
     var p = findProduct(id);
     var card = qs('[data-pid="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : String(id).replace(/"/g,'\\"')) + '"]');
     if(!p || !card){ alert('No encontré el servicio en el panel.'); return; }
@@ -14689,6 +14496,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   window.vgAdminResetProduct = async function(id){
     var client = getSB();
     if(!client){ alert('Configura Supabase para restablecer.'); return; }
+    var _adm = await client.rpc('is_admin'); if(!_adm.data){ alert('No autorizado'); return; }
     if(!confirm('¿Restablecer este servicio a sus datos originales?')) return;
     var res = await client.from('products_admin').delete().eq('product_id',String(id));
     if(res.error){ alert(res.error.message); return; }
@@ -14702,6 +14510,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   window.vgAdminSyncProducts = async function(){
     var client = getSB();
     if(!client){ alert('Configura Supabase primero.'); return; }
+    var _adm = await client.rpc('is_admin'); if(!_adm.data){ alert('No autorizado'); return; }
     var services = getServices();
     for(var i=0;i<services.length;i++){
       var p = services[i];
@@ -14805,6 +14614,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   function $(selector, root){ return (root || document).querySelector(selector); }
   function $$(selector, root){ return Array.from((root || document).querySelectorAll(selector)); }
   function esc(value){ return String(value ?? '').replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   function readCfg(){
     try{
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
@@ -15006,9 +14816,9 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       '<div class="vg-real-review-stars">' + stars(r.stars) + '</div>' +
       '<p>“' + esc(r.text) + '”</p>' +
       '<div class="vg-admin-review-actions">' +
-        '<button class="vg-admin-btn primary" onclick="vgAdminSetReviewStatus(\'' + esc(r.id) + '\',\'validado\')">Publicar</button>' +
-        '<button class="vg-admin-btn" onclick="vgAdminSetReviewStatus(\'' + esc(r.id) + '\',\'pendiente\')">Pendiente</button>' +
-        '<button class="vg-admin-btn danger" onclick="vgAdminSetReviewStatus(\'' + esc(r.id) + '\',\'cancelado\')">No publicar</button>' +
+        '<button class="vg-admin-btn primary" onclick="vgAdminSetReviewStatus(\'' + esc(escJS(r.id)) + '\',\'validado\')">Publicar</button>' +
+        '<button class="vg-admin-btn" onclick="vgAdminSetReviewStatus(\'' + esc(escJS(r.id)) + '\',\'pendiente\')">Pendiente</button>' +
+        '<button class="vg-admin-btn danger" onclick="vgAdminSetReviewStatus(\'' + esc(escJS(r.id)) + '\',\'cancelado\')">No publicar</button>' +
       '</div>' +
     '</article>';
   }
@@ -15657,6 +15467,9 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   function $(s,r){return (r||document).querySelector(s)}
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
   function esc(v){return String(v == null ? '' : v).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+  /* S-10: esc() solo escapa HTML y el navegador decodifica las entidades
+     antes de que JS parsee el onclick; escJS escapa para string JS. */
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   function money(n){return '$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0})+' MXN'}
   function readCfg(){try{var c=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');return {url:c.url||window.VG_SUPABASE_URL||'',anon:c.anon||window.VG_SUPABASE_ANON_KEY||''}}catch(e){return {url:window.VG_SUPABASE_URL||'',anon:window.VG_SUPABASE_ANON_KEY||''}}}
   /* FASE 94 · Este cliente se creaba sin decirle dónde está la sesión, así
@@ -15850,10 +15663,10 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       '<div class="vg-x90-precios"><span class="vg-xbox-price">'+(precio>0?money(precio):'Cotizar')+'</span>'+
       (lista>precio&&precio>0?'<s class="vg-x90-lista">'+money(lista)+'</s>':'')+'</div>'+
       '<div class="vg-x113-acciones">'+
-        '<button class="primary whatsapp" type="button" onclick="buyXboxCurrentGame(\''+esc(g.id)+'\')">'+(precio>0?'Comprar':'Cotizar')+'</button>'+
+        '<button class="primary whatsapp" type="button" onclick="buyXboxCurrentGame(\''+esc(escJS(g.id))+'\')">'+(precio>0?'Comprar':'Cotizar')+'</button>'+
         /* FASE 113 · El enlace de este juego, para mandarlo por WhatsApp.
            Estaba solo en el panel y ahí no lo encontraba nadie. */
-        (g.slug ? '<button class="vg-x113-enlace" type="button" title="Copiar el enlace de este juego" aria-label="Copiar el enlace de este juego" onclick="event.stopPropagation();window.vgCopiarEnlaceJuego(this,\''+esc(g.slug)+'\')">🔗</button>' : '')+
+        (g.slug ? '<button class="vg-x113-enlace" type="button" title="Copiar el enlace de este juego" aria-label="Copiar el enlace de este juego" onclick="event.stopPropagation();window.vgCopiarEnlaceJuego(this,\''+esc(escJS(g.slug))+'\')">🔗</button>' : '')+
       '</div>'+
       '</div></article>';
   }
@@ -15892,7 +15705,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
     var m=$('#vgXboxCurrentModal'); if(!m)return; m.classList.add('active'); m.setAttribute('aria-hidden','false'); cleanUrl({seccion:'xbox-one-series'}); track('section_view',{section:'xbox-one-series'}); if(!state.loaded)loadXboxGames(); else renderXboxCurrentGames();
   };
   window.closeXboxCurrentModal=function(){var m=$('#vgXboxCurrentModal'); if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true')} var u=new URL(location.href); if(u.searchParams.get('seccion')==='xbox-one-series')cleanUrl(null);};
-  window.buyXboxCurrentGame=function(id){var g=state.games.find(function(x){return String(x.id)===String(id)}); if(!g)return; track('product_view',{product_id:String(g.id),product_name:g.title,section:'xbox-one-series',metadata:{platform:g.platform,price:g.price}}); if(Number(g.price)>0&&typeof window.openPaymentModal==='function'){closeXboxCurrentModal(); window.openPaymentModal({items:[{title:g.title,option:g.platform,price:Number(g.price),image:g.image}],total:Number(g.price),source:'xbox-one-series'});return;} $('#vgXboxQuoteName').value=g.title; $('#vgXboxQuotePlatform').value=g.platform; sendXboxCurrentQuote();};
+  window.buyXboxCurrentGame=function(id){var g=state.games.find(function(x){return String(x.id)===String(id)}); if(!g)return; track('product_view',{product_id:String(g.id),product_name:g.title,section:'xbox-one-series',metadata:{platform:g.platform,price:g.price}}); if(Number(g.price)>0&&typeof window.openPaymentModal==='function'){closeXboxCurrentModal(); window.openPaymentModal({items:[{title:g.title,option:g.platform,price:Number(g.price),image:g.image,xbox_game_id:g.id,slug:g.slug}],total:Number(g.price),source:'xbox-one-series'});return;} $('#vgXboxQuoteName').value=g.title; $('#vgXboxQuotePlatform').value=g.platform; sendXboxCurrentQuote();};
   window.sendXboxCurrentQuote=async function(){
     var name=String($('#vgXboxQuoteName')&&$('#vgXboxQuoteName').value||'').trim(); var platform=String($('#vgXboxQuotePlatform')&&$('#vgXboxQuotePlatform').value||'Xbox One / Series'); var notes=String($('#vgXboxQuoteNotes')&&$('#vgXboxQuoteNotes').value||'').trim();
     if(!name){alert('Escribe el nombre del juego que quieres cotizar.');return;}
@@ -16022,6 +15835,14 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       };
       if(it.product_id != null)   x.product_id = it.product_id;
       if(it.option_index != null) x.option_index = it.option_index;
+      /* S-5 (2026-11-28): los identificadores viajan hasta el servidor. */
+      if(it.vg_tr != null)       x.vg_tr = it.vg_tr;
+      if(it.tr_slugs != null)    x.tr_slugs = it.tr_slugs;
+      if(it.xbox_game_id != null) x.xbox_game_id = it.xbox_game_id;
+      if(it.fortnite_id != null)  x.fortnite_id = it.fortnite_id;
+      if(it.ff_pack != null)      x.ff_pack = it.ff_pack;
+      if(it.retro_ids != null)    x.retro_ids = it.retro_ids;
+      if(it.slug != null)         x.slug = it.slug;
       return x;
     }) : [];
     var total = parseMoney(order.total);
@@ -16324,8 +16145,8 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   window.closeRetroModal=function(){var m=qs('#retroModal');if(m)m.classList.remove('active')};
   window.setRetroQuickFilter=function(value,btn){var s=qs('#retroSearch'),p=qs('#retroPlatform');if(s)s.value='';if(p)p.value=value||'all';qsa('#retroModal .retro-filter-chip').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active');window.renderRetroGrid()};
   window.setRetroQuickSearch=function(value,btn){var s=qs('#retroSearch'),p=qs('#retroPlatform');if(s)s.value=value||'';if(p)p.value='all';qsa('#retroModal .retro-filter-chip').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active');window.renderRetroGrid()};
-  window.buyRetroNow=function(){if(!selected.length){alert('Selecciona al menos un juego.');return}var t=calc();var option=selected.map(function(g){return g.name+' ('+money(g.price)+')'}).join(', ');var order={items:[{title:'Colección Xbox Retro',option:option,price:t.total}],total:t.total,source:'retro'};window.pendingPaymentOrder=order;window.closeRetroModal();if(typeof window.openPaymentModal==='function')window.openPaymentModal(order)};
-  window.addRetroToCart=function(){if(!selected.length){alert('Selecciona al menos un juego.');return}var t=calc();var option=selected.map(function(g){return g.name+' ('+money(g.price)+')'}).join(', ');if(Array.isArray(window.cart)){window.cart.push({title:'Colección Xbox Retro',option:option,price:t.total,image:'portada.png'});if(typeof window.updateCartCount==='function')window.updateCartCount();window.closeRetroModal();if(typeof window.openCart==='function')window.openCart()}};
+  window.buyRetroNow=function(){if(!selected.length){alert('Selecciona al menos un juego.');return}var t=calc();var option=selected.map(function(g){return g.name+' ('+money(g.price)+')'}).join(', ');var order={items:[{title:'Colección Xbox Retro',option:option,price:t.total,retro_ids:selected.map(function(g){return g.id})}],total:t.total,source:'retro'};window.pendingPaymentOrder=order;window.closeRetroModal();if(typeof window.openPaymentModal==='function')window.openPaymentModal(order)};
+  window.addRetroToCart=function(){if(!selected.length){alert('Selecciona al menos un juego.');return}var t=calc();var option=selected.map(function(g){return g.name+' ('+money(g.price)+')'}).join(', ');if(Array.isArray(window.cart)){window.cart.push({title:'Colección Xbox Retro',option:option,price:t.total,image:'portada.png',retro_ids:selected.map(function(g){return g.id})});if(typeof window.updateCartCount==='function')window.updateCartCount();window.closeRetroModal();if(typeof window.openCart==='function')window.openCart()}};
   function showAdminTab(name){qsa('#vgAdminModal .vg-admin-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name)});qsa('#vgAdminModal .vg-admin-section').forEach(function(sec){sec.classList.remove('active')});var sec=qs('#vgAdmin'+name.charAt(0).toUpperCase()+name.slice(1));if(sec)sec.classList.add('active')}
   function ensureRetroAdmin(){var tabs=qs('#vgAdminModal .vg-admin-tabs'),content=qs('#vgAdminModal .vg-admin-content');if(!tabs||!content)return;var tab=qs('.vg-admin-tab[data-tab="retro"]',tabs);if(!tab){tab=document.createElement('button');tab.className='vg-admin-tab';tab.dataset.tab='retro';tab.textContent='Xbox Retro';tabs.appendChild(tab)}tab.onclick=function(){showAdminTab('retro');window.loadRetroAdmin()};var sec=qs('#vgAdminRetro',content);if(!sec){sec=document.createElement('section');sec.className='vg-admin-section';sec.id='vgAdminRetro';content.appendChild(sec)}if(sec.dataset.v101ready==='1')return;sec.dataset.v101ready='1';sec.innerHTML='<div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Retro:</b> aquí puedes editar nombre, plataforma, precio, estado e imagen de tus juegos Xbox 360 / Clásico.</div><div class="vg-retro-admin-form-v101"><input class="vg-admin-input" id="vgRetroAdminTitle" placeholder="Nombre del juego"><select class="vg-admin-select" id="vgRetroAdminPlatform"><option>Xbox 360</option><option>Clásico</option></select><input class="vg-admin-input" id="vgRetroAdminPrice" type="number" min="0" placeholder="Precio MXN"><input class="vg-admin-input" id="vgRetroAdminImage" placeholder="URL de portada directa"><select class="vg-admin-select" id="vgRetroAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveRetroAdminGame()">Guardar</button></div><div class="vg-retro-admin-preview-v101" id="vgRetroAdminPreview"><img id="vgRetroAdminPreviewImg" src="portada.png" alt=""><span>Vista previa. Puedes pegar enlaces de Imgur o URL directa de imagen.</span></div><div class="vg-retro-admin-tools-v101"><button class="vg-admin-btn" onclick="vgClearRetroAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="vgTestRetroAdminImage()">Probar imagen</button><button class="vg-admin-btn" onclick="loadRetroAdmin()">Recargar juegos</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgRetroAdminSearch" placeholder="Buscar juego retro..." oninput="renderRetroAdminList()"><select class="vg-admin-select" id="vgRetroAdminFilter" onchange="renderRetroAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option></select></div><div id="vgRetroAdminMsg" class="vg-analytics-muted"></div><div class="vg-retro-admin-list-v101" id="vgRetroAdminList"></div>';var inp=qs('#vgRetroAdminImage');if(inp)inp.onchange=function(){this.value=normalizeImage(this.value);window.vgTestRetroAdminImage()}}
   window.renderRetroAdminList=function(msg){ensureRetroAdmin();var box=qs('#vgRetroAdminList'),m=qs('#vgRetroAdminMsg');if(m)m.textContent=msg||'';if(!box)return;var q=String((qs('#vgRetroAdminSearch')&&qs('#vgRetroAdminSearch').value)||'').toLowerCase();var f=String((qs('#vgRetroAdminFilter')&&qs('#vgRetroAdminFilter').value)||'all');var list=mergedGames().filter(function(g){return (f==='all'||String(g.platform)===f)&&(!q||[g.name,g.platform,g.id].join(' ').toLowerCase().indexOf(q)>=0)});if(!list.length){box.innerHTML='<div class="vg-admin-note">No encontré juegos retro.</div>';return} box.innerHTML=list.map(function(g){var img=imgFor(g);return `<div class="vg-retro-admin-row-v101"><img src="${attr(img)}" onerror="this.src='portada.png'" alt=""><div><b>${esc(g.name)}</b><small>${esc(g.platform)} · ${money(g.price)} · ${esc(g.status||'active')} · ID ${esc(g.id)}</small></div><div class="vg-retro-admin-actions-v101"><button class="vg-admin-btn" data-edit-retro="${attr(g.id)}">Editar</button><button class="vg-admin-btn danger" data-reset-retro="${attr(g.id)}">Restablecer</button></div></div>`}).join(''); qsa('[data-edit-retro]',box).forEach(function(b){b.onclick=function(){window.vgEditRetroAdminGame(b.getAttribute('data-edit-retro'))}}); qsa('[data-reset-retro]',box).forEach(function(b){b.onclick=function(){window.vgResetRetroAdminGame(b.getAttribute('data-reset-retro'))}})};
@@ -16883,9 +16704,9 @@ function renderWishlist(){
     var opts=Array.isArray(p.options)?p.options:(Array.isArray(p.packages)?p.packages:[]);
     var minP=opts.length?Math.min.apply(null,opts.map(function(o){return Number(o.price||0)})):0;
     return '<div class="card" style="cursor:pointer" onclick="closeWishlist();setTimeout(function(){openProduct('+p.id+')},200)">'
-      +'<div class="imgbox"><img src="'+p.image+'" alt="" loading="lazy"></div>'
-      +'<div class="info"><div class="tag">'+p.category+'</div>'
-      +'<h3 style="min-height:0">'+p.title+'</h3>'
+      +'<div class="imgbox"><img src="'+window.VG.esc(p.image)+'" alt="" loading="lazy"></div>'
+      +'<div class="info"><div class="tag">'+window.VG.esc(p.category)+'</div>'
+      +'<h3 style="min-height:0">'+window.VG.esc(p.title)+'</h3>'
       +'<div class="price-line"><span class="price">'+(minP?fmt(minP):'Ver opciones')+'</span></div>'
       +'</div></div>';
   }).join('');
@@ -17343,8 +17164,8 @@ function renderRelated(product){
     var opts=Array.isArray(p.options)?p.options:(Array.isArray(p.packages)?p.packages:[]);
     var min=opts.length?Math.min.apply(null,opts.map(function(o){return Number(o.price||0);})):0;
     return '<div class="vg-related-chip" onclick="closeModal();setTimeout(function(){openProduct('+p.id+')},200)">'
-      +'<img src="'+p.image+'" alt="" loading="lazy">'
-      +'<div class="vg-related-chip-info"><b>'+p.title+'</b><span>'+(min?fmt(min):'Ver')+'</span></div></div>';
+      +'<img src="'+window.VG.esc(p.image)+'" alt="" loading="lazy">'
+      +'<div class="vg-related-chip-info"><b>'+window.VG.esc(p.title)+'</b><span>'+(min?fmt(min):'Ver')+'</span></div></div>';
   }).join('');
   sec.style.display='block';
 }
@@ -17361,20 +17182,6 @@ function renderStock(product){
 /* ── COUPON ── */
 var COUPONS={'VESSEL10':{pct:10},'VESSEL20':{pct:20},'NUEVO15':{pct:15},'GAMER5':{pct:5}};
 var _activeCoupon=null;
-window.vgApplyCoupon=function(){
-  var inp=qs('#vgCouponInput');if(!inp)return;
-  var code=(inp.value||'').trim().toUpperCase();
-  var msg=qs('#vgCouponMsg');
-  if(!code){if(msg){msg.textContent='Escribe un codigo';msg.className='vg-coupon-msg err';msg.style.display='block';}return;}
-  var c=COUPONS[code];
-  if(c){
-    _activeCoupon={code:code,pct:c.pct};
-    if(msg){msg.textContent=c.pct+'% de descuento aplicado';msg.className='vg-coupon-msg ok';msg.style.display='block';}
-  }else{
-    _activeCoupon=null;
-    if(msg){msg.textContent='Codigo invalido';msg.className='vg-coupon-msg err';msg.style.display='block';}
-  }
-};
 window.addEventListener('load',function(){
   var fns=['openPaymentForCart','openPaymentModal','buySelectedNow'];
   fns.forEach(function(n){
@@ -17472,8 +17279,6 @@ window.vgExportCSV=function(){
 /* ── COUPON ADMIN ── */
 window.vgRenderCouponAdmin=function(){
   var sec=qs('#vgAdminSettings');if(!sec||qs('#vg-coupon-admin'))return;
-  var saved=JSON.parse(localStorage.getItem('vg_custom_coupons')||'{}');
-  Object.assign(COUPONS,saved);
   var div=document.createElement('div');
   div.id='vg-coupon-admin';div.style.cssText='margin-top:20px';
   div.innerHTML='<h4 style="font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;color:#8b93b0;margin:0 0 12px">Cupones de descuento</h4>'
@@ -17483,33 +17288,6 @@ window.vgRenderCouponAdmin=function(){
     +'<input id="vgNewCouponPct" type="number" placeholder="%" min="1" max="90" style="width:70px;height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;color:#eef0fa;padding:0 10px;font-size:0.875rem;outline:0">'
     +'<button class="vg-dash-btn vg-dash-btn-primary" onclick="vgAddCoupon()" style="height:36px">+ Agregar</button></div>';
   sec.appendChild(div);
-  vgRefreshCouponList();
-};
-function vgRefreshCouponList(){
-  var list=qs('#vgCouponList');if(!list)return;
-  list.innerHTML=Object.entries(COUPONS).map(function(e){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 14px">'
-      +'<span style="font-weight:700;font-size:0.875rem">'+e[0]+'</span>'
-      +'<span style="color:#19e6c1;font-size:0.875rem">'+e[1].pct+'% descuento</span>'
-      +'<button data-code="'+e[0]+'" onclick="vgRemoveCoupon(this.dataset.code)" style="background:rgba(255,77,125,.12);border:1px solid rgba(255,77,125,.25);border-radius:12px;color:#ff7090;cursor:pointer;height:28px;padding:0 10px;font-size:0.75rem">Quitar</button>'
-      +'</div>';
-  }).join('');
-}
-window.vgAddCoupon=function(){
-  var code=(qs('#vgNewCouponCode')||{}).value||'';
-  var pct=Number((qs('#vgNewCouponPct')||{}).value||0);
-  if(!code||!pct||pct<1||pct>90){alert('Codigo y % valido requeridos');return;}
-  COUPONS[code.toUpperCase().trim()]={pct:pct};
-  var saved=JSON.parse(localStorage.getItem('vg_custom_coupons')||'{}');
-  saved[code.toUpperCase().trim()]={pct:pct};
-  localStorage.setItem('vg_custom_coupons',JSON.stringify(saved));
-  vgRefreshCouponList();
-};
-window.vgRemoveCoupon=function(code){
-  delete COUPONS[code];
-  var saved=JSON.parse(localStorage.getItem('vg_custom_coupons')||'{}');
-  delete saved[code];
-  localStorage.setItem('vg_custom_coupons',JSON.stringify(saved));
   vgRefreshCouponList();
 };
 
@@ -17537,640 +17315,17 @@ document.addEventListener('click',function(e){
 })();
 </script>
 <script id="vg-pro-system-js">
-(function(){
-'use strict';
-
-/* ─── SQL SCHEMA ─── */
-var VG_SQL_SCHEMA = [
-'-- EJECUTAR EN SUPABASE > SQL EDITOR',
-'',
-'CREATE TABLE IF NOT EXISTS vg_users (',
-'  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,',
-'  name TEXT NOT NULL,',
-'  phone TEXT UNIQUE NOT NULL,',
-'  referral_code TEXT UNIQUE NOT NULL DEFAULT substr(md5(random()::text),1,8),',
-'  referred_by UUID REFERENCES vg_users(id),',
-'  created_at TIMESTAMPTZ DEFAULT NOW()',
-');',
-'',
-'CREATE TABLE IF NOT EXISTS vg_token_wallet (',
-'  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,',
-'  user_id UUID UNIQUE REFERENCES vg_users(id) ON DELETE CASCADE,',
-'  balance DECIMAL(10,2) DEFAULT 0,',
-'  total_purchases INTEGER DEFAULT 0,',
-'  total_earned DECIMAL(10,2) DEFAULT 0,',
-'  updated_at TIMESTAMPTZ DEFAULT NOW()',
-');',
-'',
-'CREATE TABLE IF NOT EXISTS vg_token_tx (',
-'  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,',
-'  user_id UUID REFERENCES vg_users(id) ON DELETE CASCADE,',
-'  amount DECIMAL(10,2) NOT NULL,',
-'  type TEXT NOT NULL,',
-'  description TEXT,',
-'  order_id TEXT,',
-'  created_at TIMESTAMPTZ DEFAULT NOW()',
-');',
-'',
-'CREATE TABLE IF NOT EXISTS vg_redemptions (',
-'  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,',
-'  user_id UUID REFERENCES vg_users(id) ON DELETE CASCADE,',
-'  product TEXT NOT NULL,',
-'  tokens_cost DECIMAL(10,2) NOT NULL,',
-'  status TEXT DEFAULT (\'pending\'),',
-'  created_at TIMESTAMPTZ DEFAULT NOW()',
-');',
-'',
-'ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES vg_users(id);',
-'ALTER TABLE orders ADD COLUMN IF NOT EXISTS ref_code TEXT;',
-'',
-'-- RLS (opcional pero recomendado)',
-'ALTER TABLE vg_users ENABLE ROW LEVEL SECURITY;',
-'ALTER TABLE vg_token_wallet ENABLE ROW LEVEL SECURITY;',
-'ALTER TABLE vg_token_tx ENABLE ROW LEVEL SECURITY;',
-'ALTER TABLE vg_redemptions ENABLE ROW LEVEL SECURITY;'
-].join('\n');
-
-/* ─── CATALOG ─── */
-var REDEEM_CATALOG = [
-  {id:'VIX',       name:'VIX+',        cost:5,  icon:'📺'},
-  {id:'PARAMOUNT', name:'Paramount+',  cost:7,  icon:'⭐'},
-  {id:'MAX',       name:'MAX',         cost:9,  icon:'🎬'},
-  {id:'CRUNCHYROLL',name:'Crunchyroll',cost:10, icon:'🌸'},
-  {id:'NETFLIX',   name:'Netflix',     cost:20, icon:'🎥'}
-];
-
-/* ─── SESSION ─── */
-var session = null;
-try { session = JSON.parse(localStorage.getItem('vg_pro_session') || 'null'); } catch(e){}
-
-function saveSession(s) {
-  session = s;
-  localStorage.setItem('vg_pro_session', s ? JSON.stringify(s) : 'null');
-}
-
-/* ─── SUPABASE CLIENT (fixed: reads cfg.anon like the rest of the admin) ─── */
-function getClient() {
-  try {
-    // 1. Try getSB() — the canonical admin client
-    if (typeof getSB === 'function') { var c = getSB(); if (c) return c; }
-    // 2. Fallback: build from config directly (cfg.anon OR cfg.key for compat)
-    var cfg = JSON.parse(localStorage.getItem('vg_supabase_cfg_v1') || '{}');
-    var url  = cfg.url  || window.VG_SUPABASE_URL  || '';
-    var anon = cfg.anon || cfg.key || window.VG_SUPABASE_ANON_KEY || '';
-    if (url && anon && typeof supabase !== 'undefined' && supabase.createClient) {
-      return supabase.createClient(url, anon);
-    }
-  } catch(e) {}
-  return null;
-}
-
-/* ─── REFERRAL CODE FROM URL ─── */
-function checkURLRef() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    var code = params.get('ref');
-    if (code) {
-      localStorage.setItem('vg_pending_ref', code);
-    }
-  } catch(e) {}
-}
-checkURLRef();
-
-/* ─── MODAL OPEN / CLOSE ─── */
-window.vgProOpen = function() {
-  var m = document.getElementById('vgProModal');
-  if (!m) return;
-  m.classList.add('active');
-  document.body.style.overflow = 'hidden';
-  if (session) {
-    showDashState();
-    loadProData();
-  } else {
-    showLoginState();
-    setTimeout(function() {
-      var ph = document.getElementById('vgProPhone');
-      if (ph) ph.focus();
-    }, 100);
-  }
-};
-window.vgProClose = function() {
-  var m = document.getElementById('vgProModal');
-  if (m) m.classList.remove('active');
-  document.body.style.overflow = '';
-};
-document.addEventListener('click', function(e) {
-  var m = document.getElementById('vgProModal');
-  if (m && e.target === m) window.vgProClose();
-});
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') window.vgProClose();
-});
-
-function showLoginState() {
-  var ls = document.getElementById('vgProLoginState');
-  var ds = document.getElementById('vgProDashState');
-  if (ls) ls.style.display = 'block';
-  if (ds) ds.style.display = 'none';
-}
-function showDashState() {
-  var ls = document.getElementById('vgProLoginState');
-  var ds = document.getElementById('vgProDashState');
-  if (ls) ls.style.display = 'none';
-  if (ds) { ds.style.display = 'flex'; updateDashHeader(); }
-}
-
-function updateDashHeader() {
-  if (!session) return;
-  var el;
-  el = document.getElementById('vgProAvatarLetter'); if (el) el.textContent = session.name.charAt(0).toUpperCase();
-  el = document.getElementById('vgProDisplayName');  if (el) el.textContent = session.name;
-  el = document.getElementById('vgProDisplayPhone'); if (el) el.textContent = session.phone;
-  el = document.getElementById('vgProTokenBal');     if (el) el.textContent = session.tokens || '0';
-  el = document.getElementById('vgWalBal');          if (el) el.textContent = session.tokens || '0';
-}
-
-/* ─── TABS inside pro modal ─── */
-document.addEventListener('click', function(e) {
-  var btn = e.target.closest('.vg-pro-tab');
-  if (!btn) return;
-  var tab = btn.dataset.ptab; if (!tab) return;
-  document.querySelectorAll('.vg-pro-tab').forEach(function(b) {
-    b.classList.toggle('active', b.dataset.ptab === tab);
-  });
-  document.querySelectorAll('.vg-pro-section').forEach(function(s) {
-    s.classList.toggle('active', s.dataset.ptab === tab);
-  });
-  if (tab === 'wallet') renderWallet();
-  if (tab === 'referrals') renderReferralTab();
-});
-
-/* ─── AUTH ─── */
-window.vgProAuth = async function() {
-  var phoneEl = document.getElementById('vgProPhone');
-  var nameEl  = document.getElementById('vgProName');
-  var nameWrap= document.getElementById('vgProNameWrap');
-  if (!phoneEl) return;
-  var phone = (phoneEl.value || '').replace(/\D/g, '').trim();
-  if (!phone || phone.length < 8) { phoneEl.style.borderColor = 'rgba(255,77,125,.55)'; return; }
-  phoneEl.style.borderColor = '';
-  var client = getClient();
-  if (client) {
-    try {
-      var res = await client.from('vg_users').select('id,name,phone,referral_code').eq('phone', phone).single();
-      if (res.data) {
-        /* existing user */
-        var wr = await client.from('vg_token_wallet').select('balance,total_purchases,total_earned').eq('user_id', res.data.id).single();
-        var bal = wr.data ? wr.data.balance : 0;
-        saveSession({ id: res.data.id, name: res.data.name, phone: phone, refCode: res.data.referral_code, tokens: bal });
-        syncNav(); showDashState(); loadProData();
-        return;
-      }
-    } catch(e) {}
-    /* new user — need name */
-    if (!nameWrap || nameWrap.style.display !== 'none') {} else {
-      nameWrap.style.display = 'block';
-      var btn = document.querySelector('#vgProLoginState .vg-pro-login-btn');
-      if (btn) btn.textContent = 'Crear cuenta';
-      return;
-    }
-  } else {
-    /* Offline / no Supabase — use localStorage only */
-    if (!nameWrap || nameWrap.style.display !== 'none') {} else {
-      nameWrap.style.display = 'block';
-      var btn2 = document.querySelector('#vgProLoginState .vg-pro-login-btn');
-      if (btn2) btn2.textContent = 'Crear cuenta';
-      return;
-    }
-  }
-  /* register */
-  var name = nameEl ? (nameEl.value || '').trim() : '';
-  if (!name) { if (nameEl) nameEl.style.borderColor = 'rgba(255,77,125,.55)'; return; }
-  await vgProRegister(name, phone, client);
-};
-
-async function vgProRegister(name, phone, client) {
-  var refCode = genCode(phone);
-  var pendingRef = localStorage.getItem('vg_pending_ref') || null;
-  if (client) {
-    try {
-      /* find referrer */
-      var referrerId = null;
-      if (pendingRef) {
-        var refRes = await client.from('vg_users').select('id').eq('referral_code', pendingRef).single();
-        if (refRes.data) referrerId = refRes.data.id;
-      }
-      var ins = await client.from('vg_users').insert({
-        name: name, phone: phone, referral_code: refCode, referred_by: referrerId
-      }).select('id,referral_code').single();
-      if (ins.data) {
-        await client.from('vg_token_wallet').insert({ user_id: ins.data.id, balance: 0, total_purchases: 0, total_earned: 0 });
-        refCode = ins.data.referral_code || refCode;
-        var newId = ins.data.id;
-        saveSession({ id: newId, name: name, phone: phone, refCode: refCode, tokens: 0, referredBy: referrerId });
-        localStorage.removeItem('vg_pending_ref');
-        syncNav(); showDashState(); loadProData();
-        if (typeof window.showToast === 'function') window.showToast('Bienvenido ' + name + '! Cuenta creada.');
-        return;
-      }
-    } catch(e) { console.warn('Supabase register error:', e); }
-  }
-  /* localStorage fallback */
-  saveSession({ id: 'local_' + Date.now(), name: name, phone: phone, refCode: refCode, tokens: 0 });
-  localStorage.removeItem('vg_pending_ref');
-  syncNav(); showDashState(); loadProData();
-  if (typeof window.showToast === 'function') window.showToast('Bienvenido ' + name + '!');
-}
-
-function genCode(phone) {
-  var s = phone.slice(-4) + Math.random().toString(36).slice(2,6);
-  return s.toUpperCase().slice(0, 8);
-}
-
-window.vgProLogout = function() {
-  saveSession(null);
-  syncNav();
-  showLoginState();
-  var ph = document.getElementById('vgProPhone'); if (ph) ph.value = '';
-  var nm = document.getElementById('vgProName');  if (nm) nm.value = '';
-  var nw = document.getElementById('vgProNameWrap'); if (nw) nw.style.display = 'none';
-  var btn = document.querySelector('#vgProLoginState .vg-pro-login-btn');
-  if (btn) btn.textContent = 'Continuar';
-};
-
-/* ─── SYNC NAV (greeting + fav pill) ─── */
-function syncNav() {
-  var g = document.getElementById('vgUserGreeting');
-  if (!g) return;
-  if (session && session.name) {
-    g.style.display = 'flex';
-    var av = document.getElementById('vgUserAvatar');
-    var nm = document.getElementById('vgUserName');
-    if (av) av.textContent = session.name.charAt(0).toUpperCase();
-    if (nm) nm.textContent = session.name;
-    g.title = 'Mi perfil · ' + session.tokens + ' tokens';
-  } else {
-    g.style.display = 'none';
-  }
-}
-document.addEventListener('DOMContentLoaded', syncNav);
-window.addEventListener('load', syncNav);
-
-/* ─── LOAD PRO DATA ─── */
-async function loadProData() {
-  if (!session) return;
-  loadOrders();
-  loadWalletData();
-}
-
-/* ─── ORDERS ─── */
-async function loadOrders() {
-  var c = document.getElementById('vgProOrdersContent');
-  if (!c) return;
-  c.innerHTML = '<div style="text-align:center;padding:32px;color:#5a6180">Cargando pedidos...</div>';
-  var orders = [];
-  var client = getClient();
-  if (client) {
-    try {
-      var res = await client.from('orders')
-        .select('id,created_at,product_name,product_option,total,status,items')
-        .or('client_phone.eq.' + session.phone + ',user_id.eq.' + session.id)
-        .order('created_at', { ascending: false })
-        .limit(20);
-      if (res.data) orders = res.data;
-    } catch(e) {}
-  }
-  /* also check localStorage history */
-  try {
-    var lh = JSON.parse(localStorage.getItem('vg_purchase_history') || '[]');
-    if (!orders.length && lh.length) {
-      orders = lh.map(function(x) {
-        return { id: x.ts, created_at: x.date, product_name: x.title, product_option: x.option,
-          total: x.price, status: 'delivered', _local: true };
-      });
-    }
-  } catch(e) {}
-  if (!orders.length) {
-    c.innerHTML = '<div style="text-align:center;padding:40px;color:#5a6180"><div style="font-size:2.125rem;margin-bottom:8px">🛒</div>Aun no tienes pedidos registrados.</div>';
-    return;
-  }
-  var statusLabel = { pending: 'Pendiente', delivered: 'Entregado', processing: 'En proceso', review: 'En revision' };
-  var statusClass = { pending: 'pending', delivered: 'delivered', processing: 'review', review: 'review' };
-  c.innerHTML = '<div class="vg-order-list">' + orders.map(function(o) {
-    var svc = typeof services === 'function' ? services() : (window.SERVICES || []);
-    var p = svc.find(function(s) { return s.title === o.product_name; });
-    var img = p ? p.image : '';
-    var dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' }) : '';
-    var st = o.status || 'pending';
-    return '<div class="vg-order-item">'
-      + '<div class="vg-order-thumb"><img src="' + img + '" alt="" onerror="this.style.display=\'none\'"></div>'
-      + '<div class="vg-order-info"><b>' + (o.product_name || 'Pedido') + '</b>'
-      + '<small>' + (o.product_option || '') + (o.product_option ? ' &nbsp;·&nbsp; ' : '') + dateStr + '</small></div>'
-      + '<div class="vg-order-meta"><div class="vg-order-price">$' + Number(o.total || 0).toLocaleString('es-MX') + ' MXN</div>'
-      + '<span class="vg-order-status ' + (statusClass[st] || 'pending') + '">' + (statusLabel[st] || st) + '</span></div>'
-      + '</div>';
-  }).join('') + '</div>';
-}
-
-/* ─── WALLET DATA ─── */
-async function loadWalletData() {
-  if (!session) return;
-  var bal = session.tokens || 0, purchases = 0, earned = 0;
-  var txList = [];
-  var client = getClient();
-  if (client && session.id && !session.id.startsWith('local_')) {
-    try {
-      var wr = await client.from('vg_token_wallet')
-        .select('balance,total_purchases,total_earned')
-        .eq('user_id', session.id).single();
-      if (wr.data) { bal = wr.data.balance; purchases = wr.data.total_purchases; earned = wr.data.total_earned; }
-      var tr = await client.from('vg_token_tx')
-        .select('amount,type,description,created_at')
-        .eq('user_id', session.id)
-        .order('created_at', { ascending: false })
-        .limit(15);
-      if (tr.data) txList = tr.data;
-    } catch(e) {}
-    /* check referral stats */
-    try {
-      var refs = await client.from('vg_users').select('id,name', { count: 'exact' }).eq('referred_by', session.id);
-      var refCount = refs.count || 0;
-      var refTokens = txList.filter(function(t) { return t.type === 'referral'; }).length;
-      var rcEl = document.getElementById('vgRefCount');    if (rcEl) rcEl.textContent = refCount;
-      var rtEl = document.getElementById('vgRefTokens');   if (rtEl) rtEl.textContent = refTokens;
-    } catch(e) {}
-  }
-  session.tokens = bal;
-  session.purchases = purchases;
-  saveSession(session);
-  syncNav();
-  renderWalletData(bal, purchases, earned, txList);
-}
-
-function renderWalletData(bal, purchases, earned, txList) {
-  var elBal  = document.getElementById('vgWalBal');      if (elBal)    elBal.textContent    = Number(bal).toFixed(1);
-  var elP    = document.getElementById('vgWalPurch');    if (elP)      elP.textContent      = purchases;
-  var elE    = document.getElementById('vgWalEarned');   if (elE)      elE.textContent      = Number(earned).toFixed(1);
-  var elTkn  = document.getElementById('vgProTokenBal'); if (elTkn)    elTkn.textContent    = Number(bal).toFixed(1);
-  /* Progress bar: next 0.5 milestone */
-  var progress = ((bal % 1) / 0.5) * 50 + (bal >= 1 ? 50 : 0);
-  var prog = document.getElementById('vgWalProgress');
-  var hint = document.getElementById('vgWalHint');
-  if (prog) prog.style.width = Math.min(progress, 100) + '%';
-  var needed = Math.ceil(bal * 2) / 2 + 0.5 - bal;
-  if (hint) hint.textContent = 'Cada compra suma 0.5 tokens. Te faltan ' + needed.toFixed(1) + ' tokens para el siguiente nivel.';
-  renderRedeemGrid(bal);
-  renderTxList(txList);
-}
-
-function renderWallet() {
-  var bal = session ? (session.tokens || 0) : 0;
-  renderWalletData(bal, session ? (session.purchases || 0) : 0, bal, []);
-  loadWalletData();
-}
-
-function renderRedeemGrid(bal) {
-  var grid = document.getElementById('vgRedeemGrid'); if (!grid) return;
-  grid.innerHTML = REDEEM_CATALOG.map(function(item) {
-    var canRedeem = Number(bal) >= item.cost;
-    return '<div class="vg-redeem-card' + (canRedeem ? '' : ' locked') + '">'
-      + '<div class="vg-redeem-logo">' + item.icon + '</div>'
-      + '<div class="vg-redeem-service">' + item.name + '</div>'
-      + '<div class="vg-redeem-cost">🪙 ' + item.cost + '</div>'
-      + '<button class="vg-redeem-btn" ' + (canRedeem ? '' : 'disabled') + ' onclick="vgRedeem(\'' + item.id + '\',' + item.cost + ',\'' + item.name + '\')">'
-      + (canRedeem ? 'Canjear' : item.cost - Number(bal) + ' mas') + '</button>'
-      + '</div>';
-  }).join('');
-}
-
-function renderTxList(txList) {
-  var list = document.getElementById('vgTxList'); if (!list) return;
-  if (!txList || !txList.length) {
-    list.innerHTML = '<div style="text-align:center;padding:20px;color:#5a6180">Sin movimientos aun.</div>';
-    return;
-  }
-  var typeLabel = { purchase: 'Compra completada', referral: 'Referido', redemption: 'Canje', manual_add: 'Ajuste manual', manual_sub: 'Ajuste manual' };
-  list.innerHTML = txList.map(function(tx) {
-    var plus = Number(tx.amount) > 0;
-    var d = tx.created_at ? new Date(tx.created_at).toLocaleDateString('es-MX') : '';
-    return '<div class="vg-tx-item"><div><div class="vg-tx-desc">' + (typeLabel[tx.type] || tx.type) + (tx.description ? ': ' + tx.description : '') + '</div>'
-      + '<div class="vg-tx-date">' + d + '</div></div>'
-      + '<div class="vg-tx-amount ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '+' : '') + Number(tx.amount).toFixed(1) + ' 🪙</div></div>';
-  }).join('');
-}
-
-/* ─── REDEEM ─── */
-window.vgRedeem = async function(productId, cost, productName) {
-  if (!session) return;
-  var bal = session.tokens || 0;
-  if (Number(bal) < cost) { alert('Tokens insuficientes.'); return; }
-  if (!confirm('Canjear ' + productName + ' por ' + cost + ' tokens?')) return;
-  var client = getClient();
-  if (client && !session.id.startsWith('local_')) {
-    try {
-      await client.from('vg_redemptions').insert({ user_id: session.id, product: productId, tokens_cost: cost, status: 'pending' });
-      await client.from('vg_token_wallet').update({ balance: Number(bal) - cost }).eq('user_id', session.id);
-      await client.from('vg_token_tx').insert({ user_id: session.id, amount: -cost, type: 'redemption', description: productName });
-    } catch(e) {}
-  }
-  session.tokens = Math.max(0, Number(bal) - cost);
-  saveSession(session);
-  syncNav();
-  renderWalletData(session.tokens, session.purchases || 0, session.tokens, []);
-  loadWalletData();
-  if (typeof window.showToast === 'function') window.showToast('Canje solicitado: ' + productName + '. Te contactaremos por WhatsApp.');
-};
-
-/* ─── AWARD TOKENS on purchase ─── */
-window.vgAwardTokens = async function(orderId, orderTotal) {
-  if (!session) return;
-  var client = getClient();
-  var newBal = Number(session.tokens || 0) + 0.5;
-  var newP   = (session.purchases || 0) + 1;
-  if (client && !session.id.startsWith('local_')) {
-    try {
-      await client.from('vg_token_wallet').update({ balance: newBal, total_purchases: newP, total_earned: (Number(session.tokens || 0) + 0.5) }).eq('user_id', session.id);
-      await client.from('vg_token_tx').insert({ user_id: session.id, amount: 0.5, type: 'purchase', description: 'Compra completada', order_id: String(orderId) });
-      /* Award referral token if applicable */
-      await checkAndAwardReferral(session.id, orderId, newP);
-    } catch(e) {}
-  }
-  session.tokens = newBal;
-  session.purchases = newP;
-  saveSession(session);
-  syncNav();
-  if (typeof window.showToast === 'function') window.showToast('+0.5 tokens acreditados! Total: ' + newBal.toFixed(1));
-};
-
-async function checkAndAwardReferral(userId, orderId, totalPurchases) {
-  if (totalPurchases !== 1) return; /* only on FIRST purchase */
-  var client = getClient();
-  if (!client) return;
-  try {
-    var userRes = await client.from('vg_users').select('referred_by').eq('id', userId).single();
-    if (!userRes.data || !userRes.data.referred_by) return;
-    var referrerId = userRes.data.referred_by;
-    /* Award 1 token to referrer */
-    var walRes = await client.from('vg_token_wallet').select('balance,total_earned').eq('user_id', referrerId).single();
-    if (!walRes.data) return;
-    var newBal = Number(walRes.data.balance) + 1;
-    await client.from('vg_token_wallet').update({ balance: newBal, total_earned: Number(walRes.data.total_earned || 0) + 1 }).eq('user_id', referrerId);
-    await client.from('vg_token_tx').insert({ user_id: referrerId, amount: 1, type: 'referral', description: 'Referido realizo su primera compra', order_id: String(orderId) });
-  } catch(e) {}
-}
-
-/* ─── HOOK PURCHASE COMPLETE ─── */
-window.addEventListener('load', function() {
-  var origSendWA = window.sendPaymentWhatsApp;
-  if (typeof origSendWA === 'function') {
-    window.sendPaymentWhatsApp = async function() {
-      var r = await origSendWA.apply(this, arguments);
-      if (session) {
-        var order = window.pendingPaymentOrder || window._vgCurrentOrder || {};
-        var orderId = order.id || Date.now();
-        setTimeout(function() { window.vgAwardTokens(orderId, order.total || 0); }, 2000);
-      }
-      return r;
-    };
-  }
-});
-
-/* ─── REFERRAL TAB ─── */
-function renderReferralTab() {
-  if (!session) return;
-  var base = window.location.origin + window.location.pathname;
-  var link = base + '?ref=' + (session.refCode || genCode(session.phone));
-  var inp = document.getElementById('vgRefLinkInput'); if (inp) inp.value = link;
-}
-
-window.vgCopyRefLink = function() {
-  var inp = document.getElementById('vgRefLinkInput');
-  if (!inp) return;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(inp.value).then(function() {
-      if (typeof window.showToast === 'function') window.showToast('Enlace copiado!');
-    });
-  } else {
-    inp.select(); document.execCommand('copy');
-    if (typeof window.showToast === 'function') window.showToast('Enlace copiado!');
-  }
-};
-
-/* ─── ADMIN USERS ─── */
-var _allUsers = [];
-window.vgAdminLoadUsers = async function() {
-  var wrap = document.getElementById('vgUsersTableWrap'); if (!wrap) return;
-  wrap.innerHTML = '<div style="text-align:center;padding:32px;color:#5a6180">Cargando usuarios...</div>';
-  var client = getClient();
-  if (!client) { wrap.innerHTML = '<div style="padding:20px;color:#ff7090">Supabase no configurado. Ve a Admin > Config primero.</div>'; return; }
-  try {
-    var res = await client.from('vg_users')
-      .select('id,name,phone,referral_code,created_at, vg_token_wallet(balance,total_purchases,total_earned)')
-      .order('created_at', { ascending: false })
-      .limit(200);
-    _allUsers = res.data || [];
-    renderUsersTable(_allUsers);
-  } catch(e) {
-    wrap.innerHTML = '<div style="padding:20px;color:#ff7090">Error: ' + e.message + '</div>';
-  }
-};
-
-function renderUsersTable(users) {
-  var wrap = document.getElementById('vgUsersTableWrap'); if (!wrap) return;
-  if (!users.length) { wrap.innerHTML = '<div style="padding:20px;color:#5a6180">No hay usuarios registrados aun.</div>'; return; }
-  var rows = users.map(function(u) {
-    var w = u.vg_token_wallet || {};
-    var bal = w.balance || 0;
-    var purch = w.total_purchases || 0;
-    var d = u.created_at ? new Date(u.created_at).toLocaleDateString('es-MX') : '';
-    return '<tr>'
-      + '<td><div class="vg-ut-avatar">' + u.name.charAt(0).toUpperCase() + '</div></td>'
-      + '<td><b style="font-size:0.875rem">' + u.name + '</b></td>'
-      + '<td style="color:#8b93b0">' + u.phone + '</td>'
-      + '<td><b style="color:#19e6c1">' + Number(bal).toFixed(1) + '</b></td>'
-      + '<td style="color:#8b93b0">' + purch + '</td>'
-      + '<td style="color:#5a6180;font-size:0.75rem">' + d + '</td>'
-      + '<td><div class="vg-token-edit-row">'
-      + '<input class="vg-token-edit-input" type="number" step="0.5" value="' + Number(bal).toFixed(1) + '" data-uid="' + u.id + '" id="te_' + u.id.replace(/-/g,'') + '">'
-      + '<button class="vg-token-edit-save" onclick="vgAdminSaveTokens(\'' + u.id + '\')">Guardar</button>'
-      + '</div></td>'
-      + '</tr>';
-  }).join('');
-  wrap.innerHTML = '<div class="vg-users-table-wrap"><table class="vg-users-table">'
-    + '<thead><tr><th></th><th>Nombre</th><th>WhatsApp</th><th>Tokens</th><th>Compras</th><th>Registro</th><th>Editar tokens</th></tr></thead>'
-    + '<tbody>' + rows + '</tbody></table></div>';
-}
-
-window.vgFilterUsers = function(q) {
-  if (!q) { renderUsersTable(_allUsers); return; }
-  var lower = q.toLowerCase();
-  renderUsersTable(_allUsers.filter(function(u) {
-    return u.name.toLowerCase().includes(lower) || u.phone.includes(lower);
-  }));
-};
-
-window.vgAdminSaveTokens = async function(userId) {
-  var safe = userId.replace(/-/g, '');
-  var input = document.getElementById('te_' + safe); if (!input) return;
-  var newBal = parseFloat(input.value);
-  if (isNaN(newBal) || newBal < 0) { alert('Valor invalido'); return; }
-  var client = getClient(); if (!client) return;
-  try {
-    var cur = await client.from('vg_token_wallet').select('balance').eq('user_id', userId).single();
-    var oldBal = cur.data ? cur.data.balance : 0;
-    var delta = newBal - Number(oldBal);
-    await client.from('vg_token_wallet').update({ balance: newBal }).eq('user_id', userId);
-    await client.from('vg_token_tx').insert({ user_id: userId, amount: delta, type: delta >= 0 ? 'manual_add' : 'manual_sub', description: 'Ajuste manual por admin' });
-    if (typeof window.showToast === 'function') window.showToast('Tokens actualizados: ' + newBal.toFixed(1));
-    /* refresh if current user */
-    if (session && session.id === userId) { session.tokens = newBal; saveSession(session); syncNav(); }
-  } catch(e) { alert('Error: ' + e.message); }
-};
-
-window.vgExportUsersCSV = function() {
-  if (!_allUsers.length) { alert('Carga los usuarios primero.'); return; }
-  var header = ['Nombre','Telefono','Tokens','Compras','Codigo Referido','Fecha Registro'];
-  var rows = _allUsers.map(function(u) {
-    var w = u.vg_token_wallet || {};
-    return [u.name, u.phone, Number(w.balance||0).toFixed(1), w.total_purchases||0, u.referral_code||'', (u.created_at||'').split('T')[0]]
-      .map(function(v) { return '"' + String(v).replace(/"/g,'""') + '"'; }).join(',');
-  });
-  var csv = '\uFEFF' + header.join(',') + '\n' + rows.join('\n');
-  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'vessel-usuarios-' + new Date().toISOString().split('T')[0] + '.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-};
-
-/* ─── SQL SCHEMA HELPER ─── */
-window.vgShowSQLSchema = function() {
-  var m = document.getElementById('vgSQLModal'); if (!m) return;
-  var c = document.getElementById('vgSQLContent'); if (c) c.textContent = VG_SQL_SCHEMA;
-  m.style.display = m.style.display === 'none' ? 'block' : 'none';
-};
-window.vgCopySQL = function() {
-  if (navigator.clipboard) navigator.clipboard.writeText(VG_SQL_SCHEMA).then(function() {
-    if (typeof window.showToast === 'function') window.showToast('SQL copiado!');
-  });
-};
-
-/* ─── HOOK admin tab ─── */
-document.addEventListener('click', function(e) {
-  var btn = e.target.closest('.vg-admin-tab'); if (!btn) return;
-  if (btn.dataset.tab === 'usuarios') setTimeout(function() {}, 0);
-});
-
-/* ─── NAV PILL CLICK ─── */
-window.addEventListener('load', function() {
-  var g = document.getElementById('vgUserGreeting');
-  if (g) g.onclick = window.vgProOpen;
-  /* show promo auto-open after 5s if no session */
-  var skipped = localStorage.getItem('vg_login_skip');
-  var fresh = !skipped || Date.now() - Number(skipped) > 7 * 24 * 3600000;
-  if (!session && fresh) setTimeout(window.vgProOpen, 5000);
-});
-
-})();
+/* BORRADO 2026-11-28 (S-15/S-18) — vg-pro-system-js #1 (index.html 17539-18174).
+   Todo el bloque era código muerto: login por teléfono sin contraseña
+   (vgProAuth), registro con referido sin validar (vgProRegister),
+   vgProOpen/vgProClose viejos, auto-apertura a los 5 s, y copias
+   duplicadas de funciones vivas (getClient, saveSession, vgAdmin*,
+   vgProOpen, vgRedeem, sendPaymentWhatsApp). Verificación de
+   referencias hecha contra index.html md5 a3a09907 (65,857 líneas):
+   ninguna función del bloque tiene llamador vivo fuera del conjunto
+   muerto, salvo vgCopyRefLink, cuya versión viva de #2 se preserva
+   en vg-pro-system-js-2.js. El coordinador debe sustituir el bloque
+   completo por este archivo (o borrarlo). */
 </script>
 <!-- User Dashboard -->
 <div class="vg-dash-modal" id="vgUserDashModal">
@@ -18250,361 +17405,29 @@ window.addEventListener('load', function() {
 <script id="vg-pro-system-js">
 (function(){
 'use strict';
-/* ============================================================
-   VESSEL GAMES — PRO SYSTEM
-   Token Wallet · Referidos · Dashboard · Admin Usuarios
-   ============================================================ */
-
+/* BORRADO 2026-11-28 (S-15/S-18) — vg-pro-system-js #2 (index.html 18250-18806).
+   Todo el bloque era código muerto (detectRef, upsertUser, fetchUser,
+   logToken, addTokens, vgProLogin, vgLoginSave, loadDashboard,
+   renderDashOrders, vgRedeem, renderWallet, admin de usuarios, etc.)
+   EXCEPTO lo que sigue, que se preserva porque tiene llamadores VIVOS
+   fuera del bloque: los botones «Copiar link» (index 10403, sección de
+   referidos viva) y «Copiar link»/«Compartir» (index 18239/18240, modal
+   #vgUserDashModal vivo) llaman a vgCopyRefLink/vgShareRefLink, cuyas
+   únicas definiciones en todo index.html eran 18046 (#1) y 18608/18612
+   (#2). Sin este stub esos botones lanzarían ReferenceError.
+   Dependencias preservadas con ellas, tal cual estaban en #2: BASE_URL,
+   toast, SESSION + SESSION_KEY + loadSession(). renderDashOrders se
+   borra con el bloque SIN escapar: no tiene llamador vivo fuera de #2
+   (su único llamador vivo, loadDashboard en 19641-19642, va con guarda
+   typeof + try/catch y pasa a no-op). */
 var BASE_URL = window.vgBaseUrl();
-var REDEEM_CATALOG = [
-  {id:'vix',       name:'VIX',         cost:5,  icon:'V'},
-  {id:'paramount', name:'PARAMOUNT',   cost:7,  icon:'P'},
-  {id:'max',       name:'MAX',         cost:9,  icon:'M'},
-  {id:'crunchyroll',name:'CRUNCHYROLL',cost:10, icon:'C'},
-  {id:'netflix',   name:'NETFLIX',     cost:20, icon:'N'}
-];
-
-function qs(s,r){return (r||document).querySelector(s)}
-function qsa(s,r){return [...(r||document).querySelectorAll(s)]}
-function fmt(n){return '$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0})+' MXN'}
-function fmtDate(d){return d?new Date(d).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}):'—'}
-function client(){
-  if(typeof getSB==='function'){try{var c2=getSB();if(c2)return c2;}catch(e){}}
-  if(typeof getClient==='function'){try{var c3=getClient();if(c3)return c3;}catch(e){}}
-  try{
-    var cfg=JSON.parse(localStorage.getItem('vg_supabase_cfg_v1')||'{}');
-    var url=cfg.url||window.VG_SUPABASE_URL||'';
-    var anon=cfg.anon||cfg.key||window.VG_SUPABASE_ANON_KEY||'';
-    if(url&&anon&&typeof supabase!=='undefined'&&supabase.createClient)
-      return supabase.createClient(url,anon);
-  }catch(e){}
-  return null;
-}
 function toast(msg){if(typeof window.showToast==='function')window.showToast(msg);else console.log(msg)}
-
-/* ─── SESSION ──────────────────────────────────────────── */
 var SESSION = null;
 var SESSION_KEY = 'vg_pro_session_v2';
-
 function loadSession(){
   try{ SESSION = JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){}
 }
-function saveSession(s){
-  SESSION = s;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-}
-function clearSession(){
-  SESSION = null;
-  localStorage.removeItem(SESSION_KEY);
-}
-
-/* ─── REFERRAL CODE FROM URL ───────────────────────────── */
-(function detectRef(){
-  var params = new URLSearchParams(window.location.search);
-  var ref = params.get('ref');
-  if(ref) sessionStorage.setItem('vg_incoming_ref', ref.toUpperCase().trim());
-})();
-
-/* ─── SUPABASE USER HELPERS ────────────────────────────── */
-async function upsertUser(name, phone){
-  var c = client();
-  if(!c) return null;
-  // Check if exists
-  var existing = await c.from('vg_users').select('*').eq('phone', phone).single();
-  if(existing.data) return existing.data;
-  // Create new user
-  var refCode = Math.random().toString(36).substring(2,10).toUpperCase();
-  var incomingRef = sessionStorage.getItem('vg_incoming_ref')||null;
-  var insert = {name:name, phone:phone, referral_code:refCode, tokens:0, total_purchases:0};
-  if(incomingRef) insert.referred_by = incomingRef;
-  var res = await c.from('vg_users').insert(insert).select().single();
-  return res.data||null;
-}
-
-async function fetchUser(phone){
-  var c = client(); if(!c) return null;
-  var res = await c.from('vg_users').select('*').eq('phone', phone).single();
-  return res.data||null;
-}
-
-async function logToken(userId, amount, type, description, orderId){
-  var c = client(); if(!c) return;
-  await c.from('vg_token_log').insert({
-    user_id:userId, amount:amount, type:type,
-    description:description||'', order_id:orderId||null
-  });
-}
-
-async function addTokens(userId, amount, type, description, orderId){
-  var c = client(); if(!c) return;
-  await c.from('vg_users').update({
-    tokens: SESSION&&SESSION.id===userId ? (SESSION.tokens||0)+amount : undefined
-  });
-  // Use RPC or raw update
-  var user = await c.from('vg_users').select('tokens').eq('id',userId).single();
-  if(user.data){
-    var newTokens = Number((user.data.tokens||0)) + amount;
-    await c.from('vg_users').update({tokens: Math.max(0, newTokens)}).eq('id',userId);
-    await logToken(userId, amount, type, description, orderId);
-    // Refresh session if it's the current user
-    if(SESSION && SESSION.id === userId){
-      SESSION.tokens = Math.max(0, newTokens);
-      saveSession(SESSION);
-      refreshUserUI();
-    }
-  }
-}
-
-/* ─── LOGIN FLOW (upgrade existing modal) ──────────────── */
-window.vgProLogin = async function(){
-  var nameEl = qs('#vgLoginName'), phoneEl = qs('#vgLoginPhone');
-  var name = (nameEl&&nameEl.value||'').trim();
-  var phone = (phoneEl&&phoneEl.value||'').trim().replace(/\D/g,'');
-  if(!name){toast('Escribe tu nombre'); return;}
-  if(!phone||phone.length < 8){toast('Telefono invalido'); return;}
-
-  var btn = qs('#vgLoginSubmitBtn');
-  if(btn){btn.textContent='Entrando...';btn.disabled=true;}
-
-  try{
-    var c = client();
-    if(c){
-      var user = await upsertUser(name, phone);
-      if(user){
-        saveSession({
-          id: user.id, name: user.name, phone: user.phone,
-          tokens: Number(user.tokens||0),
-          total_purchases: user.total_purchases||0,
-          referral_code: user.referral_code||''
-        });
-      } else {
-        // Fallback: localStorage only
-        saveSession({id:null, name:name, phone:phone, tokens:0, total_purchases:0, referral_code:''});
-      }
-    } else {
-      saveSession({id:null, name:name, phone:phone, tokens:0, total_purchases:0, referral_code:''});
-    }
-  } catch(e){
-    saveSession({id:null, name:name, phone:phone, tokens:0, total_purchases:0, referral_code:''});
-  }
-
-  if(btn){btn.textContent='Entrar al catalogo';btn.disabled=false;}
-  closeLoginModal();
-  refreshUserUI();
-  toast('Bienvenido ' + SESSION.name + '!');
-};
-
-// Patch existing login save
-window.vgLoginSave = window.vgProLogin;
-
-function refreshUserUI(){
-  // Update nav greeting
-  var g = qs('#vgUserGreeting');
-  if(g && SESSION){
-    g.style.display='flex';
-    var av = qs('#vgUserAvatar'); if(av) av.textContent = SESSION.name[0].toUpperCase();
-    var nm = qs('#vgUserName'); if(nm) nm.textContent = SESSION.name;
-    g.onclick = openDashboard;
-    g.style.cursor = 'pointer';
-    g.title = 'Ver mi cuenta';
-  } else if(g){
-    g.style.display = 'none';
-  }
-  // Update referral boxes
-  updateRefBannerUI();
-}
-
-function updateRefBannerUI(){
-  if(!SESSION) return;
-  var refLink = BASE_URL + '/?ref=' + (SESSION.referral_code||SESSION.id||'');
-  var box = qs('#vgRefUserLinkBox');
-  var lnk = qs('#vgRefUserLink');
-  if(box) box.style.display = 'block';
-  if(lnk) lnk.textContent = refLink;
-}
-
-/* ─── DASHBOARD ─────────────────────────────────────────── */
-window.openDashboard = function(){
-  if(!SESSION){ openLoginModal(); return; }
-  var m = qs('#vgUserDashModal'); if(m) m.classList.add('active');
-  loadDashboard();
-};
-window.closeDashboard = function(){
-  var m = qs('#vgUserDashModal'); if(m) m.classList.remove('active');
-};
-document.addEventListener('click', function(e){
-  if(e.target === qs('#vgUserDashModal')) closeDashboard();
-});
-document.addEventListener('keydown', function(e){
-  if(e.key==='Escape') closeDashboard();
-});
-
-window.vgDashTab = function(btn){
-  qsa('.vg-dt').forEach(function(b){b.classList.toggle('active',b===btn)});
-  var dt = btn.dataset.dt;
-  qsa('.vg-dash-section').forEach(function(s){
-    s.classList.toggle('active', s.id==='vgDash'+dt.charAt(0).toUpperCase()+dt.slice(1));
-  });
-  if(dt==='wallet') renderWallet();
-  if(dt==='referral') renderReferral();
-  if(dt==='orders') renderDashOrders();
-};
-
-function loadDashboard(){
-  if(!SESSION) return;
-  // Header
-  var av=qs('#vgDashAvatar'); if(av) av.textContent=SESSION.name[0].toUpperCase();
-  var nm=qs('#vgDashName'); if(nm) nm.textContent=SESSION.name;
-  var ph=qs('#vgDashPhone'); if(ph) ph.textContent=SESSION.phone?('Tel: '+SESSION.phone):'';
-  var tb=qs('#vgDashTokensBadge'); if(tb) tb.textContent=SESSION.tokens||0;
-  var tg=qs('#vgDashTokensBig'); if(tg) tg.textContent=SESSION.tokens||0;
-  var rc=qs('#vgDashRefCode'); if(rc) rc.textContent=SESSION.referral_code||'—';
-  // Refresh from Supabase
-  if(SESSION.id && client()){
-    fetchUser(SESSION.phone).then(function(u){
-      if(!u) return;
-      SESSION.tokens = Number(u.tokens||0);
-      SESSION.total_purchases = u.total_purchases||0;
-      SESSION.referral_code = u.referral_code||'';
-      saveSession(SESSION);
-      if(tb) tb.textContent=SESSION.tokens;
-      if(tg) tg.textContent=SESSION.tokens;
-      if(rc) rc.textContent=SESSION.referral_code;
-    });
-  }
-  renderDashOrders();
-  renderWallet();
-}
-
-/* Orders */
-async function renderDashOrders(){
-  var list = qs('#vgDashOrdersList'); if(!list) return;
-  list.innerHTML = '<p style="color:#5a6180;text-align:center;padding:16px">Cargando...</p>';
-  var orders = [];
-  // Try Supabase first
-  if(SESSION && SESSION.phone && client()){
-    try{
-      var c = client();
-      var res = await c.from('orders').select('*')
-        .or('client_phone.eq.'+SESSION.phone+',customer_phone.eq.'+SESSION.phone)
-        .order('created_at',{ascending:false}).limit(20);
-      orders = res.data||[];
-    }catch(e){}
-  }
-  // Also include localStorage history
-  var localH = JSON.parse(localStorage.getItem('vg_purchase_history')||'[]');
-  if(!orders.length && !localH.length){
-    list.innerHTML='<p style="color:#5a6180;text-align:center;padding:24px">Sin pedidos registrados aun.</p>';
-    return;
-  }
-  var html = '';
-  orders.forEach(function(o){
-    var statusClass = (o.status||'pendiente').toLowerCase().replace(' ','');
-    html += '<div class="vg-order-row">'
-      + '<div style="flex:1;min-width:0"><b style="font-size:0.875rem;display:block">'+(o.product_name||o.items&&o.items[0]&&o.items[0].title||'Pedido')+'</b>'
-      + '<span style="font-size:0.75rem;color:#8b93b0">#'+(o.id||'').toString().slice(0,8)+' &middot; '+fmtDate(o.created_at)+'</span></div>'
-      + '<div style="text-align:right"><div style="font-weight:700;color:#19e6c1;font-size:0.875rem">'+fmt(o.total)+'</div>'
-      + '<span class="vg-order-status '+statusClass+'">'+(o.status||'pendiente')+'</span></div>'
-      + '</div>';
-  });
-  localH.forEach(function(o){
-    if(!orders.find(function(or){return or.total===o.price && fmtDate(or.created_at)===o.date;})){
-      html += '<div class="vg-order-row">'
-        + '<div style="flex:1"><b style="font-size:0.875rem;display:block">'+o.title+'</b>'
-        + '<span style="font-size:0.75rem;color:#8b93b0">'+(o.option||'')+' &middot; '+(o.date||'')+'</span></div>'
-        + '<div style="text-align:right"><div style="font-weight:700;color:#19e6c1;font-size:0.875rem">'+fmt(o.price)+'</div>'
-        + '<span class="vg-order-status entregado">local</span></div></div>';
-    }
-  });
-  list.innerHTML = html || '<p style="color:#5a6180;text-align:center;padding:24px">Sin pedidos.</p>';
-}
-
-/* Wallet */
-async function renderWallet(){
-  if(!SESSION) return;
-  var tokens = SESSION.tokens||0;
-  var purchases = SESSION.total_purchases||0;
-  var tb = qs('#vgWalletTokensBig'); if(tb) tb.textContent = tokens.toFixed(1);
-  // Progress bar: (purchases % 2) / 2 * 100
-  var progress = ((purchases % 2) / 2)*100;
-  var bar = qs('#vgWalletProgressBar'); if(bar) bar.style.width = progress+'%';
-  var lbl = qs('#vgWalletProgressLabel');
-  if(lbl) lbl.textContent = (purchases%2)+' / 2 compras';
-  // Redeem grid
-  var grid = qs('#vgRedeemGrid'); if(!grid) return;
-  grid.innerHTML = REDEEM_CATALOG.map(function(r){
-    var canAfford = tokens >= r.cost;
-    return '<div class="vg-redeem-card'+(canAfford?'':' locked')+'" '
-      + (canAfford ? 'onclick="vgRedeem(\'' + r.id + '\')"' : '') + ' title="' + (canAfford ? 'Canjear' : 'Necesitas ' + r.cost + ' tokens') + '"><div class="vg-redeem-icon">' + r.icon + '</div>'
-      + '<div class="vg-redeem-name">'+r.name+'</div>'
-      + '<div class="vg-redeem-cost"><span>'+r.cost+'</span> tokens</div>'
-      + (canAfford?'<div style="font-size:0.75rem;color:#19e6c1;margin-top:6px">Tap para canjear</div>':'')
-      + '</div>';
-  }).join('');
-  // Token log
-  if(SESSION.id && client()){
-    try{
-      var c = client();
-      var res = await c.from('vg_token_log').select('*').eq('user_id',SESSION.id)
-        .order('created_at',{ascending:false}).limit(15);
-      var log = res.data||[];
-      var logEl = qs('#vgTokenLog');
-      if(logEl){
-        logEl.innerHTML = log.length ? log.map(function(e){
-          var plus = Number(e.amount)>=0;
-          return '<div class="vg-tlog-row"><span>'+e.description+'</span>'
-            +'<div style="text-align:right"><span class="vg-tlog-amount '+(plus?'plus':'minus')+'">'+(plus?'+':'')+Number(e.amount).toFixed(1)+' tkn</span><br>'
-            +'<span style="font-size:0.75rem;color:#5a6180">'+fmtDate(e.created_at)+'</span></div></div>';
-        }).join('') : '<p style="color:#5a6180;font-size:0.875rem;text-align:center;padding:12px">Sin movimientos aun.</p>';
-      }
-    }catch(e){}
-  }
-}
-
-window.vgRedeem = async function(serviceId){
-  if(!SESSION||!SESSION.id){toast('Inicia sesion primero'); return;}
-  var r = REDEEM_CATALOG.find(function(x){return x.id===serviceId;});
-  if(!r) return;
-  if((SESSION.tokens||0) < r.cost){toast('Tokens insuficientes'); return;}
-  if(!confirm('Canjear '+r.name+' por '+r.cost+' tokens?')) return;
-  var c = client(); if(!c){toast('Supabase no configurado'); return;}
-  try{
-    await c.from('vg_redemptions').insert({
-      user_id:SESSION.id, service:r.name, tokens_cost:r.cost, status:'pending'
-    });
-    await addTokens(SESSION.id, -r.cost, 'redemption', 'Canje: '+r.name, null);
-    toast('Solicitud de canje enviada! El admin te contactara pronto.');
-    renderWallet();
-    // Send WhatsApp notification
-    var num = window.WHATSAPP_NUMBER||window.WHATSAPP_FALLBACK||'';
-    if(num){
-      var msg = 'CANJE solicitado:\nUsuario: ' + SESSION.name + ' (' + SESSION.phone + ')\nServicio: ' + r.name + '\nTokens: ' + r.cost;
-      window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
-    }
-  }catch(e){toast('Error al canjear: '+e.message);}
-};
-
-/* Referral */
-async function renderReferral(){
-  if(!SESSION) return;
-  var refLink = BASE_URL+'/?ref='+(SESSION.referral_code||SESSION.phone||'');
-  var rl = qs('#vgDashRefLink'); if(rl) rl.textContent = refLink;
-  if(SESSION.id && client()){
-    try{
-      var c = client();
-      // Count referred users
-      var refs = await c.from('vg_users').select('id',{count:'exact'})
-        .eq('referred_by', SESSION.referral_code||'');
-      var refCount = refs.count||0;
-      var rc = qs('#vgDashRefCount'); if(rc) rc.textContent = refCount;
-      // Count tokens earned from referrals
-      var tkLogs = await c.from('vg_token_log').select('amount').eq('user_id',SESSION.id).eq('type','referral');
-      var refTk = (tkLogs.data||[]).reduce(function(s,e){return s+Number(e.amount||0);},0);
-      var rt = qs('#vgDashRefTokens'); if(rt) rt.textContent = refTk.toFixed(1);
-    }catch(e){}
-  }
-}
-
+loadSession();
 window.vgCopyRefLink = function(){
   var refLink = BASE_URL+'/?ref='+(SESSION&&(SESSION.referral_code||SESSION.phone)||'');
   navigator.clipboard.writeText(refLink).then(function(){toast('Link copiado!');}).catch(function(){});
@@ -18614,194 +17437,6 @@ window.vgShareRefLink = function(){
   if(navigator.share) navigator.share({title:'Vessel Games',text:'Mira este catalogo digital!',url:refLink}).catch(function(){});
   else vgCopyRefLink();
 };
-
-/* ─── AWARD TOKENS ON PURCHASE ─────────────────────────── */
-window.addEventListener('load', function(){
-  var origSendWA = window.sendPaymentWhatsApp;
-  if(typeof origSendWA==='function'){
-    window.sendPaymentWhatsApp = async function(){
-      var result = await origSendWA.apply(this,arguments);
-      // Award 0.5 tokens after purchase
-      if(SESSION && SESSION.id && client()){
-        try{
-          await addTokens(SESSION.id, 0.5, 'purchase', 'Compra completada', null);
-          // Update total_purchases counter
-          var c = client();
-          await c.from('vg_users').update({
-            total_purchases: (SESSION.total_purchases||0)+1
-          }).eq('id', SESSION.id);
-          SESSION.total_purchases = (SESSION.total_purchases||0)+1;
-          saveSession(SESSION);
-          // Check referral: if this is their first purchase and they were referred
-          var u = await fetchUser(SESSION.phone);
-          if(u && u.referred_by && u.total_purchases===1){
-            // Find referrer and award 1 token
-            var refRes = await c.from('vg_users').select('id,tokens').eq('referral_code',u.referred_by).single();
-            if(refRes.data){
-              var referrerId = refRes.data.id;
-              var newTk = Number(refRes.data.tokens||0)+1;
-              await c.from('vg_users').update({tokens:newTk}).eq('id',referrerId);
-              await logToken(referrerId, 1, 'referral', 'Referido: '+SESSION.name, null);
-            }
-          }
-          toast('+0.5 tokens ganados! Total: '+SESSION.tokens.toFixed(1));
-        }catch(e){}
-      }
-      return result;
-    };
-  }
-});
-
-/* ─── ADMIN USUARIOS ─────────────────────────────────────── */
-var _allUsers = [];
-window.vgLoadUsers = async function(){
-  var tbody = qs('#vgUsersTbody'); if(!tbody) return;
-  tbody.innerHTML='<tr><td colspan="7" style="color:#5a6180;text-align:center;padding:24px">Cargando...</td></tr>';
-  var c = client(); if(!c){tbody.innerHTML='<tr><td colspan="7" style="color:#ff5da8;padding:24px;text-align:center">Supabase no configurado</td></tr>';return;}
-  try{
-    var res = await c.from('vg_users').select('*').order('created_at',{ascending:false}).limit(200);
-    _allUsers = res.data||[];
-    // Load stats
-    var statsEl = qs('#vgUsersStats');
-    if(statsEl){
-      var totalTk = _allUsers.reduce(function(s,u){return s+Number(u.tokens||0);},0);
-      var totalPur = _allUsers.reduce(function(s,u){return s+Number(u.total_purchases||0);},0);
-      statsEl.innerHTML = [
-        {icon:'👥',n:_allUsers.length,l:'Usuarios'},
-        {icon:'🪙',n:totalTk.toFixed(1),l:'Tokens activos'},
-        {icon:'🛒',n:totalPur,l:'Compras totales'}
-      ].map(function(s){
-        return '<div class="vg-dash-stat"><span class="vg-ds-icon">'+s.icon+'</span>'
-          +'<span class="vg-ds-num">'+s.n+'</span><span class="vg-ds-lbl">'+s.l+'</span></div>';
-      }).join('');
-    }
-    // Load pending redemptions
-    var redRes = await c.from('vg_redemptions').select('*,vg_users(name,phone)').eq('status','pending').order('created_at',{ascending:false});
-    var rList = qs('#vgPendingRedList'), rWrap = qs('#vgPendingRedemptions');
-    if(rList && redRes.data && redRes.data.length){
-      if(rWrap) rWrap.style.display='block';
-      rList.innerHTML = redRes.data.map(function(r){
-        return '<div class="vg-redemption-row">'
-          +'<div><b>'+r.service+'</b> — '+r.tokens_cost+' tokens'
-          +'<br><span style="font-size:0.75rem;color:#8b93b0">'+(r.vg_users&&r.vg_users.name||'?')+' · '+(r.vg_users&&r.vg_users.phone||'')+'</span></div>'
-          +'<div style="display:flex;gap:6px;align-items:center">'
-          +'<span class="vg-redemp-status pending">Pendiente</span>'
-          +'<button class="vg-te-save" onclick="vgMarkRedeemed(\''+r.id+'\')">Entregar</button>'
-          +'</div></div>';
-      }).join('');
-    } else if(rWrap){ rWrap.style.display='none'; }
-    vgRenderUsersTable(_allUsers);
-  }catch(e){
-    tbody.innerHTML='<tr><td colspan="7" style="color:#ff5da8;padding:24px;text-align:center">Error: '+e.message+'</td></tr>';
-  }
-};
-
-window.vgMarkRedeemed = async function(id){
-  var c = client(); if(!c) return;
-  await c.from('vg_redemptions').update({status:'delivered'}).eq('id',id);
-  toast('Canje marcado como entregado');
-  vgLoadUsers();
-};
-
-function vgRenderUsersTable(users){
-  var tbody = qs('#vgUsersTbody'); if(!tbody) return;
-  if(!users.length){
-    tbody.innerHTML='<tr><td colspan="7" style="color:#5a6180;text-align:center;padding:28px">No hay usuarios registrados</td></tr>';
-    return;
-  }
-  tbody.innerHTML = users.map(function(u){
-    return '<tr>'
-      +'<td><b style="font-size:0.875rem">'+u.name+'</b><br><span style="font-size:0.75rem;color:#5a6180">'+u.referral_code+'</span></td>'
-      +'<td style="color:#8b93b0">'+u.phone+'</td>'
-      +'<td><span class="vg-coin"><span class="vg-coin-icon">T</span>'+Number(u.tokens||0).toFixed(1)+'</span></td>'
-      +'<td style="text-align:center">'+Number(u.total_purchases||0)+'</td>'
-      +'<td style="text-align:center" id="vgRefCount_'+u.id+'">—</td>'
-      +'<td style="font-size:0.75rem;color:#8b93b0">'+fmtDate(u.created_at)+'</td>'
-      +'<td><div class="vg-token-edit">'
-        +'<input class="vg-te-input" id="vgTkAdj_'+u.id+'" type="number" step="0.5" placeholder="0" value="">'
-        +'<input class="vg-te-input" id="vgTkNote_'+u.id+'" placeholder="nota" style="width:70px">'
-        +'<button class="vg-te-save" data-admin-token-id="'+u.id+'" data-admin-token-name="'+String(u.name||'').replace(/"/g,'&quot;')+'">Guardar</button>'
-      +'</div></td>'
-      +'</tr>';
-  }).join('');
-  // Load ref counts async
-  users.slice(0,50).forEach(function(u){
-    if(u.referral_code && client()){
-      client().from('vg_users').select('id',{count:'exact'})
-        .eq('referred_by',u.referral_code).then(function(r){
-          var el = qs('#vgRefCount_'+u.id);
-          if(el) el.textContent = r.count||0;
-        }).catch(function(){});
-    }
-  });
-}
-
-window.vgFilterUsers = function(){
-  var q = (qs('#vgUserSearch')||{}).value||'';
-  var filtered = _allUsers.filter(function(u){
-    return !q || u.name.toLowerCase().includes(q.toLowerCase()) || u.phone.includes(q);
-  });
-  vgRenderUsersTable(filtered);
-};
-
-window.vgAdminAdjustTokens = async function(userId, userName){
-  var adjEl = qs('#vgTkAdj_'+userId);
-  var noteEl = qs('#vgTkNote_'+userId);
-  var delta = parseFloat((adjEl&&adjEl.value)||0);
-  var note = (noteEl&&noteEl.value)||'Ajuste manual';
-  if(isNaN(delta)||delta===0){toast('Ingresa un monto'); return;}
-  var c = client(); if(!c){toast('Supabase no configurado'); return;}
-  try{
-    var uRes = await c.from('vg_users').select('tokens').eq('id',userId).single();
-    if(!uRes.data){toast('Usuario no encontrado'); return;}
-    var newTk = Math.max(0, Number(uRes.data.tokens||0)+delta);
-    await c.from('vg_users').update({tokens:newTk}).eq('id',userId);
-    await logToken(userId, delta, 'admin', note+' — Admin', null);
-    toast('Tokens de '+userName+' actualizados: '+(delta>0?'+':'')+delta+' => '+newTk.toFixed(1));
-    if(adjEl) adjEl.value='';
-    if(noteEl) noteEl.value='';
-    // Refresh table row token display
-    var row = adjEl&&adjEl.closest('tr');
-    if(row){var coinEl=row.querySelector('.vg-coin');if(coinEl)coinEl.innerHTML='<span class="vg-coin-icon">T</span>'+newTk.toFixed(1);}
-    // If current user, refresh session
-    if(SESSION&&SESSION.id===userId){SESSION.tokens=newTk;saveSession(SESSION);refreshUserUI();}
-  }catch(e){toast('Error: '+e.message);}
-};
-
-window.vgExportUsersCSV = function(){
-  if(!_allUsers.length){alert('Carga los usuarios primero.');return;}
-  var h=['Nombre','Telefono','Tokens','Compras','Codigo Referido','Referido Por','Registro'];
-  var rows=_allUsers.map(function(u){
-    return [u.name,u.phone,u.tokens||0,u.total_purchases||0,u.referral_code||'',u.referred_by||'',fmtDate(u.created_at)]
-      .map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');
-  });
-  var csv='\uFEFF' + h.join(',') + '\n' + rows.join('\n');
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
-  toast('CSV de usuarios descargado');
-};
-
-/* Admin tab hook for Usuarios */
-document.addEventListener('click', function(e){
-  var btn = e.target.closest && e.target.closest('.vg-admin-tab');
-  if(btn && btn.dataset.tab==='usuarios' && typeof window.vgAdminLoadUsers==='function') setTimeout(window.vgAdminLoadUsers, 100);
-});
-
-/* ─── INIT ───────────────────────────────────────────────── */
-document.addEventListener('DOMContentLoaded', function(){
-  loadSession();
-  refreshUserUI();
-  // Make user greeting open dashboard
-  var g = qs('#vgUserGreeting');
-  if(g) g.onclick = function(){ if(SESSION) openDashboard(); else openLoginModal(); };
-  // Show login if new user (handled by existing vg-all-features-js, override vgLoginSave)
-});
-
-// Add id to login submit button if not present
-document.addEventListener('DOMContentLoaded', function(){
-  var btn = qs('.vg-login-btn');
-  if(btn && !btn.id){ btn.id='vgLoginSubmitBtn'; btn.onclick=window.vgProLogin; }
-});
-
 })();
 </script>
 <script id="vg-ux-improvements-js">
@@ -18848,9 +17483,9 @@ window.vgRenderOrderTimeline=function(status){
           var min=opts.length?Math.min.apply(null,opts.map(function(o){return Number(o.price||0);})):0;
           var div=document.createElement('div');
           div.className='vg-ss-item';
-          div.innerHTML='<img src="'+p.image+'" alt="" style="width:36px;height:36px;border-radius:12px;object-fit:cover">'
-            +'<div><b style="font-size:0.875rem;display:block">'+p.title+'</b>'
-            +'<small style="color:#8b93b0;font-size:0.75rem">'+p.category+(min?' &middot; $'+min.toLocaleString('es-MX')+' MXN':'')+'</small></div>';
+          div.innerHTML='<img src="'+window.VG.esc(p.image)+'" alt="" style="width:36px;height:36px;border-radius:12px;object-fit:cover">'
+            +'<div><b style="font-size:0.875rem;display:block">'+window.VG.esc(p.title)+'</b>'
+            +'<small style="color:#8b93b0;font-size:0.75rem">'+window.VG.esc(p.category)+(min?' &middot; $'+min.toLocaleString('es-MX')+' MXN':'')+'</small></div>';
           div.addEventListener('click',function(){
             sugg.classList.remove('show');
             inp.value='';
@@ -19002,47 +17637,7 @@ function vgGetBaseTotal(){
   return Number(String(txt).replace(/[^0-9.]/g,'')) || 0;
 }
 
-function vgUpdatePayTotal(){
-  var el = qs('#payModalTotal');
-  var delEl = qs('#payOriginalTotal');
-  if(!el) return;
-  var base = Number(el.dataset.base || 0);
-  if(!base) return;
-  if(_couponDiscount > 0){
-    var final = Math.round(base * (1 - _couponDiscount/100));
-    el.textContent = '$' + final.toLocaleString('es-MX') + ' MXN';
-    if(delEl){ delEl.textContent = '$' + base.toLocaleString('es-MX') + ' MXN'; delEl.style.display='block'; }
-  } else {
-    el.textContent = '$' + base.toLocaleString('es-MX') + ' MXN';
-    if(delEl) delEl.style.display = 'none';
-  }
-}
 
-// Override vgApplyCoupon to also update the total
-window.vgApplyCoupon = function(){
-  var inp = qs('#vgCouponInput'); if(!inp) return;
-  var code = inp.value.trim().toUpperCase();
-  var msg  = qs('#vgCouponMsg');
-  var CUPS = window.COUPONS || {'VESSEL10':{pct:10},'VESSEL20':{pct:20},'NUEVO15':{pct:15},'GAMER5':{pct:5}};
-  // Load custom coupons
-  try{ Object.assign(CUPS, JSON.parse(localStorage.getItem('vg_custom_coupons')||'{}')); }catch(e){}
-  if(!code){
-    if(msg){msg.textContent='Escribe un código válido';msg.className='vg-coupon-msg err';msg.style.display='block';}
-    return;
-  }
-  var c = CUPS[code];
-  if(c){
-    _couponDiscount = c.pct;
-    window._activeCoupon = {code:code, pct:c.pct};
-    if(msg){msg.textContent='✓ '+c.pct+'% de descuento aplicado!';msg.className='vg-coupon-msg ok';msg.style.display='block';}
-    vgUpdatePayTotal(); // ← THE FIX: actually update the DOM
-  } else {
-    _couponDiscount = 0;
-    window._activeCoupon = null;
-    if(msg){msg.textContent='Código inválido o expirado';msg.className='vg-coupon-msg err';msg.style.display='block';}
-    vgUpdatePayTotal();
-  }
-};
 
 // Capture base total when payment modal opens
 window.addEventListener('load', function(){
@@ -19096,44 +17691,10 @@ document.addEventListener('DOMContentLoaded', function(){
 var AUTH_KEY = 'vg_auth_session_v1';
 var USERS_KEY = 'vg_local_users_v1'; // fallback if Supabase not configured
 
-// Simple but real password hashing using SubtleCrypto
-async function hashPass(pass, salt){
-  var enc = new TextEncoder();
-  var key = await crypto.subtle.importKey('raw', enc.encode(pass+salt), {name:'PBKDF2'}, false, ['deriveBits']);
-  var bits = await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'}, key, 256);
-  return Array.from(new Uint8Array(bits)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-}
 
-function genSalt(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
-function genRefCode(){ return Math.random().toString(36).slice(2,10).toUpperCase(); }
 
-function getClient2(){
-  if(typeof getSB==='function'){try{var c=getSB();if(c)return c;}catch(e){}}
-  if(typeof getClient==='function'){try{var c=getClient();if(c)return c;}catch(e){}}
-  try{
-    var cfg=JSON.parse(localStorage.getItem('vg_supabase_cfg_v1')||'{}');
-    var url=cfg.url||window.VG_SUPABASE_URL||'';
-    var anon=cfg.anon||cfg.key||window.VG_SUPABASE_ANON_KEY||'';
-    if(url&&anon&&typeof supabase!=='undefined'&&supabase.createClient)
-      return supabase.createClient(url,anon);
-  }catch(e){}
-  return null;
-}
 
-// Local users DB (fallback)
-function getLocalUsers(){ try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}');}catch(e){return {};} }
-function saveLocalUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
 
-window.vgOpenAuth = function(){
-  var session = vgGetSession();
-  if(session){
-    // Already logged in — open dashboard instead
-    if(typeof vgProOpen==='function') vgProOpen();
-    else if(typeof openDashboard==='function') openDashboard();
-    return;
-  }
-  var m = qs('#vgAuthModal'); if(m) m.classList.add('active');
-};
 window.vgCloseAuth = function(){
   var m = qs('#vgAuthModal'); if(m) m.classList.remove('active');
 };
@@ -19141,181 +17702,13 @@ document.addEventListener('click', function(e){
   if(e.target === qs('#vgAuthModal')) window.vgCloseAuth();
 });
 
-window.vgAuthSwitchTab = function(tab){
-  qs('#vgAuthLoginForm').style.display = tab==='login' ? '' : 'none';
-  qs('#vgAuthRegForm').style.display   = tab==='register' ? '' : 'none';
-  qsa('.vg-auth-tab').forEach(function(b){ b.classList.toggle('active', b.id==='vgAuthTab'+tab.charAt(0).toUpperCase()+tab.slice(1)); });
-  qs('#vgAuthError').style.display = 'none';
-  qs('#vgAuthSuccess').style.display = 'none';
-};
 
-function showAuthMsg(type, msg){
-  var el = qs(type==='error'?'#vgAuthError':'#vgAuthSuccess');
-  if(el){el.textContent=msg;el.style.display='block';}
-  if(type==='error') setTimeout(function(){if(el)el.style.display='none';},4000);
-}
 
 function vgGetSession(){
   try{ return JSON.parse(localStorage.getItem(AUTH_KEY)||'null'); }catch(e){return null;}
 }
-function vgSaveSession(s){
-  localStorage.setItem(AUTH_KEY, JSON.stringify(s));
-  localStorage.setItem('vg_pro_session_v2', JSON.stringify(s));
-  localStorage.setItem('vg_pro_session', JSON.stringify(s));
-  localStorage.setItem('vg_user', JSON.stringify({name:s.name,phone:s.phone}));
-  // Re-render ref banner once after login/register (guarded by flag)
-  setTimeout(function(){
-    if(typeof window.vgRenderRefBannerOnce==='function') window.vgRenderRefBannerOnce();
-  }, 400);
-}
 
-window.vgAuthRegister = async function(){
-  var btn = qs('#vgAuthRegBtn');
-  var name  = (qs('#vgAuthRegName')||{}).value||'';
-  var phone = (qs('#vgAuthRegPhone')||{}).value||'';
-  var pass  = (qs('#vgAuthRegPass')||{}).value||'';
-  var pass2 = (qs('#vgAuthRegPass2')||{}).value||'';
 
-  if(!name.trim()){showAuthMsg('error','Escribe tu nombre.');return;}
-  phone = phone.replace(/\D/g,'');
-  if(phone.length < 8){showAuthMsg('error','Telefono invalido (minimo 8 digitos).');return;}
-  if(pass.length < 6){showAuthMsg('error','La contrasena debe tener al menos 6 caracteres.');return;}
-  if(pass !== pass2){showAuthMsg('error','Las contrasenas no coinciden.');return;}
-  if(btn){btn.disabled=true;btn.textContent='Creando cuenta...';}
-
-  try{
-    var salt    = genSalt();
-    var hash    = await hashPass(pass, salt);
-    var refCode = genRefCode();
-    var referred_by = sessionStorage.getItem('vg_incoming_ref')
-                   || localStorage.getItem('vg_pending_ref')
-                   || null;
-
-    // PASSWORD SECURITY: credentials stored ONLY in localStorage.
-    // Reason: Supabase anon key is public — storing hashes in vg_users
-    // would expose them to anyone. localStorage is device-scoped and safe.
-    var CREDS_KEY = 'vg_auth_creds_v1';
-    var creds = {};
-    try{ creds = JSON.parse(localStorage.getItem(CREDS_KEY)||'{}'); }catch(e){}
-    if(creds[phone]){
-      // Phone already has local credentials → check Supabase for dupe too
-    }
-    creds[phone] = {salt:salt, hash:hash, ts:Date.now()};
-    localStorage.setItem(CREDS_KEY, JSON.stringify(creds));
-
-    var c = getClient2();
-    var userId = null;
-
-    if(c){
-      // Duplicate phone check
-      var chk = await c.from('vg_users').select('id').eq('phone',phone).maybeSingle();
-      if(chk && chk.data){
-        showAuthMsg('error','Este telefono ya tiene una cuenta. Inicia sesion.');
-        if(btn){btn.disabled=false;btn.textContent='Crear cuenta gratis';} return;
-      }
-      // INSERT without password columns (they stay in localStorage)
-      var payload = {
-        name: name.trim(),
-        phone: phone,
-        referral_code: refCode,
-        tokens: 0,
-        total_purchases: 0,
-        referred_by: referred_by
-      };
-      var ins = await c.from('vg_users').insert(payload).select('id').maybeSingle();
-      if(ins && ins.error){ throw new Error(ins.error.message); }
-      userId = ins && ins.data && ins.data.id;
-    } else {
-      // Full localStorage fallback (Supabase not configured)
-      var locals = getLocalUsers();
-      if(Object.values(locals).find(function(u){return u.phone===phone;})){
-        showAuthMsg('error','Telefono ya registrado. Inicia sesion.');
-        if(btn){btn.disabled=false;btn.textContent='Crear cuenta gratis';} return;
-      }
-      userId = 'local_' + Date.now();
-      locals[userId] = {name:name.trim(), phone:phone, referral_code:refCode,
-        tokens:0, total_purchases:0, referred_by:referred_by,
-        created_at:new Date().toISOString()};
-      saveLocalUsers(locals);
-    }
-
-    vgSaveSession({
-      id: userId || ('local_'+Date.now()),
-      name: name.trim(), phone: phone,
-      tokens: 0, total_purchases: 0, referral_code: refCode
-    });
-    showAuthMsg('success','Cuenta creada! Bienvenido ' + name.trim() + '');
-    setTimeout(function(){ window.vgCloseAuth(); vgRefreshAccountBtn(); }, 1000);
-
-  } catch(err){
-    showAuthMsg('error','Error al registrar: ' + (err.message||'Intenta de nuevo.'));
-  }
-  if(btn){btn.disabled=false;btn.textContent='Crear cuenta gratis';}
-};
-
-window.vgAuthLogin = async function(){
-  var btn = qs('#vgAuthLoginBtn');
-  var phone = (qs('#vgAuthLoginPhone')||{}).value||'';
-  var pass  = (qs('#vgAuthLoginPass')||{}).value||'';
-  phone = phone.replace(/\D/g,'');
-  if(phone.length < 8){showAuthMsg('error','Telefono invalido.');return;}
-  if(!pass){showAuthMsg('error','Escribe tu contrasena.');return;}
-  if(btn){btn.disabled=true;btn.textContent='Verificando...';}
-  try{
-    // Step 1: get credentials from localStorage (always stored here, never in Supabase)
-    var CREDS_KEY = 'vg_auth_creds_v1';
-    var creds = {};
-    try{ creds = JSON.parse(localStorage.getItem(CREDS_KEY)||'{}'); }catch(e){}
-    var localCred = creds[phone];
-
-    if(!localCred || !localCred.salt || !localCred.hash){
-      showAuthMsg('error','No encontramos una cuenta con ese telefono en este dispositivo. Crea una cuenta o usa el dispositivo original.');
-      if(btn){btn.disabled=false;btn.textContent='Entrar a mi cuenta';} return;
-    }
-
-    // Step 2: verify password
-    var hash = await hashPass(pass, localCred.salt);
-    if(hash !== localCred.hash){
-      showAuthMsg('error','Contrasena incorrecta. Intentalo de nuevo.');
-      if(btn){btn.disabled=false;btn.textContent='Entrar a mi cuenta';} return;
-    }
-
-    // Step 3: get profile data from Supabase (or localStorage fallback)
-    var c = getClient2();
-    var userData = null;
-    if(c){
-      try{
-        var res = await c.from('vg_users').select('id,name,phone,tokens,total_purchases,referral_code').eq('phone',phone).maybeSingle();
-        userData = res && res.data;
-      }catch(e){}
-    }
-    if(!userData){
-      // localStorage fallback
-      var locals = getLocalUsers();
-      var found = Object.entries(locals).find(function(e){return e[1].phone===phone;});
-      if(found) userData = Object.assign({id:found[0]}, found[1]);
-    }
-    if(!userData){
-      showAuthMsg('error','Cuenta no encontrada. Por favor registrate.');
-      if(btn){btn.disabled=false;btn.textContent='Entrar a mi cuenta';} return;
-    }
-
-    // Step 4: save session
-    vgSaveSession({
-      id:userData.id||('local_'+Date.now()),
-      name:userData.name||'Usuario',
-      phone:phone,
-      tokens:Number(userData.tokens||0),
-      total_purchases:Number(userData.total_purchases||0),
-      referral_code:userData.referral_code||genRefCode()
-    });
-    showAuthMsg('success','Bienvenido de vuelta, '+(userData.name||'')+'!');
-    setTimeout(function(){ window.vgCloseAuth(); vgRefreshAccountBtn(); }, 1000);
-  } catch(err){
-    showAuthMsg('error','Error al iniciar sesion: '+(err.message||'Intenta de nuevo.'));
-  }
-  if(btn){btn.disabled=false;btn.textContent='Entrar a mi cuenta';}
-};
 
 /* ── Session on load & nav button ── */
 function vgRefreshAccountBtn(){
@@ -19349,17 +17742,6 @@ document.addEventListener('DOMContentLoaded', function(){
   vgRefreshAccountBtn();
   // Disable auto-popup of old login modal
   localStorage.setItem('vg_login_skip', Date.now().toString());
-  // Enter key on login inputs
-  ['vgAuthLoginPass','vgAuthRegPass2'].forEach(function(id){
-    var el = qs('#'+id);
-    if(el) el.addEventListener('keydown', function(e){
-      if(e.key==='Enter'){
-        var isLogin = qs('#vgAuthLoginForm').style.display !== 'none';
-        if(isLogin) window.vgAuthLogin();
-        else window.vgAuthRegister();
-      }
-    });
-  });
 });
 
 
@@ -20949,7 +19331,7 @@ function fileToDataUrl(file){return new Promise(function(res,rej){if(!file)retur
     return rej(new Error('La imagen pesa demasiado. Manda una de menos de 10 MB.'));
   }
   var img=new Image(); var url=URL.createObjectURL(file); img.onload=function(){try{var max=1280,w=img.width,h=img.height,scale=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);var ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.78))}catch(e){URL.revokeObjectURL(url);rej(e)}}; img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('No se pudo leer la imagen. Prueba con otra.'))}; img.src=url})}
-function itemsFromPending(){var o=state.pendingOrder||window.pendingPaymentOrder||{}; var items=Array.isArray(o.items)?o.items:[]; if(!items.length&&window.cart&&Array.isArray(window.cart))items=window.cart; items=items.map(function(it){var x={title:it.title||it.name||'Producto',option:it.option||it.variant||'',price:Number(it.price||it.total||0)||0,category:it.category||''}; /* FASE 77: el identificador viaja para que el servidor verifique el precio */ if(it.product_id!=null)x.product_id=it.product_id; if(it.option_index!=null)x.option_index=it.option_index; return x}); var total=Number(o.total||items.reduce(function(s,it){return s+Number(it.price||0)},0))||0; return {items:items,total:total,source:o.source||'web'}}
+function itemsFromPending(){var o=state.pendingOrder||window.pendingPaymentOrder||{}; var items=Array.isArray(o.items)?o.items:[]; if(!items.length&&window.cart&&Array.isArray(window.cart))items=window.cart; items=items.map(function(it){var x={title:it.title||it.name||'Producto',option:it.option||it.variant||'',price:Number(it.price||it.total||0)||0,category:it.category||''}; /* FASE 77: el identificador viaja para que el servidor verifique el precio */ if(it.product_id!=null)x.product_id=it.product_id; if(it.option_index!=null)x.option_index=it.option_index; /* S-5 (2026-11-28): los identificadores viajan hasta el servidor */ if(it.vg_tr!=null)x.vg_tr=it.vg_tr; if(it.tr_slugs!=null)x.tr_slugs=it.tr_slugs; if(it.xbox_game_id!=null)x.xbox_game_id=it.xbox_game_id; if(it.fortnite_id!=null)x.fortnite_id=it.fortnite_id; if(it.ff_pack!=null)x.ff_pack=it.ff_pack; if(it.retro_ids!=null)x.retro_ids=it.retro_ids; if(it.slug!=null)x.slug=it.slug; return x}); var total=Number(o.total||items.reduce(function(s,it){return s+Number(it.price||0)},0))||0; return {items:items,total:total,source:o.source||'web'}}
 async function createOrder(){var c=sb(); if(!c)throw new Error('Supabase no configurado'); var data=itemsFromPending(); if(!data.items.length)throw new Error('No hay pedido activo. Selecciona un producto antes.'); var f=(qs('#proofInput')&&qs('#proofInput').files&&qs('#proofInput').files[0])||null; if(!f)throw new Error('Sube el comprobante para confirmar el pedido.'); var s=session(); if(!s){openAuth(); throw new Error('Inicia sesión para registrar tu pedido.')} var dataUrl=await fileToDataUrl(f); var name=(qs('#vg10PayName')&&qs('#vg10PayName').value.trim())||s.name; var ph=phone((qs('#vg10PayPhone')&&qs('#vg10PayPhone').value)||s.phone); var delivery=(qs('#vg10PayDelivery')&&qs('#vg10PayDelivery').value.trim())||''; var args={p_customer_name:name,p_customer_phone:ph,p_customer_email:s.email||'',p_items:data.items,p_total:data.total,p_delivery_data:delivery,p_proof_data_url:dataUrl,p_proof_file_name:f.name||'comprobante.jpg',p_proof_mime:f.type||'image/jpeg',p_source:data.source}; try{return await rpc('vg_create_order_v10fixed',args)}catch(e){var payload={status:'pendiente',source:data.source,total:data.total,currency:'MXN',items:data.items,customer_name:name,customer_phone:ph,client_name:name,client_phone:ph,customer_email:s.email||'',delivery_data:delivery,product_title:data.items[0].title,product_option:data.items[0].option,proof_data_url:dataUrl,proof_file_name:f.name,proof_mime:f.type,unread_admin:true,unread_client:false}; var r=await c.from('orders').insert(payload).select().single(); if(r.error)throw r.error; return r.data}}
 window.sendPaymentWhatsApp=async function(){var btn=document.activeElement;if(btn)btn.classList.add('vg10-loading'); try{var o=await createOrder(); await sendMessage(orderId(o),'system','Pedido recibido.\n'+orderItemsText(o)+'\nTotal: '+money(orderTotal(o))); qs('#paymentModal')&&qs('#paymentModal').classList.remove('active'); showOrderSuccess(o); if(window.cart&&Array.isArray(window.cart)){window.cart.length=0;try{window.updateCartCount&&window.updateCartCount()}catch(e){}}}catch(e){console.error(e);alert('No se pudo crear el pedido: '+(e.message||e))}finally{if(btn)btn.classList.remove('vg10-loading')}};
 function showOrderSuccess(o){var box=qs('#vg10OrderSuccess'); qs('#vg10OrderSuccessText').textContent='Pedido #'+orderId(o)+' registrado. Te avisaremos cuando soporte responda.'; qs('#vg10GoPurchases').onclick=function(){box.classList.remove('active');openClientPanel('purchases')}; qs('#vg10KeepBrowsing').onclick=function(){box.classList.remove('active')}; box.classList.add('active')}
@@ -24647,6 +23029,15 @@ async function pintarRecompensas(){
       if(!confirm('Vas a pedir: '+nombre+'\n\nSe descontarán '+costo+' tokens de tu saldo. El resto se queda para tu siguiente recompensa.\n\n¿Confirmas?')) return;
       b.disabled=true; b.textContent='Enviando...';
       try{
+        /* S-17 (2026-11-28): re-chequeo con el saldo fresco antes del
+           RPC. El botón se pinta deshabilitado con el saldo viejo, pero
+           nada impedía llamar al RPC por consola o con el saldo ya
+           gastado. Si no alcanza o hay un canje pendiente, no se llama. */
+        var fresco=await SB().rpc('vg_mis_recompensas');
+        if(fresco.error || !fresco.data) throw new Error('No se pudo comprobar tu saldo. Intenta de nuevo.');
+        var saldoFresco=Number((fresco.data||{}).saldo||0);
+        if(saldoFresco < Number(costo||0)){ alert('No te alcanza: tienes '+saldoFresco+' tokens y esta recompensa cuesta '+costo+'.'); b.disabled=false; b.textContent='Pedir esta recompensa'; return; }
+        if(fresco.data.pendiente){ alert('Ya tienes un canje pendiente ('+((fresco.data.pendiente||{}).nombre||'')+'). Te lo entregamos por el chat en cuanto esté listo.'); b.disabled=false; b.textContent='Pedir esta recompensa'; return; }
         var res=await SB().rpc('vg_canjear_recompensa',{p_reward:b.getAttribute('data-r')});
         if(res.error) throw res.error;
         toast('Recompensa solicitada','Te avisaremos por el chat en cuanto esté lista.');
@@ -25822,6 +24213,14 @@ window.sendPaymentWhatsApp = async function(){
        servidor comprobar el precio real contra el catálogo. */
     if(it.product_id != null)   o.product_id = it.product_id;
     if(it.option_index != null) o.option_index = it.option_index;
+    /* S-5 (2026-11-28): los identificadores viajan hasta el servidor. */
+    if(it.vg_tr != null)       o.vg_tr = it.vg_tr;
+    if(it.tr_slugs != null)    o.tr_slugs = it.tr_slugs;
+    if(it.xbox_game_id != null) o.xbox_game_id = it.xbox_game_id;
+    if(it.fortnite_id != null)  o.fortnite_id = it.fortnite_id;
+    if(it.ff_pack != null)      o.ff_pack = it.ff_pack;
+    if(it.retro_ids != null)    o.retro_ids = it.retro_ids;
+    if(it.slug != null)         o.slug = it.slug;
     return o;
   });
   if(!items.length){ alert('No hay pedido activo. Selecciona un producto antes.'); return; }
@@ -33815,7 +32214,8 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
     openPaymentModal({
       items: [{ title: 'Fortnite · ' + a.n,
                 option: a.v.toLocaleString('es-MX') + ' pavos · ' + a.t + ' · vía regalo',
-                price: aPesos(a.v) }],
+                price: aPesos(a.v),
+                fortnite_id: a.id, pavos: a.v }],
       total: aPesos(a.v),
       source: 'fortnite'
     });
@@ -33837,7 +32237,8 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
         title: 'Fortnite · ' + a.n,
         option: a.v.toLocaleString('es-MX') + ' pavos · ' + a.t,
         price: aPesos(a.v),
-        image: a.i
+        image: a.i,
+        fortnite_id: a.id, pavos: a.v
       });
       if(typeof updateCartCount === 'function') updateCartCount();
     }catch(e){
@@ -34258,7 +32659,7 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
     }
     return '<div class="vgref-hora cerrado"><span class="vgref-punto"></span>'+
       '<p><b>Fuera de horario</b>Tu pedido queda registrado y lo atendemos a partir '+
-      'de las '+h.abre+':00. Puedes pagar ahora sin problema: no pierdes el lugar.</p></div>';
+      'de las '+Number(h.abre)+':00. Puedes pagar ahora sin problema: no pierdes el lugar.</p></div>';
   }
 
   /* ── El panel ────────────────────────────────────────────────── */
@@ -34436,33 +32837,19 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
     }
   }
 
-  /* Se engancha después de aplicar el cupón, no en su lugar: el cálculo
-     del descuento sigue siendo el de la página. Aquí solo se copia el
-     resultado a donde hacía falta. */
-  function envolver(){
-    if(typeof window.vgApplyCoupon !== 'function') return false;
-    if(window.vgApplyCoupon.__vg65) return true;
-    var orig = window.vgApplyCoupon;
-    var nueva = function(){
-      var r = orig.apply(this, arguments);
-      setTimeout(sincronizar, 30);   /* la página reescribe el total en el mismo turno */
-      return r;
-    };
-    nueva.__vg65 = true;
-    window.vgApplyCoupon = nueva;
-    return true;
-  }
-
   var intentos = 0;
   function arrancar(){
-    if(!envolver()){
+    /* envolver() borrado 2026-11-28: el envoltorio de vgApplyCoupon era
+       huérfano tras borrar vgApplyCoupon #2 (vg-full-fix-js). Se instala
+       directo la red de seguridad. */
+    var el = document.getElementById('payModalTotal');
+    if(!el){
       if(++intentos < 60) setTimeout(arrancar, 500);
       return;
     }
     /* Red de seguridad: si el total cambia por cualquier otro camino
        —quitar el cupón, cambiar el carrito— también se sincroniza. */
-    var el = document.getElementById('payModalTotal');
-    if(el) new MutationObserver(function(){ sincronizar(); })
+    new MutationObserver(function(){ sincronizar(); })
       .observe(el, {childList:true, characterData:true, subtree:true});
   }
 
@@ -39213,6 +37600,7 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
   }
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   /* Sin acentos ni mayúsculas, igual que el buscador de la página. El
      rango va con códigos porque los acentos combinantes son invisibles
      y cualquier editor se los puede comer. */
@@ -39357,10 +37745,10 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
           '<small class="option-count">' + (fuera ? 'No disponible' : '1 juego') + '</small>' +
         '</div></div>' +
         '<div class="premium-actions">' +
-          '<button class="detail-btn" onclick="window.vgxrVer(\'' + esc(g.id) + '\')">Ver juego</button>' +
+          '<button class="detail-btn" onclick="window.vgxrVer(\'' + esc(escJS(g.id)) + '\')">Ver juego</button>' +
           '<button class="quick-add-btn" title="Agregar al carrito" ' +
             'aria-label="Agregar ' + esc(g.name) + ' al carrito" ' +
-            'onclick="window.vgxrAgregar(\'' + esc(g.id) + '\')">' + carrito() + '</button>' +
+            'onclick="window.vgxrAgregar(\'' + esc(escJS(g.id)) + '\')">' + carrito() + '</button>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -45368,7 +43756,7 @@ button.vg119-incompleto{
                (c.region ? '<span class="vg-x104-reg">' + esc(c.region) + '</span>' : '')
              : (costos === null ? '<span class="vg-x104-sin">Cargando costos…</span>'
                                 : '<span class="vg-x104-sin">sin costo guardado</span>')) +
-      '<a class="vg-x104-btn" href="' + esc(enlace) + '" target="_blank" rel="noopener">Comprar en Kinguin ↗</a>';
+      '<a class="vg-x104-btn" href="' + esc(window.vgUrlSegura(enlace)) + '" target="_blank" rel="noopener">Comprar en Kinguin ↗</a>';
 
     tarjeta.appendChild(caja);
   }
@@ -45601,6 +43989,7 @@ button.vg119-incompleto{
     return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
       .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   function pesos(n){ return '$' + Number(n||0).toLocaleString('es-MX') + ' MXN'; }
 
   function buscarEnKinguin(titulo){
@@ -45885,10 +44274,10 @@ button.vg119-incompleto{
         (g.slug ? '<button class="vg-admin-btn vg-x92-ahora" type="button" data-slug="' + esc(g.slug) + '">Precio de hoy ↻</button>' : '') +
         /* FASE 111 · El enlace que se le manda al cliente por WhatsApp. */
         (g.slug ? '<button class="vg-admin-btn vg-x111-enlace" type="button" data-slug="' + esc(g.slug) + '">Copiar enlace</button>' : '') +
-        '<a class="vg-admin-btn vg-x92-comprar" href="' + esc(enlace) + '" target="_blank" rel="noopener">Comprar ↗</a>' +
-        (c && c.url_proveedor ? '<a class="vg-admin-btn" href="' + esc(buscarEnKinguin(g.title)) + '" target="_blank" rel="noopener">Buscar ↗</a>' : '') +
-        '<button class="vg-admin-btn" onclick="editXboxAdminGame(\'' + esc(g.id) + '\')">Editar</button>' +
-        '<button class="vg-admin-btn danger" onclick="deleteXboxAdminGame(\'' + esc(g.id) + '\')">Borrar</button>' +
+        '<a class="vg-admin-btn vg-x92-comprar" href="' + esc(window.vgUrlSegura(enlace)) + '" target="_blank" rel="noopener">Comprar ↗</a>' +
+        (c && c.url_proveedor ? '<a class="vg-admin-btn" href="' + esc(window.vgUrlSegura(buscarEnKinguin(g.title))) + '" target="_blank" rel="noopener">Buscar ↗</a>' : '') +
+        '<button class="vg-admin-btn" onclick="editXboxAdminGame(\'' + esc(escJS(g.id)) + '\')">Editar</button>' +
+        '<button class="vg-admin-btn danger" onclick="deleteXboxAdminGame(\'' + esc(escJS(g.id)) + '\')">Borrar</button>' +
       '</div>' +
     '</div>';
   }
@@ -49481,7 +47870,9 @@ button.vg119-incompleto{
  * "Recalcular precios" (repaso diario de Turquía).
  *
  * Los datos viven en la tabla vg_xbox_tr (1,639 juegos). La lectura
- * va por /api/catalogo-retro-tr (no necesita cliente de Supabase).
+ * va DIRECTA a la tabla con clienteSB() (mismo orden que el API,
+ * platform/title, sin filtro de status para ver los ocultos); si no
+ * hay cliente o falla, cae a /api/catalogo-retro-tr como antes.
  * El guardado usa el cliente del panel (sesión del administrador,
  * storageKey 'vg_sb_auth') y hace upsert por slug. Si Supabase
  * rechaza la escritura es que falta la política RLS de escritura:
@@ -49507,7 +47898,7 @@ button.vg119-incompleto{
   function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function esc(s) {
     if (typeof window.esc === 'function') return window.esc(s);
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function attr(s) { return esc(s); }
   function money(v) {
@@ -49674,14 +48065,43 @@ button.vg119-incompleto{
   window.loadTrAdmin = async function () {
     ensureTrAdmin();
     window.renderTrAdminList('Cargando juegos Cuenta Nueva...');
+    /* S-24 · Lectura DIRECTA de vg_xbox_tr con clienteSB() (el mismo
+       cliente del upsert): el API solo devuelve status=active y las
+       columnas slug,title,platform,ms_id,image,mx,tr,venta_mxn,paquete,
+       asi que un juego oculto no se veia en el admin y un `tr` ausente
+       se guardaba como null al editar (upsert con tr:null, S-24).
+       Mismo orden que el API (platform asc, title asc) y sin filtro de
+       status. Se pagina de 1000 en 1000 como el API (la tabla tiene
+       ~1,639 filas; el limite por defecto de Supabase es 1000). Si no
+       hay cliente o la lectura falla, se cae al API como antes. */
+    var client = clienteSB();
+    if (client) {
+      try {
+        var todos = [];
+        for (var desde = 0; desde < 20000; desde += 1000) {
+          var r = await client.from(TR_TABLE)
+            .select('slug,title,platform,ms_id,image,mx,tr,venta_mxn,paquete,status,costo_mxn,ganancia')
+            .order('platform', { ascending: true })
+            .order('title', { ascending: true })
+            .range(desde, desde + 999);
+          if (r.error) throw r.error;
+          Array.prototype.push.apply(todos, r.data || []);
+          if (!r.data || r.data.length < 1000) break;
+        }
+        state.juegos = todos;
+        state.cargados = true;
+        window.renderTrAdminList('Juegos Cuenta Nueva cargados: ' + todos.length + ' (fuente: tabla vg_xbox_tr).');
+        return;
+      } catch (e) { /* cae al API como antes */ }
+    }
     try {
-      var r = await fetch('/api/catalogo-retro-tr?fresco=1', { headers: { Accept: 'application/json' } });
-      var d = await r.json();
+      var r2 = await fetch('/api/catalogo-retro-tr?fresco=1', { headers: { Accept: 'application/json' } });
+      var d = await r2.json();
       if (!d || !Array.isArray(d.juegos)) throw new Error('sin catálogo');
       state.juegos = d.juegos;
       state.cargados = true;
       window.renderTrAdminList('Juegos Cuenta Nueva cargados: ' + d.juegos.length + ' (fuente: ' + (d.fuente || '?') + ').');
-    } catch (e) {
+    } catch (e2) {
       window.renderTrAdminList('No se pudo cargar el catálogo Cuenta Nueva.');
     }
   };
@@ -49736,6 +48156,8 @@ button.vg119-incompleto{
     };
     var client = clienteSB();
     if (!client) { alert('No hay cliente de Supabase en esta página.'); return; }
+    var _adm = await client.rpc('is_admin');
+    if (!_adm.data) { alert('No autorizado'); return; }
     var res = await client.from(TR_TABLE).upsert(row, { onConflict: 'slug' });
     if (res.error) {
       alert('No se pudo guardar en Supabase: ' + res.error.message +
@@ -49899,7 +48321,7 @@ button.vg119-incompleto{
   function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function esc(s) {
     if (typeof window.esc === 'function') return window.esc(s);
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function attr(s) { return esc(s); }
   function money(v) {
@@ -50081,6 +48503,8 @@ button.vg119-incompleto{
     }
     var client = clienteSB();
     if (!client) { alert('No hay cliente de Supabase en esta página.'); return; }
+    var _adm = await client.rpc('is_admin');
+    if (!_adm.data) { alert('No autorizado'); return; }
     var res;
     if (state.editId && state.editTipo === tipo) {
       res = await client.from(TABLA).update(fila).eq('id', state.editId);
@@ -50103,6 +48527,8 @@ button.vg119-incompleto{
     if (!confirm('¿Borrar este contenido del inicio?')) return;
     var client = clienteSB();
     if (!client) { alert('No hay cliente de Supabase en esta página.'); return; }
+    var _adm = await client.rpc('is_admin');
+    if (!_adm.data) { alert('No autorizado'); return; }
     var res = await client.from(TABLA).delete().eq('id', id);
     if (res.error) { alert('No se pudo borrar: ' + res.error.message); return; }
     await window.loadInicioAdmin();
@@ -50163,7 +48589,7 @@ button.vg119-incompleto{
   function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function esc(s) {
     if (typeof window.esc === 'function') return window.esc(s);
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function attr(s) { return esc(s); }
   function money(v) {
@@ -50785,7 +49211,7 @@ html body footer{padding-bottom:84px !important}
 
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function dinero(n) {
     n = Number(n || 0);
@@ -58500,7 +56926,7 @@ html, body{overflow-x:clip !important;}
   function fmtMXN(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 }) + ' MXN'; }
   function esc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   /* ── Compra: mismo pedido que v56 (bindFreeFireOffer, líneas 13229-13245) ── */
@@ -59216,7 +57642,7 @@ html, body{overflow-x:clip !important;}
   function fmtMXN(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 }) + ' MXN'; }
   function esc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function tarjetaHTML() {
@@ -60718,9 +59144,9 @@ async function vg6VerComprobante(sec, id, btn) {
       return;
     }
     if (/^data:image\//i.test(url) || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)) {
-      caja.innerHTML = '<a href="' + esc(url) + '" target="_blank" rel="noopener"><img class="vg6-comprobante" src="' + esc(url) + '" alt="Comprobante de pago"></a>';
+      caja.innerHTML = '<a href="' + esc(window.vgUrlSegura(url)) + '" target="_blank" rel="noopener"><img class="vg6-comprobante" src="' + esc(window.vgUrlSegura(url)) + '" alt="Comprobante de pago"></a>';
     } else {
-      caja.innerHTML = '<a class="vg6-btn vg6-btn-ghost" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir comprobante</a>';
+      caja.innerHTML = '<a class="vg6-btn vg6-btn-ghost" href="' + esc(window.vgUrlSegura(url)) + '" target="_blank" rel="noopener">Abrir comprobante</a>';
     }
   } catch (e) {
     caja.innerHTML = '<p class="vg6-ayuda">No se pudo cargar el comprobante: ' + esc(e.message || e) + '</p>' +
@@ -60740,7 +59166,7 @@ async function vg6PintarChatPedido(sec, id) {
   var msgs = vg6Pedidos.msgs.map(function (m) {
     var quien = m.sender_role === 'admin' ? 'admin' : 'cliente';
     var adj = m.attachment_url
-      ? '<a href="' + esc(m.attachment_url) + '" target="_blank" rel="noopener"><img class="vg6-chat-img" src="' + esc(m.attachment_url) + '" alt="Imagen adjunta"></a>'
+      ? '<a href="' + esc(window.vgUrlSegura(m.attachment_url)) + '" target="_blank" rel="noopener"><img class="vg6-chat-img" src="' + esc(window.vgUrlSegura(m.attachment_url)) + '" alt="Imagen adjunta"></a>'
       : '';
     return '<div class="vg6-msg vg6-msg-' + quien + '">' +
       '<span class="vg6-msg-quien">' + esc(m.sender_name || quien) + ' · ' + esc(fechaCorta(m.created_at)) + '</span>' +
@@ -60878,7 +59304,7 @@ function vg6FilaTicket(t) {
     '<p><b>' + esc(t.customer_name || 'Sin nombre') + '</b>' + (t.customer_phone ? ' · 📱 ' + esc(t.customer_phone) : '') + '</p>' +
     compra + cuenta +
     '<div class="vg6-detalle-bloque"><span>Problema</span><p>' + esc(t.problem_description || 'Sin descripción.') + '</p>' +
-      (t.attachment_url ? '<a href="' + esc(t.attachment_url) + '" target="_blank" rel="noopener"><img class="vg6-chat-img" src="' + esc(t.attachment_url) + '" alt="Captura del problema"></a>' : '') +
+      (t.attachment_url ? '<a href="' + esc(window.vgUrlSegura(t.attachment_url)) + '" target="_blank" rel="noopener"><img class="vg6-chat-img" src="' + esc(window.vgUrlSegura(t.attachment_url)) + '" alt="Captura del problema"></a>' : '') +
     '</div>' +
     '<textarea class="vg6-textarea" data-vg6="nota-ticket" placeholder="Nota / respuesta al cliente…">' + esc(t.admin_notes || '') + '</textarea>' +
     '<div class="vg6-acciones">' +
@@ -61685,6 +60111,8 @@ async function vg6BorrarUsuario(id, nombre) {
   try {
     var c = vg6Cliente();
     if (!c) { toast('Sin conexión con Supabase.', 'Borrar usuario'); return; }
+    var _adm = await c.rpc('is_admin');
+    if (!_adm.data) { toast('No autorizado.', 'Borrar usuario'); return; }
     var resumen = await c.rpc('vg_admin_usuario_resumen', { p_id: id });
     if (resumen.error) {
       var m = resumen.error.message || String(resumen.error);
@@ -61750,6 +60178,8 @@ async function vgAdminSaveTokens(userId, nuevoSaldo) {
   try {
     var c = vg6Cliente();
     if (!c) { toast('Sin conexión con Supabase.', 'Tokens'); return false; }
+    var _adm = await c.rpc('is_admin');
+    if (!_adm.data) { toast('No autorizado.', 'Tokens'); return false; }
     var nuevo = Number(nuevoSaldo);
     if (!isFinite(nuevo)) { toast('Saldo no válido.', 'Tokens'); return false; }
     var cur = await c.from('vg_users').select('id,tokens').eq('id', userId).maybeSingle();
@@ -62841,8 +61271,8 @@ function vg6R_pintarXbox(sec, mensaje){
       '<div class="vg6-actions">' +
       (g.slug ? '<button class="vg6-btn" type="button" data-vg6-ahora="' + vg6R_attr(g.slug) + '">Precio de hoy ↻</button>' : '') +
       (g.slug ? '<button class="vg6-btn" type="button" data-vg6-enlace="' + vg6R_attr(g.slug) + '">Copiar enlace</button>' : '') +
-      '<a class="vg6-btn" href="' + vg6R_attr(enlace) + '" target="_blank" rel="noopener">Comprar ↗</a>' +
-      (cc && cc.url_proveedor ? '<a class="vg6-btn" href="' + vg6R_attr(vg6R_buscarEnKinguin(g.title)) + '" target="_blank" rel="noopener">Buscar ↗</a>' : '') +
+      '<a class="vg6-btn" href="' + vg6R_attr(window.vgUrlSegura(enlace)) + '" target="_blank" rel="noopener">Comprar ↗</a>' +
+      (cc && cc.url_proveedor ? '<a class="vg6-btn" href="' + vg6R_attr(window.vgUrlSegura(vg6R_buscarEnKinguin(g.title))) + '" target="_blank" rel="noopener">Buscar ↗</a>' : '') +
       '<button class="vg6-btn" type="button" data-vg6-editar="' + vg6R_attr(String(g.id)) + '">Editar</button>' +
       '<button class="vg6-btn vg6-btn-danger" type="button" data-vg6-borrar="' + vg6R_attr(String(g.id)) + '">Borrar</button>' +
       '</div></div>';
@@ -64390,15 +62820,13 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c];
     });
   }
+  /* S-10: esc() solo escapa HTML y el navegador decodifica las entidades
+     antes de que JS parsee el onclick; escJS escapa para string JS. */
+  function escJS(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r'); }
   function money(n) { return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN'; }
   function bySlug(slug) {
     for (var i = 0; i < state.juegos.length; i++) if (state.juegos[i].slug === slug) return state.juegos[i];
     return null;
-  }
-  function tryDe(lista) {
-    var t = 0;
-    for (var i = 0; i < lista.length; i++) t += Number((bySlug(lista[i]) || {}).tr || 0);
-    return t;
   }
   function totalDe(lista) {
     var t = 0;
@@ -64550,7 +62978,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       if (it && it.vg_tr && Array.isArray(it.tr_slugs)) slugs.push.apply(slugs, it.tr_slugs);
     });
     slugs = slugs.filter(function (v, i, a) { return a.indexOf(v) === i; });
-    return { slugs: slugs, tryTotal: tryDe(slugs), totalMxn: totalDe(slugs), count: slugs.length };
+    return { slugs: slugs, totalMxn: totalDe(slugs), count: slugs.length };
   }
   function itemTR(g) {
     return {
@@ -64558,7 +62986,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       option: g.platform + ' · cuenta nueva · ' + money(g.venta_mxn),
       price: Number(g.venta_mxn || 0),
       image: g.image || 'portada.png',
-      vg_tr: true, tr_slugs: [g.slug], tr: Number(g.tr || 0),
+      vg_tr: true, tr_slugs: [g.slug],
     };
   }
   function cerrarFicha() {
@@ -64692,10 +63120,10 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
           '<small class="option-count">1 juego · cuenta nueva</small>' +
         '</div></div>' +
         '<div class="premium-actions">' +
-          '<button class="detail-btn" onclick="window.vgxrVer(\'' + esc(g.slug) + '\')">Ver juego</button>' +
+          '<button class="detail-btn" onclick="window.vgxrVer(\'' + esc(escJS(g.slug)) + '\')">Ver juego</button>' +
           '<button class="quick-add-btn" title="Agregar al carrito" ' +
             'aria-label="Agregar ' + esc(g.title) + ' al carrito" ' +
-            'onclick="window.vgxrAgregar(\'' + esc(g.slug) + '\')">+</button>' +
+            'onclick="window.vgxrAgregar(\'' + esc(escJS(g.slug)) + '\')">+</button>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -65348,10 +63776,13 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     if (Array.isArray(order.tr_slugs)) slugs.push.apply(slugs, order.tr_slugs);
     slugs = slugs.filter(function (v, i, a) { return a.indexOf(v) === i; });
     if (!slugs.length) return Promise.resolve(order);
+    /* S-5/S-6 (2026-11-28): el total del cliente viaja para que el
+       servidor lo compare con el recalculado. */
+    var totalMxn = (order.items || []).reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
     return fetch('/api/validar-tr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slugs: slugs }),
+      body: JSON.stringify({ slugs: slugs, totalMxn: totalMxn }),
     })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
@@ -65393,6 +63824,11 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     var esTR = !!order && (order.vg_tr ||
       items.some(function (it) {
         return !!it && (it.vg_tr || (Array.isArray(it.tr_slugs) && it.tr_slugs.length) ||
+          /* S-5 (2026-11-28): un ítem es TR si alguno de sus tr_slugs
+             resuelve en el catálogo ya cargado, aunque le hayan quitado
+             las marcas vg_tr/tr_slugs en el camino. bySlug lee
+             state.juegos, el mismo catálogo que pinta las tarjetas. */
+          (Array.isArray(it.tr_slugs) && it.tr_slugs.some(function (s) { return !!bySlug(s); })) ||
           String(it.title || '').indexOf('Cuenta Nueva · ') === 0);
       }) ||
       (order.source === 'carrito' && trEnCarrito().count > 0));
