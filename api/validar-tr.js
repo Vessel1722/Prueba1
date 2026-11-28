@@ -9,9 +9,21 @@
  * La tienda lo llama antes de abrir el pago de un pedido Cuenta Nueva. Si
  * algo cambió (un juego ya no deja $15 o se acabó la oferta en Turquía),
  * responde ok:false y la tienda no deja pagar con los precios viejos.
- * El mínimo que decide si se puede pagar es $200 MXN por cuenta (lo
- * aplica la tienda); el total en liras se reporta solo como referencia
- * del dueño y ya no bloquea el pago.
+ *
+ * Seguridad (S-5/S-6/S-13/S-23, 2026-11-28):
+ *  · Solo se validan filas con status 'active': un juego escondido no
+ *    valida, aunque el cliente conozca su slug.
+ *  · El mínimo de $200 MXN por cuenta lo aplica el servidor: si el total
+ *    recalculado es menor, ok:false.
+ *  · El cliente puede mandar su `total` (opcional): se compara con el
+ *    total recalculado y, si difiere, ok:false.
+ *  · El respaldo tr-catalogo.json solo se usa si la tabla no responde en
+ *    absoluto. Si la tabla responde y un slug falta (o está escondido),
+ *    ese juego es ok:false con motivo 'ya no está en el catálogo'.
+ *  · Los errores del servidor devuelven un mensaje genérico, sin exponer
+ *    el detalle interno (el detalle queda en console.error).
+ * El total en liras se reporta solo como referencia del dueño y ya no
+ * bloquea el pago.
  *
  * Si Microsoft no responde para un juego, ese juego se marca no válido:
  * no se vende a precio desactualizado. Falla cerrada, como el cron.
@@ -19,6 +31,8 @@
 
 const P = require('./_precios');
 const T = require('./_precios-tr');
+
+const MINIMO_MXN = 200;
 
 function leerRespaldo() {
   try {
@@ -43,25 +57,36 @@ module.exports = async (req, res) => {
   if (!slugs.length) {
     return res.status(400).json({ ok: false, error: 'Faltan los juegos del pedido (slugs).' });
   }
+  /* Total opcional que manda el cliente: se compara con el total
+     recalculado; si difiere (o no es un número), el pedido no valida. */
+  let totalCliente = null;
+  const totalBruto = (cuerpo && cuerpo.total != null) ? cuerpo.total : req.query.total;
+  if (totalBruto != null && totalBruto !== '') {
+    const n = Number(totalBruto);
+    totalCliente = Number.isFinite(n) ? n : NaN;
+  }
 
   try {
     const { tc } = await T.tipoCambioTRY();
 
-    /* Filas actuales: tabla si existe, respaldo si no. */
-    let filas = [];
+    /* Filas actuales. La tabla manda: solo filas active. El respaldo
+       (tr-catalogo.json, sin campo status) solo se usa si la tabla no
+       responde en absoluto; si la tabla responde y un slug falta o está
+       escondido, ese juego no valida (ver el bucle de abajo). */
+    let tablaRespondio = false;
+    let filasTabla = [];
     try {
-      const todas = await T.leerTablaTR();
-      filas = todas.filter((f) => slugs.includes(f.slug));
+      filasTabla = await T.leerTablaTR();
+      tablaRespondio = true;
     } catch (e) { /* cae al respaldo */ }
-    const respaldo = leerRespaldo();
-    if (!filas.length) {
-      filas = slugs.map((s) => respaldo[s]).filter(Boolean);
+    let filas = [];
+    if (tablaRespondio) {
+      filas = filasTabla.filter((f) => slugs.includes(f.slug) && f.status === 'active');
     } else {
-      for (const s of slugs) {
-        if (!filas.find((f) => f.slug === s) && respaldo[s]) filas.push(respaldo[s]);
-      }
+      const respaldo = leerRespaldo();
+      filas = slugs.map((s) => respaldo[s]).filter(Boolean);
     }
-    if (!filas.length) {
+    if (!filas.length && !tablaRespondio) {
       return res.status(404).json({ ok: false, error: 'Ningún juego del pedido está en el catálogo Cuenta Nueva.' });
     }
 
@@ -84,7 +109,15 @@ module.exports = async (req, res) => {
     let tryTotal = 0;
     let totalMxn = 0;
     let todoOk = true;
-    for (const f of filas) {
+    /* Se recorre lo pedido, no solo lo encontrado: un slug que la tabla
+       no trae (o trae escondido) queda marcado, nunca se ignora. */
+    for (const slug of slugs) {
+      const f = filas.find((x) => x.slug === slug);
+      if (!f) {
+        juegos.push({ slug, ok: false, motivo: 'ya no está en el catálogo' });
+        todoOk = false;
+        continue;
+      }
       let mx = null;
       let tr = null;
       if (f.ms_id) {
@@ -112,20 +145,27 @@ module.exports = async (req, res) => {
       juegos.push({ slug: f.slug, ok: true, venta_mxn: v.venta, mx, tr });
     }
 
-    /* El pago lo decide el mínimo de $200 MXN (lo aplica la tienda);
-       el total en liras es solo referencia del dueño. */
+    /* El pago lo decide el mínimo de $200 MXN, aplicado aquí en el
+       servidor; el total en liras es solo referencia del dueño. */
     const tryOk = tryTotal >= T.CFG_TR.MINIMO_TRY;
+    const minimoOk = totalMxn >= MINIMO_MXN;
+    const totalOk = totalCliente == null ||
+      (Number.isFinite(totalCliente) && Math.abs(totalCliente - totalMxn) < 0.01);
     res.status(200).json({
-      ok: todoOk,
+      ok: todoOk && minimoOk && totalOk,
       tipo_cambio: tc,
       try_total: Math.round(tryTotal * 100) / 100,
       try_ok: tryOk,
       minimo_try: T.CFG_TR.MINIMO_TRY,
-      minimo_mxn: 200,
+      minimo_mxn: MINIMO_MXN,
+      minimo_ok: minimoOk,
       total_mxn: totalMxn,
+      total_cliente: (totalCliente == null || Number.isNaN(totalCliente)) ? null : totalCliente,
+      total_coincide: totalOk,
       juegos,
     });
   } catch (e) {
-    return res.status(502).json({ ok: false, error: 'No se pudo revalidar: ' + String(e.message).slice(0, 160) });
+    console.error('validar-tr:', e);
+    return res.status(502).json({ ok: false, error: 'No se pudo validar el pedido, intenta de nuevo' });
   }
 };

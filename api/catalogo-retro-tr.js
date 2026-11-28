@@ -2,8 +2,8 @@
  *
  * El catálogo de la sección Cuenta Nueva: juegos más baratos en Turquía
  * que en México, con la venta al 70% del precio de México. Solo pesos a la
- * vista; el campo `tr` viaja solo para aplicar la regla del paquete de
- * 300 TRY y la tienda no lo pinta en ningún sitio.
+ * vista; el campo `tr` (precio en liras) NO viaja al cliente (S-24): la
+ * regla interna de 300 TRY ya no se aplica ni se muestra.
  *
  * Fuente 1: la tabla public.vg_xbox_tr (la mantiene el cron diario).
  * Fuente 2: si la tabla no existe o está vacía, el respaldo
@@ -13,7 +13,7 @@
 
 const T = require('./_precios-tr');
 
-const CAMPOS = 'slug,title,platform,ms_id,image,mx,tr,venta_mxn,paquete';
+const CAMPOS = 'slug,title,platform,ms_id,image,mx,venta_mxn,paquete';
 
 module.exports = async (req, res) => {
   const fresco = String(req.query.fresco || '') === '1';
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
         .map((j) => ({
           slug: j.slug, title: j.title, platform: j.platform,
           ms_id: j.ms_id || null, image: j.image || null,
-          mx: Number(j.mx), tr: Number(j.tr),
+          mx: Number(j.mx),
           venta_mxn: Number(j.venta_mxn), paquete: !!j.paquete,
         }));
     } catch (e) {
@@ -72,9 +72,7 @@ module.exports = async (req, res) => {
     juegos,
     total: juegos.length,
     tipo_cambio: tc,
-    /* Compra mínima visible: $200 MXN por cuenta. El mínimo de 300 TRY
-       queda solo como referencia interna del dueño. */
-    minimo_try: T.CFG_TR.MINIMO_TRY,
+    /* Compra mínima visible: $200 MXN por cuenta. */
     minimo_mxn: 200,
     fuente,
   });
