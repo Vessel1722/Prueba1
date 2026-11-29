@@ -10824,7 +10824,7 @@ window.vgProofPick=function(fuente){
       retroGridContainer.innerHTML=list.map(g=>{ const active=selectedRetroGames.some(x=>x.id===g.id); const img=g.image||fallback; const slotText=g.image?'Foto del juego':'Espacio para foto del juego'; return `<article class="retro-game ${active?'active':''}" role="button" tabindex="0" aria-pressed="${active?'true':'false'}" aria-label="${active?'Quitar':'Agregar'} ${VG.esc(g.name)}" onclick="toggleRetroGame('${VG.esc(g.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRetroGame('${VG.esc(g.id)}')}"><div class="retro-cover"><img decoding="async" width="400" height="560" src="${VG.esc(VG.url(img))}" loading="lazy" alt="${VG.esc(g.name)}" referrerpolicy="no-referrer" onerror="this.src='${VG.esc(fallback)}'"><div class="photo-slot">${VG.esc(slotText)}</div></div><div class="retro-info"><h4>${VG.esc(g.name)}</h4><div class="retro-meta"><span class="retro-platform">${VG.esc(g.platform)}</span><span class="retro-price">${fmt(g.price)}</span></div></div></article>`; }).join('') || '<div class="retro-empty">No encontré juegos con esa búsqueda. Borra el texto o elige “Todas las plataformas”.</div>';
     }
     function toggleRetroGame(id){ const g=RETRO_GAMES.find(x=>x.id===id); if(!g)return; const i=selectedRetroGames.findIndex(x=>x.id===id); if(i>=0) selectedRetroGames.splice(i,1); else selectedRetroGames.push(g); renderRetroGrid(); updateRetroTotals(); }
-    function retroTotals(){ const subtotal=selectedRetroGames.reduce((s,g)=>s+g.price,0); const discount=selectedRetroGames.length>=3 ? Math.round(subtotal*0.10) : 0; return {subtotal,discount,total:subtotal-discount}; }
+    function retroTotals(){ const subtotal=selectedRetroGames.reduce((s,g)=>s+g.price,0); const discount=0; /* Retro SIN descuento (confirmado 2026-11-28): el 10% se elimino. */ return {subtotal,discount,total:subtotal}; }
     function updateRetroTotals(){ const t=retroTotals(); retroCount.textContent=selectedRetroGames.length; retroSubtotal.textContent=fmt(t.subtotal); retroDiscount.textContent='-'+fmt(t.discount); retroTotal.textContent=fmt(t.total); }
     function addRetroToCart(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); cart.push({title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total, image:retroFallbackImage(), retro_ids:selectedRetroGames.map(g=>g.id)}); updateCartCount(); selectedRetroGames=[]; renderRetroGrid(); showToast('Juegos agregados', 'Colección Xbox Retro se agregó al carrito.'); }
     function buyRetroNow(){ if(!selectedRetroGames.length){ alert('Selecciona al menos un juego.'); return; } const t=retroTotals(); pendingPaymentOrder={items:[{title:'Colección Xbox Retro', option:selectedRetroGames.map(g=>g.name).join(', '), price:t.total, retro_ids:selectedRetroGames.map(g=>g.id)}], total:t.total, source:'retro'}; closeRetroModal(); openPaymentModal(pendingPaymentOrder); }
@@ -10923,8 +10923,8 @@ window.vgProofPick=function(fuente){
   }
   function calcTotals(){
     const subtotal = retroSelected.reduce((sum, game) => sum + Number(game.price || RETRO_PRICE_PER_GAME || 0), 0);
-    const discount = retroSelected.length >= 3 ? Math.round(subtotal * 0.10) : 0;
-    return { subtotal, discount, total: subtotal - discount };
+    const discount = 0; /* Retro SIN descuento (confirmado 2026-11-28): el 10% se elimino. */
+    return { subtotal, discount, total: subtotal };
   }
 
   function updateRetroBuyButton(){
@@ -12326,8 +12326,8 @@ function readRetroSelectedFromDOM(){
 function retroCalcDOM(){
   const games=readRetroSelectedFromDOM();
   const subtotal=games.reduce((s,g)=>s+parseMoney(g.price),0);
-  const discount=games.length>=3?Math.round(subtotal*0.10):0;
-  return {games,subtotal,discount,total:subtotal-discount};
+  const discount=0; /* Retro SIN descuento (confirmado 2026-11-28): el 10% se elimino. */
+  return {games,subtotal,discount,total:subtotal};
 }
 function updateRetroDOMTotals(){
   const t=retroCalcDOM();
@@ -16127,7 +16127,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   function imgFor(g){if(g.image)return normalizeImage(g.image); if(window.RETRO_GAME_IMAGES&&window.RETRO_GAME_IMAGES[g.name])return normalizeImage(window.RETRO_GAME_IMAGES[g.name]); var clean=String(g.name||'').replace(/[®™]/g,'').replace(/\+/g,' plus ').replace(/[:]+/g,' ').replace(/\s+/g,' ').trim(); if(clean)return 'https://tse4.mm.bing.net/th?q='+encodeURIComponent('"'+clean+'" '+(String(g.platform||'').toLowerCase().includes('cl')?'original xbox':'xbox 360')+' front cover box art')+''+window.vgBingSize(); return fallbackCover(g.name,g.platform)}
   function platformWanted(){var v=String((qs('#retroPlatform')&&qs('#retroPlatform').value)||'all').toLowerCase(); if(v==='360'||v.indexOf('360')>=0)return 'xbox 360'; if(v.indexOf('cl')>=0)return 'clásico'; return 'all'}
   function filteredGames(){var q=String((qs('#retroSearch')&&qs('#retroSearch').value)||'').trim().toLowerCase();var p=platformWanted();return mergedGames().filter(function(g){var gp=String(g.platform||'').toLowerCase(); return g.status!=='hidden'&&(p==='all'||gp===p)&&(!q||String(g.name||'').toLowerCase().indexOf(q)>=0)})}
-  function calc(){var subtotal=selected.reduce(function(s,g){return s+Number(g.price||0)},0);var discount=selected.length>=3?Math.round(subtotal*.10):0;return {subtotal:subtotal,discount:discount,total:subtotal-discount}}
+  function calc(){var subtotal=selected.reduce(function(s,g){return s+Number(g.price||0)},0);var discount=0; /* Retro SIN descuento (confirmado 2026-11-28): el 10% se elimino. */ return {subtotal:subtotal,discount:discount,total:subtotal}}
   function updateTotals(){var t=calc();var c=qs('#retroCount'),s=qs('#retroSubtotal'),d=qs('#retroDiscount'),tt=qs('#retroTotal'),b=qs('#retroModal .retro-footer .modal-actions .primary.whatsapp'); if(c)c.textContent=selected.length;if(s)s.textContent=disp(t.subtotal);if(d)d.textContent='-'+disp(t.discount);if(tt)tt.textContent=disp(t.total);if(b)b.textContent=selected.length?'Comprar '+selected.length+' juego'+(selected.length===1?'':'s')+' · '+disp(t.total):'Selecciona juegos para comprar'}
   window.RETRO_GAMES_DATA = baseGames();
   /* FASE 112 · La sección Xbox Retro del catálogo necesita los MISMOS
@@ -31491,13 +31491,13 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
   /* ═══════════════════════════════════════════════════════════
      LA TARIFA
 
-     100 pavos = $10 MXN. Es el único número que hay que tocar para
+     100 pavos = $12 MXN. Es el único número que hay que tocar para
      cambiar todos los precios de la sección.
 
      Se puede probar otro sin desplegar nada, desde la consola:
         localStorage.setItem('vg_fn_por_100', 12)
      ═══════════════════════════════════════════════════════════ */
-  var POR_100_DEFECTO = 10;
+  var POR_100_DEFECTO = 12;
 
   function porCien(){
     var g = Number(localStorage.getItem('vg_fn_por_100'));
@@ -36574,7 +36574,7 @@ html body #homeTiles .vg-carrusel-encaja .service-carousel-info{
       displayTitle: 'Juegos Retro (Xbox)',
       description: (window.__vgTRListo
         ? 'Catálogo de Xbox 360 y clásicos en cuenta nueva.'
-        : 'Catálogo de Xbox 360 y clásicos. Llevando 3 o más, 10% de descuento.'),
+        : 'Catálogo de Xbox 360 y clásicos.'),
       categoryName: 'Xbox Retro',
       category: 'gaming',
       image: 'portada.png',
@@ -37760,16 +37760,10 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
         'onclick="window.vgxrFiltrar(\'' + id + '\')">' + txt +
         ' <span style="opacity:.6">' + n + '</span></button>';
     };
-    /* Cuenta Nueva (TR) activo: el 10% viejo NO aplica a estos juegos
-       (el precio TR ya es el precio final), así que la franja del
-       combo no se pinta. Sin TR, el flujo retro viejo sigue con su 10%. */
-    var comboHtml = (typeof window !== 'undefined' && window.__vgTRListo)
-      ? ''
-      : '<div class="vgxr-combo">' +
-        '<div class="vgxr-combo-txt"><b>¿Vas a llevar 3 o más?</b>' +
-          'Van todos en una sola cuenta y el 10% se descuenta solo en el carrito.</div>' +
-        '<span class="vgxr-aviso" id="vgxrAviso"></span>' +
-      '</div>';
+    /* Retro SIN descuento (confirmado por Miguel 2026-11-28 18:05):
+       el 10% para 3 o mas juegos se elimino del cliente y del servidor;
+       la franja del combo ya no se pinta nunca. */
+    var comboHtml = '';
     return '<div class="vgxr-barra">' +
       '<div class="vgxr-chips">' +
         chip('all', 'Todos', cuenta('all')) +
@@ -37780,22 +37774,12 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     '</div>';
   }
 
-  /* ── El 10% por llevar 3 o más ──────────────────────────────────
-     Antes lo calculaba la ventana de la colección al armar el combo.
-     Ahora se aplica solo: en cuanto hay tres juegos retro en el
-     carrito, cada uno baja un 10%.
-
-     Se baja el precio de CADA juego en vez de meter una línea de
-     descuento en negativo. El servidor recalcula el pedido artículo por
-     artículo y a los precios menores que cero les pone cero (fase 77):
-     una línea de "-10%" se perdería y el cliente acabaría pagando el
-     total sin descuento. Bajando cada juego, la suma ya sale con el
-     descuento hecho y todos los precios son positivos.
-
-     vgxrBase guarda el precio de lista para poder deshacerlo si el
-     cliente quita juegos y se queda con menos de tres. */
-  var DESC_DESDE = 3;
-  var DESC_PCT = 0.10;
+  /* ── Retro SIN descuento (confirmado por Miguel 2026-11-28 18:05) ──
+     El 10% por llevar 3 o mas juegos se ELIMINO del cliente y del
+     servidor. ajustarDescuento() ya NO descuenta nada: solo restaura
+     el precio de lista (vgxrBase) y quita el sufijo ' · -10% por llevar
+     N' de la opcion, por si el carrito se guardo con precios
+     descontados antes del cambio. */
 
   function elCarrito(){
     try{ if(typeof cart !== 'undefined' && Array.isArray(cart)) return cart; }catch(e){}
@@ -37808,40 +37792,29 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     var c = elCarrito();
     if(!c) return 0;
     var retro = c.filter(esRetro);
-    var aplica = retro.length >= DESC_DESDE;
     retro.forEach(function(it){
-      if(typeof it.vgxrBase !== 'number') it.vgxrBase = Number(it.price||0);
-      if(typeof it.vgxrOpcion !== 'string') it.vgxrOpcion = String(it.option||'');
-      it.price = aplica ? Math.round(it.vgxrBase * (1 - DESC_PCT)) : it.vgxrBase;
-      it.option = aplica ? (it.vgxrOpcion + ' · -10% por llevar ' + retro.length) : it.vgxrOpcion;
+      if(typeof it.vgxrBase === 'number'){
+        it.price = it.vgxrBase;
+        if(typeof it.vgxrOpcion === 'string') it.option = it.vgxrOpcion;
+      }else if(typeof it.option === 'string'){
+        it.option = it.option.replace(/ · -10% por llevar \d+$/, '');
+      }
     });
     avisar(retro.length);
     return retro.length;
   }
   function avisar(n){
+    /* Sin descuento ya no hay nada que avisar: si la franja existe,
+       se deja vacia. */
     var el = document.getElementById('vgxrAviso');
-    if(!el) return;
-    if(typeof n !== 'number'){
-      var c = elCarrito();
-      n = c ? c.filter(esRetro).length : 0;
-    }
-    if(n >= DESC_DESDE){
-      el.textContent = '10% aplicado · ' + n + ' juegos';
-      el.className = 'vgxr-aviso vgxr-listo';
-      return;
-    }
-    el.className = 'vgxr-aviso';
-    el.textContent = n === 0
-      ? 'Llevas 0 · faltan 3'
-      : 'Llevas ' + n + ' · ' + (DESC_DESDE - n) + ' más para el 10%';
+    if(el){ el.className = 'vgxr-aviso'; el.textContent = ''; }
   }
 
   /* El carrito nuevo (fase 114) lo dibuja otro bloque, que reemplaza
-     renderCart entero y con él el envoltorio que aplicaba el 10%. Se
-     expone el cálculo para que lo llame antes de pintar. */
+     renderCart entero. Se expone la restauracion para que la llame
+     antes de pintar (repara carritos guardados con el 10% viejo). */
   window.vgxrAjustarDescuento = ajustarDescuento;
   window.vgxrEsRetro = esRetro;
-  window.vgxrDescuentoDesde = DESC_DESDE;
 
   function pintar(){
     var grid = document.getElementById('productsGrid');
@@ -37911,9 +37884,7 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
       return false;
     }
     if(typeof window.showToast === 'function'){
-      window.showToast('Agregado al carrito', n >= DESC_DESDE
-        ? g.name + ' · 10% aplicado a tus ' + n + ' juegos'
-        : g.name + ' · ' + pesos(g.price));
+      window.showToast('Agregado al carrito', g.name + ' · ' + pesos(g.price));
     }
     return true;
   }
@@ -37971,8 +37942,6 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
             '<button class="vgxr-ficha-comprar" type="button">Comprar ahora</button>' +
             '<button class="vgxr-ficha-carrito" type="button">Agregar al carrito</button>' +
           '</div>' +
-          '<div class="vgxr-ficha-nota">Junta 3 o más juegos en el carrito y el 10% se ' +
-            'descuenta solo.</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(f);
@@ -38205,11 +38174,10 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
       window.setRetroQuickSearch = nuevaS;
     }
 
-    /* El 10% se repasa cada vez que el carrito se mira o se toca: al
-       pintarlo (ahí se quitan artículos), al actualizar el contador
-       (ahí se agregan) y al pasar a pagar. Así el descuento entra y
-       sale solo aunque el juego se quite desde el carrito o el carrito
-       se restaure guardado del navegador. */
+    /* Los precios retro se repasan cada vez que el carrito se mira o
+       se toca: al pintarlo (ahí se quitan artículos), al actualizar el
+       contador (ahí se agregan) y al pasar a pagar. Así un carrito
+       guardado con el 10% viejo se repara solo al abrirlo. */
     ['renderCart', 'updateCartCount', 'openCart', 'openPaymentForCart'].forEach(function(nombre){
       var orig = window[nombre];
       if(typeof orig !== 'function' || orig.__vg112) return;
@@ -38582,6 +38550,7 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
 </style>
 
 <script id="vg-carrito-nuevo-js-v114">
+
 (function(){
   'use strict';
   if(window.__VG114__) return; window.__VG114__ = true;
@@ -38608,8 +38577,8 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     return n > 0 ? '<span data-vg-mxn="'+n+'">'+pesos(n)+'</span>' : '<span>Cotizar</span>';
   }
 
-  /* Precio de lista: en los juegos retro con 10% aplicado el precio de
-     verdad vive en vgxrBase, y es el que hay que tachar. */
+  /* Precio de lista: en los juegos retro guardados con el 10% viejo el
+     precio de verdad vive en vgxrBase, y es el que hay que tachar. */
   function base(it){
     return (typeof it.vgxrBase === 'number') ? it.vgxrBase : Number(it.price||0);
   }
@@ -38685,15 +38654,6 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     '</article>';
   }
 
-  function cinta(n){
-    return '<div class="vgc-cinta">'+
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#19e6c1" '+
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
-        '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'+
-      '<span><b>10% aplicado</b> por llevar '+n+' juegos de Xbox Retro. Van todos en la misma cuenta.</span>'+
-    '</div>';
-  }
-
   function resumen(subtotal, total){
     var ahorro = subtotal - total;
     return '<div class="vgc-resumen">'+
@@ -38745,8 +38705,8 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     if(!c || !g) return;
     var copia = {};
     for(var k in g.it) if(Object.prototype.hasOwnProperty.call(g.it, k)) copia[k] = g.it[k];
-    /* La copia entra con el precio de lista: si el 10% aplica, lo vuelve
-       a calcular quien sabe hacerlo, no esta función. */
+    /* La copia entra con el precio de lista (sin descuento: el 10% se
+       elimino 2026-11-28). */
     copia.price = base(g.it);
     delete copia.vgxrBase;
     copia.option = opcionBase(g.it);
@@ -38801,8 +38761,8 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
   }
 
   window.renderCart = function renderCart(){
-    /* El 10% de Xbox Retro se repasa antes de leer precios: si acaban
-       de quedar menos de tres juegos, hay que devolverlos a su precio. */
+    /* Los precios retro se repasan antes de leerlos: un carrito guardado
+       con el 10% viejo se restaura a precio de lista (v112). */
     if(typeof window.vgxrAjustarDescuento === 'function'){
       try{ window.vgxrAjustarDescuento(); }catch(e){}
     }
@@ -38815,10 +38775,6 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     var c = elCarrito() || [];
     var total = c.reduce(function(s,x){ return s + Number(x.price||0); }, 0);
     var subtotal = c.reduce(function(s,x){ return s + base(x); }, 0);
-
-    var retro = 0;
-    if(typeof window.vgxrEsRetro === 'function') retro = c.filter(window.vgxrEsRetro).length;
-    var desde = Number(window.vgxrDescuentoDesde || 3);
 
     var piezas = [];
     piezas.push(
@@ -38843,7 +38799,6 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     }else{
       piezas.push('<div class="vgc-lista">' +
         gs.map(function(g, i){ return tarjeta(g, i); }).join('') + '</div>');
-      if(retro >= desde) piezas.push(cinta(retro));
       piezas.push(resumen(subtotal, total));
       piezas.push(pie(total, true));
     }
@@ -49175,7 +49130,7 @@ html body footer{padding-bottom:84px !important}
     ],
     heroes: [
       { titulo: 'Xbox Cuentas', subtitulo: '1,639 juegos en cuenta nueva desde $20 MXN', enlace: 'retro', imagen: '' },
-      { titulo: 'Fortnite', subtitulo: 'Skins, lotes y pases desde $20 MXN', enlace: 'fortnite', imagen: '' },
+      { titulo: 'Fortnite', subtitulo: 'Skins, lotes y pases desde $24 MXN', enlace: 'fortnite', imagen: '' },
       { titulo: 'CODPoints de Warzone', subtitulo: 'Recarga tu cuenta desde $200 MXN \u00b7 2,400 CP', enlace: 'gaming', imagen: '' },
       { titulo: 'Game Pass', subtitulo: 'Game Pass Ultimate desde $270 MXN', enlace: 'gaming', imagen: '' }
     ],
@@ -49337,11 +49292,11 @@ html body footer{padding-bottom:84px !important}
    *    MX de SERVICES id 6; no se cambia el precio sin su OK).
    *  - Fortnite / CODPoints / Game Pass: si el subtitulo no trae ningun
    *    precio ($), se anade el «desde $X MXN» real (Fortnite: piso de la
-   *    tienda hoy, 200 pavos = $20 a tarifa 100 pavos = $10 MXN;
+   *    tienda hoy, 200 pavos = $24 a tarifa 100 pavos = $12 MXN;
    *    CODPoints: 2,400 CP $200, SERVICES id 2; Game Pass: $270,
    *    precio del heroe). Un subtitulo con precio propio nunca se toca.
    *  Devuelve copia nueva; no muta el heroe recibido. */
-  var PRECIO_DESDE_H5 = { fortnite: 20, codpoints: 200, gamepass: 270 };
+  var PRECIO_DESDE_H5 = { fortnite: 24, codpoints: 200, gamepass: 270 };
   function normalizarHeroe(h) {
     if (!h || !h.titulo) return h;
     var t = norm(h.titulo);
@@ -62794,10 +62749,10 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
  *   · vgxrVer/vgxrAgregar/vgxrComprar envueltos: ficha con precio TR
  *     y revalidación antes de pagar.
  *   · Los artículos TR en el carrito llevan título "Cuenta Nueva · …"
- *     (NO empiezan con "Xbox Retro · "), así no les cae el 10% viejo.
+ *     (NO empiezan con "Xbox Retro · "). El 10% viejo ya no existe.
  *   · Al cliente solo se le muestran pesos. La lira (`tr`) solo vive
  *     en memoria para sumar el pedido mínimo y nunca se pinta.
- *   · Sin descuento extra del 10%: el precio TR ya es el precio final.
+ *   · Sin descuento: el precio TR ya es el precio final (el 10% viejo se elimino 2026-11-28).
  *   · Si el catálogo TR no carga, todo delega al flujo de siempre.
  */
 (function () {
@@ -62807,9 +62762,8 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
   var MINIMO_MXN = 200; /* compra mínima visible para cuentas Xbox */
   var state = { listo: false, cargando: false, cargandoP: null, juegos: [], tc: 0.38, minimoMxn: 200, fuente: '' };
   /* Bandera pública: Cuenta Nueva (TR) activo. La leen v112 (barra) y
-     v103 (deRetro) para NO prometer el 10% viejo: con TR activo el precio
-     TR ya es el precio final y el 10% no aplica. Sin TR, el flujo retro
-     viejo sigue con su 10% y la franja se muestra. */
+     v103 (deRetro). El 10% viejo se elimino 2026-11-28: ni con TR ni
+     sin TR hay descuento; el precio TR ya es el precio final. */
   window.__vgTRListo = false;
   var filtroPlataforma = 'all';
   var busquedaTR = '';
