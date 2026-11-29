@@ -8249,6 +8249,28 @@ footer {
   border-radius: var(--r-md) !important;
 }
 
+/* BUSCADOR-2026-11-29 (puntos 1 y 7) · Encabezado de grupo por
+   catálogo dentro del desplegable y etiqueta de entrega en cada
+   resultado de juego. */
+.vg-busq-grupo-titulo {
+  padding: 10px 14px 4px !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase !important;
+  color: #8593b5 !important;
+  border-top: 1px solid rgba(255,255,255,.06) !important;
+}
+.vg-busq-grupo-titulo:first-child {
+  border-top: 0 !important;
+}
+.search-result-tag.vg-busq-entrega {
+  font-weight: 900 !important;
+  color: #19e6c1 !important;
+  border-color: rgba(25,230,193,.45) !important;
+  background: rgba(25,230,193,.08) !important;
+}
+
 /* ─── 21. ADMIN PANEL ────────────────────────────────────── */
 .vg-admin-tab {
   height: 36px !important;
@@ -11232,7 +11254,13 @@ window.vgProofPick=function(fuente){
      ningún juego (valorant, apex, pubg, spider-man, zelda, mario y
      gran turismo tampoco existen: 0 en los dos catálogos). */
   const SYNONYMS = {
-    "cod":"codpoints call of duty warzone","warzone":"codpoints call of duty","call of duty":"codpoints cod",
+    "cod":"codpoints call of duty warzone","warzone":"codpoints call of duty",
+    /* BUSCADOR-2026-11-29 (punto 8) · Sinónimo "call of duty" →
+       "codpoints cod" ELIMINADO: Codpoints es una recarga de moneda,
+       no un juego de Call of Duty, y aparecía entre los juegos
+       ($200) reforzando la confusión «COD = códigos». Codpoints se
+       sigue encontrando por «cod», «codpoints» y «warzone», que
+       conservan su sinónimo. */
     "pelis":"netflix disney max prime video streaming","peliculas":"netflix disney max prime video streaming","series":"netflix disney max prime video streaming",
     "xbox":"game pass juegos retro xbox 360 clasico","musica":"spotify youtube premium","música":"spotify youtube premium","vpn":"nord vpn express vpn",
     "insta":"instagram ig seguidores likes","instagram":"ig seguidores likes redes","face":"facebook seguidores reacciones vistas",
@@ -11325,6 +11353,28 @@ window.vgProofPick=function(fuente){
             ? window.vgBuscarConAlias(list, q, campos, expandQuery(q.toLowerCase()))
             : window.vgBuscar.buscar(list, q, campos, expandQuery(q.toLowerCase())))
         : list.filter(s => serviceText(s).includes(q.toLowerCase()));
+      /* BUSCADOR-2026-11-29 (punto 5) · CAMBIO DE COMPORTAMIENTO: la
+         búsqueda SÍ respeta el filtro de precio del lateral (misma
+         regla que filteredServices sin buscar: sin precio quedan fuera
+         los «Cotizar»). Antes el envoltorio lo ignoraba cuando había
+         consulta y «call of duty» con «Hasta $100» seguía devolviendo
+         Codpoints $200. El filtro de plataforma no aplica aquí:
+         SERVICES no tiene plataforma; la plataforma filtra los juegos
+         TR (buscarTR) y los códigos (tira/sección). */
+      try{
+        var topeBusq = (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) ? window.vgPriceMax : Infinity;
+        var rangoActivo = false;
+        try{ rangoActivo = typeof window.vgPaso2EnRango === 'function' && (!window.vgPaso2EnRango(1) || !window.vgPaso2EnRango(1e9)); }catch(eR){}
+        if(isFinite(topeBusq) || rangoActivo){
+          list = list.filter(function(s){
+            var mp = (typeof window.minPrice === 'function') ? window.minPrice(s) : 0;
+            if(mp === 0) return false;
+            if(mp > topeBusq) return false;
+            if(typeof window.vgPaso2EnRango === 'function' && !window.vgPaso2EnRango(mp)) return false;
+            return true;
+          });
+        }
+      }catch(eP){}
       const sort=document.getElementById('sortSelect')?.value||'default';
       if(typeof window.minPrice === 'function'){
         if(sort==='priceAsc') list.sort((a,b)=>window.minPrice(a)-window.minPrice(b));
@@ -11473,6 +11523,64 @@ window.vgProofPick=function(fuente){
     }catch(e){ return lista; }
   }
 
+  /* BUSCADOR-2026-11-29 (puntos 1, 5 y 7) · De qué catálogo es cada
+     entrada del desplegable, y qué se le aplica:
+       · 'tr'    → Xbox Cuentas (cuenta nueva): entradas _vgTR del
+         índice TR, y las retro viejas (Xbox Retro) que quedan cuando
+         TR aún no cargó.
+       · 'xbox'  → Xbox One / Series (código): entradas fase98
+         (id >= 9300000) o category 'xbox'.
+       · 'serv'  → el resto de servicios (sin etiqueta de entrega).
+     En la sección de códigos no se muestran resultados TR: estando
+     en `xbox`, el desplegable no ofrece cuentas nuevas. Y el
+     desplegable respeta los mismos filtros que la rejilla (precio
+     y plataforma TR): las dos listas de la misma búsqueda no pueden
+     decir cosas distintas. */
+  function esTR(p){
+    return !!(p && (p._vgTR || p.categoryName === 'Xbox Cuentas' || p.categoryName === 'Xbox Retro'));
+  }
+  function esCodigo(p){
+    return !!(p && !esTR(p) && (p.category === 'xbox' || p.categoryName === 'Xbox One / Series' ||
+      (typeof p.id === 'number' && p.id >= 9300000)));
+  }
+  function grupoDe(p){
+    if(esTR(p)) return 'tr';
+    if(esCodigo(p)) return 'xbox';
+    return 'serv';
+  }
+  function entregaDe(p){
+    if(esTR(p)) return 'SE ENTREGA EN CUENTA NUEVA';
+    if(esCodigo(p)) return 'SE ENTREGA EN CÓDIGO';
+    return '';
+  }
+  function filtrarPanel(lista){
+    var sec = 'all';
+    try{ if(typeof window.activeCategory === 'string' && window.activeCategory) sec = window.activeCategory; }catch(e){}
+    var out = (lista || []).filter(function(p){
+      if(sec === 'xbox' && esTR(p)) return false;
+      return true;
+    });
+    var tope = Infinity;
+    try{ if(typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) tope = window.vgPriceMax; }catch(e){}
+    if(isFinite(tope)){
+      out = out.filter(function(p){
+        var mp = (typeof window.minPrice === 'function') ? window.minPrice(p) : 0;
+        return !(mp > 0 && mp > tope);
+      });
+    }
+    var plat = 'all';
+    try{ if(typeof window.vgxrPlataformaActiva === 'function') plat = window.vgxrPlataformaActiva() || 'all'; }catch(e){}
+    if(plat !== 'all'){
+      out = out.filter(function(p){
+        if(!p || !p._vgTR) return true;
+        var pl = p._vgPlat || '';
+        if(plat === 'retro') return pl === 'Xbox 360' || pl === 'Clásico';
+        return pl === plat;
+      });
+    }
+    return out;
+  }
+
   function searchAllProducts(rawQuery){
     const q = sinAcentos(String(rawQuery || '').trim());
     if(!q) return [];
@@ -11489,7 +11597,7 @@ window.vgProofPick=function(fuente){
       const hallados = buscarAlias
         ? buscarAlias(getAllServices(), rawQuery, camposDe, expandedSearch(String(rawQuery || '').trim().toLowerCase()))
         : window.vgBuscar.buscar(getAllServices(), rawQuery, camposDe, expandedSearch(String(rawQuery || '').trim().toLowerCase()));
-      return destacadosPrimero(hallados).slice(0, 8);
+      return destacadosPrimero(filtrarPanel(hallados)).slice(0, 8);
     }
 
     var ordenados = getAllServices()
@@ -11497,7 +11605,7 @@ window.vgProofPick=function(fuente){
       .filter(x => x.score > 0)
       .sort((a,b) => b.score - a.score || ((typeof window.minPrice === 'function' ? window.minPrice(a.p) : 0) - (typeof window.minPrice === 'function' ? window.minPrice(b.p) : 0)))
       .map(x => x.p);
-    return destacadosPrimero(ordenados).slice(0, 8);
+    return destacadosPrimero(filtrarPanel(ordenados)).slice(0, 8);
   }
 
   function closePanel(){
@@ -11566,7 +11674,32 @@ window.vgProofPick=function(fuente){
       return;
     }
 
-    const list = matches.map(p => `
+    /* BUSCADOR-2026-11-29 (puntos 1 y 7) · Los resultados se agrupan
+       por catálogo, cada grupo bajo su encabezado, y cada juego lleva
+       su etiqueta de entrega completa. El mismo título puede salir
+       dos veces (cuenta nueva y código) y ya no se distinguen solo
+       por una etiqueta pequeña. */
+    const TITULO_GRUPO = {
+      tr: 'Xbox Cuentas — cuenta nueva',
+      xbox: 'Xbox One / Series — código',
+      serv: 'Servicios'
+    };
+    const gruposPresentes = [];
+    matches.forEach(function(p){
+      const g = grupoDe(p);
+      if(gruposPresentes.indexOf(g) < 0) gruposPresentes.push(g);
+    });
+    const conEncabezados = gruposPresentes.length > 1;
+    let grupoActual = null;
+    const list = matches.map(p => {
+      const g = grupoDe(p);
+      const entrega = entregaDe(p);
+      let headGrupo = '';
+      if(conEncabezados && g !== grupoActual){
+        grupoActual = g;
+        headGrupo = `<div class="vg-busq-grupo-titulo">${escapeHtmlLocal(TITULO_GRUPO[g])}</div>`;
+      }
+      return headGrupo + `
       <article class="search-result-item" onclick="openSearchResultProduct(${p.id})">
         <div class="search-result-thumb">
           <img loading="lazy" decoding="async" src="${escapeHtmlLocal(p.image)}" alt="${escapeHtmlLocal(p.alt || p.title)}" referrerpolicy="no-referrer" onerror="this.src='portada.png'">
@@ -11576,6 +11709,7 @@ window.vgProofPick=function(fuente){
           <p>${escapeHtmlLocal(p.description || 'Servicio digital disponible')}</p>
           <div class="search-result-tags">
             <span class="search-result-tag">${escapeHtmlLocal(p.categoryName || 'Servicio')}</span>
+            ${entrega ? `<span class="search-result-tag vg-busq-entrega">${escapeHtmlLocal(entrega)}</span>` : ''}
             <span class="search-result-tag">Entrega 20 min - 2 hrs</span>
           </div>
         </div>
@@ -11584,7 +11718,7 @@ window.vgProofPick=function(fuente){
           <div class="price">${escapeHtmlLocal(p.priceLabel || (typeof window.fmt === 'function' ? window.fmt(typeof window.minPrice === 'function' ? window.minPrice(p) : 0) : '$0 MXN'))}</div>
         </div>
       </article>
-    `).join('');
+    `;}).join('');
 
     panel.innerHTML = head + `<div class="search-result-list">${list}</div>`;
     panel.classList.add('active');
@@ -15663,6 +15797,10 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       (off>=15?'<span class="vg-x90-off">-'+off+'%</span>':'')+'</div>'+
       '<div class="vg-xbox-game-info"><h4>'+esc(g.title)+'</h4>'+
       '<div class="vg-xbox-game-meta"><span class="vg-xbox-platform">'+esc(g.platform)+'</span>'+
+      /* BUSCADOR-2026-11-29 (punto 7) · Etiqueta de entrega explícita:
+         esta tarjeta es siempre un código, en la sección, en la tira
+         de búsqueda y en la ventana de Xbox actuales. */
+      '<span class="vg-xbox-entrega">SE ENTREGA EN CÓDIGO</span>'+
       (g.edicion&&!/^standard$/i.test(g.edicion)?'<span class="vg-x90-edicion">'+esc(g.edicion)+'</span>':'')+'</div>'+
       '<div class="vg-x90-precios"><span class="vg-xbox-price">'+(precio>0?money(precio):'Cotizar')+'</span>'+
       (lista>precio&&precio>0?'<s class="vg-x90-lista">'+money(lista)+'</s>':'')+'</div>'+
@@ -31006,7 +31144,12 @@ html body .nav a.brand > span > small{
      nueva.
      ═══════════════════════════════════════════════════════════════════ -->
 <style id="vg-fortnite-v62">
-#productsGrid:has(.vgfn-mosaico){display:block !important}
+/* Sin mosaico (lista vacía o error) el grid seguía siendo rejilla y
+   la cabecera, el buscador y el aviso quedaban en una columna de
+   ~210px: el buscador se veía angosto y el placeholder recortado
+   («Bu»). Con .vgfn-estado también va en bloque (2026-11-29). */
+#productsGrid:has(.vgfn-mosaico),
+#productsGrid:has(.vgfn-estado){display:block !important}
 
 /* ─────────────────────────────────────────────────────────────
    EL ANCHO DE TODA LA PÁGINA
@@ -31916,44 +32059,60 @@ html body > main{ justify-self:stretch; width:100%; }
       return;
     }
 
-    var porSeccion = {}, orden = [];
-    lista.forEach(function(a){
-      if(!porSeccion[a.s]){ porSeccion[a.s] = []; orden.push(a.s); }
-      porSeccion[a.s].push(a);
-    });
-
-    /* ── Destacados de hoy ────────────────────────────────────
-       Fortnite abre su tienda con "Lo más vendido de hoy". Esa lista
-       la arma su web con cifras de ventas que Epic NO publica en
-       ninguna API, así que no se puede copiar tal cual y llamarla así
-       sería inventar un dato.
-
-       Lo que sí publica Epic es a qué artículos les da los mosaicos
-       grandes, que es donde pone lo que quiere empujar ese día. Con
-       eso se arma una fila de destacados de verdad, y se llama por su
-       nombre. Solo aparece sin filtros ni búsqueda, sin tope de precio
-       y en el orden del juego, para no estorbar cuando alguien busca
-       algo concreto, filtra por precio o reordena la tienda. */
-    if(filtro === 'todo' && !q && sinPrecio && ordenSel === 'default'){
-      var dest = lista.filter(function(a){ return a.w >= 3; });
-      lista.forEach(function(a){
-        if(dest.length >= 6) return;
-        if(a.w === 2 && a.vr > a.v && dest.indexOf(a) < 0) dest.push(a);
-      });
-      if(dest.length >= 3){
-        porSeccion['__dest'] = dest.slice(0, 6);
-        orden.unshift('__dest');
-      }
-    }
-
     var html = cabecera();
-    orden.forEach(function(s){
-      var titulo = (s === '__dest') ? 'Destacados de hoy' : s;
-      html += '<section class="vgfn-seccion'+(s==='__dest'?' vgfn-dest':'')+'">'+
-        '<h4>'+esc(titulo)+'<em>'+porSeccion[s].length+'</em></h4>'+
-        '<div class="vgfn-mosaico">'+ porSeccion[s].map(mosaico).join('') +'</div></section>';
-    });
-    grid.innerHTML = html;
+
+    /* ── Orden por precio: plano, no por colección ─────────────
+       (2026-11-29, defecto 2)
+
+       La lista ya viene ordenada de forma global (ver el sort de
+       arriba), pero al agruparla por colección cada grupo volvía a
+       empezar: «Leyendas invernales» $96→$240 y «Hora de marcar»
+       volvía a $96. Con orden por precio activo se pinta la lista
+       entera en un solo mosaico, en el orden global. Sin orden por
+       precio (Recomendado, Nombre A–Z) se conserva la agrupación
+       por colección de siempre. */
+    if(ordenSel === 'priceAsc' || ordenSel === 'priceDesc'){
+      html += '<section class="vgfn-seccion"><div class="vgfn-mosaico">' +
+        lista.map(mosaico).join('') + '</div></section>';
+      grid.innerHTML = html;
+    }else{
+      var porSeccion = {}, orden = [];
+      lista.forEach(function(a){
+        if(!porSeccion[a.s]){ porSeccion[a.s] = []; orden.push(a.s); }
+        porSeccion[a.s].push(a);
+      });
+
+      /* ── Destacados de hoy ────────────────────────────────────
+         Fortnite abre su tienda con "Lo más vendido de hoy". Esa lista
+         la arma su web con cifras de ventas que Epic NO publica en
+         ninguna API, así que no se puede copiar tal cual y llamarla así
+         sería inventar un dato.
+
+         Lo que sí publica Epic es a qué artículos les da los mosaicos
+         grandes, que es donde pone lo que quiere empujar ese día. Con
+         eso se arma una fila de destacados de verdad, y se llama por su
+         nombre. Solo aparece sin filtros ni búsqueda, sin tope de precio
+         y en el orden del juego, para no estorbar cuando alguien busca
+         algo concreto, filtra por precio o reordena la tienda. */
+      if(filtro === 'todo' && !q && sinPrecio && ordenSel === 'default'){
+        var dest = lista.filter(function(a){ return a.w >= 3; });
+        lista.forEach(function(a){
+          if(dest.length >= 6) return;
+          if(a.w === 2 && a.vr > a.v && dest.indexOf(a) < 0) dest.push(a);
+        });
+        if(dest.length >= 3){
+          porSeccion['__dest'] = dest.slice(0, 6);
+          orden.unshift('__dest');
+        }
+      }
+      orden.forEach(function(s){
+        var titulo = (s === '__dest') ? 'Destacados de hoy' : s;
+        html += '<section class="vgfn-seccion'+(s==='__dest'?' vgfn-dest':'')+'">'+
+          '<h4>'+esc(titulo)+'<em>'+porSeccion[s].length+'</em></h4>'+
+          '<div class="vgfn-mosaico">'+ porSeccion[s].map(mosaico).join('') +'</div></section>';
+      });
+      grid.innerHTML = html;
+    }
 
     armarFiltros();
     grid.querySelectorAll('.vgfn-add').forEach(function(b){
@@ -32153,7 +32312,13 @@ html body > main{ justify-self:stretch; width:100%; }
     lote:['lote','bundle'],
     baile:['baile','gesto','emote'],
     pico:['pico','herramienta'],
-    mochila:['mochila','back'],
+    /* 2026-11-29 (defecto 1): la API en español llama al accesorio
+       «Accesorio mochilero» (br.type.displayValue), que no contiene
+       ni «mochila» ni «back»: el filtro daba 0 y la fila salía sin
+       conteo. «mochilero» solo aparece en ese tipo (78 artículos en
+       la tienda viva del 2026-11-29; lo que falta hasta 536 son
+       Calzado, Compañero y Vehículo, que no tienen filtro propio). */
+    mochila:['mochila','mochilero','accesorio mochilero','back','back bling'],
     ala:['ala delta','planeador','glider'],
     envol:['envoltorio','wrap'],
     musica:['canción','música','pista','instrumento','jam']
@@ -35790,228 +35955,7 @@ html body > main *{
 </script>
 
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     VG FASE 90 · Que el buscador encuentre también los juegos retro
 
-     El buscador mira window.SERVICES, y los juegos de Xbox Retro viven
-     en otra lista (window.RETRO_GAMES_DATA). Quien buscaba uno por su
-     nombre no encontraba nada y se iba. Costó dos ventas en un día.
-
-     No se meten en SERVICES: esa lista alimenta también las rejillas
-     del catálogo y aparecerían donde no toca. Se añaden al panel de
-     resultados, que es donde hacen falta.
-
-     Al pulsarlos se abre la colección retro con ese nombre ya buscado,
-     que es donde se compran.
-     ═══════════════════════════════════════════════════════════════════ -->
-<style id="vg-buscar-retro-v90">
-.vgbr-tit{
-  padding:9px 14px 5px;font-size:0.75rem;font-weight:900;letter-spacing:.09em;
-  text-transform:uppercase;color:#8593b5;
-}
-.vgbr-item{
-  display:flex;gap:11px;align-items:center;padding:9px 14px;cursor:pointer;
-  border-top:1px solid rgba(255,255,255,.05);
-}
-.vgbr-item:hover{background:rgba(255,255,255,.05)}
-.vgbr-item img{
-  width:44px;height:44px;border-radius:12px;object-fit:cover;flex:0 0 auto;
-  background:rgba(255,255,255,.05);
-}
-.vgbr-item b{display:block;font-size:0.875rem;font-weight:700;color:#fff}
-.vgbr-item small{display:block;font-size:0.75rem;color:#8593b5;margin-top:2px}
-.vgbr-item .vgbr-precio{margin-left:auto;font-weight:900;color:#19e6c1;font-size:0.875rem;white-space:nowrap}
-</style>
-
-<script id="vg-buscar-retro-js-v90">
-(function(){
-  'use strict';
-  if(window.__VG90__) return; window.__VG90__ = true;
-
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-
-  /* Sin acentos y en minúsculas, igual que hace el buscador de la
-     página: quien escribe desde el móvil casi nunca pone tildes. */
-  function limpio(s){
-    /* El rango va con códigos y no con los acentos de verdad porque
-       son caracteres invisibles y cualquier editor puede comérselos. */
-    return String(s||'').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-
-  function dinero(n){
-    n = Number(n||0);
-    return '$' + n.toLocaleString('es-MX', {maximumFractionDigits:0}) + ' MXN';
-  }
-
-  function buscarRetro(q){
-    var lista = Array.isArray(window.RETRO_GAMES_DATA) ? window.RETRO_GAMES_DATA : [];
-    if(!lista.length) return [];
-    var t = limpio(q);
-    if(t.length < 2) return [];
-    return lista.filter(function(g){
-      if(!g || String(g.status||'') === 'hidden') return false;
-      return limpio(g.name).indexOf(t) >= 0 || limpio(g.platform).indexOf(t) >= 0;
-    }).slice(0, 8);
-  }
-
-  /* Se prueban varios nombres de campo a propósito. Cada lista de esta
-     página guarda las cosas a su manera, y perseguir la forma exacta
-     de cada una es lo que hace que un buscador se quede desfasado en
-     cuanto alguien toca algo. Si un día cambia el nombre del campo,
-     esto sigue encontrándolo. */
-  function campo(o, nombres){
-    for(var i=0;i<nombres.length;i++){
-      var v = o[nombres[i]];
-      if(v !== undefined && v !== null && v !== '') return v;
-    }
-    return '';
-  }
-
-  function buscarFortnite(q){
-    var t = limpio(q);
-    if(t.length < 2) return [];
-    var d = null;
-    try{ d = window.vgFortnite && window.vgFortnite.datos && window.vgFortnite.datos(); }catch(e){}
-    var arts = (d && Array.isArray(d.articulos)) ? d.articulos : [];
-    if(!arts.length) return [];
-    return arts.filter(function(a){
-      return limpio(campo(a,['n','nombre','name','title','t'])).indexOf(t) >= 0;
-    }).slice(0, 6).map(function(a){
-      return {
-        nombre: String(campo(a,['n','nombre','name','title','t'])),
-        sub:    'Fortnite · vía regalo',
-        img:    String(campo(a,['i','img','image','icon'])),
-        precio: Number(campo(a,['mxn','precio','price','p'])) || 0,
-        tipo:   'fortnite'
-      };
-    });
-  }
-
-  function abrirFortnite(nombre){
-    try{
-      var p = document.getElementById('searchResultsPanel');
-      if(p) p.classList.remove('active');
-      var inp = document.getElementById('globalSearch');
-      if(inp){ inp.value = ''; inp.blur(); }
-      location.hash = '';
-      var u = new URL(location.href);
-      u.searchParams.set('seccion', 'fortnite');
-      history.replaceState({}, '', u.pathname + u.search);
-      var b = Array.prototype.filter.call(
-        document.querySelectorAll('.cat-btn,[data-cat]'),
-        function(x){ return /fortnite/i.test(x.textContent||x.getAttribute('data-cat')||''); })[0];
-      if(b) b.click();
-      setTimeout(function(){
-        var s = document.querySelector('#vgfnBuscar,.vgfn-buscar input');
-        if(s){ s.value = nombre; s.dispatchEvent(new Event('input',{bubbles:true})); }
-      }, 400);
-    }catch(e){}
-  }
-
-  function abrir(nombre){
-    try{
-      var p = document.getElementById('searchResultsPanel');
-      if(p) p.classList.remove('active');
-      var inp = document.getElementById('globalSearch');
-      if(inp){ inp.value = ''; inp.blur(); }
-      if(typeof window.openRetroModal === 'function') window.openRetroModal();
-      /* Se busca dentro de la colección para que caiga justo en el
-         juego, en vez de soltarle la lista entera. */
-      setTimeout(function(){
-        if(typeof window.setRetroQuickSearch === 'function')
-          window.setRetroQuickSearch(nombre, null);
-        else {
-          var s = document.getElementById('retroSearch');
-          if(s){ s.value = nombre; if(window.renderRetroGrid) window.renderRetroGrid(); }
-        }
-      }, 260);
-    }catch(e){}
-  }
-
-  function pintar(){
-    var p = document.getElementById('searchResultsPanel');
-    if(!p || !p.classList.contains('active')) return;
-
-    var m = (p.textContent||'').match(/(?:coincidencias?|coincidencia\(s\))\s+para\s*"([^"]+)"/i);
-    var q = m && m[1] ? m[1] : '';
-    if(!q){ return; }
-
-    /* Si ya se añadió para esta misma búsqueda, no se toca nada:
-       volver a escribir aquí despertaría al observador otra vez. */
-    if(p.dataset.vg90 === q) return;
-
-    var viejo = p.querySelector('.vgbr-bloque');
-    if(viejo) viejo.remove();
-
-    /* Todo lo que la tienda vende y el buscador principal no mira.
-       Añadir otra lista mañana es añadir una línea aquí. */
-    var retro = buscarRetro(q).map(function(g){
-      return {nombre:String(g.name||''), sub:String(g.platform||'Xbox'),
-              img:String(g.image||''), precio:Number(g.price)||0, tipo:'retro'};
-    });
-    var res = retro.concat(buscarFortnite(q));
-
-    p.dataset.vg90 = q;
-    if(!res.length) return;
-
-    var caja = document.createElement('div');
-    caja.className = 'vgbr-bloque';
-    caja.innerHTML =
-      '<div class="vgbr-tit">También en la tienda (' + res.length + ')</div>' +
-      res.map(function(g){
-        return '<div class="vgbr-item" data-tipo="'+esc(g.tipo)+'" '+
-                 'data-nombre="'+esc(g.nombre)+'">'+
-          '<img src="'+esc(g.img||'portada.png')+'" alt="" loading="lazy" '+
-            'referrerpolicy="no-referrer" onerror="this.src=\'portada.png\'">'+
-          '<div><b>'+esc(g.nombre)+'</b><small>'+esc(g.sub)+'</small></div>'+
-          (g.precio ? '<span class="vgbr-precio">'+esc(dinero(g.precio))+'</span>' : '')+
-        '</div>';
-      }).join('');
-
-    /* Debajo de los resultados normales: primero lo que ya encontraba
-       la página, después lo que aporta este bloque. */
-    var lista = p.querySelector('.search-result-list');
-    if(lista && lista.parentNode) lista.parentNode.insertBefore(caja, lista.nextSibling);
-    else p.appendChild(caja);
-
-    caja.addEventListener('click', function(ev){
-      var it = ev.target.closest && ev.target.closest('[data-nombre]');
-      if(!it) return;
-      var nom = it.getAttribute('data-nombre');
-      if(it.getAttribute('data-tipo') === 'fortnite') abrirFortnite(nom);
-      else abrir(nom);
-    });
-  }
-
-  var pend = false;
-  function pedir(){
-    if(pend) return; pend = true;
-    requestAnimationFrame(function(){ pend = false; try{ pintar(); }catch(e){} });
-  }
-
-  function enganchar(){
-    var p = document.getElementById('searchResultsPanel');
-    if(!p || p.dataset.vg90obs) return !!p;
-    p.dataset.vg90obs = '1';
-    new MutationObserver(pedir).observe(p, {childList:true, subtree:true,
-      attributes:true, attributeFilter:['class']});
-    return true;
-  }
-
-  /* El panel no existe hasta la primera búsqueda. */
-  document.addEventListener('input', function(){ enganchar(); }, true);
-
-  var intentos = 0;
-  function arrancar(){
-    if(enganchar()) return;
-    if(++intentos < 40) setTimeout(arrancar, 1500);
-  }
-  if(document.readyState === 'complete') arrancar();
-  else window.addEventListener('load', arrancar, {once:true});
-})();
-</script>
 
 
 <!-- ═══════════════════════════════════════════════════════════════════
@@ -36713,8 +36657,9 @@ html body #homeTiles .vg-carrusel-encaja .service-carousel-info{
       /* La caja de arriba se vacía ANTES de cambiar de sección. Si no, la
          sección de Fortnite adopta ese texto como filtro propio y el
          cliente que buscó "pavos" aterriza en "Nada con ese filtro",
-         porque ningún artículo se llama así. Es lo mismo que hace
-         irAFortnite() en el bloque vg-buscar-retro-js-v90. */
+         porque ningún artículo se llama así. (El bloque v90 que hacía
+         lo mismo para retro se eliminó el 2026-11-29; el índice
+         principal ya cubre esos juegos vía TR.) */
       var caja = document.getElementById('globalSearch');
       if(caja){ caja.value = ''; caja.blur(); }
       if(typeof window.showSection === 'function') window.showSection(destino.valor);
@@ -44438,7 +44383,6 @@ button.vg119-incompleto{
      categorías. Aquí no se pinta ninguna tarjeta nueva: se usan el catálogo
      y la ficha del bloque de la fase 90. -->
 <script id="vg-xbox-seccion-fase91-js">
-
 (function(){
   'use strict';
 
@@ -44661,9 +44605,13 @@ button.vg119-incompleto{
     /* FASE 139 · La búsqueda se aplica aparte porque además ORDENA: lo que
        más se parece a lo escrito, primero. Con 2,744 juegos, buscar
        "resident evil" y que el orden lo siguiera mandando el catálogo
-       dejaba el que se llama justo así a mitad de la lista. */
+       dejaba el que se llama justo así a mitad de la lista.
+       BUSCADOR-2026-11-29 (punto 6) · Sin aflojar a «alguna palabra»:
+       en esta sección, si no hay coincidencias duras se enseña «sin
+       resultados» en vez de 8 falsos positivos (Dog Duty, Callisto…)
+       bajo el título «…con "call of duty"». */
     if(q) lista = window.vgBuscar
-      ? window.vgBuscar.buscar(lista, q, campos)
+      ? window.vgBuscar.buscar(lista, q, campos, null, { sinAflojar: true })
       : lista.filter(function(j){ return coincide(j, q); });
 
     var sel = document.getElementById('sortSelect');
@@ -44956,9 +44904,11 @@ button.vg119-incompleto{
     var extra = document.createElement('section');
     extra.id = 'vgX95Extra';
     extra.className = 'vg-x95-extra';
+    /* BUSCADOR-2026-11-29 (punto 1) · La tira es el grupo de códigos:
+       su encabezado dice el catálogo y la forma de entrega. */
     extra.innerHTML =
       '<div class="vg-x95-cabeza">' +
-        '<h3>Juegos de Xbox One / Series</h3>' +
+        '<h3>Xbox One / Series — código</h3>' +
         '<button class="vg-x95-ir" type="button">' +
           (hits.length === 1 ? 'Ver el que coincide' : 'Ver los ' + hits.length + ' que coinciden') +
         ' →</button>' +
@@ -44978,6 +44928,12 @@ button.vg119-incompleto{
     var vacio = document.getElementById('emptyState');
     if(vacio) vacio.style.display = 'none';
   }
+
+  /* BUSCADOR-2026-11-29 (punto 2) · La tira se asoma para que el
+     envoltorio TR pueda pintarla también cuando Cuentas tiene
+     resultados: antes solo se llamaba desde la cadena interior de
+     renderProducts, que TR cortaba. */
+  window.vgXboxPintarExtra = pintarExtraBusqueda;
 
   function envolver(){
     if(typeof window.showSection === 'function' && !window.showSection.__vg91){
@@ -45112,6 +45068,17 @@ button.vg119-incompleto{
   .vg-x90-edicion{
     font-size:10.5px; color:#c9cfdd;
     border:1px solid rgba(255,255,255,.16);
+    border-radius:7px; padding:2px 7px;
+    white-space:nowrap;
+  }
+
+  /* BUSCADOR-2026-11-29 (punto 7) · Etiqueta de entrega en cada
+     tarjeta de código. */
+  .vg-xbox-entrega{
+    font-size:10px; font-weight:900; letter-spacing:.04em;
+    color:#19e6c1;
+    border:1px solid rgba(25,230,193,.45);
+    background:rgba(25,230,193,.10);
     border-radius:7px; padding:2px 7px;
     white-space:nowrap;
   }
@@ -46578,7 +46545,7 @@ button.vg119-incompleto{
      los trámites. 'sinonimos' es la traducción ampliada de lo escrito
      ("pelis" -> netflix disney max...) y es opcional: las listas de juegos
      no la pasan, porque ahí la palabra escrita es el nombre del juego. */
-  function buscar(lista, consulta, campos, sinonimos){
+  function buscar(lista, consulta, campos, sinonimos, opciones){
     lista = lista || [];
     var palabras = trozos(consulta);
     if(!palabras.length) return lista.slice();
@@ -46615,8 +46582,12 @@ button.vg119-incompleto{
 
     /* 3. Y si no hay nada de nada, se afloja a "alguna palabra": un dedazo
           o una búsqueda de más ("gears of war 9") no tiene por qué dejar
-          la pantalla vacía habiendo algo parecido que enseñar. */
-    if(!duros.length && !otros.length && palabras.length > 1){
+          la pantalla vacía habiendo algo parecido que enseñar.
+          BUSCADOR-2026-11-29 (punto 6) · La sección de códigos pasa
+          { sinAflojar: true }: ahí, sin coincidencias duras, mejor
+          «sin resultados» que 8 falsos positivos (Dog Duty, Callisto…)
+          bajo el título «…con "call of duty"». */
+    if(!duros.length && !otros.length && palabras.length > 1 && !(opciones && opciones.sinAflojar)){
       /* Solo con las palabras que dicen algo. Los números sueltos no
          entran: con ellos, "gears of war 9" acababa enseñando Netflix
          por el "$90" de su descripción. */
@@ -50416,6 +50387,29 @@ html body #productsGrid .vgxr-fila .vgxr-card{
     max-width:150px !important;
   }
   .vgxr-bloque-head h3{ font-size:1.02rem; }
+}
+
+/* BUSCADOR-2026-11-29 (puntos 1 y 7) · Encabezado de grupo en la
+   rejilla de «Todos» y etiqueta de entrega en cada tarjeta TR. */
+.vg-busq-titulo{
+  grid-column:1 / -1;
+  margin:18px 0 2px;
+  font-size:.78rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  color:#c7cede;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  padding-bottom:8px;
+}
+.vg-busq-titulo:first-child{ margin-top:0; }
+.vg-tr-card .vg-entrega{
+  display:inline-block;
+  margin-left:8px;
+  font-size:.62rem;font-weight:900;letter-spacing:.06em;white-space:nowrap;
+  color:#19e6c1;
+  border:1px solid rgba(25,230,193,.45);
+  background:rgba(25,230,193,.10);
+  border-radius:999px;
+  padding:3px 8px;
+  vertical-align:middle;
 }
 </style>
 
@@ -56451,12 +56445,34 @@ setTimeout(schedule,800);
         s.servicios.map(function(nom){ return fila('serv', nom, nom, null); }).join(''));
       h += grupoPrecio(); h += grupoOrden();
     }else{
+      /* BUSCADOR-2026-11-29 (punto 5) · En «Todos» el lateral ofrece
+         también el filtro de plataforma (mismo estado y mismos
+         conteos que las pastillas retro): es lo que permite excluir
+         los 360 al buscar. En las demás secciones de servicios no
+         hay juegos TR que filtrar y no se muestra. */
+      if(sec === 'all'){
+        var t = datosTR();
+        var t360 = t.por['Xbox 360'] || 0, tCla = t.por['Clásico'] || 0;
+        h += grupo('Plataforma',
+          fila('plat','all','Todos',t.total || null) +
+          fila('plat','retro','Retro',(t360 + tCla) || null) +
+          fila('plat','Xbox 360','Xbox 360',t360 || null) +
+          fila('plat','Clásico','Xbox Clásico',tCla || null) +
+          fila('plat','Xbox One','Xbox One',t.por['Xbox One'] || null) +
+          fila('plat','Xbox Series','Xbox Series',t.por['Xbox Series'] || null) +
+          fila('plat','Xbox One / Series','Xbox One / Series',t.por['Xbox One / Series'] || null));
+      }
       h += grupoPrecio(); h += grupoOrden();
     }
     return h;
   }
   function firmaDatos(sec){
     try{
+      if(sec === 'all'){
+        var t = datosTR();
+        return 'a' + t.total + '|' + (t.por['Xbox 360']||0) + '|' + (t.por['Clásico']||0) + '|' +
+          (t.por['Xbox One']||0) + '|' + (t.por['Xbox Series']||0) + '|' + (t.por['Xbox One / Series']||0);
+      }
       if(sec === 'retro'){
         var d = datosTR();
         return 'r' + d.total + '|' + (d.por['Xbox 360']||0) + '|' + (d.por['Clásico']||0) + '|' +
@@ -56500,6 +56516,7 @@ setTimeout(schedule,800);
   function actualizar(cont, sec){
     var mapa = {};
     if(sec === 'retro') mapa.plat = platTR();
+    else if(sec === 'all') mapa.plat = platTR();
     else if(sec === 'xbox'){ mapa.platx = platX(); mapa.gen = genX(); }
     else if(sec === 'fortnite') mapa.tipo = tipoFn();
     else if(sec === 'streaming') mapa.serv = serv() || '__todos';
@@ -56518,6 +56535,13 @@ setTimeout(schedule,800);
       setCnt(cont,'plat','retro',(d.por['Xbox 360']||0) + (d.por['Clásico']||0));
       ['Xbox 360','Clásico','Xbox One','Xbox Series','Xbox One / Series'].forEach(function(p){
         setCnt(cont,'plat',p,d.por[p] || 0);
+      });
+    }else if(sec === 'all'){
+      var da = datosTR();
+      setCnt(cont,'plat','all',da.total);
+      setCnt(cont,'plat','retro',(da.por['Xbox 360']||0) + (da.por['Clásico']||0));
+      ['Xbox 360','Clásico','Xbox One','Xbox Series','Xbox One / Series'].forEach(function(p){
+        setCnt(cont,'plat',p,da.por[p] || 0);
       });
     }else if(sec === 'xbox'){
       var x = datosXbox();
@@ -56564,7 +56588,12 @@ setTimeout(schedule,800);
     var dim = b.getAttribute('data-vg-lat'), v = b.getAttribute('data-v');
     try{
       if(dim === 'plat'){
-        if(typeof window.vgxrFiltrar === 'function') window.vgxrFiltrar(v);
+        /* BUSCADOR-2026-11-29 (punto 5) · En «Todos» la fila mueve el
+           mismo estado sin borrar la búsqueda (vgxrFiltrarTodos);
+           en la sección retro sigue la vía de siempre (vgxrFiltrar),
+           que borra la búsqueda y pinta la sección. */
+        if(((typeof window.activeCategory === 'string' && window.activeCategory) || 'all') === 'all' && typeof window.vgxrFiltrarTodos === 'function') window.vgxrFiltrarTodos(v);
+        else if(typeof window.vgxrFiltrar === 'function') window.vgxrFiltrar(v);
       }else if(dim === 'platx'){
         if(typeof window.vgXboxPlataforma === 'function') window.vgXboxPlataforma(v);
       }else if(dim === 'gen'){
@@ -63672,7 +63701,8 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
           'data-vgxr-id="' + esc(g.slug) + '" onerror="window.vgxrFalloFoto(this)">' +
       '</div>' +
       '<div class="info">' +
-        '<div class="meta"><span class="tag">Xbox Cuentas</span></div>' +
+        '<div class="meta"><span class="tag">Xbox Cuentas</span>' +
+        '<span class="vg-entrega">SE ENTREGA EN CUENTA NUEVA</span></div>' +
         '<h3>' + esc(g.title) + '</h3>' +
         '<p class="desc">' + esc(g.platform) + ' · se entrega en una cuenta nueva y completa, solo tuya.</p>' +
         '<div class="price-line"><div>' +
@@ -64246,10 +64276,27 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       if (!grid) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
       var htmlServ = '';
       try { if (typeof window.cardHTML === 'function') htmlServ = list.map(window.cardHTML).join(''); } catch (e4) {}
-      grid.innerHTML = htmlServ + tr.map(tarjetaTR).join('');
+      /* BUSCADOR-2026-11-29 (puntos 1 y 2) · Los dos catálogos ya no se
+         mezclan en una sola lista: cada uno va bajo su encabezado
+         («Servicios» y «Xbox Cuentas — cuenta nueva»); los códigos van
+         en su tira aparte, debajo de la rejilla (vgXboxPintarExtra).
+         Antes este retorno cortaba la cadena interior, así que la tira
+         de códigos jamás se pintaba cuando Cuentas tenía algo que
+         decir: ahora se llama explícitamente después de pintar. */
+      var partes = [];
+      if (list.length) {
+        if (tr.length) partes.push('<div class="vg-busq-titulo">Servicios</div>');
+        partes.push(htmlServ);
+      }
+      if (tr.length) {
+        partes.push('<div class="vg-busq-titulo">Xbox Cuentas — cuenta nueva</div>');
+        partes.push(tr.map(tarjetaTR).join(''));
+      }
+      grid.innerHTML = partes.join('');
       var vacio = document.getElementById('emptyState');
       if (vacio) vacio.style.display = (list.length || tr.length) ? 'none' : 'block';
       try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e5) {}
+      try { if (typeof window.vgXboxPintarExtra === 'function') window.vgXboxPintarExtra(); } catch (e6) {}
     };
     envolturaBusquedaRP.__vgTR = true;
     window.renderProducts = envolturaBusquedaRP;
@@ -64286,6 +64333,17 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
 
   /* A2 (2026-11-28): el lateral lee la plataforma activa. */
   window.vgxrPlataformaActiva = function(){ return filtroPlataforma; };
+
+  /* BUSCADOR-2026-11-29 (punto 5) · El lateral de «Todos» también
+     ofrece el filtro de plataforma: esta variante mueve el MISMO
+     estado (filtroPlataforma) que vgxrFiltrar, pero SIN borrar la
+     búsqueda ni pintar la sección retro: solo repinta los resultados
+     en curso, que buscarTR ya filtra por plataforma y precio. */
+  window.vgxrFiltrarTodos = function (id) {
+    filtroPlataforma = (id === 'all' || id === 'retro' || id === 'Xbox 360' || id === 'Clásico' ||
+      id === 'Xbox One' || id === 'Xbox Series' || id === 'Xbox One / Series') ? id : 'all';
+    if (typeof window.renderProducts === 'function') window.renderProducts();
+  };
 
   var origVer = window.vgxrVer;
   window.vgxrVer = function (id) {
@@ -64453,9 +64511,13 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
          les suman los juegos TR (misma tarjeta que en la sección, con
          precio, MX tachado y plataforma; "Ver juego" abre la ficha
          TR). Sin búsqueda o sin coincidencias TR, todo sigue igual.
-         Durante la búsqueda NO se aplica el filtro de precio del
-         sidebar a los TR, igual que tampoco se le aplica a SERVICES
-         (el envoltorio de sinónimos lo ignora cuando hay consulta).
+         BUSCADOR-2026-11-29 (punto 5) · CAMBIO DE COMPORTAMIENTO:
+         desde esta fecha la búsqueda SÍ respeta los filtros del
+         lateral (precio y plataforma), igual que el catálogo sin
+         buscar: antes se ignoraban por diseño declarado y «call of
+         duty» con «Hasta $100» seguía devolviendo juegos de $485.
+         El filtro de plataforma lo mueve el lateral de «Todos» con
+         vgxrFiltrarTodos (mismo estado que las pastillas retro).
        · vgExtraSearchIndex: el desplegable rápido también recibe los
          juegos TR; con el catálogo cargado, las entradas retro VIEJAS
          (mismos títulos, precios viejos, modal viejo) se quitan para
@@ -64478,17 +64540,39 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     } catch (e) {}
     var res = [];
     if (window.vgBuscar && typeof window.vgBuscar.buscar === 'function') {
+      /* BUSCADOR-2026-11-29 (punto 4) · Solo el título: la plataforma
+         ya no va en el texto buscable. Antes el «3» de «modern warfare
+         3» casaba con «360» y devolvía también MW 2 y COD 4, que no
+         tienen ningún «3» en el título. El catálogo TR no tiene campo
+         de saga, así que el título es todo lo buscable. */
       res = window.vgBuscar.buscar(state.juegos, query, function (g) {
-        return { titulo: g.title, texto: (g.platform || '') + ' Xbox Cuentas cuenta nueva' };
+        return { titulo: g.title, texto: '' };
       });
     } else {
       var palabras = normTxt(query).split(/\s+/).filter(Boolean);
       res = state.juegos.filter(function (g) {
-        var t = normTxt(g.title + ' ' + (g.platform || ''));
+        var t = normTxt(g.title);
         var ws = t.split(/\s+/);
         return palabras.every(function (w) { return ws.some(function (x) { return x.indexOf(w) === 0; }); });
       });
     }
+    /* BUSCADOR-2026-11-29 (punto 5) · Los filtros del lateral mandan
+       también al buscar: plataforma (mismo estado que las pastillas
+       retro y que el lateral de «Todos») y tope/rango de precio. */
+    try {
+      if (filtroPlataforma === 'retro') {
+        res = res.filter(function (g) { return g.platform === 'Xbox 360' || g.platform === 'Clásico'; });
+      } else if (filtroPlataforma !== 'all') {
+        res = res.filter(function (g) { return g.platform === filtroPlataforma; });
+      }
+      var topeBusq = topePrecioTR();
+      if (isFinite(topeBusq)) {
+        res = res.filter(function (g) { return Number(g.venta_mxn || 0) <= topeBusq; });
+      }
+      if (typeof window.vgPaso2EnRango === 'function') {
+        res = res.filter(function (g) { return window.vgPaso2EnRango(Number(g.venta_mxn || 0)); });
+      }
+    } catch (eF) {}
     /* Productos destacados primero: los que están en las Ofertas
        destacadas del inicio (los publica vg-inicio-kinguin-v1 en
        window.vgOfertasDestacadas, sin nada fijo en este código)
@@ -64533,6 +64617,9 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
         image: g.image || 'portada.png', alt: g.title,
         options: [{ name: g.platform || 'Xbox Cuentas', price: Number(g.venta_mxn || 0) }],
         priceLabel: money(g.venta_mxn),
+        /* BUSCADOR-2026-11-29 (punto 5): la plataforma, para que el
+           desplegable pueda filtrarla sin parsear la descripción. */
+        _vgPlat: g.platform || '',
         _vgBuscador: true, _vgTR: true
       });
     }
