@@ -31023,12 +31023,12 @@ html body .nav a.brand > span > small{
    ───────────────────────────────────────────────────────────── */
 html body > main{ justify-self:stretch; width:100%; }
 
-/* En Fortnite se quita además la columna de categorías: enumera
-   productos del catálogo y ninguno de la tienda de Fortnite está ahí,
-   así que salían todas en cero ocupando 260px. Sin ella el mosaico
-   llega a 1436. */
-html body.vgfn-activo #marketView .layout{ grid-template-columns:minmax(0,1fr) !important; }
-html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !important; }
+/* 2026-11-28 (Fortnite lateral v1): ANTES aquí se quitaba la columna
+   de categorías en Fortnite (grid a 1fr y aside oculto), porque
+   enumeraba productos del catálogo y salían en cero ocupando 260px.
+   Ahora el lateral A2 pinta en Fortnite sus grupos (Tipo, Precio,
+   Orden), así que la columna se conserva y el mosaico vive junto a
+   ella: las dos reglas vgfn-activo que la ocultaban se retiraron. */
 
 .vgfn-cab{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
@@ -31856,11 +31856,57 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
        acentos: en el teléfono casi nadie los escribe. */
     var q = llano(busqueda);
 
+    /* ── Precio (2026-11-28, Fortnite lateral v1) ───────────────
+       El lateral A2 mueve el mismo estado que en el resto de la
+       tienda, por dos caminos que se espejan aquí tal cual:
+       - Chips "Hasta $…" -> vgApplyPriceFilter(max): deja el tope
+         en window.vgPriceMax (Infinity = sin tope) y llama a
+         renderProducts(), que en esta sección vuelve a pintar.
+       - Rango Desde/Hasta del sidebar (vg-fase2-paso2.js): escribe
+         el let vgPriceMin/vgPriceMax del guion principal y expone
+         window.vgPaso2EnRango(precio); al aplicarlo apaga el tope
+         de los chips (window.vgPriceMax = Infinity).
+       Se respetan los dos: el tope de los chips y el rango, con
+       aPesos(a.v) como precio en MXN del artículo. */
+    var topeChips = (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax))
+      ? window.vgPriceMax : Infinity;
+    var hayRango = false;
+    try{
+      /* vgPaso2EnRango(0) solo es true sin límites: con cualquier
+         rango activo el precio 0 queda fuera (ver ese helper). */
+      hayRango = (typeof window.vgPaso2EnRango === 'function') && !window.vgPaso2EnRango(0);
+    }catch(e){ hayRango = false; }
+    var sinPrecio = (topeChips === Infinity) && !hayRango;
+
+    /* ── Orden (2026-11-28, Fortnite lateral v1) ────────────────
+       Lee #sortSelect, el mismo ordenador del resto de la tienda
+       (el lateral A2 pone ahí su valor y llama a renderProducts(),
+       que en esta sección vuelve a pintar). default = el orden del
+       juego, sin tocar; priceAsc/priceDesc por aPesos; name por
+       nombre sin acentos (llano). Se ordena la lista filtrada, un
+       array nuevo de .filter: tienda.articulos no se toca. */
+    var sOrd = document.getElementById('sortSelect');
+    var ordenSel = (sOrd && sOrd.value) || 'default';
+
     var lista = tienda.articulos.filter(function(a){
       if(filtro !== 'todo' && !coincideFiltro(a, filtro)) return false;
       if(q && llano(a.n+' '+a.t+' '+a.s+' '+(a.mu&&a.mu.ar||'')).indexOf(q) < 0) return false;
+      var p = aPesos(a.v);
+      if(p > topeChips) return false;
+      if(hayRango && !window.vgPaso2EnRango(p)) return false;
       return true;
     });
+
+    if(ordenSel === 'priceAsc'){
+      lista.sort(function(a,b){ return aPesos(a.v) - aPesos(b.v); });
+    }else if(ordenSel === 'priceDesc'){
+      lista.sort(function(a,b){ return aPesos(b.v) - aPesos(a.v); });
+    }else if(ordenSel === 'name'){
+      lista.sort(function(a,b){
+        var x = llano(a.n), y = llano(b.n);
+        return x < y ? -1 : (x > y ? 1 : 0);
+      });
+    }
 
     if(!lista.length){
       grid.innerHTML = cabecera() +
@@ -31885,9 +31931,10 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
        Lo que sí publica Epic es a qué artículos les da los mosaicos
        grandes, que es donde pone lo que quiere empujar ese día. Con
        eso se arma una fila de destacados de verdad, y se llama por su
-       nombre. Solo aparece sin filtros ni búsqueda, para no estorbar
-       cuando alguien busca algo concreto. */
-    if(filtro === 'todo' && !q){
+       nombre. Solo aparece sin filtros ni búsqueda, sin tope de precio
+       y en el orden del juego, para no estorbar cuando alguien busca
+       algo concreto, filtra por precio o reordena la tienda. */
+    if(filtro === 'todo' && !q && sinPrecio && ordenSel === 'default'){
       var dest = lista.filter(function(a){ return a.w >= 3; });
       lista.forEach(function(a){
         if(dest.length >= 6) return;
@@ -47018,7 +47065,8 @@ button.vg119-incompleto{
      No toca datos, precios, carrito, modal, hero ni banners.
      En móvil (<=980px) el sidebar se apila encima de la rejilla
      y el filtro queda arriba, usable; en la sección Fortnite el
-     sidebar ya se oculta por regla propia (vgfn-activo).
+     sidebar también se muestra desde 2026-11-28 (Fortnite lateral
+     v1: el lateral A2 pinta ahí Tipo/Precio/Orden).
      Sin !important: los selectores van con .sidebar por delante
      y ganan a las reglas genéricas input/button del archivo.
      ============================================================ */
@@ -55035,9 +55083,9 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
    @media(min-width:981px) para NO pelear con el
    .sidebar{position:static !important} de ≤980px (línea 8302) ni
    con el display:none de ≤820px: en móvil el lateral queda como
-   hoy. La regla vgfn-activo de la línea 32596
-   (.layout>aside.sidebar{display:none}) ya no alcanza al aside
-   tras el envoltorio: se replica aquí para .vg-side-col.
+   hoy. La regla vgfn-activo que ocultaba el aside en Fortnite se
+   retiró el 2026-11-28 (Fortnite lateral v1): el lateral A2 pinta
+   ahí Tipo/Precio/Orden, así que la columna se conserva.
 
    ESTILO A: filas compactas con conteos en blanco y negrita,
    secciones colapsables (<details open> con summary
@@ -55116,9 +55164,10 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
 }
 #marketView .sidebar .vg-side-foot b{color:#fff;font-weight:900}
 
-/* ── 5 · Paridad vgfn-activo: el aside ya no es hijo directo de
-   .layout (línea 32596), así que se oculta la columna entera ── */
-html body.vgfn-activo #marketView .layout > .vg-side-col{display:none !important}
+/* ── 5 · (retirado 2026-11-28, Fortnite lateral v1: la columna YA NO
+   se oculta en Fortnite; el lateral A2 pinta ahí Tipo/Precio/Orden.
+   Antes: html body.vgfn-activo #marketView .layout > .vg-side-col
+   {display:none !important}) ── */
 </style>
 
 <script id="vg-admin-v5">
@@ -57845,7 +57894,10 @@ html, body{overflow-x:clip !important;}
     try{
       if(window.innerWidth < MIN_W) return false;
       if(!mercadoActivo()) return false;
-      if(document.body.classList.contains('vgfn-activo')) return false;
+      /* 2026-11-28 (Fortnite lateral v1): antes aquí se devolvía false
+         con body.vgfn-activo, porque la columna se ocultaba en
+         Fortnite. Ahora el lateral A2 pinta ahí Tipo/Precio/Orden y
+         la columna se conserva, así que el fijo aplica también ahí. */
       var a = aside();
       if(!a) return false;
       if(a.offsetHeight <= 0) return false;
@@ -64787,10 +64839,10 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
  *    302px. Despeje de la rejilla: 24px (= el gap).
  *
  * ARREGLO (solo CSS, sin tocar el DOM ni los handlers): en escritorio
- * ≥981px, y solo cuando el lateral está visible (en Fortnite el body
- * lleva vgfn-activo y la columna se oculta: ahí la barra y el título
- * van a lo ancho, sin desplazamiento), la barra y el .market-head se
- * corren hasta el borde izquierdo de la columna de contenido:
+ * ≥981px, y solo cuando el lateral está visible (desde 2026-11-28 la
+ * columna también se muestra en Fortnite: el lateral A2 pinta ahí
+ * Tipo/Precio/Orden), la barra y el .market-head se corren hasta el
+ * borde izquierdo de la columna de contenido:
  *  - 981–1023: 284px (= 306 − 22);  ≥1024: 304px (= 326 − 22).
  * La barra queda alineada con la rejilla de tarjetas y con la fila de
  * pastillas de categoría (que ya vive dentro de la columna); el título
@@ -64801,12 +64853,12 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
  * No se sube z-index, no se esconde nada, no se recortan los chips.
  */
 @media(min-width:981px) and (max-width:1023px){
-  html body:not(.vgfn-activo) #marketView .market-head{ padding-left:284px; }
-  html body:not(.vgfn-activo) #marketView .vg-filter-bar{ margin-left:284px; }
+  html body #marketView .market-head{ padding-left:284px; }
+  html body #marketView .vg-filter-bar{ margin-left:284px; }
 }
 @media(min-width:1024px){
-  html body:not(.vgfn-activo) #marketView .market-head{ padding-left:304px; }
-  html body:not(.vgfn-activo) #marketView .vg-filter-bar{ margin-left:304px; }
+  html body #marketView .market-head{ padding-left:304px; }
+  html body #marketView .vg-filter-bar{ margin-left:304px; }
 }
 </style>
 </body>
