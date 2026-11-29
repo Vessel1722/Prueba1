@@ -10417,6 +10417,8 @@ window.vgProofPick=function(fuente){
     let vgPriceMax = null;
     function filteredServices(){
       const q=(globalSearch.value||'').trim().toLowerCase(); let list=SERVICES.filter(s=>activeCategory==='all'||s.category===activeCategory);
+      /* A2 (2026-11-28): filtro de servicio del lateral (Streaming). */
+      if(window.vgFiltroServicio) list=list.filter(s=>s.category==='streaming'&&(s.displayTitle||s.title)===window.vgFiltroServicio);
       if(q) list=list.filter(s=>[s.title,s.displayTitle,s.description,s.categoryName,(s.options||[]).map(o=>o.name).join(' ')].join(' ').toLowerCase().includes(q));
       /* FASE 2 · PASO 2 — rango de precio por minPrice(p). Si hay algún
          límite, los "Cotizar" (minPrice 0, sin precio) quedan fuera
@@ -11302,6 +11304,8 @@ window.vgProofPick=function(fuente){
       const q=(input?.value||'').trim();
       if(!q) return original();
       let list = window.SERVICES ? window.SERVICES.filter(s => (window.activeCategory === 'all' || s.category === window.activeCategory)) : original();
+      /* A2 (2026-11-28): filtro de servicio del lateral (Streaming). */
+      if(window.vgFiltroServicio) list=list.filter(s=>s.category==='streaming'&&(s.displayTitle||s.title)===window.vgFiltroServicio);
       /* FASE 139 · Aquí estaba el fallo gordo del buscador.
 
          El filtro decía: pasa si ALGUNA palabra de la ficha cabe dentro de
@@ -17026,6 +17030,10 @@ window.vgApplyPriceFilter=function(maxPrice){
 };
 
 function injectFilterBar(){
+  /* A2 (2026-11-28): el filtro de precio vive en el lateral. Sin
+     esta bandera el módulo A2 no cargó y la barra de arriba vuelve
+     a aparecer como respaldo. */
+  if(window.vgLatFiltrosA2) return;
   var mh=qs('#marketView .market-head');
   if(!mh||qs('.vg-filter-bar'))return;
   var bar=document.createElement('div');
@@ -31937,6 +31945,7 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
 
     efectoGiro();
     arrancarReloj();
+    if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
   }
 
   /* ── El reloj ────────────────────────────────────────────────
@@ -32084,7 +32093,7 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
         'placeholder="Buscar skin, baile, pico, canción…" value="'+esc(busqueda)+'">'+
       '<span id="vgfnBuscarN"></span>'+
     '</div>'+
-    '<div class="vgfn-filtros" id="vgfnFiltros"></div>';
+    (window.vgLatFiltrosA2 ? '' : '<div class="vgfn-filtros" id="vgfnFiltros"></div>');
   }
 
   var FILTROS = [
@@ -32123,6 +32132,25 @@ html body.vgfn-activo #marketView .layout > aside.sidebar{ display:none !importa
       b.onclick = function(){ filtro = b.getAttribute('data-f'); pintar(); };
     });
   }
+
+  /* A2 (2026-11-28): el lateral lee el tipo activo y sus conteos, y
+     mueve el mismo filtro que movían las pastillas de arriba. Sin
+     esta bandera el módulo A2 no cargó y las pastillas vuelven. */
+  window.vgfnFiltroActivo = function(){ return filtro; };
+  window.vgfnTotal = function(){ return (tienda && tienda.articulos) ? tienda.articulos.length : 0; };
+  window.vgfnFiltrosConteo = function(){
+    if(!tienda || !tienda.articulos) return [];
+    return FILTROS.map(function(f){
+      var n = f.id === 'todo' ? tienda.articulos.length
+        : tienda.articulos.filter(function(a){ return coincideFiltro(a, f.id); }).length;
+      return {id:f.id, t:f.t, n:n};
+    });
+  };
+  window.vgfnFiltrar = function(id){
+    if(!id) return;
+    filtro = id;
+    pintar();
+  };
 
   /* ═══════════════════════════════════════════════════════════
      VENTANA DE DETALLE
@@ -44363,6 +44391,7 @@ button.vg119-incompleto{
      categorías. Aquí no se pinta ninguna tarjeta nueva: se usan el catálogo
      y la ficha del bloque de la fase 90. -->
 <script id="vg-xbox-seccion-fase91-js">
+
 (function(){
   'use strict';
 
@@ -44424,6 +44453,9 @@ button.vg119-incompleto{
      manda Kinguin más las etiquetas de IGDB— así que no hay que clasificar
      nada a mano. */
   var generoActivo = 'todos';
+  /* A2 (2026-11-28): filtro de plataforma del lateral (nuevo: antes
+     One/Series no tenía filtro de plataforma). */
+  var plataformaActiva = 'todos';
 
   /* FASE 113 · El juego fijado.
 
@@ -44458,12 +44490,27 @@ button.vg119-incompleto{
   window.vgXboxLimpiarFiltros = function(){
     fijado = '';
     generoActivo = 'todos';
+    plataformaActiva = 'todos';
     mostrados = POR_TANDA;
     esconderPie();
     quitarFiltros();
   };
   (window.vgLimpiadoresDeSeccion = window.vgLimpiadoresDeSeccion || [])
     .push(window.vgXboxLimpiarFiltros);
+
+  /* A2 (2026-11-28): el lateral lee y mueve plataforma y género. */
+  window.vgXboxPlataformaActiva = function(){ return plataformaActiva; };
+  window.vgXboxGeneroActivo = function(){ return generoActivo; };
+  window.vgXboxGeneros = function(){ return generosTotales(); };
+  window.vgXboxTotal = function(){ return juegos().length; };
+  window.vgXboxPlataforma = function(p){
+    plataformaActiva = p || 'todos';
+    pintar();
+  };
+  window.vgXboxGenero = function(g){
+    generoActivo = g || 'todos';
+    pintar();
+  };
 
 
   function generosDelCatalogo(){
@@ -44504,11 +44551,36 @@ button.vg119-incompleto{
       .map(function(g){ return { nombre:g, n:cuenta[g] }; });
   }
 
+  /* A2 (2026-11-28): los géneros del lateral se cuentan sobre el
+     catálogo entero, no sobre lo que se está viendo: si se contaran
+     sobre la vista, cada clic en Precio cambiaría los números y el
+     lateral se reconstruiría (y reabriría los grupos plegados).
+     Mismo mínimo (12) y mismo tope (12) que generosDelCatalogo. */
+  function generosTotales(){
+    var cuenta = {};
+    juegos().forEach(function(j){
+      String(j.generos || '').split('·').forEach(function(g){
+        g = g.trim();
+        if(g) cuenta[g] = (cuenta[g] || 0) + 1;
+      });
+    });
+    return Object.keys(cuenta)
+      .filter(function(g){ return cuenta[g] >= 12; })
+      .sort(function(a,b){ return cuenta[b] - cuenta[a]; })
+      .slice(0, 12)
+      .map(function(g){ return { nombre:g, n:cuenta[g] }; });
+  }
+
 
   /* El tope de precio lo pone la barra de la tienda, la de "Hasta $100",
      "Hasta $300"… Se lee de su chip marcado en vez de tener otra fila igual
      debajo. */
   function topeDePrecio(){
+    /* A2 (2026-11-28): el tope lo pone el lateral con
+       window.vgApplyPriceFilter (window.vgPriceMax); la barra de
+       arriba ya no existe, así que el chip marcado del DOM es solo
+       el respaldo cuando A2 no cargó. */
+    if(typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) return window.vgPriceMax;
     var activo = document.querySelector('.vg-filter-bar .vg-filter-chip.active');
     var v = activo && activo.getAttribute('data-price');
     if(!v || v === 'all') return Infinity;
@@ -44530,6 +44602,7 @@ button.vg119-incompleto{
     }
 
     var lista = juegos().filter(function(j){
+      if(plataformaActiva !== 'todos' && String(j.platform || 'Xbox One / Series') !== plataformaActiva) return false;
       if(generoActivo !== 'todos' && String(j.generos || '').indexOf(generoActivo) < 0) return false;
       if(Number(j.price || 0) > tope) return false;
       /* FASE 2 · PASO 2 — rango de precio del sidebar: se combina con el
@@ -44583,6 +44656,8 @@ button.vg119-incompleto{
   }
 
   function asegurarFiltros(){
+    /* A2 (2026-11-28): los géneros viven en el lateral. */
+    if(window.vgLatFiltrosA2) return;
     var grid = document.getElementById('productsGrid'); if(!grid) return;
     var total = juegos().length;
     var caja = document.getElementById('vgX103Filtros');
@@ -44732,6 +44807,7 @@ button.vg119-incompleto{
       grid.innerHTML = vista.map(window.vgXboxTarjeta).join('');
     }
     pie(lista.length, vista.length);
+    if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
   }
 
   /* Al llegar cerca del final se trae la siguiente tanda solo. El botón se
@@ -50074,43 +50150,56 @@ html body #productsGrid .card.vg-tr-card .price-line .price{
   font-weight:700;
   letter-spacing:.03em;
 }
-/* ── Abanico del encabezado: tira PROPIA (.vg-tr-portada) ─────────
-   La tira .vgfn-portada la arma v62 solo desde SERVICES y en
-   'retro' no hay productos, así que nunca existía (el encabezado
-   quedaba como un panel verde oscuro vacío); y portada() la borra
-   en cada cambio de sección y al redimensionar. Esta tira la crea
-   mejorarPortada() y nadie más la toca: 4 carátulas en PC (una por
-   plataforma) y 3 en móvil, en abanico a la derecha del héroe. */
+/* ── B1 · Tira alineada del encabezado (2026-11-28) ───────────────
+   Miguel eligió B1: 5 portadas fijas en una fila alineada a la
+   derecha del héroe, mismo tamaño, sin giros ni solape. La tira es
+   una columna de verdad del grid del héroe (v80: texto 1fr +
+   portada 42%), no una capa flotante: por eso position:static y
+   grid-column:2. En móvil baja debajo del texto y se parte en dos
+   filas de 3. Las URLs las pone mejorarPortada() (5 fijas del mockup). */
 #sectionHero.vg-tr-hero .vg-tr-portada{
-  display:block !important;
-  position:absolute !important;
-  inset:0 !important;
-  z-index:0 !important;
-  pointer-events:none !important;
+  display:flex !important;
+  position:static !important;
+  grid-column:2 !important;
+  width:auto !important;
+  height:100% !important;
+  padding:22px 24px 22px 6px !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  gap:10px !important;
   overflow:hidden !important;
+  pointer-events:none !important;
+  z-index:0 !important;
 }
 #sectionHero.vg-tr-hero .vg-tr-portada img{
   display:block !important;
-  position:absolute !important;
-  bottom:12% !important;
-  height:78% !important;
+  position:static !important;
+  flex:1 1 0 !important;
+  min-width:0 !important;
   width:auto !important;
-  max-width:24% !important;
-  aspect-ratio:auto !important;
+  height:150px !important;
+  max-height:150px !important;
   object-fit:cover !important;
   object-position:center !important;
-  border-radius:16px !important;
+  border-radius:12px !important;
   border:1px solid rgba(255,255,255,.14) !important;
   box-shadow:0 14px 34px rgba(0,0,0,.55) !important;
-  right:calc(2% + var(--i) * 7%) !important;
-  transform:rotate(calc((var(--i) - 2) * 3deg)) !important;
+  transform:none !important;
+  right:auto !important;
+  bottom:auto !important;
 }
-@media (max-width: 899px) {
+@media (max-width: 900px) {
+  #sectionHero.vg-tr-hero .vg-tr-portada{
+    grid-column:1 !important;
+    height:auto !important;
+    padding:0 20px 20px !important;
+    justify-content:flex-start !important;
+    flex-wrap:wrap !important;
+  }
   #sectionHero.vg-tr-hero .vg-tr-portada img{
-    bottom:8% !important;
-    height:64% !important;
-    max-width:30% !important;
-    right:calc(1% + var(--i) * 9%) !important;
+    flex:0 0 calc(33.333% - 7px) !important;
+    height:120px !important;
+    max-height:120px !important;
   }
 }
 
@@ -56071,6 +56160,471 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(schedule,300
 setTimeout(schedule,800);
 })();
 </script>
+<style id="vg-lateral-filtros-a2">
+/* vg-lateral-filtros-a2 · Filtros en el lateral (A2) — 2026-11-28.
+   Listas con contador, grupos plegables, sin lista de secciones.
+   Paleta de la tienda: fondo oscuro, menta #19e6c1, morado #8b5cf6. */
+#vgLatA2{ margin:0 0 4px; }
+#vgLatA2 .vg-lat-grupos{ display:block; }
+.vg-lat-grupo{ margin:0 0 6px; border:0; }
+.vg-lat-grupo > summary{
+  cursor:pointer; font-size:.78rem; font-weight:800; letter-spacing:.1em;
+  text-transform:uppercase; color:#8fa0bd; padding:8px 8px 6px; list-style:none;
+  border-radius:8px;
+}
+.vg-lat-grupo > summary::-webkit-details-marker{ display:none; }
+.vg-lat-grupo > summary:after{ content:" \25BE"; color:#8fa0bd; }
+.vg-lat-grupo:not([open]) > summary:after{ content:" \25B8"; }
+.vg-lat-grupo > summary:hover{ color:#c6d0e2; }
+.vg-lat-fila{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  width:100%; text-align:left; font-size:.86rem; padding:7px 8px;
+  border-radius:8px; border:0; background:transparent; color:#c6d0e2; cursor:pointer;
+}
+.vg-lat-fila:hover{ background:#16233f; color:#fff; }
+.vg-lat-fila.on{ background:#1c2c4e; color:#fff; font-weight:700; }
+.vg-lat-fila .vg-lat-dot{
+  width:14px; height:14px; border-radius:50%; border:2px solid #55648a;
+  display:inline-block; margin-right:8px; vertical-align:-2px; flex:0 0 auto;
+}
+.vg-lat-fila.on .vg-lat-dot{ border-color:#19e6c1; background:#19e6c1; }
+.vg-lat-fila .vg-lat-cnt{ color:#8fa0bd; font-size:.8rem; font-weight:600; }
+.vg-lat-fila.on .vg-lat-cnt{ color:#19e6c1; }
+.vg-lat-fila > span:first-child{
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+/* Rango: el bloque de precio del sidebar dentro del details. Su
+   título interno ("Precio") sobra dentro de "Rango". */
+.vg-lat-rango .vg-paso2-filtros > .side-title{ display:none; }
+.vg-lat-rango .vg-paso2-filtros{ padding:2px 0 0; }
+/* "Limpiar filtros" al pie del lateral. */
+.vg-lat-limpiar{
+  display:block; width:100%; margin:10px 0 0; padding:8px; text-align:center;
+  background:none; border:0; color:#19e6c1; font-size:.82rem; font-weight:700; cursor:pointer;
+}
+.vg-lat-limpiar:hover{ text-decoration:underline; }
+/* Sin lista de secciones: el pie de suma de lateral-fijo-v1 no se muestra. */
+#vgSideFoot{ display:none !important; }
+/* Red de seguridad B1: la tira vieja de v112 no se ve en Xbox Cuentas. */
+#sectionHero.vg-tr-hero .vgfn-portada{ display:none !important; }
+</style>
+<script id="vg-lateral-filtros-a2">
+/* ============================================================
+   vg-lateral-filtros-a2 · Filtros en el lateral (A2) — 2026-11-28.
+   Dirección elegida por Miguel (mockup-filtros-lateral-presentacion):
+   A2 = listas con contador, grupos plegables, SIN lista de secciones
+   (las secciones ya están arriba, en la barra de categorías).
+   B1 (héroe con tira alineada) vive en vg-retro-tr-v2.
+
+   QUÉ HACE (sin sistema de filtros paralelo):
+   - Crea el contenedor #vgLatA2 en el lateral y pinta en él los
+     grupos de filtros de la sección activa (plataforma, precio,
+     orden; más tipo/género/servicio donde la sección los tenga).
+   - Cada fila mueve EL MISMO estado que movía su pastilla de arriba:
+     plataforma TR -> window.vgxrFiltrar, plataforma Xbox ->
+     window.vgXboxPlataforma, género -> window.vgXboxGenero, tipo
+     Fortnite -> window.vgfnFiltrar, servicio -> window.vgFiltroServicio
+     (lo lee filteredServices), precio -> window.vgApplyPriceFilter,
+     orden -> #sortSelect + renderProducts.
+   - Quita la lista de secciones del lateral: vacía #sideList en cada
+     renderNav (la base la reconstruye) y no deja que
+     vg-lateral-fijo-v1 la envuelva en <details> (bandera
+     window.vgLatFiltrosA2, puesta aquí ANTES de que ese script corra:
+     este bloque se inserta antes de vg-lateral-fijo-v1).
+   - El rango personalizado (Desde/Hasta) se conserva: el bloque
+     .vg-paso2-filtros se mete en un <details> "Rango" al pie de los
+     grupos, con sus listeners intactos (se mueve el nodo, no se
+     reconstruye).
+   - El repintado es barato y no destructivo: solo reconstruye los
+     grupos cuando cambia la sección o la firma de los datos
+     (llega un catálogo); si no, actualiza en su sitio las filas
+     activas y los contadores, para no cerrar los <details> que el
+     cliente abrió ni parpadear en cada renderNav.
+   - Si este módulo no carga, la bandera no existe y cada módulo
+     vuelve a pintar su fila de pastillas de arriba (respaldo).
+   ============================================================ */
+(function(){
+  'use strict';
+  window.vgLatFiltrosA2 = true;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmt(n){
+    try{ return Number(n).toLocaleString('es-MX'); }catch(e){ return String(n); }
+  }
+
+  /* ── Lectura del estado real (no hay estado paralelo) ── */
+  function seccion(){
+    try{ if(typeof window.activeCategory === 'string' && window.activeCategory) return window.activeCategory; }catch(e){}
+    return 'all';
+  }
+  function tope(){
+    try{ if(typeof window.vgPriceMax === 'number') return isFinite(window.vgPriceMax) ? window.vgPriceMax : Infinity; }catch(e){}
+    return Infinity;
+  }
+  function orden(){
+    var s = document.getElementById('sortSelect');
+    return (s && s.value) || 'default';
+  }
+  function platTR(){
+    try{ if(typeof window.vgxrPlataformaActiva === 'function') return window.vgxrPlataformaActiva(); }catch(e){}
+    return 'all';
+  }
+  function platX(){
+    try{ if(typeof window.vgXboxPlataformaActiva === 'function') return window.vgXboxPlataformaActiva(); }catch(e){}
+    return 'todos';
+  }
+  function genX(){
+    try{ if(typeof window.vgXboxGeneroActivo === 'function') return window.vgXboxGeneroActivo(); }catch(e){}
+    return 'todos';
+  }
+  function tipoFn(){
+    try{ if(typeof window.vgfnFiltroActivo === 'function') return window.vgfnFiltroActivo(); }catch(e){}
+    return 'todo';
+  }
+  function serv(){
+    try{ return window.vgFiltroServicio || null; }catch(e){ return null; }
+  }
+
+  /* ── Datos: la misma fuente que usaban las pastillas ── */
+  function datosTR(){
+    var total = 0, por = {};
+    try{
+      var l = (typeof window.vgRetroJuegos === 'function') ? window.vgRetroJuegos() : [];
+      total = l.length;
+      l.forEach(function(g){ var p = g && (g.platform || ''); if(p) por[p] = (por[p] || 0) + 1; });
+    }catch(e){}
+    return {total:total, por:por};
+  }
+  function datosXbox(){
+    var total = 0, por = {};
+    try{
+      var l = (typeof window.vgXboxJuegos === 'function') ? window.vgXboxJuegos() : [];
+      total = l.length;
+      l.forEach(function(j){ var p = (j && (j.platform || 'Xbox One / Series')); por[p] = (por[p] || 0) + 1; });
+    }catch(e){}
+    return {total:total, por:por};
+  }
+  function datosFn(){
+    var total = 0, tipos = [];
+    try{ if(typeof window.vgfnTotal === 'function') total = window.vgfnTotal(); }catch(e){}
+    try{ if(typeof window.vgfnFiltrosConteo === 'function') tipos = window.vgfnFiltrosConteo(); }catch(e){}
+    return {total:total, tipos:tipos};
+  }
+  function datosStreaming(){
+    var lista = [];
+    try{
+      var S = Array.isArray(window.SERVICES) ? window.SERVICES : [];
+      var vistos = {};
+      S.forEach(function(s){
+        if(!s || s.category !== 'streaming') return;
+        var nom = s.displayTitle || s.title || '';
+        if(!nom || vistos[nom]) return;
+        vistos[nom] = true; lista.push(nom);
+      });
+    }catch(e){}
+    return {total:lista.length, servicios:lista};
+  }
+  function generosXbox(){
+    try{ if(typeof window.vgXboxGeneros === 'function') return window.vgXboxGeneros() || []; }catch(e){}
+    return [];
+  }
+
+  /* ── Construcción de grupos ── */
+  var PRECIO = [['all','Todos los precios'],['100','Hasta $100'],['300','Hasta $300'],['500','Hasta $500'],['1000','Hasta $1,000']];
+  var ORDEN = [['default','Recomendado'],['priceAsc','Menor precio'],['priceDesc','Mayor precio'],['name','Nombre A–Z']];
+  var TIPOS_FN = [
+    {id:'todo',t:'Todo'},{id:'skin',t:'Skins'},{id:'lote',t:'Lotes'},
+    {id:'baile',t:'Bailes'},{id:'pico',t:'Picos'},{id:'mochila',t:'Mochilas'},
+    {id:'ala',t:'Alas delta'},{id:'envol',t:'Envoltorios'},{id:'musica',t:'Música'}
+  ];
+
+  function fila(dim, val, etiqueta, conteo){
+    return '<button type="button" class="vg-lat-fila" data-vg-lat="' + dim + '" data-v="' + esc(val) + '">' +
+      '<span><span class="vg-lat-dot"></span>' + esc(etiqueta) + '</span>' +
+      (conteo != null ? '<span class="vg-lat-cnt">' + fmt(conteo) + '</span>' : '') + '</button>';
+  }
+  function grupo(titulo, filasHtml, abierto){
+    return '<details class="vg-lat-grupo"' + (abierto === false ? '' : ' open') + '><summary>' + esc(titulo) +
+      '</summary><div class="vg-lat-filas">' + filasHtml + '</div></details>';
+  }
+  function grupoPrecio(){
+    return grupo('Precio', PRECIO.map(function(p){ return fila('precio', p[0], p[1], null); }).join(''));
+  }
+  function grupoOrden(){
+    return grupo('Orden', ORDEN.map(function(o){ return fila('orden', o[0], o[1], null); }).join(''));
+  }
+  function gruposPara(sec){
+    var h = '';
+    if(sec === 'retro'){
+      var d = datosTR();
+      var n360 = d.por['Xbox 360'] || 0, nCla = d.por['Clásico'] || 0;
+      h += grupo('Plataforma',
+        fila('plat','all','Todos',d.total || null) +
+        fila('plat','retro','Retro',(n360 + nCla) || null) +
+        fila('plat','Xbox 360','Xbox 360',n360 || null) +
+        fila('plat','Clásico','Xbox Clásico',nCla || null) +
+        fila('plat','Xbox One','Xbox One',d.por['Xbox One'] || null) +
+        fila('plat','Xbox Series','Xbox Series',d.por['Xbox Series'] || null) +
+        fila('plat','Xbox One / Series','Xbox One / Series',d.por['Xbox One / Series'] || null));
+      h += grupoPrecio(); h += grupoOrden();
+    }else if(sec === 'xbox'){
+      var x = datosXbox();
+      h += grupo('Plataforma',
+        fila('platx','todos','Todos',x.total || null) +
+        ['Xbox One','Xbox Series','Xbox One / Series'].map(function(p){
+          var n = x.por[p] || 0;
+          return n ? fila('platx', p, p, n) : '';
+        }).join(''));
+      var gens = generosXbox();
+      if(gens && gens.length){
+        h += grupo('Género',
+          fila('gen','todos','Todos',x.total || null) +
+          gens.map(function(g){ return fila('gen', g.nombre, g.nombre, g.n); }).join(''));
+      }
+      h += grupoPrecio(); h += grupoOrden();
+    }else if(sec === 'fortnite'){
+      var f = datosFn();
+      var tipos = (f.tipos && f.tipos.length) ? f.tipos : TIPOS_FN.map(function(t){
+        return {id:t.id, t:t.t, n:(t.id === 'todo' ? (f.total || null) : null)};
+      });
+      h += grupo('Tipo', tipos.map(function(t){
+        return fila('tipo', t.id, t.t, (t.n == null ? null : t.n));
+      }).join(''));
+      h += grupoPrecio(); h += grupoOrden();
+    }else if(sec === 'streaming'){
+      var s = datosStreaming();
+      h += grupo('Servicio',
+        fila('serv','__todos','Todos',s.total || null) +
+        s.servicios.map(function(nom){ return fila('serv', nom, nom, null); }).join(''));
+      h += grupoPrecio(); h += grupoOrden();
+    }else{
+      h += grupoPrecio(); h += grupoOrden();
+    }
+    return h;
+  }
+  function firmaDatos(sec){
+    try{
+      if(sec === 'retro'){
+        var d = datosTR();
+        return 'r' + d.total + '|' + (d.por['Xbox 360']||0) + '|' + (d.por['Clásico']||0) + '|' +
+          (d.por['Xbox One']||0) + '|' + (d.por['Xbox Series']||0) + '|' + (d.por['Xbox One / Series']||0);
+      }
+      if(sec === 'xbox'){
+        var x = datosXbox();
+        return 'x' + x.total + '|' + (x.por['Xbox One']||0) + '|' + (x.por['Xbox Series']||0) + '|' +
+          (x.por['Xbox One / Series']||0) + '|' +
+          generosXbox().map(function(g){ return g.nombre + ':' + g.n; }).join(',');
+      }
+      if(sec === 'fortnite'){
+        var f = datosFn();
+        return 'f' + f.total + '|' + (f.tipos || []).map(function(t){ return t.id + ':' + t.n; }).join(',');
+      }
+      if(sec === 'streaming'){
+        var s = datosStreaming();
+        return 's' + s.total + '|' + s.servicios.join(',');
+      }
+    }catch(e){}
+    return sec;
+  }
+
+  /* ── Actualización en su sitio (filas activas + contadores) ── */
+  function filaEl(cont, dim, val){
+    var list = cont.querySelectorAll('[data-vg-lat="' + dim + '"]');
+    for(var i = 0; i < list.length; i++){
+      if(list[i].getAttribute('data-v') === val) return list[i];
+    }
+    return null;
+  }
+  function setCnt(cont, dim, val, n){
+    var b = filaEl(cont, dim, val);
+    if(!b) return;
+    var c = b.querySelector('.vg-lat-cnt');
+    if(n == null || n === 0){ if(c) c.remove(); return; }
+    if(!c){ c = document.createElement('span'); c.className = 'vg-lat-cnt'; b.appendChild(c); }
+    var t = fmt(n);
+    if(c.textContent !== t) c.textContent = t;
+  }
+  function actualizar(cont, sec){
+    var mapa = {};
+    if(sec === 'retro') mapa.plat = platTR();
+    else if(sec === 'xbox'){ mapa.platx = platX(); mapa.gen = genX(); }
+    else if(sec === 'fortnite') mapa.tipo = tipoFn();
+    else if(sec === 'streaming') mapa.serv = serv() || '__todos';
+    var tp = tope();
+    mapa.precio = (tp === Infinity) ? 'all' : String(tp);
+    mapa.orden = orden();
+    Object.keys(mapa).forEach(function(dim){
+      var val = mapa[dim];
+      cont.querySelectorAll('[data-vg-lat="' + dim + '"]').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-v') === val);
+      });
+    });
+    if(sec === 'retro'){
+      var d = datosTR();
+      setCnt(cont,'plat','all',d.total);
+      setCnt(cont,'plat','retro',(d.por['Xbox 360']||0) + (d.por['Clásico']||0));
+      ['Xbox 360','Clásico','Xbox One','Xbox Series','Xbox One / Series'].forEach(function(p){
+        setCnt(cont,'plat',p,d.por[p] || 0);
+      });
+    }else if(sec === 'xbox'){
+      var x = datosXbox();
+      setCnt(cont,'platx','todos',x.total);
+      ['Xbox One','Xbox Series','Xbox One / Series'].forEach(function(p){
+        setCnt(cont,'platx',p,x.por[p] || 0);
+      });
+      setCnt(cont,'gen','todos',x.total);
+      generosXbox().forEach(function(g){ setCnt(cont,'gen',g.nombre,g.n); });
+    }else if(sec === 'fortnite'){
+      var f = datosFn();
+      setCnt(cont,'tipo','todo',f.total);
+      (f.tipos || []).forEach(function(t){ setCnt(cont,'tipo',t.id,t.n); });
+    }else if(sec === 'streaming'){
+      var s = datosStreaming();
+      setCnt(cont,'serv','__todos',s.total);
+    }
+  }
+
+  /* ── Render: reconstruye solo si cambia la sección o los datos ── */
+  var ultimaSeccion = null, ultimaFirma = '';
+  function render(){
+    /* A2: la lista de secciones no se muestra (ya está arriba, en la
+       barra de categorías): la base la reconstruye en cada renderNav,
+       así que se vacía aquí, después de cada repintado. */
+    var sl = document.getElementById('sideList');
+    if(sl && sl.innerHTML) sl.innerHTML = '';
+    var grupos = document.getElementById('vgLatA2Grupos');
+    if(!grupos) return;
+    var sec = seccion();
+    var firma = firmaDatos(sec);
+    if(sec !== ultimaSeccion || firma !== ultimaFirma){
+      grupos.innerHTML = gruposPara(sec);
+      ultimaSeccion = sec; ultimaFirma = firma;
+    }
+    actualizar(grupos, sec);
+  }
+  window.vgLatA2Render = function(){ try{ render(); }catch(e){} };
+
+  /* ── Clic en una fila: mueve el estado real, no uno propio ── */
+  function onClick(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-vg-lat]') : null;
+    if(!b) return;
+    var dim = b.getAttribute('data-vg-lat'), v = b.getAttribute('data-v');
+    try{
+      if(dim === 'plat'){
+        if(typeof window.vgxrFiltrar === 'function') window.vgxrFiltrar(v);
+      }else if(dim === 'platx'){
+        if(typeof window.vgXboxPlataforma === 'function') window.vgXboxPlataforma(v);
+      }else if(dim === 'gen'){
+        if(typeof window.vgXboxGenero === 'function') window.vgXboxGenero(v);
+      }else if(dim === 'tipo'){
+        if(typeof window.vgfnFiltrar === 'function') window.vgfnFiltrar(v);
+      }else if(dim === 'serv'){
+        window.vgFiltroServicio = (v === '__todos') ? null : v;
+        if(typeof window.renderProducts === 'function') window.renderProducts();
+      }else if(dim === 'precio'){
+        if(typeof window.vgApplyPriceFilter === 'function')
+          window.vgApplyPriceFilter(v === 'all' ? Infinity : Number(v));
+      }else if(dim === 'orden'){
+        var s = document.getElementById('sortSelect');
+        if(s) s.value = v;
+        if(typeof window.renderProducts === 'function') window.renderProducts();
+      }
+    }catch(e){}
+    render();
+  }
+
+  /* ── Instalación ── */
+  function init(){
+    var aside = document.querySelector('#marketView .sidebar') || document.querySelector('.sidebar');
+    if(!aside) return;
+    /* Quitar el título estático "Secciones" (la lista ya no se muestra). */
+    try{
+      var hijos = aside.children;
+      for(var i = 0; i < hijos.length; i++){
+        if(hijos[i].classList && hijos[i].classList.contains('side-title') &&
+           /secciones/i.test(hijos[i].textContent || '')){ hijos[i].remove(); break; }
+      }
+    }catch(e){}
+    /* Contenedor de filtros: primero en el lateral. */
+    var cont = document.getElementById('vgLatA2');
+    if(!cont){
+      cont = document.createElement('div');
+      cont.id = 'vgLatA2';
+      cont.className = 'vg-lat-a2';
+      var grupos = document.createElement('div');
+      grupos.id = 'vgLatA2Grupos';
+      grupos.className = 'vg-lat-grupos';
+      cont.appendChild(grupos);
+      var paso = aside.querySelector('.vg-paso2-filtros');
+      if(paso) aside.insertBefore(cont, paso); else aside.appendChild(cont);
+    }
+    cont.addEventListener('click', onClick);
+    /* Rango: el bloque de precio del sidebar se mete en un details
+       "Rango" al pie de los grupos, con sus listeners intactos
+       (se mueve el nodo, no se reconstruye). */
+    try{
+      var paso2 = aside.querySelector('.vg-paso2-filtros');
+      if(paso2 && !(paso2.parentNode && paso2.parentNode.classList &&
+                    paso2.parentNode.classList.contains('vg-lat-rango'))){
+        var det = document.createElement('details');
+        det.className = 'vg-lat-grupo vg-lat-rango';
+        var sum = document.createElement('summary');
+        sum.textContent = 'Rango';
+        det.appendChild(sum);
+        paso2.parentNode.insertBefore(det, paso2);
+        det.appendChild(paso2);
+        cont.appendChild(det);
+      }
+    }catch(e){}
+    /* "Limpiar filtros" siempre visible al pie (el botón original
+       sigue dentro del Rango; este enlace llama a la misma función). */
+    try{
+      if(!document.getElementById('vgLatA2Limpiar')){
+        var limp = document.createElement('button');
+        limp.type = 'button';
+        limp.id = 'vgLatA2Limpiar';
+        limp.className = 'vg-lat-limpiar';
+        limp.textContent = 'Limpiar filtros';
+        limp.addEventListener('click', function(){
+          if(typeof window.vgLimpiarFiltros === 'function') window.vgLimpiarFiltros();
+        });
+        cont.appendChild(limp);
+      }
+    }catch(e){}
+    /* Al cambiar de sección se limpia el filtro de servicio. */
+    try{
+      (window.vgLimpiadoresDeSeccion = window.vgLimpiadoresDeSeccion || []).push(function(){
+        try{ window.vgFiltroServicio = null; }catch(e){}
+      });
+    }catch(e){}
+    /* Envolver renderNav: el lateral se repinta con cada cambio de
+       sección y cada vez que un catálogo termina de cargar. */
+    try{
+      if(typeof window.renderNav === 'function' && !window.renderNav.__vgLatA2){
+        var orig = window.renderNav;
+        var env = function(){
+          var r = orig.apply(this, arguments);
+          render();
+          setTimeout(render, 0);
+          return r;
+        };
+        env.__vgLatA2 = true;
+        window.renderNav = env;
+      }
+    }catch(e){}
+    render();
+    setTimeout(render, 0);
+  }
+
+  if(document.getElementById('sideList')) init();
+  else if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 <script id="vg-lateral-fijo-v1">
 /* ============================================================
    vg-lateral-fijo-v1 · Lateral fijo (estilo A) + Todos = suma
@@ -56143,6 +56697,8 @@ setTimeout(schedule,800);
 
   /* 1 · Estructura estilo A (idempotente). */
   function armarEstructura(){
+    /* A2 (2026-11-28): el lateral ya no lleva la lista de secciones. */
+    if(window.vgLatFiltrosA2) return false;
     try{
       var sideList = document.getElementById('sideList');
       if(!sideList) return false;
@@ -63083,6 +63639,8 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     '</article>';
   }
   function barraTR() {
+    /* A2 (2026-11-28): el filtro de plataforma vive en el lateral. */
+    if(window.vgLatFiltrosA2) return '';
     var chip = function (id, txt, n) {
       return '<button type="button" class="vgxr-chip' + (filtroPlataforma === id ? ' vgxr-on' : '') + '" ' +
         'onclick="window.vgxrFiltrar(\'' + id + '\')">' + txt +
@@ -63119,6 +63677,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     /* F · Por plataforma: vista «Todos» sin filtros en 5 bloques. */
     if (esVistaBloquesTR()) {
       grid.innerHTML = barraTR() + pintarBloquesTR(l);
+      if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
       return;
     }
     var visibles = l.slice(0, limiteTR);
@@ -63129,6 +63688,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
         : '')
       : '<div class="vgxr-vacio"><b>No encontré juegos con ese filtro.</b>' +
         '<p style="margin:6px 0 0">Borra la búsqueda de arriba o toca "Todos".</p></div>');
+    if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
   }
   /* F · Por plataforma: 5 bloques (uno por valor de platform), cada
      uno con su encabezado (nombre + contador real + «Ver todos») y
@@ -63346,6 +63906,12 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
         datos.textContent = state.juegos.length.toLocaleString('es-MX') + ' juegos · Desde ' + money(min) + ' · Xbox 360 y Clásico primero';
         cont.appendChild(datos);
       }
+      /* B1 (2026-11-28): la tira vieja de v112 (.vgfn-portada, 3 cartas
+         en abanico desde Bing) no se muestra en Xbox Cuentas; la tira
+         propia .vg-tr-portada es la única. Se borra aquí y el CSS de
+         A2 la esconde como red de seguridad. */
+      var vieja = hero.querySelector('.vgfn-portada');
+      if(vieja) vieja.remove();
       var tira = hero.querySelector('.vg-tr-portada');
       /* ── La tira es NUESTRA (.vg-tr-portada), no la de v62 ──
          portada() (v62) solo arma .vgfn-portada desde SERVICES y en
@@ -63363,26 +63929,23 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
         hero.dataset.vgTrPortadaRehecha = '1';
         tira.remove();
       }
-      var cuantas = window.innerWidth >= 900 ? 4 : 3;
-      var plats = ['Xbox 360', 'Clásico', 'Xbox One', 'Xbox Series'];
-      var elegidas = [];
-      for (var p = 0; p < plats.length && elegidas.length < cuantas; p++) {
-        for (var i = 0; i < state.juegos.length; i++) {
-          if (state.juegos[i].platform === plats[p] && state.juegos[i].image) {
-            elegidas.push(state.juegos[i]);
-            break;
-          }
-        }
-      }
-      for (var j = 0; j < state.juegos.length && elegidas.length < cuantas; j++) {
-        if (elegidas.indexOf(state.juegos[j]) < 0 && state.juegos[j].image) elegidas.push(state.juegos[j]);
-      }
-      if (!elegidas.length) return;
+      /* B1 (2026-11-28): tira fija de 5 portadas alineadas, las del
+         mockup elegido por Miguel (URLs verificadas 200 el 2026-11-28).
+         Ya no se elige una por plataforma del catálogo: la tira es
+         siempre la misma. La nota roja $200 y los datos se crean arriba
+         y no se tocan. */
+      var B1 = [
+        {u:'https://store-images.s-microsoft.com/image/apps.40853.13664496976908034.5ac85762-1269-4eaf-89c5-a7846817f32b.447347cc-a936-44da-8a5b-4ae0ee9448c8', n:'Alan Wake'},
+        {u:'https://store-images.s-microsoft.com/image/apps.64118.69279545232152045.f1a4a87c-fcc9-4b7c-a620-f6c56eb2d5ad.37725d25-3e41-41e7-a2ce-6b0f9994ef5c?w=480&h=480&format=jpg', n:'Halo 5: Guardians'},
+        {u:'https://static.kinguin.net/media/images/products/20260228123207383_be17e057-349e-4761-bf3c-3192c0535cbb.webp', n:'Halo Infinite'},
+        {u:'https://static.kinguin.net/media/images/products/20260127173229506_2d4c548e-940b-4890-b445-790fc9b12046.webp', n:'Forza Horizon 5 Deluxe Edition'},
+        {u:'https://static.kinguin.net/media/images/products/20260304161546057_f3b649c5-f24f-42b3-a5dc-a00d8219fc9f.webp', n:'Forza Motorsport'}
+      ];
       tira = document.createElement('div');
       tira.className = 'vg-tr-portada';
       tira.setAttribute('aria-hidden', 'true');
-      tira.innerHTML = elegidas.map(function (g, k) {
-        return '<img src="' + esc(g.image) + '" alt="" loading="lazy" decoding="async" ' +
+      tira.innerHTML = B1.map(function (g, k) {
+        return '<img src="' + esc(g.u) + '" alt="' + esc(g.n) + '" loading="lazy" decoding="async" ' +
           'referrerpolicy="no-referrer" style="--i:' + k + '" onerror="this.remove()">';
       }).join('');
       hero.appendChild(tira);
@@ -63668,6 +64231,9 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     if (g) g.value = '';
     pintarTR();
   };
+
+  /* A2 (2026-11-28): el lateral lee la plataforma activa. */
+  window.vgxrPlataformaActiva = function(){ return filtroPlataforma; };
 
   var origVer = window.vgxrVer;
   window.vgxrVer = function (id) {
