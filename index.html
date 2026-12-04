@@ -65164,5 +65164,57 @@ html body #homeView .hero{ background:transparent !important; }
 /* Pie de página: también parte del mismo fondo, y por encima de la aurora. */
 footer{ background:transparent !important; position:relative; z-index:1; }
 </style>
+<style id="vg-inicio-particulas-v1">
+/* ════════════════════════════════════════════════════════════════
+   vg-inicio-particulas-v1 · 2026-12-04 (Miguel: idea «partículas»
+   solo para el Inicio; el resto de secciones sigue con la aurora)
+   - Dos capas de puntitos (morado + menta) que suben despacio en
+     bucle, más un brillo morado suave arriba. Capa fija al viewport.
+   - Solo se ve en el Inicio: #homeView es display:none fuera de él
+     (regla .view, línea 280) y sus ::before/::after se ocultan con él.
+   - z-index:-1 dentro del contexto de main (z-index:1): los puntos
+     quedan detrás de las tarjetas y el texto, visibles solo en los
+     huecos, como la aurora. No toca el body::before de la aurora.
+   ════════════════════════════════════════════════════════════════ */
+#homeView::before{
+  content:"" !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:-1 !important;
+  pointer-events:none !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(139,92,246,.20), transparent 60%),
+    radial-gradient(circle, rgba(196,181,253,.85) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(45,212,167,.65) 1px, transparent 1.6px);
+  background-size:100% 100%, 120px 120px, 170px 170px;
+  background-position:0 0, 0 0, 0 0;
+  animation:vgParticulasDeriva 60s linear infinite;
+}
+#homeView::after{
+  content:"" !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:-1 !important;
+  pointer-events:none !important;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.8) 1.5px, transparent 2.2px),
+    radial-gradient(circle, rgba(139,92,246,.7) 1.2px, transparent 1.8px);
+  background-size:210px 210px, 260px 260px;
+  background-position:0 0, 0 0;
+  opacity:.55;
+  animation:vgParticulasDerivaLenta 90s linear infinite;
+}
+@keyframes vgParticulasDeriva{
+  from{ background-position:0 0, 0 0, 0 0; }
+  to{ background-position:0 0, 0 -120px, 0 -170px; }
+}
+@keyframes vgParticulasDerivaLenta{
+  from{ background-position:0 0, 0 0; }
+  to{ background-position:0 -210px, 0 -260px; }
+}
+@media (prefers-reduced-motion:reduce){
+  #homeView::before, #homeView::after{ animation:none !important; }
+}
+</style>
 </body>
 </html>
