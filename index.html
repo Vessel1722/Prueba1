@@ -49075,7 +49075,11 @@ html body footer{padding-bottom:84px !important}
   background:var(--surface2); color:#fff; text-align:left; display:block;
   position:relative;
 }
-.vgk-reco-item img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+/* (4c) Foto completa sin recorte (Miguel, 2026-12-04, opción A): la misma
+   foto difuminada de fondo llena la tarjeta y la foto completa va encima,
+   sin cortar nada; el texto sigue con borde negro. */
+.vgk-reco-bg{position:absolute; inset:0; background-size:cover; background-position:center; filter:blur(14px) brightness(.55); transform:scale(1.12)}
+.vgk-reco-item img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
 .vgk-reco-ov{
   position:absolute; left:0; right:0; bottom:0; display:block; text-align:left;
   padding:26px 10px 9px;
@@ -49683,7 +49687,7 @@ html body footer{padding-bottom:84px !important}
   }
 
   /* (4) Recomendado 2x2: rota por TODOS los servicios con precio real
-     (Miguel, 2026-12-04): avanza de 4 en 4 cada 30 s y nunca repite con
+     (Miguel, 2026-12-04): avanza de 4 en 4 cada 12 s y nunca repite con
      la promo lateral (Free Fire, id 1) ni con el héroe que se está
      mostrando (el carrusel cambia cada 5.6 s y al cambiar también se
      repinta el Recomendado). Antes eran siempre los mismos 4 ids
@@ -49744,6 +49748,7 @@ html body footer{padding-bottom:84px !important}
       if (!s) return '';
       var precio = (s.options && s.options[0]) ? dineroCorto(s.options[0].price) : esc(s.priceLabel || '');
       return '<button class="vgk-reco-item" type="button" data-vgk-prod="' + id + '">' +
+        '<span class="vgk-reco-bg" style="background-image:url(&quot;' + esc(s.image) + '&quot;)"></span>' +
         '<img loading="lazy" decoding="async" src="' + esc(s.image) + '" alt="' + esc(s.title) + '">' +
         '<span class="vgk-reco-ov"><b>' + esc(s.title) + '</b><span>' + esc(precio) + '</span></span></button>';
     }).join('');
@@ -49762,7 +49767,7 @@ html body footer{padding-bottom:84px !important}
     if (state.recoTimer) clearInterval(state.recoTimer);
     state.recoTimer = setInterval(function () {
       if (!document.hidden && qs('#homeView') && qs('#homeView').classList.contains('active')) pintarReco(true);
-    }, 30000);
+    }, 12000);
     /* Pausa al pasar el cursor, como el carrusel: que no cambie
        debajo del dedo justo cuando el cliente va a tocar. */
     var box = qs('#vgkReco');
