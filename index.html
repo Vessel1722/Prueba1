@@ -51691,7 +51691,7 @@ html body #vgAdminModal#vgAdminModal .vg-users-toolbar{
 
 </style>
 <style id="vg-header-scroll-v2">
-/* ── vg-header-scroll-v2 · barra superior: se oculta al bajar, aparece al subir ──
+/* ── vg-header-scroll-v2 · barra superior: SIEMPRE FIJA (2026-12-04 aurora) ──
    v2.1 (2026-11-27) — la barra es position:fixed, NO sticky. CAUSA RAÍZ del
    fallo en vivo (verificado en jsdom sobre el archivo real, 2026-11-27):
    body es display:grid por una regla REAL sin id (línea ~6312 del index:
@@ -55822,9 +55822,12 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
     }
 
     function hide(){
-      bar.classList.add('vg-hs-hidden');
-      bar.classList.remove('vg-hs-visible');
-      dbg('hide');
+      /* 2026-12-04 aurora: barra SIEMPRE fija, nunca se oculta (Miguel).
+         Antes al bajar se ponía vg-hs-hidden y el espaciador dejaba una
+         banda vacía arriba; ahora siempre visible. */
+      bar.classList.remove('vg-hs-hidden');
+      bar.classList.add('vg-hs-visible');
+      dbg('hide-noop');
     }
 
     function sync(){
@@ -65086,6 +65089,59 @@ html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
   box-sizing:border-box !important;
   max-width:100% !important;
 }
+</style>
+<style id="vg-aurora-v1">
+/* ════════════════════════════════════════════════════════════════
+   vg-aurora-v1 · 2026-12-04 (Miguel: estilo «aurora»)
+   - Fondo único: aurora animada detrás de TODA la página (fija,
+     no se mueve con el scroll) para que héroe, filtros y juegos
+     se sientan una sola pieza, no cajas apiladas.
+   - Barra superior siempre fija: el hide() de vg-header-scroll-v2
+     ya no oculta (ver ese script); el espaciador se queda, así no
+     hay salto ni banda vacía.
+   - Héroe de sección y lateral transparentes: sin caja ni borde.
+   ════════════════════════════════════════════════════════════════ */
+body::before{
+  content:""; position:fixed; inset:-8% -4%; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(560px 560px at 12% 6%, rgba(124,58,237,.38), transparent 65%),
+    radial-gradient(520px 520px at 88% 20%, rgba(13,148,136,.30), transparent 65%),
+    radial-gradient(640px 640px at 50% 96%, rgba(219,39,119,.22), transparent 65%),
+    radial-gradient(420px 420px at 76% 62%, rgba(29,78,216,.22), transparent 65%);
+  animation:vgAuroraDrift 28s ease-in-out infinite alternate;
+}
+@keyframes vgAuroraDrift{
+  from{ transform:translate3d(-1.5%,-1%,0) scale(1); }
+  to{ transform:translate3d(1.5%,1.5%,0) scale(1.06); }
+}
+@media (prefers-reduced-motion:reduce){ body::before{ animation:none; } }
+
+/* Héroe de sección: sin caja, sin imagen de fondo; solo un velo suave
+   para que el título se lea sobre la aurora. */
+.section-hero{
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+.section-hero:before{
+  background:linear-gradient(90deg, rgba(7,9,16,.45), rgba(7,9,16,.18) 60%, transparent) !important;
+}
+
+/* Lateral de filtros: transparente, solo una línea divisoria en escritorio. */
+#marketView .sidebar, .sidebar{
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+@media (min-width:981px){
+  #marketView .layout > .vg-side-col > .sidebar{
+    border-right:1px solid rgba(255,255,255,.08) !important;
+    border-radius:0 !important;
+  }
+}
+
+/* Pie de página: también parte del mismo fondo. */
+footer{ background:transparent !important; }
 </style>
 </body>
 </html>
