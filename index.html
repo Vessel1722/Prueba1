@@ -65101,8 +65101,12 @@ html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
      hay salto ni banda vacía.
    - Héroe de sección y lateral transparentes: sin caja ni borde.
    ════════════════════════════════════════════════════════════════ */
+/* z-index:0 (NO -1): html tiene su propio fondo (líneas 1806/2100), así que
+   el fondo opaco de body pinta ENCIMA de los hijos con z-index negativo y
+   tapaba la aurora por completo. Con 0 queda encima del fondo de body y
+   debajo de main (z-index:1) y de la barra (z-index 9998). */
 body::before{
-  content:""; position:fixed; inset:-8% -4%; z-index:-1; pointer-events:none;
+  content:""; position:fixed; inset:-8% -4%; z-index:0; pointer-events:none;
   background:
     radial-gradient(560px 560px at 12% 6%, rgba(124,58,237,.38), transparent 65%),
     radial-gradient(520px 520px at 88% 20%, rgba(13,148,136,.30), transparent 65%),
@@ -65140,8 +65144,8 @@ body::before{
   }
 }
 
-/* Pie de página: también parte del mismo fondo. */
-footer{ background:transparent !important; }
+/* Pie de página: también parte del mismo fondo, y por encima de la aurora. */
+footer{ background:transparent !important; position:relative; z-index:1; }
 </style>
 </body>
 </html>
