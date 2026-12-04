@@ -15796,7 +15796,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       '<div class="vg-xbox-game-cover"><div class="vg-blur-bg" style="background-image:url(\''+esc(((typeof window.vgXboxCoverFor==='function'?window.vgXboxCoverFor(g):'')||g.image||'portada.png'))+'\')"></div><img loading="lazy" decoding="async" src="'+esc(((typeof window.vgXboxCoverFor==='function'?window.vgXboxCoverFor(g):'')||g.image||'portada.png'))+'" alt="'+esc(g.title)+'" onerror="this.src=\'portada.png\'">'+
       (off>=15?'<span class="vg-x90-off">-'+off+'%</span>':'')+'</div>'+
       '<div class="vg-xbox-game-info"><h4>'+esc(g.title)+'</h4>'+
-      '<div class="vg-xbox-game-meta"><span class="vg-xbox-platform">'+esc(g.platform)+'</span>'+
+      '<div class="vg-xbox-game-meta">'+
       /* BUSCADOR-2026-11-29 (punto 7) · Etiqueta de entrega explícita:
          esta tarjeta es siempre un código, en la sección, en la tira
          de búsqueda y en la ventana de Xbox actuales. */
@@ -49554,7 +49554,7 @@ html body footer{padding-bottom:84px !important}
       '<div class="vgk-marquee" aria-hidden="true"><div class="vgk-marquee-track" id="vgkCinta"></div></div>' +
       /* (6) Destacados */
       '<section class="vgk-section" id="vgkDestacados"><div class="vgk-sec-head"><h2>Ofertas destacadas</h2>' +
-        '<span class="vgk-count" id="vgkFuente"></span></div>' +
+        '</div>' +
         '<div class="vgk-chips" id="vgkFiltros">' +
           '<button class="vgk-chip vgk-on" type="button" data-vgk-filtro="all">Todos</button>' +
           '<button class="vgk-chip" type="button" data-vgk-filtro="retro">Xbox Cuentas</button>' +
@@ -49785,7 +49785,7 @@ html body footer{padding-bottom:84px !important}
       return categoriaOferta(o) === state.filtroOfertas;
     });
     var fuente = qs('#vgkFuente');
-    if (fuente) fuente.textContent = state.fuente === 'supabase' ? 'Contenido del panel admin' : 'Contenido destacado';
+    /* Etiqueta interna eliminada 2026-12-03: nada del panel admin se muestra al público. */
     if (!list.length) {
       grid.innerHTML = '<div class="vgk-empty">No hay ofertas en este filtro por ahora.' +
         '<br><button class="vgk-btn" type="button" data-vgk-ir="all">Ver catálogo completo</button></div>';
@@ -49797,9 +49797,18 @@ html body footer{padding-bottom:84px !important}
       var img = o.imagen || (tr && tr.image) || (s && s.image) || '';
       var tag = categoriaOferta(o) === 'retro' ? 'Xbox Cuentas' : (s ? s.categoryName : 'Vessel Games');
       var clave = 'oferta:' + i;
+      /* Precio vivo (2026-12-03): si la oferta es un juego TR o un
+         servicio, manda el precio actual del catálogo del panel; el
+         precio guardado en la oferta solo es respaldo. Así un cambio
+         de precio en el admin se refleja en el inicio y el precio que
+         se muestra es el mismo que cobra el carrito. */
+      var precioVivo = tr ? Number(tr.venta_mxn || 0) : (s && s.options && s.options[0] ? Number(s.options[0].price || 0) : 0);
+      var mxVivo = tr ? Number(tr.mx || 0) : 0;
+      var precioOferta = precioVivo > 0 ? precioVivo : Number(o.precio);
+      var precioMxOferta = mxVivo > 0 ? mxVivo : Number(o.precio_mx || 0);
       return tarjetaKinguin({
-        titulo: o.titulo, subtitulo: o.subtitulo, precio: Number(o.precio),
-        precio_mx: Number(o.precio_mx || 0), imagen: img, tag: tag,
+        titulo: o.titulo, subtitulo: o.subtitulo, precio: precioOferta,
+        precio_mx: precioMxOferta, imagen: img, tag: tag,
         cuentaNueva: categoriaOferta(o) === 'retro',
         clave: clave, alAgregar: !!(tr || s), icono: '★'
       });
@@ -49849,7 +49858,7 @@ html body footer{padding-bottom:84px !important}
 
   /* ── Contenido editable (API) ────────────────────────────────────── */
   function cargarContenido() {
-    fetchJSON('/api/contenido-inicio').then(function (d) {
+    fetchJSON('/api/contenido-inicio?fresco=1&_=' + Date.now()).then(function (d) {
       if (!d) return;
       var cambio = false;
       if (d.cinta) { state.cinta = filtrarCinta(d.cinta); cambio = true; }
@@ -64949,6 +64958,45 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
   html body #marketView .market-head{ padding-left:304px; }
   html body #marketView .vg-filter-bar{ margin-left:304px; }
 }
+</style>
+
+<style id="vg-arreglos-dic03-v1">
+/* ARREGLOS 2026-12-03 (reporte de Miguel 22:27):
+   - meta de tarjetas sin recortes, píldora de plataforma de códigos
+     fuera, y caja de precio unificada con el estilo Xbox Cuentas. */
+.vg-tr-card .meta{ flex-wrap:wrap !important; }
+.vg-tr-card .meta .tag{ flex:0 0 auto !important; }
+.vg-tr-card .vg-entrega{
+  margin-left:0 !important;
+  font-size:.6rem !important;
+  padding:3px 7px !important;
+  max-width:100% !important;
+}
+.vg-xbox-game-meta{ flex-wrap:wrap !important; gap:6px !important; }
+.vg-xbox-game-meta .vg-xbox-platform{ display:none !important; }
+.vg-xbox-entrega{ max-width:100% !important; }
+/* Caja de precio unificada: el azul oscuro de Xbox Cuentas en todas
+   las secciones (antes: degradado menta→morado con texto oscuro). */
+.price-line{
+  background:#0b1220 !important;
+  border:1px solid #22304a !important;
+  border-radius:14px !important;
+  padding:10px 14px !important;
+  margin:12px 0 0 !important;
+  box-shadow:none !important;
+}
+.price-line .from{ color:#8b93a5 !important; }
+.price-line .price{ color:#ffffff !important; }
+html body #productsGrid .card .price-line .price{ color:#ffffff !important; }
+html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
+.vg-x90-precios{
+  background:#0b1220 !important;
+  border:1px solid #22304a !important;
+  border-radius:14px !important;
+  padding:10px 14px !important;
+}
+.vg-x90-precios .vg-xbox-price{ color:#ffffff !important; }
+.vg-x90-lista{ color:#8b93a5 !important; }
 </style>
 </body>
 </html>
