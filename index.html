@@ -32305,7 +32305,8 @@ html body > main{ justify-self:stretch; width:100%; }
   var FILTROS = [
     {id:'todo',t:'Todo'},{id:'skin',t:'Skins'},{id:'lote',t:'Lotes'},
     {id:'baile',t:'Bailes'},{id:'pico',t:'Picos'},{id:'mochila',t:'Mochilas'},
-    {id:'ala',t:'Alas delta'},{id:'envol',t:'Envoltorios'},{id:'musica',t:'Música'}
+    {id:'ala',t:'Alas delta'},{id:'envol',t:'Envoltorios'},{id:'musica',t:'Música'},
+    {id:'calzado',t:'Calzado'},{id:'companero',t:'Compañero'},{id:'vehiculo',t:'Vehículo'}
   ];
   var MAPA = {
     skin:['atuendo','traje','outfit'],
@@ -32316,12 +32317,21 @@ html body > main{ justify-self:stretch; width:100%; }
        «Accesorio mochilero» (br.type.displayValue), que no contiene
        ni «mochila» ni «back»: el filtro daba 0 y la fila salía sin
        conteo. «mochilero» solo aparece en ese tipo (78 artículos en
-       la tienda viva del 2026-11-29; lo que falta hasta 536 son
-       Calzado, Compañero y Vehículo, que no tienen filtro propio). */
+       la tienda viva del 2026-11-29; los 40 restantes son Calzado 22,
+       Compañero 12 y Vehículo 6, que desde 2026-11-29 también tienen
+       filtro propio (FILTROS/MAPA/TIPOS_FN). */
     mochila:['mochila','mochilero','accesorio mochilero','back','back bling'],
     ala:['ala delta','planeador','glider'],
     envol:['envoltorio','wrap'],
-    musica:['canción','música','pista','instrumento','jam']
+    musica:['canción','música','pista','instrumento','jam'],
+    /* 2026-11-29: Calzado (22), Compañero (12) y Vehículo (6) en la
+       tienda viva del 2026-11-29; antes no tenían filtro propio. Las
+       claves son los displayValue en español de la API
+       (br.type.displayValue); los vehículos llegan por e.cars y
+       normalizar les pone 'Vehículo'. */
+    calzado:['calzado','kicks'],
+    companero:['compañero','companion'],
+    vehiculo:['vehículo','vehiculo']
   };
   function coincideFiltro(a, f){
     var claves = MAPA[f]; if(!claves) return true;
@@ -48953,12 +48963,12 @@ html body footer{padding-bottom:84px !important}
 .vgk-catpanel .vgk-ico img{width:100%; height:100%; object-fit:cover}
 
 /* ── (4) Héroe 3 columnas ────────────────────────────────────────── */
-.vgk-hero{display:grid; grid-template-columns:220px minmax(0,1fr) 300px; gap:14px; margin-bottom:14px}
+.vgk-hero{display:grid; grid-template-columns:220px minmax(0,1fr) 300px; gap:14px; margin:14px 0}
 .vgk-promo-side{
   border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
-  background:var(--surface); display:flex; flex-direction:column; min-height:340px;
+  background:var(--surface); display:flex; flex-direction:column; min-height:460px;
 }
-.vgk-promo-side img{width:100%; height:190px; object-fit:cover; display:block}
+.vgk-promo-side img{width:100%; height:220px; object-fit:cover; display:block}
 .vgk-promo-side .vgk-body{padding:14px; display:flex; flex-direction:column; gap:8px; flex:1}
 .vgk-promo-side h3{margin:0; font-size:1.05rem}
 .vgk-promo-side p{margin:0; color:var(--muted); font-size:.86rem; line-height:1.45}
@@ -48967,20 +48977,21 @@ html body footer{padding-bottom:84px !important}
 
 .vgk-carousel{
   position:relative; border:1px solid var(--line); border-radius:var(--radius);
-  overflow:hidden; background:var(--navy); min-height:400px; /* Auditoría 2026-11-24: el héroe visible quedaba en ~370px; 400px lo deja en el objetivo 390-420px. Las diapositivas son absolutas (inset:0), así que no hay desborde; promo-side y reco se estiran con la fila. */
+  overflow:hidden; background:var(--navy); min-height:460px; /* 2026-12-03: 400->460px con el espacio de la franja y la fila de categorías eliminadas. Las diapositivas son absolutas (inset:0), así que no hay desborde; promo-side y reco se estiran con la fila. */
 }
 .vgk-slide{
   position:absolute; inset:0; display:none; cursor:pointer;
 }
 .vgk-slide.vgk-on{display:block}
-.vgk-slide .vgk-slide-bg{position:absolute; inset:0; background-size:cover; background-position:center}
-.vgk-slide .vgk-slide-bg.vgk-kenburns{animation:vgkKenBurns 6.5s ease-in-out infinite alternate}
-@keyframes vgkKenBurns{from{transform:scale(1)} to{transform:scale(1.08)}}
+.vgk-slide .vgk-slide-bg{position:absolute; inset:0; background-size:cover; background-position:center; filter:blur(18px) brightness(.55) saturate(1.15); transform:scale(1.18)}
+.vgk-slide .vgk-slide-img{position:absolute; inset:0; z-index:1; background-size:contain; background-position:right 12px center; background-repeat:no-repeat}
+.vgk-slide .vgk-slide-img.vgk-kenburns{animation:vgkKenBurns 6.5s ease-in-out infinite alternate}
+@keyframes vgkKenBurns{from{transform:scale(1)} to{transform:scale(1.03)}}
 .vgk-slide .vgk-slide-grad{
-  position:absolute; inset:0;
-  background:linear-gradient(90deg,rgba(7,8,15,.88) 0%,rgba(7,8,15,.55) 55%,rgba(7,8,15,.15) 100%);
+  position:absolute; inset:0; z-index:1;
+  background:linear-gradient(90deg,rgba(7,8,15,.92) 0%,rgba(7,8,15,.62) 42%,rgba(7,8,15,.18) 68%,rgba(7,8,15,0) 88%);
 }
-.vgk-slide .vgk-slide-txt{position:relative; z-index:2; padding:34px 30px; max-width:78%}
+.vgk-slide .vgk-slide-txt{position:relative; z-index:2; padding:34px 30px; max-width:56%}
 .vgk-slide .vgk-kicker{
   display:inline-block; font-size:.7rem; font-weight:900; letter-spacing:.1em;
   text-transform:uppercase; color:var(--mint);
@@ -49161,7 +49172,9 @@ html body footer{padding-bottom:84px !important}
   #vgInicioKinguin{padding:0 12px 8px}
   .vgk-hero{grid-template-columns:minmax(0,1fr)}
   .vgk-reco{display:none}
-  .vgk-carousel{min-height:300px}
+  .vgk-carousel{min-height:340px}
+  .vgk-slide .vgk-slide-img{background-position:right center; opacity:.55}
+  .vgk-slide .vgk-slide-grad{background:linear-gradient(90deg,rgba(7,8,15,.94) 0%,rgba(7,8,15,.78) 55%,rgba(7,8,15,.45) 100%)}
   .vgk-slide .vgk-slide-txt{padding:24px 20px; max-width:100%}
   .vgk-topstrip .vgk-minis{display:none}
   .vgk-grid, .vgk-row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -49526,24 +49539,10 @@ html body footer{padding-bottom:84px !important}
     var root = document.createElement('div');
     root.id = 'vgInicioKinguin';
     root.innerHTML =
-      /* (1) Franja superior */
-      '<div class="vgk-topstrip"><h2>SUBE DE NIVEL<span>TU JUEGO</span></h2>' +
-        '<div class="vgk-minis" id="vgkMinis"></div>' +
-        '<button class="vgk-btn" type="button" data-vgk-scroll="vgkDestacados">Ver ofertas</button></div>' +
-      /* (3) Fila de navegación + panel de categorías */
-      '<div class="vgk-navrow">' +
-        '<button class="vgk-btn" type="button" id="vgkCatBtn" aria-expanded="false">☰ Categorías</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="gaming">Gaming</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="fortnite">Fortnite</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="retro">Xbox Cuentas</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="streaming">Streaming</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="software">Software</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="actas">Actas</button>' +
-        '<button class="vgk-navlink" type="button" data-vgk-ir="redes">Redes</button>' +
-        '<span class="vgk-spacer"></span>' +
-        '<button class="vgk-btn vgk-btn-amber" type="button" data-vgk-scroll="vgkDestacados">Ofertas del día</button>' +
-        '<div class="vgk-catpanel" id="vgkCatPanel"></div>' +
-      '</div>' +
+      /* 2026-12-03 (Miguel): franja superior y fila de categorías
+         ELIMINADAS: la barra superior ya trae las mismas secciones
+         y ese espacio se le da al héroe. El CSS de .vgk-topstrip /
+         .vgk-navrow queda muerto a propósito, por si se restaura. */
       /* (4) Héroe 3 columnas */
       '<div class="vgk-hero">' +
         '<aside class="vgk-promo-side" id="vgkPromoSide"></aside>' +
@@ -49583,7 +49582,7 @@ html body footer{padding-bottom:84px !important}
           '<article onclick="if(window.vgProOpen)window.vgProOpen()" style="cursor:pointer"><b>Atención directa en la página</b><p>Confirmación y seguimiento de tu pedido en Mis Pedidos, sin salir de la tienda.</p></article>' +
         '</div></section>';
     home.insertBefore(root, home.firstChild);
-    pintarMinis();
+    /* pintarMinis() retirado 2026-12-03: su caja #vgkMinis vivía en la franja eliminada. */
     pintarPromoSide();
     pintarReco();
     pintarTiles();
@@ -49715,7 +49714,8 @@ html body footer{padding-bottom:84px !important}
     var slides = state.heroes.map(function (h, i) {
       var img = imagenHero(h);
       var fondo = img
-        ? '<div class="vgk-slide-bg vgk-kenburns" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>'
+        ? '<div class="vgk-slide-bg" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' +
+          '<div class="vgk-slide-img vgk-kenburns" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>'
         : '<div class="vgk-slide-bg" style="background:linear-gradient(135deg,#241a45,#10101a 65%,#0c2b26)"></div>';
       return '<div class="vgk-slide' + (i === state.slide ? ' vgk-on' : '') + '" data-vgk-hero="' + i + '">' + fondo +
         '<div class="vgk-slide-grad"></div>' +
@@ -56382,7 +56382,8 @@ setTimeout(schedule,800);
   var TIPOS_FN = [
     {id:'todo',t:'Todo'},{id:'skin',t:'Skins'},{id:'lote',t:'Lotes'},
     {id:'baile',t:'Bailes'},{id:'pico',t:'Picos'},{id:'mochila',t:'Mochilas'},
-    {id:'ala',t:'Alas delta'},{id:'envol',t:'Envoltorios'},{id:'musica',t:'Música'}
+    {id:'ala',t:'Alas delta'},{id:'envol',t:'Envoltorios'},{id:'musica',t:'Música'},
+    {id:'calzado',t:'Calzado'},{id:'companero',t:'Compañero'},{id:'vehiculo',t:'Vehículo'}
   ];
 
   function fila(dim, val, etiqueta, conteo){
