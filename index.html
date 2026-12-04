@@ -49066,7 +49066,7 @@ html body footer{padding-bottom:84px !important}
   padding:14px; display:flex; flex-direction:column; gap:10px;
 }
 .vgk-reco h3{margin:0; font-size:.95rem}
-.vgk-reco-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1}
+.vgk-reco-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1; transition:opacity .3s ease}
 .vgk-reco-item{
   border:1px solid var(--line); border-radius:12px; overflow:hidden; padding:0;
   background:var(--surface2); color:var(--ink); text-align:left; display:flex; flex-direction:column;
@@ -49510,7 +49510,8 @@ html body footer{padding-bottom:84px !important}
     fuente: 'respaldo',
     tr: [], trTotal: 0, trFuente: '',
     filtroOfertas: 'all',
-    slide: 0, timer: null
+    slide: 0, timer: null,
+    recoInicio: 0, recoTimer: null
   };
 
   /* Catálogo TR para la fila de Xbox Cuentas y para resolver el "+"
@@ -49627,6 +49628,7 @@ html body footer{padding-bottom:84px !important}
     /* pintarMinis() retirado 2026-12-03: su caja #vgkMinis vivía en la franja eliminada. */
     pintarPromoSide();
     pintarReco();
+    arrancarReco();
     pintarTiles();
     pintarCinta();
     pintarHeroes();
@@ -49665,12 +49667,64 @@ html body footer{padding-bottom:84px !important}
       '<button class="vgk-btn" type="button" data-vgk-prod="1">Ver diamantes</button></div>';
   }
 
-  /* (4) Recomendado 2x2: productos reales con precio real. */
-  function pintarReco() {
+  /* (4) Recomendado 2x2: rota por TODOS los servicios con precio real
+     (Miguel, 2026-12-04): avanza de 4 en 4 cada 9 s y nunca repite con
+     la promo lateral (Free Fire, id 1) ni con el héroe que se está
+     mostrando (el carrusel cambia cada 5.6 s y al cambiar también se
+     repinta el Recomendado). Antes eran siempre los mismos 4 ids
+     [1, 8, 6, 2] y se repetían con los dos vecinos. */
+  var RECO_PROMO_ID = 1; /* lo que muestra la promo lateral fija */
+  var RECO_GENERICAS = { xbox: 1, los: 1, las: 1, de: 1, el: 1, la: 1, un: 1, una: 1, para: 1, con: 1, y: 1, en: 1, solo: 1 };
+  var recoActual = [];
+  var recoCambio = 0;
+  function recoPalabraClave(titulo) {
+    var palabras = norm(titulo).split(' ');
+    for (var i = 0; i < palabras.length; i++) {
+      var p = palabras[i];
+      if (p && !RECO_GENERICAS[p]) return p;
+    }
+    return '';
+  }
+  /* Ids que no pueden salir en el Recomendado ahora mismo: la promo
+     lateral y el servicio del héroe visible (por palabra clave, para
+     que siga funcionando aunque el admin cambie el título del héroe). */
+  function recoExcluidos() {
+    var fuera = {};
+    fuera[RECO_PROMO_ID] = 1;
+    var h = state.heroes && state.heroes[state.slide];
+    if (h && h.titulo) {
+      var ht = norm(h.titulo);
+      var list = servicios();
+      for (var i = 0; i < list.length; i++) {
+        var clave = recoPalabraClave(list[i].title);
+        if (clave && ht.indexOf(clave) !== -1) fuera[Number(list[i].id)] = 1;
+      }
+    }
+    return fuera;
+  }
+  function recoPool() {
+    var fuera = recoExcluidos();
+    return servicios().filter(function (s) {
+      if (!s || fuera[Number(s.id)]) return false;
+      if (!s.image) return false;
+      if (!s.options || !s.options.length) return false;
+      return Number(s.options[0].price) > 0;
+    }).map(function (s) { return Number(s.id); });
+  }
+  function pintarReco(avanzar) {
     var box = qs('#vgkReco');
     if (!box) return;
-    var ids = [1, 8, 6, 2];
-    box.innerHTML = ids.map(function (id) {
+    var pool = recoPool();
+    if (!pool.length) { box.innerHTML = ''; recoActual = []; return; }
+    if (avanzar) state.recoInicio = (state.recoInicio + 4) % pool.length;
+    else state.recoInicio = state.recoInicio % pool.length;
+    var ids = [];
+    for (var k = 0; k < 4 && k < pool.length; k++) ids.push(pool[(state.recoInicio + k) % pool.length]);
+    var mismos = recoActual.length === ids.length;
+    if (mismos) for (var m = 0; m < ids.length; m++) if (recoActual[m] !== ids[m]) { mismos = false; break; }
+    if (mismos) return;
+    recoActual = ids;
+    var html = ids.map(function (id) {
       var s = servicioPorId(id);
       if (!s) return '';
       var precio = (s.options && s.options[0]) ? dineroCorto(s.options[0].price) : esc(s.priceLabel || '');
@@ -49678,6 +49732,32 @@ html body footer{padding-bottom:84px !important}
         '<img loading="lazy" decoding="async" src="' + esc(s.image) + '" alt="' + esc(s.title) + '">' +
         '<b>' + esc(s.title) + '</b><span>' + esc(precio) + '</span></button>';
     }).join('');
+    if (box.innerHTML) {
+      var mio = ++recoCambio;
+      box.style.opacity = '0';
+      setTimeout(function () {
+        if (mio !== recoCambio) return;
+        box.innerHTML = html; box.style.opacity = '1';
+      }, 300);
+    } else {
+      box.innerHTML = html;
+    }
+  }
+  function arrancarReco() {
+    if (state.recoTimer) clearInterval(state.recoTimer);
+    state.recoTimer = setInterval(function () {
+      if (!document.hidden && qs('#homeView') && qs('#homeView').classList.contains('active')) pintarReco(true);
+    }, 9000);
+    /* Pausa al pasar el cursor, como el carrusel: que no cambie
+       debajo del dedo justo cuando el cliente va a tocar. */
+    var box = qs('#vgkReco');
+    if (box && !box.__recoHover) {
+      box.__recoHover = 1;
+      box.addEventListener('mouseenter', function () {
+        if (state.recoTimer) { clearInterval(state.recoTimer); state.recoTimer = null; }
+      });
+      box.addEventListener('mouseleave', function () { if (!state.recoTimer) arrancarReco(); });
+    }
   }
 
   /* (9) Mosaicos: TODOS los servicios de Miguel.
@@ -49792,6 +49872,7 @@ html body footer{padding-bottom:84px !important}
       if (b) { void b.offsetWidth; b.style.transition = 'width 5.6s linear'; b.style.width = '100%'; }
     }
     if (manual) arrancarCarrusel();
+    pintarReco(false); /* el héroe cambió: el Recomendado no puede repetirlo */
   }
   function arrancarCarrusel() {
     var car = qs('#vgkCarousel');
@@ -49906,7 +49987,7 @@ html body footer{padding-bottom:84px !important}
       if (d.heroes) { state.heroes = filtrarHeroes(d.heroes); state.slide = 0; cambio = true; }
       if (d.ofertas) { state.ofertas = filtrarOfertas(d.ofertas); cambio = true; }
       if (d.fuente) state.fuente = d.fuente;
-      if (cambio) { pintarCinta(); pintarHeroes(); pintarOfertas(); }
+      if (cambio) { pintarCinta(); pintarHeroes(); pintarOfertas(); pintarReco(false); }
     }).catch(function () { /* queda el respaldo local */ });
   }
 
