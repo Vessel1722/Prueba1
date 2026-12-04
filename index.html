@@ -44870,6 +44870,8 @@ button.vg119-incompleto{
   function limpiarExtra(){
     var previo = document.getElementById('vgX95Extra');
     if(previo && previo.parentNode) previo.parentNode.removeChild(previo);
+    var nota = document.getElementById('vgX95SinCodigos');
+    if(nota && nota.parentNode) nota.parentNode.removeChild(nota);
   }
 
   /* FASE 139 · "Ver los 29 que coinciden" llevaba a la sección con los
@@ -44924,6 +44926,22 @@ button.vg119-incompleto{
         pidiendo = true;
         Promise.resolve(window.loadXboxGames()).then(function(){ pidiendo = false; pintarExtraBusqueda(); });
       }
+      /* 2026-12-04 v3 · Si la búsqueda sí encontró cuenta nueva pero ningún
+         código, se dice claro debajo de la rejilla: antes el cliente veía
+         solo cuentas y no sabía si el buscador había fallado o si no hay
+         códigos para ese juego. Solo cuando el catálogo de códigos ya
+         cargó y la bandera de la búsqueda de cuentas es de ESTA consulta. */
+      try {
+        var codCargado = (typeof window.vgXboxCargado !== 'function') || window.vgXboxCargado();
+        var b = window.__vgBusqTR;
+        if (codCargado && b && b.q === q && b.n > 0) {
+          var nota = document.createElement('div');
+          nota.id = 'vgX95SinCodigos';
+          nota.style.cssText = 'text-align:center;color:#8b93a5;font-size:.85rem;padding:16px 12px 22px;line-height:1.5';
+          nota.textContent = 'Sin códigos de Xbox One / Series para «' + q + '» — por ahora solo hay cuenta nueva.';
+          if (grid.parentNode) grid.parentNode.insertBefore(nota, grid.nextSibling);
+        }
+      } catch (eN) {}
       return;
     }
 
@@ -64316,6 +64334,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
          de cargar) y se buscará de nuevo cuando llegue (ver cargar). */
       if (!state.listo && !state.cargando) { try { cargar(); } catch (e2) {} }
       var tr = buscarTR(q);
+      window.__vgBusqTR = { q: q, n: tr.length }; /* 2026-12-04 v3: la tira de códigos usa esto para saber si la búsqueda sí encontró cuenta nueva (y entonces vale avisar que no hay códigos). */
       if (!tr.length) {
         var r0 = (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
         /* 2026-12-04 · Aunque no haya cuenta nueva, los códigos sí pueden coincidir: se pinta su tira debajo (antes este retorno cortaba la cadena y los códigos no salían). */
