@@ -888,7 +888,7 @@ if (typeof window.escapeHtml !== 'function') window.escapeHtml = window.VG.esc;
 
   .search-results-panel{
     position:fixed;
-    z-index:1200;
+    z-index:17000; /* 2026-12-04: por encima de .topbar (z-index 16000); antes el encabezado con el botón «Ver todos» quedaba detrás de la barra. */
     display:none;
     width:min(980px, calc(100vw - 34px));
     max-height:min(72vh, 720px);
@@ -11581,6 +11581,24 @@ window.vgProofPick=function(fuente){
     return out;
   }
 
+  /* 2026-12-04 · Cupo POR CATÁLOGO para el desplegable: el tope plano
+     de 8 dejaba fuera los códigos cuando las cuentas nuevas llenaban
+     los 8 huecos. Ahora cada catálogo tiene su propio cupo (6) y el
+     total llega a 18 filas (el panel ya tiene scroll); el encabezado
+     muestra el total real de coincidencias. */
+  function limitarPanelPorGrupo(lista){
+    var POR_GRUPO = 6;
+    var porGrupo = {tr: [], xbox: [], serv: []};
+    (lista || []).forEach(function(p){
+      var g = grupoDe(p);
+      if(!porGrupo[g]) porGrupo[g] = [];
+      if(porGrupo[g].length < POR_GRUPO) porGrupo[g].push(p);
+    });
+    var out = porGrupo.tr.concat(porGrupo.xbox, porGrupo.serv);
+    out.totalCoincidencias = (lista || []).length;
+    return out;
+  }
+
   function searchAllProducts(rawQuery){
     const q = sinAcentos(String(rawQuery || '').trim());
     if(!q) return [];
@@ -11597,7 +11615,7 @@ window.vgProofPick=function(fuente){
       const hallados = buscarAlias
         ? buscarAlias(getAllServices(), rawQuery, camposDe, expandedSearch(String(rawQuery || '').trim().toLowerCase()))
         : window.vgBuscar.buscar(getAllServices(), rawQuery, camposDe, expandedSearch(String(rawQuery || '').trim().toLowerCase()));
-      return destacadosPrimero(filtrarPanel(hallados)).slice(0, 8);
+      return limitarPanelPorGrupo(destacadosPrimero(filtrarPanel(hallados)));
     }
 
     var ordenados = getAllServices()
@@ -11605,7 +11623,7 @@ window.vgProofPick=function(fuente){
       .filter(x => x.score > 0)
       .sort((a,b) => b.score - a.score || ((typeof window.minPrice === 'function' ? window.minPrice(a.p) : 0) - (typeof window.minPrice === 'function' ? window.minPrice(b.p) : 0)))
       .map(x => x.p);
-    return destacadosPrimero(filtrarPanel(ordenados)).slice(0, 8);
+    return limitarPanelPorGrupo(destacadosPrimero(filtrarPanel(ordenados)));
   }
 
   function closePanel(){
@@ -11618,7 +11636,7 @@ window.vgProofPick=function(fuente){
     const panel = ensurePanel();
     const rect = input.closest('.searchbar')?.getBoundingClientRect() || input.getBoundingClientRect();
     panel.style.left = Math.max(9, rect.left) + 'px';
-    panel.style.top = (rect.bottom + 10) + 'px';
+    panel.style.top = Math.max(8, rect.bottom + 10) + 'px'; /* 2026-12-04: si la barra se oculta al bajar, el panel ya no se va por encima de la pantalla. */
     panel.style.width = Math.min(window.innerWidth - 18, rect.width) + 'px';
   }
 
@@ -11652,13 +11670,14 @@ window.vgProofPick=function(fuente){
     }
 
     const matches = searchAllProducts(q);
+     const totalCoincidencias = (matches && matches.totalCoincidencias) || matches.length;
     positionPanel(input);
 
     const head = `
       <div class="search-results-head">
         <div>
           <strong>Resultados rápidos</strong>
-          <small>${matches.length ? `${matches.length} coincidencia(s) para "${escapeHtmlLocal(q)}"` : `Sin coincidencias para "${escapeHtmlLocal(q)}"`}</small>
+          <small>${totalCoincidencias ? `${totalCoincidencias} coincidencia(s) para "${escapeHtmlLocal(q)}"${totalCoincidencias > matches.length ? ` · mostrando ${matches.length}` : ``}` : `Sin coincidencias para "${escapeHtmlLocal(q)}"`}</small>
         </div>
         <button class="search-see-all" type="button" onclick="openGlobalSearchResults()">Ver todos</button>
       </div>
@@ -44931,7 +44950,7 @@ button.vg119-incompleto{
 
     var rejilla = extra.querySelector('.vg-x95-grid');
     if(rejilla && typeof window.vgXboxTarjeta === 'function'){
-      rejilla.innerHTML = hits.slice(0, 12).map(window.vgXboxTarjeta).join('');
+      rejilla.innerHTML = hits.slice(0, 60).map(window.vgXboxTarjeta).join(''); /* 2026-12-04: antes solo 12; en la vista completa de una búsqueda deben salir todos los códigos que coinciden. */
     }
     var boton = extra.querySelector('.vg-x95-ir');
     if(boton) boton.onclick = function(){ irALaSeccion(q); };
@@ -64296,7 +64315,12 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
          de cargar) y se buscará de nuevo cuando llegue (ver cargar). */
       if (!state.listo && !state.cargando) { try { cargar(); } catch (e2) {} }
       var tr = buscarTR(q);
-      if (!tr.length) return (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
+      if (!tr.length) {
+        var r0 = (typeof origRenderProductsTR === 'function') ? origRenderProductsTR.apply(this, arguments) : undefined;
+        /* 2026-12-04 · Aunque no haya cuenta nueva, los códigos sí pueden coincidir: se pinta su tira debajo (antes este retorno cortaba la cadena y los códigos no salían). */
+        try { if (typeof window.vgXboxPintarExtra === 'function') window.vgXboxPintarExtra(); } catch (e0) {}
+        return r0;
+      }
       var list = [];
       try { list = (typeof window.filteredServices === 'function') ? (window.filteredServices() || []) : []; } catch (e3) {}
       var grid = document.getElementById('productsGrid');
