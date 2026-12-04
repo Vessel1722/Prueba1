@@ -1061,7 +1061,7 @@ if (typeof window.escapeHtml !== 'function') window.escapeHtml = window.VG.esc;
   /* ===== Buscador premium tipo listado rápido ===== */
   .search-results-panel{
     position:fixed!important;
-    z-index:1200!important;
+    z-index:17000!important; /* 2026-12-04 v2: por encima de .topbar (16000); esta segunda regla pisaba la primera y el botón «Ver todos» seguía tapado. */
     display:none!important;
     width:min(1040px, calc(100vw - 34px))!important;
     max-height:min(72vh, 760px)!important;
@@ -11637,6 +11637,7 @@ window.vgProofPick=function(fuente){
     const rect = input.closest('.searchbar')?.getBoundingClientRect() || input.getBoundingClientRect();
     panel.style.left = Math.max(9, rect.left) + 'px';
     panel.style.top = Math.max(8, rect.bottom + 10) + 'px'; /* 2026-12-04: si la barra se oculta al bajar, el panel ya no se va por encima de la pantalla. */
+     panel.style.zIndex = '17000'; /* 2026-12-04 v2: en línea para que ninguna regla duplicada vuelva a tapar el encabezado con «Ver todos». */
     panel.style.width = Math.min(window.innerWidth - 18, rect.width) + 'px';
   }
 
