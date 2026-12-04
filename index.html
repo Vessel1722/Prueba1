@@ -17353,11 +17353,14 @@ window.addEventListener('load',function(){
   },{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
   function watchCards(){
     qsa('.card').forEach(function(c){
+      if(c.closest('#productsGrid'))return; /* 2026-12-04 v3: las tarjetas del catálogo se pintan por JS al entrar a la sección y deben verse de inmediato; la animación de entrada las dejaba invisibles (opacity:0) hasta hacer scroll, y la rejilla se veía vacía. */
       if(!c.classList.contains('vg-animate-in')&&!c.dataset.obs){
         c.style.opacity='0';c.dataset.obs='1';obs.observe(c);
       }
     });
   }
+  /* 2026-12-04 v3: al recargar no restaurar la posición vieja de scroll (el navegador dejaba la página abajo del todo y saltaba de arriba a abajo entre vistas). */
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
   var mo=new MutationObserver(function(){setTimeout(watchCards,80);});
   document.addEventListener('DOMContentLoaded',function(){
     mo.observe(document.body,{childList:true,subtree:true});watchCards();
@@ -65013,6 +65016,7 @@ html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
 </style>
 
 <style id="vg-arreglos-dic03-v2">
+/* ARREGLOS 2026-12-04 v3 (reporte de Miguel 23:38): tarjetas del catálogo sin animación de entrada (se veían vacías hasta hacer scroll) + scrollRestoration manual al recargar. */
 /* ARREGLOS 2026-12-03 v2 (reporte de Miguel 23:03):
    Las píldoras de entrega son más anchas que la tarjeta en rejillas
    angostas (móvil 2 cols, 150 px) y el texto se salía por el borde.
