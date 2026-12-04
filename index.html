@@ -63759,12 +63759,25 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
   var LIMITE_TR_PAGINA = 60;
   var limiteTR = LIMITE_TR_PAGINA;
   var firmaTR = '';
+  var ultimaPinturaTR = ''; /* 2026-12-03: clave de la última rejilla TR pintada (anti doble cargado). */
   function pintarTR() {
     var grid = document.getElementById('productsGrid');
     if (!grid || !state.listo) return;
     var l = filtradosTR();
     var firma = l.length + '|' + (l[0] ? l[0].slug : '') + '|' + (l[l.length - 1] ? l[l.length - 1].slug : '');
     if (firma !== firmaTR) { firmaTR = firma; limiteTR = LIMITE_TR_PAGINA; }
+    /* 2026-12-03 · Anti doble cargado: al entrar a la sección,
+       showSection y renderProducts pintaban la misma rejilla dos
+       veces seguidas (la vista parpadeaba y parecía recargarse).
+       Si la rejilla ya muestra exactamente estos datos en esta
+       vista, no se reconstruye. Las tarjetas no dependen del
+       carrito, así que no se pierde ningún cambio visible;
+       filtros, búsqueda, "Ver más" y catálogo nuevo cambian la
+       clave y repintan normal. */
+    var vistaTR = esVistaBloquesTR() ? 'bloques' : 'lista';
+    var clavePinturaTR = firma + '|' + vistaTR + '|' + limiteTR;
+    if (clavePinturaTR === ultimaPinturaTR && grid.querySelector('.vg-tr-card')) return;
+    ultimaPinturaTR = clavePinturaTR;
     var vacio = document.getElementById('emptyState');
     if (vacio) vacio.style.display = 'none';
     /* F · Por plataforma: vista «Todos» sin filtros en 5 bloques. */
@@ -64997,6 +65010,34 @@ html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
 }
 .vg-x90-precios .vg-xbox-price{ color:#ffffff !important; }
 .vg-x90-lista{ color:#8b93a5 !important; }
+</style>
+
+<style id="vg-arreglos-dic03-v2">
+/* ARREGLOS 2026-12-03 v2 (reporte de Miguel 23:03):
+   Las píldoras de entrega son más anchas que la tarjeta en rejillas
+   angostas (móvil 2 cols, 150 px) y el texto se salía por el borde.
+   Ahora son una franja de ancho completo, centrada, y el texto
+   puede partirse en dos líneas sin salirse nunca de la tarjeta. */
+.vg-tr-card .vg-entrega{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin:6px 0 0 !important;
+  text-align:center !important;
+  white-space:normal !important;
+  line-height:1.35 !important;
+  font-size:.6rem !important;
+  padding:4px 6px !important;
+}
+.vg-xbox-game-meta .vg-xbox-entrega{
+  flex:1 1 100% !important;
+  text-align:center !important;
+  white-space:normal !important;
+  line-height:1.35 !important;
+  box-sizing:border-box !important;
+  max-width:100% !important;
+}
 </style>
 </body>
 </html>
