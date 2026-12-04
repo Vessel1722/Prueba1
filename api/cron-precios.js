@@ -37,6 +37,7 @@ const TOPE_FICHAS = 60;
 const TOPE_LISTA = 500;
 const CONCURRENCIA_PAGINAS = 10;
 const CONCURRENCIA = 12;
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -102,6 +103,7 @@ module.exports = async (req, res) => {
        a mirarlo era el fallo que dejaba publicar un juego más caro que en la
        propia tienda: las rebajas de Microsoft duran días. */
     const preciosMS = await P.preciosDeMicrosoft(filas.map((f) => f.ms_id));
+     
     /* ── Fichas de Microsoft que faltan ──
 
        Sin ms_id no hay precio oficial, y sin precio oficial precioDeVenta()
@@ -127,6 +129,7 @@ module.exports = async (req, res) => {
       for (const k of Object.keys(masPrecios)) if (k !== '__fallidos') preciosMS[k] = masPrecios[k];
     }
     const fichaDe = (f) => f.ms_id || fichasNuevas.get(f.slug) || '';
+     
     /* ── Carátulas cruzadas ──
 
        Se vendía "Call of Duty: Advanced Warfare Gold Edition" con la
@@ -165,6 +168,7 @@ module.exports = async (req, res) => {
     };
 
     const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [] };
+     
     for (const f of filas) {
       const o = kinguin.get(f.slug);
       const guardado = Number(f.precio_lista || 0);
@@ -219,6 +223,7 @@ module.exports = async (req, res) => {
       }
       kinguin.delete(f.slug);   // lo que sobre al final son juegos nuevos
     }
+     
     /* ── Altas ──
        Lo que quedó en el mapa de Kinguin no está en la tienda. Antes esto
        solo lo hacía el script de la PC, así que un juego nuevo no entraba
@@ -273,6 +278,7 @@ module.exports = async (req, res) => {
       const k = tituloDe(f.title);
       if (baratoPorTitulo.get(k) !== f) cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'duplicado de ' + baratoPorTitulo.get(k).slug + ' (una versión por juego)' });
     }
+     
     const resumen = {
       ensayo,
       revisados: filas.length,
@@ -332,6 +338,7 @@ module.exports = async (req, res) => {
       resumen.segundos = Math.round((Date.now() - t0) / 1000);
       return res.json(resumen);
     }
+     
     const aTocar = cambios.sube.concat(cambios.baja, cambios.revive).slice(0, TOPE_ESCRITURAS);
     await P.enTanda(aTocar, 8, async (c) => {
       const cuerpo = { price: c.ahora, status: 'active', updated_at: new Date().toISOString() };
@@ -376,6 +383,7 @@ module.exports = async (req, res) => {
         });
       }
     }
+     
     /* ── Cortacircuitos de escondidos ──
        Un día normal esconde un puñado de juegos (sin llave o sin ganancia).
        Si la lista pasa de 150, algo anda mal con la descarga o con los
