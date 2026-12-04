@@ -65105,13 +65105,26 @@ html body #productsGrid .card .price-line .from{ color:#8b93a5 !important; }
    el fondo opaco de body pinta ENCIMA de los hijos con z-index negativo y
    tapaba la aurora por completo. Con 0 queda encima del fondo de body y
    debajo de main (z-index:1) y de la barra (z-index 9998). */
+/* ¡OJO! Hay reglas body::before anteriores (líneas 1523 y 1814) con
+   !important en background, z-index:-1, inset y opacity: sin !important
+   aquí, la aurora perdía siempre y quedaba tapada. Por eso van con
+   !important todas. También se anula su background-size (42/46px) que
+   partiría los radiales en mosaicos. La rejilla tenue que pintaban
+   esas reglas era invisible de todos modos (z-index:-1 tras el fondo
+   de body). */
 body::before{
-  content:""; position:fixed; inset:-8% -4%; z-index:0; pointer-events:none;
+  content:"" !important;
+  position:fixed !important;
+  inset:-8% -4% !important;
+  z-index:0 !important;
+  pointer-events:none !important;
   background:
     radial-gradient(560px 560px at 12% 6%, rgba(124,58,237,.38), transparent 65%),
     radial-gradient(520px 520px at 88% 20%, rgba(13,148,136,.30), transparent 65%),
     radial-gradient(640px 640px at 50% 96%, rgba(219,39,119,.22), transparent 65%),
-    radial-gradient(420px 420px at 76% 62%, rgba(29,78,216,.22), transparent 65%);
+    radial-gradient(420px 420px at 76% 62%, rgba(29,78,216,.22), transparent 65%) !important;
+  background-size:auto !important;
+  opacity:1 !important;
   animation:vgAuroraDrift 28s ease-in-out infinite alternate;
 }
 @keyframes vgAuroraDrift{
@@ -65143,6 +65156,10 @@ body::before{
     border-radius:0 !important;
   }
 }
+
+/* Héroe del Inicio: sin su caja oscura (#070912), para que la aurora
+   sea el fondo también ahí. Las diapositivas siguen con su imagen. */
+html body #homeView .hero{ background:transparent !important; }
 
 /* Pie de página: también parte del mismo fondo, y por encima de la aurora. */
 footer{ background:transparent !important; position:relative; z-index:1; }
