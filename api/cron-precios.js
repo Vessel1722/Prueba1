@@ -37,7 +37,6 @@ const TOPE_FICHAS = 60;
 const TOPE_LISTA = 500;
 const CONCURRENCIA_PAGINAS = 10;
 const CONCURRENCIA = 12;
-
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -76,6 +75,19 @@ module.exports = async (req, res) => {
     ]);
     const kinguin = P.agrupar(crudos, tipoCambio);
 
+    /* ── Salvaguarda: la descarga no puede venir a medias ──
+       El 4 dic 2026 el cron escondió 300 juegos en una corrida porque su
+       descarga de Kinguin venía incompleta: con el catálogo completo, 84 de
+       los primeros 100 escondidos sí se venden y publicarían. bajarCatalogo()
+       ya aborta si una banda FALLA, pero una banda que devuelve vacía (0
+       productos, sin error) no se nota, y los juegos de esa banda parecen
+       "ya no están en Kinguin". Un catálogo normal trae ~19.800 productos
+       crudos y ~4.600 juegos agrupados; si viene muy por debajo, no se
+       escribe nada y la corrida responde 502 para revisarlo a mano. */
+    if (crudos.length < 15000 || kinguin.size < 3500) {
+      throw new Error('Catálogo de Kinguin incompleto (' + crudos.length + ' productos, ' + kinguin.size + ' juegos); se aborta sin escribir nada.');
+    }
+
     // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
     const filas = [];
     let desde = 0;
@@ -90,7 +102,6 @@ module.exports = async (req, res) => {
        a mirarlo era el fallo que dejaba publicar un juego más caro que en la
        propia tienda: las rebajas de Microsoft duran días. */
     const preciosMS = await P.preciosDeMicrosoft(filas.map((f) => f.ms_id));
-
     /* ── Fichas de Microsoft que faltan ──
 
        Sin ms_id no hay precio oficial, y sin precio oficial precioDeVenta()
@@ -116,7 +127,6 @@ module.exports = async (req, res) => {
       for (const k of Object.keys(masPrecios)) if (k !== '__fallidos') preciosMS[k] = masPrecios[k];
     }
     const fichaDe = (f) => f.ms_id || fichasNuevas.get(f.slug) || '';
-
     /* ── Carátulas cruzadas ──
 
        Se vendía "Call of Duty: Advanced Warfare Gold Edition" con la
@@ -155,7 +165,6 @@ module.exports = async (req, res) => {
     };
 
     const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [] };
-
     for (const f of filas) {
       const o = kinguin.get(f.slug);
       const guardado = Number(f.precio_lista || 0);
@@ -210,7 +219,6 @@ module.exports = async (req, res) => {
       }
       kinguin.delete(f.slug);   // lo que sobre al final son juegos nuevos
     }
-
     /* ── Altas ──
        Lo que quedó en el mapa de Kinguin no está en la tienda. Antes esto
        solo lo hacía el script de la PC, así que un juego nuevo no entraba
@@ -231,6 +239,40 @@ module.exports = async (req, res) => {
       });
     }
 
+    /* ── Una versión por juego (regla 2026-12-04) ──
+       En la tienda hay UNA fila por cada juego: el título ya trae la
+       edición. Si el cron reviviera o diera de alta un duplicado, el cliente
+       vería el mismo juego dos veces a precios distintos. Por eso:
+       · revive: de cada título, solo el más barato, y solo si el título no
+         tiene ya una fila activa;
+       · alta: solo si el título no está ya en la tienda (ni activo ni por
+         revivir);
+       · duplicados activos: si dos filas activas comparten título, la más
+         cara pasa a esconderse (su venta queda en cambios.oculta). */
+    const tituloDe = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const titulosActivos = new Set();
+    for (const f of filas) if (f.status === 'active') titulosActivos.add(tituloDe(f.title));
+    const revivePorTitulo = new Map();
+    for (const c of cambios.revive) {
+      if (titulosActivos.has(tituloDe(c.title))) continue;
+      const k = tituloDe(c.title);
+      if (!revivePorTitulo.has(k) || c.ahora < revivePorTitulo.get(k).ahora) revivePorTitulo.set(k, c);
+    }
+    cambios.revive = [...revivePorTitulo.values()];
+    const titulosCubiertos = new Set(titulosActivos);
+    for (const c of cambios.revive) titulosCubiertos.add(tituloDe(c.title));
+    cambios.alta = cambios.alta.filter((a) => !titulosCubiertos.has(tituloDe(a.title)));
+    const baratoPorTitulo = new Map();
+    for (const f of filas) {
+      if (f.status !== 'active') continue;
+      const k = tituloDe(f.title);
+      if (!baratoPorTitulo.has(k) || Number(f.price || 0) < Number(baratoPorTitulo.get(k).price || 0)) baratoPorTitulo.set(k, f);
+    }
+    for (const f of filas) {
+      if (f.status !== 'active') continue;
+      const k = tituloDe(f.title);
+      if (baratoPorTitulo.get(k) !== f) cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'duplicado de ' + baratoPorTitulo.get(k).slug + ' (una versión por juego)' });
+    }
     const resumen = {
       ensayo,
       revisados: filas.length,
@@ -290,7 +332,6 @@ module.exports = async (req, res) => {
       resumen.segundos = Math.round((Date.now() - t0) / 1000);
       return res.json(resumen);
     }
-
     const aTocar = cambios.sube.concat(cambios.baja, cambios.revive).slice(0, TOPE_ESCRITURAS);
     await P.enTanda(aTocar, 8, async (c) => {
       const cuerpo = { price: c.ahora, status: 'active', updated_at: new Date().toISOString() };
@@ -335,8 +376,14 @@ module.exports = async (req, res) => {
         });
       }
     }
-
-    const aEsconder = cambios.oculta.slice(0, TOPE_ESCRITURAS);
+    /* ── Cortacircuitos de escondidos ──
+       Un día normal esconde un puñado de juegos (sin llave o sin ganancia).
+       Si la lista pasa de 150, algo anda mal con la descarga o con los
+       precios de hoy: no se esconde nada y queda registrado en el resumen
+       para revisarlo a mano. El tope de 300 existe para acotar el daño, no
+       para esconder 300 juegos de un jalón cada mañana. */
+    const aEsconder = cambios.oculta.length > 150 ? [] : cambios.oculta.slice(0, TOPE_ESCRITURAS);
+    resumen.escondidosBloqueados = cambios.oculta.length > 150 ? cambios.oculta.length : 0;
     await P.enTanda(aEsconder, 8, async (o) => {
       await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(o.slug), {
         method: 'PATCH',
