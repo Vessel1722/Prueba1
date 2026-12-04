@@ -49683,7 +49683,7 @@ html body footer{padding-bottom:84px !important}
   }
 
   /* (4) Recomendado 2x2: rota por TODOS los servicios con precio real
-     (Miguel, 2026-12-04): avanza de 4 en 4 cada 9 s y nunca repite con
+     (Miguel, 2026-12-04): avanza de 4 en 4 cada 30 s y nunca repite con
      la promo lateral (Free Fire, id 1) ni con el héroe que se está
      mostrando (el carrusel cambia cada 5.6 s y al cambiar también se
      repinta el Recomendado). Antes eran siempre los mismos 4 ids
@@ -49762,7 +49762,7 @@ html body footer{padding-bottom:84px !important}
     if (state.recoTimer) clearInterval(state.recoTimer);
     state.recoTimer = setInterval(function () {
       if (!document.hidden && qs('#homeView') && qs('#homeView').classList.contains('active')) pintarReco(true);
-    }, 9000);
+    }, 30000);
     /* Pausa al pasar el cursor, como el carrusel: que no cambie
        debajo del dedo justo cuando el cliente va a tocar. */
     var box = qs('#vgkReco');
