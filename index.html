@@ -65172,15 +65172,20 @@ footer{ background:transparent !important; position:relative; z-index:1; }
      bucle, más un brillo morado suave arriba. Capa fija al viewport.
    - Solo se ve en el Inicio: #homeView es display:none fuera de él
      (regla .view, línea 280) y sus ::before/::after se ocultan con él.
-   - z-index:-1 dentro del contexto de main (z-index:1): los puntos
-     quedan detrás de las tarjetas y el texto, visibles solo en los
-     huecos, como la aurora. No toca el body::before de la aurora.
+   - z-index:0 dentro del contexto de main (z-index:1): los puntos
+     quedan ENCIMA de los fondos opacos de las secciones (con z:-1
+     quedaban tapados: el diagnóstico del 4 dic 13:03 confirmó que
+     sí se veían en los márgenes pero ni uno en «Ofertas destacadas»,
+     porque esa zona la cubre una capa opaca de ancho completo) y
+     DETRÁS de las tarjetas y el texto posicionados (el ::before es
+     el primer hijo de #homeView y pintan después en la misma capa).
+     No toca el body::before de la aurora.
    ════════════════════════════════════════════════════════════════ */
 #homeView::before{
   content:"" !important;
   position:fixed !important;
   inset:0 !important;
-  z-index:-1 !important;
+  z-index:0 !important;
   pointer-events:none !important;
   background-image:
     radial-gradient(ellipse at 50% 0%, rgba(139,92,246,.20), transparent 60%),
@@ -65194,7 +65199,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   content:"" !important;
   position:fixed !important;
   inset:0 !important;
-  z-index:-1 !important;
+  z-index:0 !important;
   pointer-events:none !important;
   background-image:
     radial-gradient(circle, rgba(255,255,255,.8) 1.5px, transparent 2.2px),
