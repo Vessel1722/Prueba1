@@ -10091,7 +10091,7 @@ window.vgBingSize = function(){
 <section class="view" id="marketView">
 <div class="wrap">
 <div class="section-hero" id="sectionHero"><div class="section-hero-content"><span class="badge" id="sectionBadge">Catálogo</span><h2 id="sectionTitle">Catálogo</h2><p id="sectionDesc">Explora los servicios disponibles.</p></div></div>
-<div class="market-head"><div><h2 id="productsTitle">Productos</h2><p id="productsSubtitle">Cada tarjeta conserva foto, nombre, opciones y precios de tu catálogo original.</p></div><div class="tools"><select id="sortSelect" onchange="renderProducts()"><option value="default">Orden recomendado</option><option value="priceAsc">Precio menor</option><option value="priceDesc">Precio mayor</option><option value="name">Nombre A-Z</option></select></div></div>
+<div class="market-head"><div><h2 id="productsTitle">Productos</h2><p id="productsSubtitle">Cada tarjeta conserva foto, nombre, opciones y precios de tu catálogo original.</p></div><div class="tools"><button type="button" id="vgBtnFiltros" class="vg-filtros-btn" aria-expanded="false">Filtros</button><select id="sortSelect" onchange="renderProducts()"><option value="default">Orden recomendado</option><option value="priceAsc">Precio menor</option><option value="priceDesc">Precio mayor</option><option value="name">Nombre A-Z</option></select></div></div>
 <div class="layout"><div class="vg-side-col"><aside class="sidebar"><div class="side-title">Secciones</div><div class="side-list" id="sideList"></div><div class="vg-paso2-filtros"><div class="side-title">Precio</div><div class="vg-paso2-rango"><label>Desde $<input type="number" id="vgPrecioMin" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Precio mínimo en pesos"></label><label>Hasta $<input type="number" id="vgPrecioMax" min="0" step="1" inputmode="numeric" placeholder="Sin límite" aria-label="Precio máximo en pesos"></label></div><div class="vg-paso2-chips" role="group" aria-label="Rangos de precio rápidos"><button type="button" class="vg-paso2-chip" data-min="" data-max="99">Menos de $100</button><button type="button" class="vg-paso2-chip" data-min="100" data-max="300">$100 – $300</button><button type="button" class="vg-paso2-chip" data-min="300" data-max="500">$300 – $500</button><button type="button" class="vg-paso2-chip" data-min="501" data-max="">Más de $500</button></div><button type="button" class="vg-paso2-limpiar" id="vgLimpiarFiltros">Limpiar filtros</button></div></aside></div><div><div class="grid" id="productsGrid"></div><div class="empty" id="emptyState" style="display:none">No encontré productos con esa búsqueda.</div></div></div>
 </div>
 </section>
@@ -10431,7 +10431,7 @@ window.vgProofPick=function(fuente){
        meses) siguen llegando, y sin esto abrían una sección que ya no
        existe: título "Todos" y la rejilla vacía. Se traduce aquí, que es
        por donde pasan todos los que cambian de sección. */
-    function showSection(cat){ if(cat==='cuentas') cat='streaming'; limpiarBusqueda(); activeCategory=cat; window.activeCategory=activeCategory; homeView.classList.remove('active'); marketView.classList.add('active'); const c=catInfo(cat); sectionBadge.textContent='Sección'; sectionTitle.innerHTML=`${c.icon} ${c.label}`; sectionDesc.textContent=c.desc; sectionHero.style.setProperty('--section-bg', c.bg); productsTitle.textContent=cat==='all'?'Catálogo completo':`Productos de ${c.label}`; renderNav(); renderProducts(); window.scrollTo(0,0); }
+    function showSection(cat){ if(cat==='cuentas') cat='streaming'; limpiarBusqueda(); activeCategory=cat; window.activeCategory=activeCategory; homeView.classList.remove('active'); marketView.classList.add('active'); const c=catInfo(cat); sectionBadge.textContent='Sección'; sectionTitle.innerHTML=`${c.icon} ${c.label}`; sectionDesc.textContent=c.desc; sectionHero.style.setProperty('--section-bg', c.bg); productsTitle.textContent=cat==='all'?'Catálogo completo':`Productos de ${c.label}`; renderNav(); /* Móvil v1: retro/xbox/fortnite/actas pintan con su propio módulo (antes renderProducts() pintaba primero la rejilla vacía de SERVICES: doble pintado y parpadeo al entrar). */ if(cat!=='retro'&&cat!=='xbox'&&cat!=='fortnite'&&cat!=='actas') renderProducts(); window.scrollTo(0,0); }
     /* FASE 2 · PASO 2 — filtro de precio del sidebar (solo Prueba1).
        null = sin límite. Lo escriben los inputs/chips del sidebar
        (vg-fase2-paso2.js) y lo lee filteredServices(). */
@@ -31987,7 +31987,13 @@ html body > main{ justify-self:stretch; width:100%; }
     '</article>';
   }
 
-  function pintar(){
+  /* Móvil v1 (2026-12-04): Fortnite se pagina en tandas de 48 como
+     Xbox Cuentas (60) y One/Series (48). Antes pintaba los ~485
+     artículos de golpe y el teléfono se congelaba unos segundos. */
+  var mostradosFn = 48;
+  var POR_TANDA_FN = 48;
+
+  function pintar(reset){
     var grid = document.getElementById('productsGrid');
     if(!grid) return;
     var vacio = document.getElementById('emptyState');
@@ -32074,6 +32080,12 @@ html body > main{ justify-self:stretch; width:100%; }
       });
     }
 
+    /* Solo la tanda en curso; cualquier cambio de filtro, búsqueda u
+       orden vuelve a la primera tanda (reset !== false). «Ver más»
+       llama a pintar(false) para no reiniciar. */
+    if(reset !== false) mostradosFn = POR_TANDA_FN;
+    var listaPagina = lista.slice(0, mostradosFn);
+
     if(!lista.length){
       grid.innerHTML = cabecera() +
         '<div class="vgfn-estado"><b>Nada con ese filtro</b>'+
@@ -32096,11 +32108,11 @@ html body > main{ justify-self:stretch; width:100%; }
        por colección de siempre. */
     if(ordenSel === 'priceAsc' || ordenSel === 'priceDesc'){
       html += '<section class="vgfn-seccion"><div class="vgfn-mosaico">' +
-        lista.map(mosaico).join('') + '</div></section>';
+        listaPagina.map(mosaico).join('') + '</div></section>';
       grid.innerHTML = html;
     }else{
       var porSeccion = {}, orden = [];
-      lista.forEach(function(a){
+      listaPagina.forEach(function(a){
         if(!porSeccion[a.s]){ porSeccion[a.s] = []; orden.push(a.s); }
         porSeccion[a.s].push(a);
       });
@@ -32118,8 +32130,8 @@ html body > main{ justify-self:stretch; width:100%; }
          y en el orden del juego, para no estorbar cuando alguien busca
          algo concreto, filtra por precio o reordena la tienda. */
       if(filtro === 'todo' && !q && sinPrecio && ordenSel === 'default'){
-        var dest = lista.filter(function(a){ return a.w >= 3; });
-        lista.forEach(function(a){
+        var dest = listaPagina.filter(function(a){ return a.w >= 3; });
+        listaPagina.forEach(function(a){
           if(dest.length >= 6) return;
           if(a.w === 2 && a.vr > a.v && dest.indexOf(a) < 0) dest.push(a);
         });
@@ -32135,6 +32147,14 @@ html body > main{ justify-self:stretch; width:100%; }
           '<div class="vgfn-mosaico">'+ porSeccion[s].map(mosaico).join('') +'</div></section>';
       });
       grid.innerHTML = html;
+    }
+
+    /* «Ver más» trae la siguiente tanda de 48. */
+    if(lista.length > mostradosFn){
+      grid.insertAdjacentHTML('beforeend',
+        '<div class="vgfn-vermas"><button type="button" class="vg-x91-mas" id="vgfnVerMas">Ver más (' + (lista.length - mostradosFn) + ' restantes)</button></div>');
+      var vm = document.getElementById('vgfnVerMas');
+      if(vm) vm.onclick = function(){ mostradosFn += POR_TANDA_FN; pintar(false); };
     }
 
     armarFiltros();
@@ -44832,7 +44852,15 @@ button.vg119-incompleto{
 
     var vista = lista.slice(0, mostrados);
     if(typeof window.vgXboxTarjeta === 'function'){
-      grid.innerHTML = vista.map(window.vgXboxTarjeta).join('');
+      /* Móvil v1 (2026-12-04): al pedir otra tanda se anexan solo las
+         tarjetas nuevas. Antes se reescribía toda la rejilla en cada
+         tanda y el scroll se volvía tosco conforme crecía la lista. */
+      var ya = mantener ? grid.childElementCount : 0;
+      if(mantener && ya > 0 && ya === mostrados - POR_TANDA && ya < vista.length){
+        grid.insertAdjacentHTML('beforeend', lista.slice(ya, mostrados).map(window.vgXboxTarjeta).join(''));
+      }else{
+        grid.innerHTML = vista.map(window.vgXboxTarjeta).join('');
+      }
     }
     pie(lista.length, vista.length);
     if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
@@ -44840,15 +44868,24 @@ button.vg119-incompleto{
 
   /* Al llegar cerca del final se trae la siguiente tanda solo. El botón se
      queda igual para quien no scrollea o para el que llega con el teclado. */
+  /* Móvil v1 (2026-12-04): el scroll se atiende como mucho una vez
+     por cuadro (rAF). Antes cada evento de scroll corría el cálculo y
+     podía disparar varios repintados seguidos. */
   function vigilarScroll(){
+    var enCola = false;
     window.addEventListener('scroll', function(){
-      if(typeof activeCategory === 'undefined' || activeCategory !== 'xbox') return;
-      var pieCaja = document.getElementById('vgX91Pie');
-      if(!pieCaja || pieCaja.style.display === 'none') return;
-      var mas = document.getElementById('vgX91Mas');
-      if(!mas || mas.style.display === 'none') return;
-      var r = pieCaja.getBoundingClientRect();
-      if(r.top < innerHeight + 600){ mostrados += POR_TANDA; pintar(true); }
+      if(enCola) return;
+      enCola = true;
+      requestAnimationFrame(function(){
+        enCola = false;
+        if(typeof activeCategory === 'undefined' || activeCategory !== 'xbox') return;
+        var pieCaja = document.getElementById('vgX91Pie');
+        if(!pieCaja || pieCaja.style.display === 'none') return;
+        var mas = document.getElementById('vgX91Mas');
+        if(!mas || mas.style.display === 'none') return;
+        var r = pieCaja.getBoundingClientRect();
+        if(r.top < innerHeight + 600){ mostrados += POR_TANDA; pintar(true); }
+      });
     }, {passive:true});
   }
 
@@ -56547,7 +56584,12 @@ setTimeout(schedule,800);
       (conteo != null ? '<span class="vg-lat-cnt">' + fmt(conteo) + '</span>' : '') + '</button>';
   }
   function grupo(titulo, filasHtml, abierto){
-    return '<details class="vg-lat-grupo"' + (abierto === false ? '' : ' open') + '><summary>' + esc(titulo) +
+    /* Móvil v1 (2026-12-04): en teléfono los grupos nacen cerrados.
+       Abiertos, son ~600 px de filtros antes del primer juego y la
+       sección se siente «trabada». En PC siguen naciendo abiertos. */
+    var movil = (typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < 981);
+    var abrir = (abierto === true) || (abierto !== false && !movil);
+    return '<details class="vg-lat-grupo"' + (abrir ? ' open' : '') + '><summary>' + esc(titulo) +
       '</summary><div class="vg-lat-filas">' + filasHtml + '</div></details>';
   }
   function grupoPrecio(){
@@ -56768,6 +56810,13 @@ setTimeout(schedule,800);
         if(typeof window.renderProducts === 'function') window.renderProducts();
       }
     }catch(e){}
+    /* Móvil v1: al tocar un filtro en el teléfono, el lateral se
+       cierra solo para que se vean los juegos luego luego. */
+    if(typeof window !== 'undefined' && window.innerWidth < 981){
+      document.body.classList.remove('vg-movil-filtros');
+      var bf = document.getElementById('vgBtnFiltros');
+      if(bf) bf.setAttribute('aria-expanded', 'false');
+    }
     render();
   }
 
@@ -63696,7 +63745,12 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
           if (g && g.value && g.value.trim() && typeof window.renderProducts === 'function') window.renderProducts();
         } catch (e2) {}
       })
-      .catch(function () { state.listo = false; window.__vgTRListo = false; state.cargando = false; });
+      .catch(function () {
+        state.listo = false; window.__vgTRListo = false; state.cargando = false;
+        /* Móvil v1 (2026-12-04): antes el fallo dejaba los esqueletos
+           para siempre, sin error ni reintento (se veía «trabado»). */
+        try { mostrarErrorTR(); } catch (e) {}
+      });
     return state.cargandoP;
   }
 
@@ -64119,10 +64173,28 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     try {
       var grid = document.getElementById('productsGrid');
       if (!grid) return;
+      /* Móvil v1b: si ya se mostró el error de carga, no lo tapes con
+         esqueletos (el vigilante de sección llama aquí cada 500 ms). */
+      if (grid.querySelector('#vgTRErrorReintentar')) return;
       if (grid.querySelector('.vg-tr-card')) return;
       if (grid.querySelector('.vg-skeleton-card')) return;
       if (typeof window.showSkeletons === 'function') window.showSkeletons('productsGrid', 12);
       else grid.innerHTML = '<div class="vgxr-vacio"><b>Cargando juegos de Xbox Cuentas…</b></div>';
+    } catch (e) {}
+  }
+
+  /* ── Error de carga con reintento (Móvil v1, 2026-12-04) ──
+     Si la descarga del catálogo falla (red inestable en el teléfono),
+     la rejilla mostraba el error y un botón que vuelve a intentarlo,
+     en vez de quedarse en esqueletos para siempre. */
+  function mostrarErrorTR() {
+    try {
+      if (typeof activeCategory !== 'undefined' && activeCategory !== 'retro') return;
+      var grid = document.getElementById('productsGrid');
+      if (!grid || grid.querySelector('.vg-tr-card')) return;
+      grid.innerHTML = '<div class="vgxr-vacio"><b>No pude cargar los juegos de Xbox Cuentas</b><br>Revisa tu conexión e inténtalo de nuevo.<br><button type="button" id="vgTRErrorReintentar" class="vgc-cta" style="margin-top:12px">Intentar de nuevo</button></div>';
+      var b = document.getElementById('vgTRErrorReintentar');
+      if (b) b.onclick = function () { var g = document.getElementById('productsGrid'); if (g) g.innerHTML = ''; mostrarCargando(); cargar(); };
     } catch (e) {}
   }
 
@@ -64351,7 +64423,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
         renombrarSeccion();
         corregirEncabezado();
         if (state.listo) { pintarTR(); mejorarPortada(); }
-        else mostrarCargando();
+        else { mostrarCargando(); if (!state.cargando) cargar(); }
       } else {
         quitarNotaMinimo();
       }
@@ -65266,5 +65338,59 @@ html body #homeView .hero{ background:transparent !important; }
 footer{ background:transparent !important; position:relative; z-index:1; }
 </style>
 
+<style id="vg-movil-v1">
+/* Móvil v1 (2026-12-04, auditoría móvil a 360 px).
+   (1) El lateral con los filtros nace OCULTO en móvil; el botón
+   «Filtros» lo muestra. Sin esto, al entrar a una sección los juegos
+   quedaban ~600 px debajo de los filtros y se sentía «trabado».
+   (2) Mosaicos «Todo Vessel Games» a 2 columnas en móvil + tarjeta
+   vertical con elipsis (a 360 px seguían en 3 columnas y el texto se
+   cortaba en el borde derecho).
+   (7) Barra de precio Kinguin: sin el precio MX tachado a 360 px. */
+#vgBtnFiltros{display:none;}
+.vgfn-vermas{text-align:center;padding:18px 0 26px;}
+@media (max-width:980px){
+  #vgBtnFiltros{display:inline-flex !important;align-items:center;gap:6px;border:1px solid var(--line);background:#111522;color:var(--text);border-radius:16px;padding:12px 16px;font-weight:800;cursor:pointer;}
+  body.vg-movil-filtros #vgBtnFiltros{border-color:rgba(139,92,246,.7);color:#fff;}
+  #marketView .vg-side-col{display:none !important;}
+  body.vg-movil-filtros #marketView .vg-side-col{display:block !important;}
+  .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .vgk-pricebar .vgk-mx{display:none !important;}
+  .vgk-pricebar{gap:6px !important;}
+  .vgk-pricebar .vgk-price{font-size:15px !important;}
+}
+@media (max-width:760px){
+  .vgk-tile{flex-direction:column !important;align-items:flex-start !important;gap:8px !important;}
+  .vgk-tile .vgk-ico{width:40px !important;height:40px !important;min-width:40px !important;}
+  .vgk-tile > span:not(.vgk-ico):not(.vgk-cta){min-width:0 !important;width:100% !important;}
+  .vgk-tile b,.vgk-tile small{display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+  .vgk-tile .vgk-cta{display:none !important;}
+}
+</style>
+<script id="vg-movil-v1">
+/* Móvil v1 (2026-12-04): botón «Filtros» del catálogo.
+   Muestra/oculta el lateral en móvil y lo cierra al cambiar de
+   sección, para que cada sección arranque con los juegos visibles. */
+(function(){
+  'use strict';
+  function btn(){ return document.getElementById('vgBtnFiltros'); }
+  function col(){ return document.querySelector('#marketView .vg-side-col'); }
+  function irA(el){ if(!el) return; var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({top: y < 0 ? 0 : y, behavior:'smooth'}); }
+  function cerrar(){ document.body.classList.remove('vg-movil-filtros'); var b = btn(); if(b) b.setAttribute('aria-expanded', 'false'); }
+  function instalar(){
+    var b = btn(); if(!b || b.__vgMovilV1) return; b.__vgMovilV1 = true;
+    b.addEventListener('click', function(){
+      if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); irA(document.getElementById('productsGrid')); }
+      else{ document.body.classList.add('vg-movil-filtros'); b.setAttribute('aria-expanded', 'true'); irA(col()); }
+    });
+    if(typeof window.showSection === 'function' && !window.showSection.__vgMovilV1){
+      var orig = window.showSection;
+      var nueva = function(cat){ cerrar(); return orig.apply(this, arguments); };
+      nueva.__vgMovilV1 = true; window.showSection = nueva;
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar, {once:true}); else instalar();
+})();
+</script>
 </body>
 </html>
