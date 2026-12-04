@@ -49054,7 +49054,7 @@ html body footer{padding-bottom:84px !important}
 .vgk-marquee-track span::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--mint); flex:none}
 
 /* ── Secciones del inicio ────────────────────────────────────────── */
-.vgk-section{margin:22px 0}
+.vgk-section{margin:18px 0}
 .vgk-sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:12px}
 .vgk-sec-head h2{margin:0; font-size:1.3rem; font-weight:900; color:#fff}
 .vgk-sec-head p{margin:0; color:var(--muted); font-size:.88rem}
@@ -49072,13 +49072,14 @@ html body footer{padding-bottom:84px !important}
 .vgk-chip.vgk-on{background:var(--purple-deep); border-color:var(--purple-deep); color:#fff}
 
 /* ── (6/7/8) Tarjetas estilo Kinguin ─────────────────────────────── */
+/* 2026-12-03 compacto Kinguin: 6 por fila para que quepan más juegos. */
 .vgk-grid{
-  display:grid; gap:14px;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  display:grid; gap:12px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
 }
 .vgk-row{
-  display:grid; gap:14px;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  display:grid; gap:12px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
 }
 .vgk-card{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
@@ -49086,7 +49087,7 @@ html body footer{padding-bottom:84px !important}
 }
 .vgk-card:hover{border-color:rgba(139,92,246,.55)}
 .vgk-media{
-  position:relative; overflow:hidden; aspect-ratio:16/10; background:var(--surface2);
+  position:relative; overflow:hidden; aspect-ratio:16/9; background:var(--surface2);
   cursor:pointer;
 }
 .vgk-blur{
@@ -49099,9 +49100,9 @@ html body footer{padding-bottom:84px !important}
   object-fit:contain; background:transparent !important; display:block;
 }
 .vgk-seal-disc{
-  position:absolute; z-index:2; top:10px; left:10px;
-  background:var(--amber); color:#1a1000; font-weight:900; font-size:.78rem;
-  border-radius:8px; padding:4px 8px;
+  position:absolute; z-index:2; top:8px; left:8px;
+  background:var(--amber); color:#1a1000; font-weight:900; font-size:.72rem;
+  border-radius:8px; padding:3px 7px;
 }
 .vgk-seal-new{
   position:absolute; z-index:2; top:10px; right:10px;
@@ -49109,25 +49110,25 @@ html body footer{padding-bottom:84px !important}
   border:1px solid rgba(25,230,193,.45); font-weight:900; font-size:.68rem;
   letter-spacing:.06em; border-radius:999px; padding:4px 9px;
 }
-.vgk-info{padding:12px 13px 13px; display:flex; flex-direction:column; gap:6px; flex:1}
+.vgk-info{padding:10px 11px 11px; display:flex; flex-direction:column; gap:4px; flex:1}
 .vgk-info .vgk-tag{font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--purple-soft)}
-.vgk-info h3{margin:0; font-size:.98rem; line-height:1.25; color:#fff; cursor:pointer}
-.vgk-info .vgk-sub{margin:0; color:var(--muted); font-size:.82rem; line-height:1.4}
+.vgk-info h3{margin:0; font-size:.88rem; line-height:1.3; color:#fff; cursor:pointer; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+.vgk-info .vgk-sub{margin:0; color:var(--muted); font-size:.78rem; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .vgk-pricebar{
   margin-top:auto; background:var(--pricebg); border:1px solid var(--line);
-  border-radius:10px; padding:9px 11px;
+  border-radius:10px; padding:7px 9px;
   display:flex; align-items:center; gap:8px;
 }
-.vgk-pricebar .vgk-price{color:#fff; font-weight:900; font-size:19px; line-height:1}
+.vgk-pricebar .vgk-price{color:#fff; font-weight:900; font-size:17px; line-height:1}
 .vgk-pricebar .vgk-mx{color:#8a8a99; font-size:.8rem; text-decoration:line-through}
 .vgk-pricebar .vgk-add{
-  margin-left:auto; width:36px; height:36px; min-width:36px; border:0; border-radius:10px;
-  background:var(--purple-deep); color:#fff; font-size:1.25rem; font-weight:900; line-height:1;
+  margin-left:auto; width:30px; height:30px; min-width:30px; border:0; border-radius:10px;
+  background:var(--purple-deep); color:#fff; font-size:1.1rem; font-weight:900; line-height:1;
 }
 .vgk-pricebar .vgk-add:hover{filter:brightness(1.15)}
 .vgk-pricebar .vgk-ver{
   margin-left:auto; border:1px solid var(--line); background:transparent; color:var(--ink);
-  border-radius:10px; padding:9px 12px; font-size:.82rem; font-weight:800;
+  border-radius:10px; padding:7px 10px; font-size:.82rem; font-weight:800;
 }
 .vgk-empty{
   grid-column:1/-1; border:1px dashed var(--line); border-radius:var(--radius);
@@ -49136,21 +49137,21 @@ html body footer{padding-bottom:84px !important}
 .vgk-empty .vgk-btn{margin-top:12px}
 
 /* ── (9) Mosaicos de categorías ──────────────────────────────────── */
-.vgk-tiles{display:grid; gap:12px; grid-template-columns:repeat(4,minmax(0,1fr))}
+.vgk-tiles{display:grid; gap:10px; grid-template-columns:repeat(6,minmax(0,1fr))}
 .vgk-tile{
-  display:flex; gap:12px; align-items:center; text-align:left;
+  display:flex; gap:10px; align-items:center; text-align:left;
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:12px; color:var(--ink);
+  padding:10px; color:var(--ink);
 }
 .vgk-tile:hover{border-color:rgba(139,92,246,.55)}
 .vgk-tile .vgk-ico{
-  width:56px; height:56px; min-width:56px; border-radius:12px; overflow:hidden;
+  width:44px; height:44px; min-width:44px; border-radius:12px; overflow:hidden;
   background:linear-gradient(135deg,#2a2140,#171327);
-  display:grid; place-items:center; font-size:1.5rem; color:var(--purple-soft);
+  display:grid; place-items:center; font-size:1.2rem; color:var(--purple-soft);
 }
 .vgk-tile .vgk-ico img{width:100%; height:100%; object-fit:cover}
-.vgk-tile b{display:block; font-size:.95rem; color:#fff}
-.vgk-tile small{display:block; color:var(--muted); font-size:.8rem; line-height:1.4; margin-top:2px}
+.vgk-tile b{display:block; font-size:.88rem; color:#fff}
+.vgk-tile small{display:block; color:var(--muted); font-size:.75rem; line-height:1.35; margin-top:2px}
 .vgk-tile .vgk-cta{margin-left:auto; color:var(--mint); font-weight:900; font-size:1.1rem}
 
 /* ── (9) Bloques de confianza ────────────────────────────────────── */
@@ -49166,7 +49167,7 @@ html body footer{padding-bottom:84px !important}
 @media (max-width:1020px){
   .vgk-hero{grid-template-columns:minmax(0,1fr) 260px}
   .vgk-promo-side{display:none}
-  .vgk-grid, .vgk-row, .vgk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vgk-grid, .vgk-row, .vgk-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:760px){
   #vgInicioKinguin{padding:0 12px 8px}
@@ -49177,14 +49178,14 @@ html body footer{padding-bottom:84px !important}
   .vgk-slide .vgk-slide-grad{background:linear-gradient(90deg,rgba(7,8,15,.94) 0%,rgba(7,8,15,.78) 55%,rgba(7,8,15,.45) 100%)}
   .vgk-slide .vgk-slide-txt{padding:24px 20px; max-width:100%}
   .vgk-topstrip .vgk-minis{display:none}
-  .vgk-grid, .vgk-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vgk-grid, .vgk-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vgk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .vgk-trust{grid-template-columns:1fr}
   .vgk-car-dots{left:20px}
   .vgk-catpanel{grid-template-columns:1fr}
 }
 @media (max-width:420px){
-  .vgk-grid, .vgk-row{grid-template-columns:1fr}
+  .vgk-grid, .vgk-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 <script id="vg-inicio-kinguin-v1">
@@ -49818,7 +49819,7 @@ html body footer{padding-bottom:84px !important}
         '<br><button class="vgk-btn" type="button" data-vgk-ir="retro">Ver la sección completa</button></div>';
       return;
     }
-    grid.innerHTML = state.tr.slice(0, 8).map(function (g) {
+    grid.innerHTML = state.tr.slice(0, 12).map(function (g) {
       return tarjetaKinguin({
         titulo: g.title, subtitulo: g.platform + ' · se entrega en una cuenta nueva y completa, solo tuya.',
         precio: Number(g.venta_mxn || 0), precio_mx: Number(g.mx || 0),
