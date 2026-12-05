@@ -101,7 +101,7 @@ module.exports = async (req, res) => {
       } catch (e) { /* si no se puede guardar, el informe sale igual */ }
     }
 
-    const sugerido = P.precioDeVenta(costo, oferta.ofertas, listaMXN);
+    const sugerido = P.precioDeVenta(costo, oferta.ofertas, listaMXN, slug);
     const tuPrecio = fila ? Number(fila.price || 0) : 0;
     const ganas = tuPrecio ? tuPrecio - costo : null;
     const margen = (tuPrecio && costo) ? Math.round((tuPrecio - costo) / costo * 100) : null;

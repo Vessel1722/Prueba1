@@ -334,7 +334,8 @@ module.exports = async (req, res) => {
       }
 
       const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
-      const r = P.precioDeVenta(costo, o.ofertas, listaMXN);
+      /* 2026-12-05: se pasa f.slug para la ganancia fija de $250. */
+      const r = P.precioDeVenta(costo, o.ofertas, listaMXN, f.slug);
 
       if (r.venta == null) {
         if (f.status !== 'hidden') cambios.oculta.push({ slug: f.slug, title: f.title, motivo: r.motivo });
@@ -371,7 +372,10 @@ module.exports = async (req, res) => {
        la PC, que sí sabe preguntárselo. */
     for (const [slug, o] of kinguin) {
       const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
-      const r = P.precioDeVenta(costo, o.ofertas, 0);
+      /* 2026-12-05: el alta usa el precio de lista que dejó validarIngesta
+         (antes 0 fijo: el juego entraba sin tope de Microsoft el día del
+         alta) y pasa el slug para la ganancia fija de $250. */
+      const r = P.precioDeVenta(costo, o.ofertas, o.precio_lista || 0, slug);
       if (r.venta == null) continue;
       cambios.alta.push({
         slug, title: o.titulo, edicion: o.edicion, plataforma: o.plataforma,

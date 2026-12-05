@@ -9,7 +9,10 @@
  * OJO: las reglas de abajo son las mismas que las de nucleo.mjs, en la carpeta
  * vessel-precios de tu PC. Si cambias una, cámbiala en las dos, o la tienda y
  * el script te van a dar precios distintos.
- */
+ * NOTA 2026-12-05: esa frase quedó vieja — nucleo.mjs solo descarga Kinguin
+ * y NO tiene reglas de precio. El espejo real de este archivo son las otras
+ * copias idénticas de _precios.js (retro-tr/api y admin-fix-upload/api):
+ * si cambias una, cámbialas todas. */
 
 // ═══════════════ LAS REGLAS ═══════════════
 const CFG = {
@@ -34,7 +37,53 @@ const CFG = {
 const LIB = 'https://www.kinguin.net/services/library/api/v1/products/search?';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36';
 
-function ganancia(costo, ofertas, listaMXN) {
+/* GANANCIA FIJA $250 (2026-12-05, auditoría faltantes-2026-12-05):
+   los 34 juegos de la lista de admisión entran con ganancia fija de $250
+   (sin bandaBarata, sin escalones, sin extras), por orden de Miguel.
+   El resto de la lógica NO cambia: redondeo a $5, tope $5,000 y la rama
+   del 90% del precio de Microsoft siguen mandando — por eso GTA V y
+   TEKKEN 8 no llegan a $250 (su 90% de MS queda por debajo de costo+250).
+   La lista viene de vessel-precios/faltantes-2026-12-05.json (`admision`),
+   en ese mismo orden (ganancia descendente). */
+const GANANCIA_FIJA_250 = new Set([
+  'forza-horizon-4-ultimate-edition-ultimate',
+  'forza-horizon-4-deluxe-edition-deluxe',
+  'l-a-noire-standard',
+  'wo-long-fallen-dynasty-standard',
+  'ea-sports-fc-27-standard',
+  'dead-island-2-gold-edition-gold',
+  'dragon-age-the-veilguard-standard',
+  'starfield-standard',
+  'grand-theft-auto-the-trilogy-the-definitive-edition-definitive',
+  'tekken-8-standard',
+  'red-dead-redemption-2-standard',
+  'star-wars-jedi-survivor-standard',
+  'grand-theft-auto-v-standard',
+  'street-fighter-6-standard',
+  'the-elder-scrolls-v-skyrim-anniversary-edition-anniversary',
+  'new-tales-from-the-borderlands-standard',
+  'resident-evil-village-gold-edition-gold',
+  'just-cause-4-complete-edition-complete',
+  'gotham-knights-standard',
+  'watch-dogs-legion-standard',
+  'mortal-kombat-1-definitive-edition-definitive',
+  'ori-and-the-will-of-the-wisps-standard',
+  'mortal-kombat-11-standard',
+  'hogwarts-legacy-standard',
+  'gears-of-war-4-standard',
+  'just-cause-4-reloaded-standard',
+  'tom-clancy-s-the-division-2-standard',
+  'mortal-kombat-1-standard',
+  'need-for-speed-hot-pursuit-remastered-standard',
+  'tom-clancy-s-rainbow-six-extraction-standard',
+  'halo-5-guardians-standard',
+  'unravel-2-standard',
+  'dragon-s-dogma-dark-arisen-standard',
+  'tom-clancy-s-ghost-recon-breakpoint-standard',
+]);
+
+function ganancia(costo, ofertas, listaMXN, slug) {
+  if (slug && GANANCIA_FIJA_250.has(slug)) return 250;
   if (CFG.bandaBarata && costo <= CFG.bandaBarata.hasta) return CFG.bandaBarata.ganancia;
 
   let base = CFG.escalones[CFG.escalones.length - 1][1];
@@ -52,9 +101,11 @@ function ganancia(costo, ofertas, listaMXN) {
 
 const redondear = (n) => Math.ceil(n / 5) * 5;
 
-/* Devuelve el precio de venta, o null si este juego no se debe publicar. */
-function precioDeVenta(costo, ofertas, listaMXN) {
-  let venta = redondear(costo + ganancia(costo, ofertas, listaMXN));
+/* Devuelve el precio de venta, o null si este juego no se debe publicar.
+   slug (4º, opcional): si está en GANANCIA_FIJA_250, la ganancia es $250
+   fija. Sin slug, el comportamiento es el de siempre. */
+function precioDeVenta(costo, ofertas, listaMXN, slug) {
+  let venta = redondear(costo + ganancia(costo, ofertas, listaMXN, slug));
   if (venta > CFG.topeVenta) return { venta: null, motivo: 'pasa del tope de $' + CFG.topeVenta };
 
   if (listaMXN > 0 && venta >= listaMXN) {
@@ -872,7 +923,7 @@ async function esAdmin(req) {
 }
 
 module.exports = {
-  CFG, ganancia, redondear, precioDeVenta, slugDe,
+  CFG, GANANCIA_FIJA_250, ganancia, redondear, precioDeVenta, slugDe,
   tipoDeCambio, agrupar, bajarCatalogo, buscarUno, enTanda,
   preciosDeMicrosoft, buscarEnMicrosoft, supa, esAdmin,
   tituloRechazado, generacionesDeMicrosoft, plataformaPorGeneracion, validarIngesta,
