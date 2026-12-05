@@ -12021,6 +12021,7 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="retro">Xbox Retro</button>
 <button class="vg-admin-tab" data-tab="inicio">Inicio</button>
 <button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
+<button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
 <button class="vg-admin-tab" data-tab="imagenes">🖼 Imágenes</button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">Sistema</span><div class="vg5-grupo-tabs">
@@ -12083,6 +12084,7 @@ window.vgProofPick=function(fuente){
 <section class="vg-admin-section" id="vgAdminRetro"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Retro:</b> aquí puedes editar nombre, plataforma, precio, estado e imagen de tus juegos Xbox 360 / Clásico.</div><div class="vg-retro-admin-form-v101"><input class="vg-admin-input" id="vgRetroAdminTitle" placeholder="Nombre del juego"><select class="vg-admin-select" id="vgRetroAdminPlatform"><option>Xbox 360</option><option>Clásico</option></select><input class="vg-admin-input" id="vgRetroAdminPrice" type="number" min="0" placeholder="Precio MXN"><input class="vg-admin-input" id="vgRetroAdminImage" placeholder="URL de portada directa"><select class="vg-admin-select" id="vgRetroAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveRetroAdminGame()">Guardar</button></div><div class="vg-retro-admin-preview-v101" id="vgRetroAdminPreview"><img id="vgRetroAdminPreviewImg" src="portada.png" alt=""><span>Vista previa. Puedes pegar enlaces de Imgur o URL directa de imagen.</span></div><div class="vg-retro-admin-tools-v101"><button class="vg-admin-btn" onclick="vgClearRetroAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="vgTestRetroAdminImage()">Probar imagen</button><button class="vg-admin-btn" onclick="loadRetroAdmin()">Recargar juegos</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgRetroAdminSearch" placeholder="Buscar juego retro..." oninput="renderRetroAdminList()"><select class="vg-admin-select" id="vgRetroAdminFilter" onchange="renderRetroAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option></select></div><div id="vgRetroAdminMsg" class="vg-analytics-muted"></div><div class="vg-retro-admin-list-v101" id="vgRetroAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminInicio"><div class="vg-admin-note vg-admin-ok"><b>Contenido del inicio:</b> lo que se muestra en la página principal y que se edita aquí: la cinta informativa, las promociones del héroe y las ofertas destacadas. Los cambios se ven en la tienda al recargar (la cinta y el héroe se leen con /api/contenido-inicio).</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadInicioAdmin()">Recargar contenido</button></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Cinta informativa</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioCintaTexto" placeholder="Texto de la cinta..."><input class="vg-admin-input" id="vgInicioCintaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioCintaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('cinta')">Guardar en la cinta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaCinta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Promociones del héroe</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioHeroeTitulo" placeholder="Título (ej. Xbox Cuentas)"><input class="vg-admin-input" id="vgInicioHeroeSub" placeholder="Subtítulo"><input class="vg-admin-input" id="vgInicioHeroeImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioHeroeEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioHeroeOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioHeroeActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('heroe')">Guardar promoción</button></div><div class="vg-xbox-admin-list" id="vgInicioListaHeroe"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Ofertas destacadas</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioOfertaTitulo" placeholder="Título (ej. Gears Of War 3)"><input class="vg-admin-input" id="vgInicioOfertaSub" placeholder="Subtítulo (ej. Xbox 360 · Cuenta nueva)"><input class="vg-admin-input" id="vgInicioOfertaPrecio" placeholder="Precio MXN" type="number"><input class="vg-admin-input" id="vgInicioOfertaMx" placeholder="Precio en México (tachado)" type="number"><input class="vg-admin-input" id="vgInicioOfertaImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioOfertaEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioOfertaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioOfertaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('oferta')">Guardar oferta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaOferta"></div></div><div id="vgInicioAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminPagos"><div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button><button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div><div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3><div class="vg-pagos-grid"><label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label><label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label><label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label><label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label><label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label><label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label><label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label><label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label></div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div><div id="vgPagosLista"></div><div id="vgPagosAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminImagenes"></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminTokens"></section>
 <section class="vg-admin-section" id="vgAdminSetup">
@@ -48942,6 +48944,320 @@ button.vg119-incompleto{
 })();
 </script>
 
+<style id="vg-pagos-admin-css-v1">
+/* Métodos de pago (vg-pagos-admin-v1): tarjetas de edición por método. */
+.vg-pagos-card{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);border-radius:16px;padding:13px;margin-bottom:10px}
+.vg-pagos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.vg-pagos-grid label{font-size:12px;font-weight:700;color:#cbd5e1;display:block}
+.vg-pagos-grid input{width:100%;border:1px solid rgba(148,163,184,.25);background:#0f172a;color:#fff;border-radius:12px;padding:9px 10px;font-size:14px;font-family:inherit;margin-top:3px;box-sizing:border-box}
+.vg-pagos-grid input[type=checkbox]{width:auto}
+.vg-pagos-check{display:flex !important;align-items:center;gap:6px}
+.vg-pagos-acciones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.vg-pagos-inactivo{opacity:.55}
+</style>
+
+<script id="vg-pagos-admin-js-v1">
+/* Panel admin: Métodos de pago (vg-pagos-admin-v1).
+ *
+ * Pestaña "Métodos de pago" en el panel admin: las cuentas donde los
+ * clientes depositan (BBVA, OXXO, Binance, PayPal, SPEI...), que Miguel
+ * edita sin tocar código ni entrar a Supabase.
+ *
+ * Los datos viven en la tabla vg_datos_pago (una fila por método).
+ * El modal de pago de la tienda los lee en vivo al abrirse
+ * (vg-datos-pago-js-v103: select clave,etiqueta,banco,numero,titular,
+ * nota where activo=true order by orden), así que los cambios se ven
+ * en la tienda sin republicar.
+ *
+ * Clave = identificador del método (bbva, oxxo, binance, paypal,
+ * spei...); también elige el icono del modal. La nota es la etiqueta
+ * que se muestra junto al número (ej. "CLABE", "Número de tarjeta").
+ *
+ * Guardado con la sesión del administrador (cliente Supabase del
+ * panel, storageKey vg_sb_auth), igual que Actas Gob. Si la escritura
+ * está bloqueada por RLS (error 42501), corre
+ * ~/workspace/vessel-precios/crear-politicas-vg-datos-pago.sql en el
+ * editor SQL de Supabase (una sola vez). */
+(function () {
+  'use strict';
+  if (window.__vgPagosAdminV1) return;
+  window.__vgPagosAdminV1 = true;
+
+  var TABLA = 'vg_datos_pago';
+  var state = { filas: [], tablaExiste: null };
+
+  function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function esc(s) {
+    if (typeof window.esc === 'function') return window.esc(s);
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  var sbClient = null, sbSig = '';
+  function clienteSB() {
+    var url = window.VG_SUPABASE_URL, anon = window.VG_SUPABASE_ANON_KEY;
+    if (!window.supabase || !url || !anon) return null;
+    var sig = url + '|' + String(anon).slice(0, 16);
+    if (!sbClient || sbSig !== sig) {
+      sbClient = window.supabase.createClient(url, anon, {
+        auth: { persistSession: true, autoRefreshToken: true, storageKey: 'vg_sb_auth' },
+      });
+      sbSig = sig;
+    }
+    return sbClient;
+  }
+
+  function mostrarPestana(name) {
+    qsa('#vgAdminModal .vg-admin-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+    qsa('#vgAdminModal .vg-admin-section').forEach(function (sec) { sec.classList.remove('active'); });
+    var sec = qs('#vgAdmin' + name.charAt(0).toUpperCase() + name.slice(1));
+    if (sec) sec.classList.add('active');
+  }
+
+  function msgRLS(err) {
+    if (!err) return '';
+    var code = err.code || '';
+    var m = String(err.message || '');
+    if (code === '42501' || m.indexOf('row-level security') >= 0) {
+      return ' Falta la política de escritura para el administrador en vg_datos_pago. Corre ~/workspace/vessel-precios/crear-politicas-vg-datos-pago.sql en el editor SQL de Supabase (una sola vez).';
+    }
+    if (code === '42P01' || m.indexOf('does not exist') >= 0) {
+      return ' La tabla vg_datos_pago no existe en Supabase.';
+    }
+    return '';
+  }
+
+  function setMsg(t) { var m = qs('#vgPagosAdminMsg'); if (m) m.textContent = t || ''; }
+
+  /* ── Pestaña y sección ── */
+  var SECCION_HTML =
+    '<div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div>' +
+    '<div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button>' +
+    '<button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div>' +
+    '<div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3>' +
+    '<div class="vg-pagos-grid">' +
+    '<label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label>' +
+    '<label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label>' +
+    '<label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label>' +
+    '<label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label>' +
+    '<label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label>' +
+    '<label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label>' +
+    '<label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label>' +
+    '<label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label>' +
+    '</div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div>' +
+    '<div id="vgPagosLista"></div>' +
+    '<div id="vgPagosAdminMsg" class="vg-analytics-muted"></div>';
+
+  function ensurePagosAdmin() {
+    var tabs = qs('#vgAdminModal .vg-admin-tabs'), content = qs('#vgAdminModal .vg-admin-content');
+    if (!tabs || !content) return;
+    var tab = qs('.vg-admin-tab[data-tab="pagos"]', tabs);
+    if (!tab) {
+      tab = document.createElement('button');
+      tab.className = 'vg-admin-tab';
+      tab.dataset.tab = 'pagos';
+      tab.textContent = '💳 Métodos de pago';
+      tabs.appendChild(tab);
+    }
+    tab.onclick = function () { mostrarPestana('pagos'); window.loadPagosAdmin(); };
+    var sec = qs('#vgAdminPagos', content);
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.className = 'vg-admin-section';
+      sec.id = 'vgAdminPagos';
+      content.appendChild(sec);
+    }
+    if (sec.dataset.vgPagosReady === '1') return;
+    sec.dataset.vgPagosReady = '1';
+    if (!sec.innerHTML.trim()) sec.innerHTML = SECCION_HTML;
+  }
+
+  /* ── Lectura y pintado ── */
+  function filaHTML(f, i) {
+    var clave = String(f.clave || '');
+    return '<div class="vg-pagos-card' + (f.activo === true ? '' : ' vg-pagos-inactivo') + '" data-clave="' + esc(clave) + '">' +
+      '<div class="vg-pagos-grid">' +
+      '<label>Clave<input id="vgPagosClave' + i + '" value="' + esc(clave) + '" data-original="' + esc(clave) + '" autocomplete="off"></label>' +
+      '<label>Etiqueta<input id="vgPagosEtiqueta' + i + '" value="' + esc(f.etiqueta || '') + '"></label>' +
+      '<label>Banco<input id="vgPagosBanco' + i + '" value="' + esc(f.banco || '') + '"></label>' +
+      '<label>Número<input id="vgPagosNumero' + i + '" value="' + esc(f.numero || '') + '" inputmode="numeric"></label>' +
+      '<label>Titular<input id="vgPagosTitular' + i + '" value="' + esc(f.titular || '') + '"></label>' +
+      '<label>Nota<input id="vgPagosNota' + i + '" value="' + esc(f.nota || '') + '"></label>' +
+      '<label>Orden<input id="vgPagosOrden' + i + '" type="number" min="0" step="1" value="' + Number(f.orden || 0) + '"></label>' +
+      '<label class="vg-pagos-check"><input id="vgPagosActivo' + i + '" type="checkbox"' + (f.activo === true ? ' checked' : '') + '> Activo</label>' +
+      '</div><div class="vg-pagos-acciones">' +
+      '<button class="vg-admin-btn primary" onclick="vgPagosGuardarUno(' + i + ')">Guardar</button>' +
+      '<button class="vg-admin-btn danger" onclick="vgPagosEliminar(' + i + ')">Eliminar</button></div></div>';
+  }
+
+  function pintarLista() {
+    var box = qs('#vgPagosLista');
+    if (!box) return;
+    if (state.tablaExiste === false) {
+      box.innerHTML = '<div class="vg-admin-note">No se pudo leer la tabla vg_datos_pago (revisa el mensaje de abajo).</div>';
+      return;
+    }
+    if (!state.filas.length) {
+      box.innerHTML = '<div class="vg-admin-note">No hay métodos de pago todavía. Agrega el primero con el formulario de arriba.</div>';
+      return;
+    }
+    box.innerHTML = state.filas.map(function (f, i) { return filaHTML(f, i); }).join('');
+  }
+
+  window.loadPagosAdmin = async function () {
+    ensurePagosAdmin();
+    var client = clienteSB();
+    var box = qs('#vgPagosLista');
+    if (!client) {
+      state.filas = []; state.tablaExiste = null;
+      if (box) box.innerHTML = '<div class="vg-admin-note">No hay cliente de Supabase en esta página.</div>';
+      setMsg('');
+      return;
+    }
+    var res = await client.from(TABLA).select('clave,etiqueta,banco,numero,titular,nota,activo,orden').order('orden', { ascending: true });
+    if (res.error) {
+      state.tablaExiste = false; state.filas = [];
+      pintarLista();
+      setMsg('No se pudo leer vg_datos_pago: ' + res.error.message + msgRLS(res.error));
+      return;
+    }
+    state.tablaExiste = true;
+    state.filas = Array.isArray(res.data) ? res.data : [];
+    pintarLista();
+    setMsg('Métodos cargados: ' + state.filas.length + ' (tabla vg_datos_pago). Los cambios se ven en el modal de pago sin republicar.');
+  };
+
+  /* ── Guardado ── */
+  function leerFila(i) {
+    function v(id) { var el = qs('#' + id); return el ? el.value : ''; }
+    var claveEl = qs('#vgPagosClave' + i);
+    var activoEl = qs('#vgPagosActivo' + i);
+    return {
+      claveOriginal: claveEl ? (claveEl.getAttribute('data-original') || '') : '',
+      clave: String(v('vgPagosClave' + i) || '').trim().toLowerCase(),
+      etiqueta: String(v('vgPagosEtiqueta' + i) || '').trim(),
+      banco: String(v('vgPagosBanco' + i) || '').trim(),
+      numero: String(v('vgPagosNumero' + i) || '').trim(),
+      titular: String(v('vgPagosTitular' + i) || '').trim(),
+      nota: String(v('vgPagosNota' + i) || '').trim(),
+      orden: Number(v('vgPagosOrden' + i) || 0),
+      activo: !!(activoEl && activoEl.checked)
+    };
+  }
+
+  function payloadDe(d) {
+    return { clave: d.clave, etiqueta: d.etiqueta, banco: d.banco || null, numero: d.numero || null, titular: d.titular || null, nota: d.nota || null, activo: d.activo, orden: d.orden };
+  }
+
+  function validar(d, claveOriginal) {
+    if (!d.clave) { alert('La clave no puede estar vacía (ej. bbva).'); return false; }
+    if (!/^[a-z0-9_-]+$/.test(d.clave)) { alert('La clave solo admite letras minúsculas, números, guion y guion bajo (ej. bbva).'); return false; }
+    if (!d.etiqueta) { alert('La etiqueta no puede estar vacía (ej. BBVA).'); return false; }
+    if (d.clave !== claveOriginal && state.filas.some(function (f) { return String(f.clave) === d.clave; })) {
+      alert('Ya existe un método con la clave "' + d.clave + '". Usa otra clave.'); return false;
+    }
+    return true;
+  }
+
+  async function guardarUno(i) {
+    var d = leerFila(i);
+    if (!d.claveOriginal) return false;
+    if (!validar(d, d.claveOriginal)) return false;
+    var client = clienteSB();
+    if (!client) { alert('No hay cliente de Supabase en esta página.'); return false; }
+    var res = await client.from(TABLA).update(payloadDe(d)).eq('clave', d.claveOriginal);
+    if (res.error) {
+      alert('No se pudo guardar: ' + res.error.message + msgRLS(res.error));
+      return false;
+    }
+    return true;
+  }
+
+  window.vgPagosGuardarUno = async function (i) {
+    ensurePagosAdmin();
+    if (await guardarUno(i)) await window.loadPagosAdmin();
+  };
+
+  window.vgPagosGuardarTodo = async function () {
+    ensurePagosAdmin();
+    var cambiados = [];
+    state.filas.forEach(function (f, i) {
+      var d = leerFila(i);
+      var orig = { clave: String(f.clave || ''), etiqueta: String(f.etiqueta || ''), banco: String(f.banco || ''), numero: String(f.numero || ''), titular: String(f.titular || ''), nota: String(f.nota || ''), orden: Number(f.orden || 0), activo: f.activo === true };
+      if (d.clave !== orig.clave || d.etiqueta !== orig.etiqueta || d.banco !== orig.banco || d.numero !== orig.numero || d.titular !== orig.titular || d.nota !== orig.nota || d.orden !== orig.orden || d.activo !== orig.activo) cambiados.push(i);
+    });
+    if (!cambiados.length) { alert('No hay cambios por guardar.'); return; }
+    var ok = 0;
+    for (var k = 0; k < cambiados.length; k++) { if (await guardarUno(cambiados[k])) ok++; }
+    if (ok) {
+      await window.loadPagosAdmin();
+      alert('Métodos guardados: ' + ok + ' de ' + cambiados.length + '.');
+    }
+  };
+
+  window.vgPagosAgregar = async function () {
+    ensurePagosAdmin();
+    function v(id) { var el = qs('#' + id); return el ? el.value : ''; }
+    var d = {
+      clave: String(v('vgPagosNuevoClave') || '').trim().toLowerCase(),
+      etiqueta: String(v('vgPagosNuevoEtiqueta') || '').trim(),
+      banco: String(v('vgPagosNuevoBanco') || '').trim(),
+      numero: String(v('vgPagosNuevoNumero') || '').trim(),
+      titular: String(v('vgPagosNuevoTitular') || '').trim(),
+      nota: String(v('vgPagosNuevoNota') || '').trim(),
+      orden: Number(v('vgPagosNuevoOrden') || 0),
+      activo: !!((qs('#vgPagosNuevoActivo') || {}).checked)
+    };
+    if (!validar(d, null)) return;
+    var client = clienteSB();
+    if (!client) { alert('No hay cliente de Supabase en esta página.'); return; }
+    var res = await client.from(TABLA).insert(payloadDe(d));
+    if (res.error) {
+      alert('No se pudo agregar: ' + res.error.message + msgRLS(res.error));
+      return;
+    }
+    await window.loadPagosAdmin();
+    ['Clave', 'Etiqueta', 'Banco', 'Numero', 'Titular', 'Nota'].forEach(function (k) { var el = qs('#vgPagosNuevo' + k); if (el) el.value = ''; });
+    var o = qs('#vgPagosNuevoOrden'); if (o) o.value = '10';
+    var a = qs('#vgPagosNuevoActivo'); if (a) a.checked = true;
+  };
+
+  window.vgPagosEliminar = async function (i) {
+    var f = state.filas[i];
+    if (!f) return;
+    if (!confirm('¿Eliminar el método "' + (f.etiqueta || f.clave) + '"? Ya no se mostrará en el modal de pago.')) return;
+    var client = clienteSB();
+    if (!client) { alert('No hay cliente de Supabase en esta página.'); return; }
+    var res = await client.from(TABLA).delete().eq('clave', String(f.clave));
+    if (res.error) {
+      alert('No se pudo eliminar: ' + res.error.message + msgRLS(res.error));
+      return;
+    }
+    await window.loadPagosAdmin();
+  };
+
+  function boot() {
+    ensurePagosAdmin();
+    if (qs('#vgAdminPagos.active')) window.loadPagosAdmin();
+  }
+  var oldOpenAdmin = window.vgAdminOpen;
+  if (typeof oldOpenAdmin === 'function' && !oldOpenAdmin.__vgPagosAdminV1) {
+    window.vgAdminOpen = function () {
+      var r = oldOpenAdmin.apply(this, arguments);
+      setTimeout(boot, 300);
+      setTimeout(function () { if (qs('#vgAdminPagos.active')) window.loadPagosAdmin(); }, 700);
+      return r;
+    };
+    window.vgAdminOpen.__vgPagosAdminV1 = true;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
 <style id="vg-inicio-kinguin-v1">
 /* Inicio estilo Kinguin v1 (vg-inicio-kinguin-v1).
  *
@@ -58848,7 +59164,7 @@ async function esOperador(){
 
 /* ── Pestañas ── */
 var TABS = ['pedidos','soporte','hoy','usuarios','dashboard',
-  'xboxcurrent','cuentas','retro','inicio','actas','imagenes',
+  'xboxcurrent','cuentas','retro','inicio','actas','pagos','imagenes',
   'tokens','setup','export','debug','settings','analytics',
   'reviews','bitacora','buscado','enlaces'];
 var V17 = ['pedidos','soporte','tokens','imagenes'];
@@ -59164,6 +59480,11 @@ CARGADORES.inicio = function(sec){
 CARGADORES.actas = function(sec){
   if(typeof window.loadActasAdmin === 'function') return window.loadActasAdmin();
   pintarError(sec, new Error('No se encontró el módulo de Actas Gob (vg-actas-admin-v1).'), function(){ cargarTab('actas'); });
+  return Promise.resolve(false);
+};
+CARGADORES.pagos = function(sec){
+  if(typeof window.loadPagosAdmin === 'function') return window.loadPagosAdmin();
+  pintarError(sec, new Error('No se encontró el módulo de Métodos de pago (vg-pagos-admin-v1).'), function(){ cargarTab('pagos'); });
   return Promise.resolve(false);
 };
 
