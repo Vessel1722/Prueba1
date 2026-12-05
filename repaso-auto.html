@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Repaso automático Kinguin — Vessel Games</title>
+<meta name="robots" content="noindex,nofollow">
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:720px;margin:40px auto;padding:0 16px}pre{background:#000;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word}a{color:#7dd3fc}</style>
+</head>
+<body>
+<h1>Vessel Games · Repaso automático Kinguin</h1>
+<p>Esta página baja el catálogo de Kinguin, lo agrupa y descarga el JSON. Solo la abre el navegador de la nube para el repaso diario. No contiene claves.</p>
+<pre id="vgEstado">Empezando…</pre>
+<p><a id="vgDescarga" href="#">(el enlace de descarga aparece al terminar)</a></p>
+<pre id="vgResumen">{}</pre>
+<!-- Vessel Games · Repaso automático Kinguin (prueba opción 1)
+  Esta página baja el catálogo de Kinguin, lo agrupa por juego con las mismas
+  reglas de api/_precios.js y descarga kinguin-agrupado-YYYY-MM-DD.json.
+  La abre el navegador de la nube para el repaso diario de las 5:30 AM.
+  NO contiene claves ni tokens: solo descarga el archivo; el envío al
+  endpoint /api/repaso-catalogo lo hace el agente con la clave secreta.
+  Si Kinguin bloquea el pedido cross-origin, la página lo dice en el estado
+  (CORS_BLOQUEADO) y no descarga nada. -->
+<script>
+(async () => {
+  const BANDAS = [[0,200],[200,400],[400,700],[700,1200],[1200,2000],[2000,3500],[3500,6000],[6000,999999]];
+  const LIB = 'https://www.kinguin.net/services/library/api/v1/products/search?';
+  const TIPO_CAMBIO_RESPALDO = 20.310158;
+  const dormir = (ms) => new Promise(r => setTimeout(r, ms));
+  const fecha = new Date().toISOString().slice(0, 10);
+
+  const caja = document.createElement('div');
+  caja.style.cssText = 'position:fixed;top:12px;left:12px;z-index:999999;background:#111;color:#fff;padding:14px 16px;border-radius:10px;font:14px sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);max-width:420px';
+  caja.innerHTML = '<b>Vessel Games · bajando catálogo Kinguin (página automática)…</b><br><span id="vgAvance">Empezando…</span>';
+  document.body.appendChild(caja);
+  const avance = (t) => { const el = document.getElementById('vgAvance'); if (el) el.textContent = t; const st = document.getElementById('vgEstado'); if (st) st.textContent = t; document.title = 'Repaso: ' + t; console.log('[Vessel]', t); };
+
+  async function json(url, intento = 1) {
+    const r = await fetch(url, { headers: { accept: 'application/json' } });
+    if (!r.ok) {
+      if (r.status === 403 && intento <= 2) { avance('403, esperando 10 s y reintentando…'); await dormir(10000); return json(url, intento + 1); }
+      throw new Error('HTTP ' + r.status);
+    }
+    return r.json();
+  }
+
+  // Prueba rápida de CORS: si Kinguin no deja pedir desde esta página,
+  // se avisa de inmediato y se para (no tiene caso bajar las 16 bandas).
+  try {
+    const prueba = await fetch(LIB + 'platforms=20&size=1&priceFrom=0&priceTo=200&page=0', { headers: { accept: 'application/json' } });
+    if (!prueba.ok) throw new Error('HTTP ' + prueba.status);
+    await prueba.json();
+    avance('CORS OK: Kinguin responde desde esta página. Bajando 16 bandas…');
+  } catch (e) {
+    avance('CORS_BLOQUEADO: no se puede pedir a Kinguin desde esta página (' + e.message + '). La opción 1 no funciona; toca la opción 2 (script en la PC).');
+    return;
+  }
+  const tipoCambio = TIPO_CAMBIO_RESPALDO;
+  avance('Tipo de cambio: 1 EUR = ' + tipoCambio + ' MXN. Bajando 16 bandas…');
+
+  const vistos = new Set();
+  const productos = [];
+  const fallos = [];
+  const recortar = (p) => {
+    const a = p.attributes || {};
+    return {
+      id: p.id, externalId: p.externalId, name: p.name,
+      active: p.active, visible: p.visible, isDeleted: p.isDeleted,
+      price: { calculated: p.price && p.price.calculated, lowestOffer: p.price && p.price.lowestOffer },
+      attributes: {
+        marketingProductType: a.marketingProductType || p.marketingProductType,
+        platform: a.platform, platforms: a.platforms, genres: a.genres,
+        igdbTags: a.igdbTags, edition: a.edition, urlKey: a.urlKey,
+        region: { activationCountries: (a.region && a.region.activationCountries) || [] }
+      },
+      coverImageUrl: p.coverImageUrl, hiImageUrl: p.hiImageUrl, imageUrl: p.imageUrl
+    };
+  };
+
+  for (const plat of [10, 20]) {
+    for (const [desde, hasta] of BANDAS) {
+      const clave = plat + ' ' + desde + '-' + hasta;
+      const base = LIB + 'platforms=' + plat + '&size=100&priceFrom=' + desde + '&priceTo=' + hasta;
+      try {
+        const primera = await json(base + '&page=0');
+        const total = (primera.page && primera.page.totalElements) || 0;
+        for (const p of (primera._embedded && primera._embedded.products) || []) if (p && !vistos.has(p.id)) { vistos.add(p.id); productos.push(recortar(p)); }
+        const paginas = Math.min(Math.ceil(total / 100), 100) - 1;
+        for (let pg = 1; pg <= paginas; pg += 2) {
+          const lote = [pg, pg + 1].filter(n => n <= paginas);
+          const res = await Promise.all(lote.map(async (n) => {
+            try { const j = await json(base + '&page=' + n); return (j._embedded && j._embedded.products) || []; }
+            catch (e) { fallos.push('página ' + n + ' banda ' + clave + ': ' + e.message); return null; }
+          }));
+          for (const r of res) if (r) for (const p of r) if (p && !vistos.has(p.id)) { vistos.add(p.id); productos.push(recortar(p)); }
+          avance('Banda ' + clave + ' · página ' + Math.min(pg + 1, paginas) + '/' + paginas + ' · ' + productos.length + ' productos');
+          await dormir(400);
+        }
+        avance('Banda ' + clave + ' lista (' + total + ' en Kinguin) · total: ' + productos.length);
+      } catch (e) {
+        fallos.push('banda ' + clave + ': ' + e.message);
+        avance('Banda ' + clave + ' FALLÓ: ' + e.message + ' · sigo con la siguiente');
+      }
+      await dormir(400);
+    }
+  }
+
+  /* ===== AGRUPADO: copiado tal cual de api/_precios.js (agrupar y sus
+     ayudantes). Si esas funciones cambian en el servidor, hay que cambiarlas
+     aquí también, o el navegador y el servidor agruparían distinto. ===== */
+  const slugDe = (titulo, edicion) =>
+    (titulo + '-' + edicion).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
+  const GENEROS_ID = {
+    1: 'Acción', 2: 'Aventura', 3: 'Estrategia', 4: 'RPG', 5: 'MMO',
+    7: 'Carreras', 8: 'Deportes', 9: 'Shooter', 12: 'Simulación',
+    16: 'Simulación', 17: 'Indie', 19: 'Casual', 20: 'Puzzle',
+    23: 'Mundo abierto', 27: 'Puzzle', 28: 'Terror', 29: 'Plataformas',
+    30: 'Aventura', 31: 'Historia', 33: 'Shooter', 34: 'Novela visual',
+    35: 'Supervivencia', 37: 'Lucha', 40: 'Hack and slash', 41: 'Cooperativo',
+  };
+  const GENEROS_TAG = {
+    'multiplayer': 'Multijugador', 'co-operative': 'Cooperativo',
+    'single player': 'Un jugador', 'split screen': 'Pantalla dividida',
+    'battle royale': 'Battle Royale', 'massively multiplayer online (mmo)': 'MMO',
+    'open world': 'Mundo abierto', 'survival': 'Supervivencia', 'horror': 'Terror',
+    'sandbox': 'Sandbox', 'science fiction': 'Ciencia ficción', 'fantasy': 'Fantasía',
+    'stealth': 'Sigilo', 'warfare': 'Bélico', 'kids': 'Para niños',
+    'sport': 'Deportes', 'racing': 'Carreras', 'party': 'Fiesta',
+  };
+  function generosDe(p) {
+    const a = p.attributes || {};
+    const salida = [];
+    for (const id of a.genres || []) {
+      const g = GENEROS_ID[id];
+      if (g && salida.indexOf(g) < 0) salida.push(g);
+    }
+    for (const t of a.igdbTags || []) {
+      const g = GENEROS_TAG[String(t).toLowerCase()];
+      if (g && salida.indexOf(g) < 0) salida.push(g);
+    }
+    return salida;
+  }
+  const REG = 'AR|TR|BR|US|EU|UK|GB|IN|MX|CA|AU|DE|NG|EG|SA|ZA|SG|KR|TW|CL|CO|CH|LATAM|NA|ROW|GLOBAL|EMEA|APAC';
+  function tituloLimpio(nombre) {
+    let t = String(nombre);
+    t = t.replace(/\s*[-–]?\s*(XBOX|Xbox)\s*(One|Series)[^]*$/i, ' ');
+    t = t.replace(/\b(CD Key|Digital Download|Key|Account|PRE-?ORDER|Pre-?purchase)\b/gi, ' ');
+    t = t.replace(/\bVPN\s*(Activated|Required|Needed|Only)?\b/gi, ' ');
+    t = t.replace(new RegExp('\\s+\\b(' + REG + ')\\b\\s*', 'g'), ' ');
+    t = t.replace(/\s*\(.*?(key|region|vpn).*?\)\s*/gi, ' ');
+    t = t.replace(/^Copy of\s+/i, '');
+    return t.replace(/[\s/|-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  }
+  const TITULOS_RECHAZADOS = [
+    { re: /xbox\s*360/i, etiqueta: 'XBOX 360' },
+    { re: /\bps5\b/i, etiqueta: 'PS5' },
+    { re: /\bps4\b/i, etiqueta: 'PS4' },
+    { re: /\bsteam\b/i, etiqueta: 'Steam' },
+    { re: /\bpc\s+windows\b/i, etiqueta: 'PC Windows', salvoSiXbox: true },
+    { re: /\bwindows\s*\d/i, etiqueta: 'Windows 10/11', salvoSiXbox: true },
+  ];
+  /* CORRECCIÓN 2026-12-04 (Play Anywhere): "Windows 10/11" y "PC Windows"
+     solo rechazan si el título NO menciona Xbox. Una clave "XBOX One /
+     Xbox Series X|S / Windows 10 CD Key" es Play Anywhere y sí se vende
+     como código de Xbox. La regla XBOX 360 no lleva la excepción a
+     propósito (hay claves 360 que también dicen Xbox). */
+  function tituloRechazado(nombre) {
+    const t = String(nombre || '');
+    const esXbox = /xbox/i.test(t);
+    for (const r of TITULOS_RECHAZADOS) {
+      if (r.salvoSiXbox && esXbox) continue;
+      if (r.re.test(t)) return 'título contiene "' + r.etiqueta + '"';
+    }
+    return null;
+  }
+  function regionDe(p) {
+    const c = (p.attributes.region && p.attributes.region.activationCountries) || [];
+    if (c.length > 100) return 'Global';
+    if (c.indexOf('MX') >= 0) return 'Latam';
+    const uno = { AR: 'Argentina', TR: 'Turquía', BR: 'Brasil', US: 'Estados Unidos', GB: 'Reino Unido', IN: 'India', CA: 'Canadá', AU: 'Australia', DE: 'Alemania', EG: 'Egipto', NG: 'Nigeria', ZA: 'Sudáfrica', SG: 'Singapur', KR: 'Corea', TW: 'Taiwán', CL: 'Chile', CO: 'Colombia', CH: 'Suiza', SA: 'Arabia Saudita' };
+    if (c.length === 1) return uno[c[0]] || c[0];
+    if (c.length <= 60) return 'Europa';
+    return 'Otra región';
+  }
+  function urlDeKinguin(p) {
+    const a = p.attributes || {};
+    const id = p.externalId;
+    const nombre = a.urlKey || '';
+    if (id && nombre) return 'https://www.kinguin.net/category/' + id + '/' + nombre;
+    if (id) return 'https://www.kinguin.net/category/' + id;
+    return 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent(p.name || '') + '&platforms=10,20&hideUnavailable=1&active=1';
+  }
+  function agrupar(crudos, tc) {
+    const mapa = new Map();
+    const rechazados = [];
+    const rechazadosPorSlug = new Map();
+    function anotarRechazo(p, motivo) {
+      const titulo = tituloLimpio(p.name);
+      if (titulo.length < 3) return;
+      const slug = slugDe(titulo, (p.attributes || {}).edition || 'Standard');
+      const previo = rechazadosPorSlug.get(slug);
+      if (previo) { previo.ofertas++; return; }
+      const r = { slug, titulo, motivo, ofertas: 1 };
+      rechazadosPorSlug.set(slug, r);
+      rechazados.push(r);
+    }
+    for (const p of crudos) {
+      const a = p.attributes || {};
+      const motivoRechazo = tituloRechazado(p.name);
+      if (motivoRechazo) { anotarRechazo(p, motivoRechazo); continue; }
+      if (a.marketingProductType !== 'GAME') continue;
+      if (!p.active || !p.visible || p.isDeleted) continue;
+      const centavos = (p.price && p.price.calculated) || 0;
+      if (centavos < 100) continue;
+      if (/beta|early access|\bdemo\b/i.test(p.name)) continue;
+      const titulo = tituloLimpio(p.name);
+      if (titulo.length < 3) continue;
+      const edicion = a.edition || 'Standard';
+      const slug = slugDe(titulo, edicion);
+      const costoBase = (centavos / 100) * tc;
+      const previo = mapa.get(slug);
+      if (!previo) {
+        mapa.set(slug, {
+          slug, titulo, edicion, costoBase, ofertas: 1,
+          generos: generosDe(p),
+          region: regionDe(p),
+          url: urlDeKinguin(p),
+          plataforma: ((a.platforms || []).indexOf('20') >= 0 && (a.platforms || []).indexOf('10') >= 0)
+            ? 'Xbox One / Series' : (a.platform === 20 ? 'Xbox Series' : 'Xbox One'),
+          portada: p.coverImageUrl || p.hiImageUrl || p.imageUrl || '',
+        });
+      } else {
+        previo.ofertas++;
+        for (const g of generosDe(p)) if (previo.generos.indexOf(g) < 0) previo.generos.push(g);
+        if (costoBase < previo.costoBase) {
+          previo.costoBase = costoBase;
+          previo.region = regionDe(p);
+          previo.url = urlDeKinguin(p);
+        }
+      }
+    }
+    mapa.rechazados = rechazados;
+    return mapa;
+  }
+  /* ===== FIN AGRUPADO ===== */
+
+  avance('Agrupando ' + productos.length + ' productos por juego…');
+  const mapa = agrupar(productos, tipoCambio);
+  const juegos = [...mapa.values()];
+  const salida = { fecha, tipoCambio, totalProductos: productos.length, fallos, juegos, rechazados: mapa.rechazados || [] };
+  const texto = JSON.stringify(salida);
+  const blob = new Blob([texto], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kinguin-agrupado-' + fecha + '.json';
+  a.click();
+  const kb = Math.round(texto.length / 1024);
+  const link = document.getElementById('vgDescarga');
+  if (link) { link.href = a.href; link.download = a.download; link.textContent = 'Descargar ' + a.download + ' (' + kb + ' KB)'; }
+  const res = document.getElementById('vgResumen');
+  if (res) res.textContent = JSON.stringify({ fecha, tipoCambio, totalProductos: productos.length, juegos: juegos.length, rechazados: salida.rechazados.length, fallos }, null, 2);
+  avance('LISTO: ' + productos.length + ' productos → ' + juegos.length + ' juegos (' + kb + ' KB). Se descargó kinguin-agrupado-' + fecha + '.json. Fallos: ' + fallos.length + (fallos.length ? ' — OJO, el servidor rechazará este archivo.' : ' — Listo para el repaso.'));
+  console.log('[Vessel] Agrupado:', { productos: productos.length, juegos: juegos.length, rechazados: salida.rechazados.length, fallos });
+})();
+
+</script>
+</body>
+</html>
