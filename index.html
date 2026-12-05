@@ -61890,7 +61890,13 @@ function vg6R_buscarEnKinguin(titulo){
 }
 function vg6R_traerCostos(despues){
   var st = vg6R_xbox;
-  if(st.costos || st.pidiendo) { if(despues && st.costos) despues(); return; }
+  /* Ya están (o ya vienen en camino): NO se llama al callback aquí.
+     Llamarlo repintaría, y repintar vuelve a pasar por aquí: bucle
+     síncrono infinito hasta "Maximum call stack size exceeded" y la
+     lista se quedaba congelada en los primeros 100 (el buscador no
+     filtraba y "Ver 100 más" no hacía nada). Quien pinta sigue de
+     frente y usa st.costos directamente, que ya está en memoria. */
+  if(st.costos || st.pidiendo) return;
   if(Date.now() - st.ultimoFallo < 15000) return;
   var c = sb();
   if(!c){ st.ultimoFallo = Date.now(); if(despues) despues(); return; }
