@@ -377,7 +377,8 @@ module.exports = async (req, res) => {
           body: JSON.stringify(lote.map(function (a, i) {
             return {
               slug: a.slug, title: a.title, edicion: a.edicion, platform: a.plataforma,
-              generos: a.generos || null, price: a.ahora, precio_lista: null,
+              generos: a.generos || null, price: a.ahora,
+              precio_lista: a.precio_lista || null, ms_id: a.ms_id || null,
               image: a.portada || '', status: 'active', orden: 9000 + i,
             };
           })),
