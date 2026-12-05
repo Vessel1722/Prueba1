@@ -15620,7 +15620,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   var LS_XBOX = 'vg_xbox_current_games_local_v1';
   var SESSION_KEY = 'vg_analytics_session_v1';
   var CITY_KEY = 'vg_analytics_city_cache_v1';
-  var state = window.vgXBoxCurrentState = window.vgXBoxCurrentState || {games:[], loaded:false, selectedEditId:null, analytics:[]};
+  var state = window.vgXBoxCurrentState = window.vgXBoxCurrentState || {games:[], loaded:false, cargadoOk:false, selectedEditId:null, analytics:[]};
 
   function $(s,r){return (r||document).querySelector(s)}
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
@@ -15757,6 +15757,16 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
        cero, para no quedarse con el mapa viejo de la sesión ni con el
        vacío que dejó un fallo al leerlos. */
     if(completo && typeof window.vgReiniciarCostos === 'function') window.vgReiniciarCostos();
+    /* Velocidad v1 (2026-12-05): UNA sola descarga pública por sesión.
+       meter() (DCL, carrusel del inicio) y boot() (setTimeout 1000 ms)
+       llaman a esta misma función: el anti-concurrente (descargaEnCurso)
+       solo cubre llamadas A LA VEZ; si la primera ya terminó, la segunda
+       bajaba OTRO catálogo entero (840 KB). Con el catálogo ya cargado
+       bien, no se vuelve a pedir (completo=true del panel sigue forzando
+       la recarga). Si la carga anterior falló (cargadoOk=false), sí se
+       reintenta: meter() y la sección dependen de que loaded se ponga
+       en true y no deben quedarse en bucle. */
+    if(!completo && state.loaded && state.cargadoOk) return;
     if(descargaEnCurso){
       /* Si ya viene en camino la que sirve, se espera a ésa. Pero si el
          panel pide la completa —con los escondidos y todas las columnas— y
@@ -15779,7 +15789,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
         renderXboxAdminGames('No se pudo leer la tabla '+XBOX_TABLE+'. Crea la tabla en Supabase para publicar juegos a todos los clientes.');
         return;
       }
-      state.games=(res.data||[]).map(normalizeGame); state.loaded=true; renderXboxCurrentGames(); renderXboxAdminGames();
+      state.games=(res.data||[]).map(normalizeGame); state.loaded=true; state.cargadoOk=true; renderXboxCurrentGames(); renderXboxAdminGames();
     })();
     try{ return await descargaEnCurso; }
     finally{ descargaEnCurso=null; }
@@ -15921,6 +15931,10 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   window.vgXboxJuegos=function(){return activeGames()};
   window.vgXboxTarjeta=tarjetaXbox;
   window.vgXboxCargado=function(){return !!state.loaded};
+  /* Velocidad v1 (2026-12-05): ¿hay una descarga pública en curso?
+     Lo usa el inicio para esperar al módulo en vez de bajar OTRO
+     catálogo igual en paralelo (ver cargarCodigos). */
+  window.vgXboxCargando=function(){ return !!descargaEnCurso; };
   /* El panel necesita también los ocultos y los agotados, y el mismo cliente
      de Supabase con la sesión del administrador para leer los costos. */
   window.vgXboxTodos=function(){return state.games||[]};
@@ -49583,15 +49597,21 @@ html body footer{padding-bottom:84px !important}
       return String(a.title).localeCompare(String(b.title), 'es');
     });
   }
-  function cargarTR() {
-    /* Carga ligera v1 (móvil): si el módulo TR ya tiene el catálogo
-       en memoria (lo baja al arrancar), se reutiliza sin otro fetch. */
-    if (window.innerWidth < 981) {
-      try {
-        var _j = (typeof window.vgRetroJuegos === 'function') ? window.vgRetroJuegos() : null;
-        if (_j && _j.length > 1000) { trPorVentana(0); return; }
-      } catch (e) {}
-    }
+  /* Velocidad v1 (2026-12-05): misma copia local que el módulo TR
+     (clave 'vgTRCatalogoV1', 10 min) — si cambia la clave o la forma
+     en el módulo TR, cambia aquí también. */
+  function cacheTRFresco() {
+    try {
+      var raw = localStorage.getItem('vgTRCatalogoV1');
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.t !== 'number' || !Array.isArray(o.juegos) || !o.juegos.length) return null;
+      if (!o.juegos[0] || typeof o.juegos[0].slug === 'undefined' || typeof o.juegos[0].title === 'undefined') return null;
+      if ((Date.now() - o.t) > 600000) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function bajarTR() {
     /* Fresco siempre: igual que en el módulo v2, la API guarda el
        catálogo en el borde 10 minutos y el inicio pintaba el precio
        viejo tras un cambio en el panel. */
@@ -49609,7 +49629,40 @@ html body footer{padding-bottom:84px !important}
       } else { trPorVentana(0); }
     }).catch(function () { trPorVentana(0); });
   }
-  function trPorVentana(intent) {
+  function cargarTR() {
+    /* Velocidad v1: copia local fresca -> fila sin bajar nada. */
+    try {
+      var _c = cacheTRFresco();
+      if (_c) {
+        state.tr = ordenarTR(_c.juegos);
+        state.trTotal = _c.juegos.length;
+        state.trFuente = 'cache';
+        pintarFilaTR();
+        pintarOfertas();
+        return;
+      }
+    } catch (e) {}
+    /* Carga ligera v1 (móvil): si el módulo TR ya tiene el catálogo
+       en memoria (lo baja al arrancar), se reutiliza sin otro fetch. */
+    if (window.innerWidth < 981) {
+      try {
+        var _j = (typeof window.vgRetroJuegos === 'function') ? window.vgRetroJuegos() : null;
+        if (_j && _j.length > 1000) { trPorVentana(0); return; }
+      } catch (e) {}
+    }
+    /* Velocidad v1: si el módulo TR ya está bajando el catálogo, se
+       espera a que llegue (trPorVentana lo vigila hasta 6 s) en vez de
+       bajar OTRO igual en paralelo; si el módulo falla, trPorVentana
+       agota y se baja como antes. */
+    try {
+      if (window.vgTR && window.vgTR.state && window.vgTR.state.cargando) {
+        trPorVentana(0, true);
+        return;
+      }
+    } catch (e) {}
+    bajarTR();
+  }
+  function trPorVentana(intent, alAgotarBajar) {
     /* El módulo v2 corre después de este script: se espera a que
        window.vgRetroJuegos devuelva los juegos TR (1,639). OJO: antes
        de que v2 cargue sus datos, la misma función devuelve los juegos
@@ -49626,7 +49679,8 @@ html body footer{padding-bottom:84px !important}
       pintarOfertas();
       return;
     }
-    if (intent < 10) setTimeout(function () { trPorVentana(intent + 1); }, 600);
+    if (intent < 10) setTimeout(function () { trPorVentana(intent + 1, alAgotarBajar); }, 600);
+    else if (alAgotarBajar) bajarTR();
     else pintarFilaTR();
   }
   function trPorTitulo(titulo) {
@@ -49675,6 +49729,16 @@ html body footer{padding-bottom:84px !important}
     for (var i = 0; i < state.codigos.length; i++) if (state.codigos[i].slug === slug) return state.codigos[i];
     return null;
   }
+  function bajarCodigos() {
+    state.codError = false;
+    fetchJSON('/api/catalogo-xbox?fresco=1&_=' + Date.now()).then(function (d) {
+      if (d && Array.isArray(d.juegos) && d.juegos.length) {
+        state.codigos = ordenarCodigos(d.juegos.filter(esCodigoBarato));
+        state.codTotal = state.codigos.length;
+        pintarOfertas();
+      } else { codPorVentana(0); }
+    }).catch(function () { codPorVentana(0); });
+  }
   function cargarCodigos() {
     /* Carga ligera v1 (móvil): si algún módulo Xbox ya tiene el
        catálogo en memoria (v6 o el viejo, que carga al arrancar), se
@@ -49687,16 +49751,19 @@ html body footer{padding-bottom:84px !important}
         if (_v && _v.length > 100) { codPorVentana(0); return; }
       } catch (e) {}
     }
-    state.codError = false;
-    fetchJSON('/api/catalogo-xbox?fresco=1&_=' + Date.now()).then(function (d) {
-      if (d && Array.isArray(d.juegos) && d.juegos.length) {
-        state.codigos = ordenarCodigos(d.juegos.filter(esCodigoBarato));
-        state.codTotal = state.codigos.length;
-        pintarOfertas();
-      } else { codPorVentana(0); }
-    }).catch(function () { codPorVentana(0); });
+    /* Velocidad v1: si el módulo viejo ya está bajando el catálogo, se
+       espera a que llegue (codPorVentana lo vigila hasta 6 s) en vez de
+       bajar OTRO igual en paralelo; si el módulo falla, codPorVentana
+       agota y se baja como antes. */
+    try {
+      if (typeof window.vgXboxCargando === 'function' && window.vgXboxCargando()) {
+        codPorVentana(0, true);
+        return;
+      }
+    } catch (e) {}
+    bajarCodigos();
   }
-  function codPorVentana(intent) {
+  function codPorVentana(intent, alAgotarBajar) {
     /* La sección Xbox carga el mismo catálogo; si ya lo tiene, se
        reutiliza en vez de dejar la sección vacía. */
     var juegos = null;
@@ -49713,7 +49780,8 @@ html body footer{padding-bottom:84px !important}
       pintarOfertas();
       return;
     }
-    if (intent < 10) setTimeout(function () { codPorVentana(intent + 1); }, 600);
+    if (intent < 10) setTimeout(function () { codPorVentana(intent + 1, alAgotarBajar); }, 600);
+    else if (alAgotarBajar) bajarCodigos();
     else { state.codError = true; pintarOfertas(); }
   }
 
@@ -50099,7 +50167,7 @@ html body footer{padding-bottom:84px !important}
       return tarjetaKinguin({
         titulo: g.title, subtitulo: g.platform + ' · se entrega en una cuenta nueva y completa, solo tuya.',
         precio: Number(g.venta_mxn || 0), precio_mx: Number(g.mx || 0),
-        imagen: (window.innerWidth < 981 && g.image && g.image.indexOf('store-images.s-microsoft.com/image/') >= 0 && g.image.indexOf('?') < 0) ? g.image + '?w=480&format=jpg' : (g.image || ''), tag: 'Xbox Cuentas', cuentaNueva: true,
+        imagen: (window.innerWidth < 981 && g.image && g.image.indexOf('store-images.s-microsoft.com/image/') >= 0 && g.image.indexOf('?') < 0) ? g.image + '?w=320&format=jpg' : (g.image || ''), tag: 'Xbox Cuentas', cuentaNueva: true,
         clave: 'tr:' + g.slug, alAgregar: true, icono: '🎮'
       });
     }).join('');
@@ -63722,7 +63790,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
 
   var MINIMO_TRY = 300; /* referencia interna del dueño; ya no bloquea */
   var MINIMO_MXN = 200; /* compra mínima visible para cuentas Xbox */
-  var state = { listo: false, cargando: false, cargandoP: null, juegos: [], tc: 0.38, minimoMxn: 200, fuente: '' };
+  var state = { listo: false, cargando: false, cargandoP: null, refrescoP: null, juegos: [], tc: 0.38, minimoMxn: 200, fuente: '' };
   /* Bandera pública: Cuenta Nueva (TR) activo. La leen v112 (barra) y
      v103 (deRetro). El 10% viejo se elimino 2026-11-28: ni con TR ni
      sin TR hay descuento; el precio TR ya es el precio final. */
@@ -63824,18 +63892,145 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     window.vgxrFalloFoto = nueva;
   }
 
+  /* ── Caché local del catálogo TR (velocidad v1, 2026-12-05) ────
+     Por qué tarda la primera entrada: cargar() bajaba el catálogo
+     FRESCO siempre (?fresco=1 + sello único, 542 KB) y el borde NO lo
+     guarda (medido: Cache-Control: public, max-age=0, X-Vercel-Cache:
+     MISS la primera vez; a veces HIT con Age variable, no fiable como
+     caché de 10 min, pese a que el comentario de abajo diga
+     s-maxage=600). Así que la copia vive en ESTE navegador:
+     localStorage 'vgTRCatalogoV1' {t, juegos, tc, minimoMxn, fuente}.
+     - Copia fresca (<10 min): pinta de inmediato por el mismo camino
+       de éxito y luego refresca en segundo plano (refrescarTR). Si el
+       fresco trae datos distintos se repinta; si es idéntico no se
+       toca nada (sin parpadeo). El repintado es FORZADO: la clave anti
+       doble cargado de pintarTR (ultimaPinturaTR) solo cubre cantidad
+       + primer/último slug, así que un cambio solo de precio no la
+       mueve y pintarTR se saltaría el repintado dejando la tarjeta
+       con el precio viejo aunque el state ya cambió; por eso el
+       refresco invalida ultimaPinturaTR antes de pintar.
+     - Sin copia o vieja: baja el fresco como hoy y lo guarda.
+     - Si el fresco falla y hay copia (aunque vieja): se usa la copia
+       antes que el error; el error con reintento solo sale sin copia.
+     Los precios se revalidan al pagar (regla permanente), así que una
+     copia de hasta 10 min en pantalla es segura: el refresco la
+     corrige en segundos. Misma clave y forma que en cacheTRFresco()
+     del inicio — si cambia una, cambia la otra. */
+  var CACHE_TR_CLAVE = 'vgTRCatalogoV1';
+  var CACHE_TR_MS = 600000; /* 10 min */
+  function firmaCatalogoTR(juegos) {
+    if (!juegos || !juegos.length) return '';
+    var suma = 0;
+    for (var i = 0; i < juegos.length; i++) suma += Number(juegos[i].venta_mxn || 0);
+    return juegos.length + '|' + suma + '|' + String(juegos[0].slug || '') + '|' + String(juegos[juegos.length - 1].slug || '');
+  }
+  function leerCacheTRRaw() {
+    try {
+      var raw = localStorage.getItem(CACHE_TR_CLAVE);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.t !== 'number' || !Array.isArray(o.juegos) || !o.juegos.length) return null;
+      if (!o.juegos[0] || typeof o.juegos[0].slug === 'undefined' || typeof o.juegos[0].title === 'undefined') return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function leerCacheTR() {
+    var o = leerCacheTRRaw();
+    if (!o) return null;
+    if ((Date.now() - o.t) > CACHE_TR_MS) return null;
+    return o;
+  }
+  function leerCacheTRSinEdad() { return leerCacheTRRaw(); }
+  function guardarCacheTR(d) {
+    try {
+      localStorage.setItem(CACHE_TR_CLAVE, JSON.stringify({
+        t: Date.now(), juegos: d.juegos,
+        tc: Number(d.tipo_cambio || 0.38), minimoMxn: Number(d.minimo_mxn || MINIMO_MXN),
+        fuente: d.fuente || ''
+      }));
+    } catch (e) { /* modo privado o cuota llena: se sigue sin caché */ }
+  }
+  /* Camino de éxito compartido por el fresco y por la copia: deja el
+     catálogo aplicado y pintado igual que antes. */
+  function aplicarCatalogoTR(d) {
+    state.juegos = d.juegos;
+    state.tc = Number(d.tipo_cambio || 0.38);
+    state.minimoMxn = Number(d.minimo_mxn || MINIMO_MXN);
+    state.fuente = d.fuente || '';
+    state.listo = true;
+    window.__vgTRListo = true;
+    state.cargando = false;
+    try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e) {}
+    renombrarSeccion();
+    try {
+      if (typeof activeCategory !== 'undefined' && activeCategory === 'retro') { pintarTR(); mejorarPortada(); }
+    } catch (e) {}
+    setTimeout(repintarSeguro, 1500);
+    /* Si el cliente ya estaba buscando cuando llegó el catálogo,
+       la búsqueda se repite con los datos reales: antes de esto
+       la rejilla se quedaba con solo los resultados de SERVICES. */
+    try {
+      var g = document.getElementById('globalSearch');
+      if (g && g.value && g.value.trim() && typeof window.renderProducts === 'function') window.renderProducts();
+    } catch (e2) {}
+  }
+  /* Refresco en segundo plano tras pintar desde la copia: NO toca
+     state.cargando ni state.cargandoP (la guardia v1/v2 lee cargando;
+     con listo=true desde caché ya se apagó sola). Solo repinta si la
+     firma cambió; si es idéntico, solo se alarga la ventana de la
+     copia. Silencioso si falla: se sigue mostrando la copia. */
+  function refrescarTR() {
+    if (state.refrescoP) return state.refrescoP;
+    state.refrescoP = fetch('/api/catalogo-retro-tr?fresco=1&_=' + Date.now(), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !Array.isArray(d.juegos) || !d.juegos.length) throw new Error('catálogo vacío');
+        d.juegos.forEach(function (g) { if (g && g.image) g.image = sanearImagenTR(g.image); });
+        var nuevaFirma = firmaCatalogoTR(d.juegos);
+        guardarCacheTR(d);
+        if (nuevaFirma !== firmaCatalogoTR(state.juegos)) {
+          state.juegos = d.juegos;
+          state.tc = Number(d.tipo_cambio || 0.38);
+          state.minimoMxn = Number(d.minimo_mxn || MINIMO_MXN);
+          state.fuente = d.fuente || '';
+          /* La clave anti doble cargado de pintarTR (ultimaPinturaTR)
+             solo cubre cantidad + primer/último slug: un cambio SOLO de
+             precio no la mueve y pintarTR se saltaría el repintado,
+             dejando la tarjeta con el precio viejo aunque el state ya
+             cambió. Se invalida aquí para forzar el repintado cuando el
+             fresco trae datos distintos. */
+          ultimaPinturaTR = '';
+          try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e) {}
+          renombrarSeccion();
+          try { if (typeof activeCategory !== 'undefined' && activeCategory === 'retro') { pintarTR(); mejorarPortada(); } } catch (e) {}
+        }
+      })
+      .catch(function () { /* silencioso: se sigue mostrando la copia */ })
+      .then(function () { state.refrescoP = null; });
+    return state.refrescoP;
+  }
   function cargar() {
     /* Una sola descarga en curso: la búsqueda la pide si el cliente
        escribe antes de que llegue el catálogo, y el arranque del
        módulo también la pide. Sin la guarda se pedía dos veces. */
     if (state.cargando) return state.cargandoP || Promise.resolve();
+    /* Velocidad v1: copia local fresca (<10 min) pinta de inmediato
+       sin bajar nada; el fresco llega en segundo plano. */
+    var copia = leerCacheTR();
+    if (copia) {
+      aplicarCatalogoTR({ juegos: copia.juegos, tipo_cambio: copia.tc, minimo_mxn: copia.minimoMxn, fuente: copia.fuente || 'cache' });
+      refrescarTR();
+      return Promise.resolve();
+    }
     state.cargando = true;
     /* Fresco siempre: la API guarda el catálogo en el borde 10 minutos
        (s-maxage=600) y la tienda pintaba el precio viejo tras un cambio
        en el panel. ?fresco=1 le pide a la API no-store y el sello de
        tiempo hace que la URL sea única, así que ni el borde puede
        devolver una copia vieja aunque la API desplegada aún no tenga
-       la rama fresco. */
+       la rama fresco. (Medido 2026-12-05: el borde responde max-age=0
+       y MISS la primera vez; a veces HIT con Age variable, no fiable
+       como caché de 10 min — por eso la copia vive en localStorage.) */
     state.cargandoP = fetch('/api/catalogo-retro-tr?fresco=1&_=' + Date.now(), { headers: { 'Accept': 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
@@ -63844,28 +64039,17 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
            protege la sección tanto si la API sirve la tabla como si
            sirve el respaldo JSON, sin tocar los datos en origen. */
         d.juegos.forEach(function (g) { if (g && g.image) g.image = sanearImagenTR(g.image); });
-        state.juegos = d.juegos;
-        state.tc = Number(d.tipo_cambio || 0.38);
-        state.minimoMxn = Number(d.minimo_mxn || MINIMO_MXN);
-        state.fuente = d.fuente || '';
-        state.listo = true;
-        window.__vgTRListo = true;
-        state.cargando = false;
-        try { if (typeof window.renderNav === 'function') window.renderNav(); } catch (e) {}
-        renombrarSeccion();
-        try {
-          if (typeof activeCategory !== 'undefined' && activeCategory === 'retro') { pintarTR(); mejorarPortada(); }
-        } catch (e) {}
-        setTimeout(repintarSeguro, 1500);
-        /* Si el cliente ya estaba buscando cuando llegó el catálogo,
-           la búsqueda se repite con los datos reales: antes de esto
-           la rejilla se quedaba con solo los resultados de SERVICES. */
-        try {
-          var g = document.getElementById('globalSearch');
-          if (g && g.value && g.value.trim() && typeof window.renderProducts === 'function') window.renderProducts();
-        } catch (e2) {}
+        guardarCacheTR(d);
+        aplicarCatalogoTR(d);
       })
       .catch(function () {
+        /* Velocidad v1: si el fresco falla y hay copia (aunque vieja),
+           se usa la copia antes que el error. */
+        var vieja = leerCacheTRSinEdad();
+        if (vieja) {
+          aplicarCatalogoTR({ juegos: vieja.juegos, tipo_cambio: vieja.tc, minimo_mxn: vieja.minimoMxn, fuente: vieja.fuente || 'cache' });
+          return;
+        }
         state.listo = false; window.__vgTRListo = false; state.cargando = false;
         /* Móvil v1 (2026-12-04): antes el fallo dejaba los esqueletos
            para siempre, sin error ni reintento (se veía «trabado»). */
@@ -64032,7 +64216,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
        la versión de 480 px (el CDN la sirve igual, ~92 KB). Las que
        ya traen ?w=480 y las de Kinguin (webp) se dejan como están. */
     if (window.innerWidth < 981 && img.indexOf('store-images.s-microsoft.com/image/') >= 0 && img.indexOf('?') < 0) {
-      img = img + '?w=480&format=jpg';
+      img = img + '?w=320&format=jpg';
     }
     return '<article class="card vgxr-card vg-tr-card' + clasePlat(g) + '">' +
       '<div class="imgbox">' +
@@ -64416,7 +64600,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
          siempre la misma. La nota roja $200 y los datos se crean arriba
          y no se tocan. */
       var B1 = [
-        {u:'https://store-images.s-microsoft.com/image/apps.40853.13664496976908034.5ac85762-1269-4eaf-89c5-a7846817f32b.447347cc-a936-44da-8a5b-4ae0ee9448c8', n:'Alan Wake'},
+        {u:'https://store-images.s-microsoft.com/image/apps.40853.13664496976908034.5ac85762-1269-4eaf-89c5-a7846817f32b.447347cc-a936-44da-8a5b-4ae0ee9448c8?w=480&h=480&format=jpg', n:'Alan Wake'},
         {u:'https://store-images.s-microsoft.com/image/apps.64118.69279545232152045.f1a4a87c-fcc9-4b7c-a620-f6c56eb2d5ad.37725d25-3e41-41e7-a2ce-6b0f9994ef5c?w=480&h=480&format=jpg', n:'Halo 5: Guardians'},
         {u:'https://static.kinguin.net/media/images/products/20260228123207383_be17e057-349e-4761-bf3c-3192c0535cbb.webp', n:'Halo Infinite'},
         {u:'https://static.kinguin.net/media/images/products/20260127173229506_2d4c548e-940b-4890-b445-790fc9b12046.webp', n:'Forza Horizon 5 Deluxe Edition'},
@@ -65776,41 +65960,48 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 })();
 </script>
 <style id="vg-cuentas-rapida-v2">
-/* Cuentas rápida v2 (2026-12-05) — capa CSS hermética: mientras el catálogo
-   TR no está listo, la clase vg-tr-cargando en <body> esconde la rejilla
-   vieja de v112 y su tira del héroe, venga por el camino que venga
-   (showSection, overrides, re-entradas). Va al final del archivo, después
-   de todas las demás reglas, y gana por especificidad + posición a
-   #sectionHero.vg-tr-hero .vgfn-portada (línea 56558), que solo aparece
-   cuando el catálogo YA llegó. Nunca esconde las tarjetas TR (.vg-tr-card)
-   ni el error con reintento (#vgTRErrorReintentar, que no es .card). */
+/* Cuentas rápida v2 + FIX v3 (2026-12-05) — capa CSS hermética: mientras
+   se esté en la sección retro, la clase vg-tr-cargando en <body> esconde
+   la rejilla vieja de v112 y su tira del héroe, venga por el camino que
+   venga (showSection, overrides, re-entradas). La clase ya NO se quita
+   con listo (v3): el pintado viejo de v112 cae también DESPUÉS de listo.
+   Va al final del archivo, después de todas las demás reglas, y gana por
+   especificidad + posición a #sectionHero.vg-tr-hero .vgfn-portada
+   (línea 56558). Nunca esconde las tarjetas TR (.vg-tr-card) ni el error
+   con reintento (#vgTRErrorReintentar, que no es .card). */
 body.vg-tr-cargando #productsGrid .card.vgxr-card:not(.vg-tr-card){display:none!important}
 body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!important}
 </style>
 <script id="vg-cuentas-rapida-v2">
-/* ── Cuentas rápida v2 (2026-12-05) ──────────────────────────────────
+/* ── Cuentas rápida v2 + FIX v3 (2026-12-05) ─────────────────────────
    Miguel en su teléfono real: esqueletos -> fotos VIEJAS -> nueva.
-   Dos defectos de la v1, los dos aquí:
-   (1) La tira del héroe: cada pintar() viejo de v112 llama a portada()
-       (~37914) y mete 3 fotos viejas (Bing) en #marketView .section-hero
-       como .vgfn-portada. La v1 solo observa #productsGrid, nunca el
-       héroe, y la única regla que esconde la tira
-       (#sectionHero.vg-tr-hero .vgfn-portada, línea 56558) solo existe
-       cuando el catálogo YA llegó (mejorarPortada la pone con listo).
-       Mientras carga, las 3 fotos viejas SE VEN (con animación de 0.5 s).
-   (2) La rejilla vieja: el envoltorio v1 de vgRetroCargarOverrides
-       programa su limpieza con Promise.resolve().then(...) ANTES de que
-       corra el pintar() viejo de v112, así que la rejilla vieja se pinta
-       DESPUÉS de la limpieza y solo la revierte el MutationObserver o el
-       intervalo de 500 ms. Además aEsqueletos() de la v1 SE NIEGA a
-       limpiar si !listo && !cargando.
-   Este bloque no toca v112 ni la v1: añade una capa CSS hermética (clase
-   vg-tr-cargando en <body> mientras el catálogo no está listo, que
-   esconde rejilla vieja y tira del héroe venga por donde venga) y una
-   limpieza INCONDICIONAL de tarjetas viejas (sin el chequeo de
-   `cargando`). La clase se quita con listo, con el error con reintento,
-   o al salir de retro. Aplica en todos los anchos, como la v1 desde
-   5fa52d01. El riel «Recomendado para ti» NO se toca. */
+   v2 puso la capa CSS hermética y la limpieza incondicional, pero con
+   un agujero: la guardia se APAGABA cuando el catálogo estaba listo
+   (debeParar() incluía trListo()) y el módulo viejo v112 repinta la
+   rejilla VIEJA DESPUÉS: su envoltorio de showSection (~38139) pinta
+   pintar() en síncrono en CADA entrada y otra vez cuando llegan los
+   overrides de Supabase. mergedGames() son los 315 de BASE_RETRO +
+   overrides y NUNCA trae el catálogo nuevo (con listo, vgRetroJuegos()
+   devuelve el catálogo nuevo con forma vieja: mismas tarjetas
+   .card.vgxr-card sin .vg-tr-card, portadas a tamaño completo). Si el
+   envoltorio de v112 queda POR FUERA del de TR, su pintado viejo cae
+   DESPUÉS del nuevo en la misma tarea y queda como pintado final,
+   visible hasta el siguiente repintado TR (segundos en un teléfono
+   lento; en una corrida del verificador de velocidad la rejilla vieja
+   se quedó 5 s en entrada en caliente). En re-entrada (listo ya true)
+   entrarRetro() ni siquiera ponía la clase.
+   FIX v3: la clase vg-tr-cargando y el observador NO se apagan con
+   listo. Se quedan prendidos mientras se esté en retro y solo se quitan
+   al salir de la sección (salirRetro). La clase solo esconde
+   .card.vgxr-card:not(.vg-tr-card) y .vgfn-portada; las tarjetas nuevas
+   son .vg-tr-card y la tira nueva es .vg-tr-portada, así que dejar la
+   clase puesta con las tarjetas nuevas no cambia nada visible. Cuando
+   el observador ve tarjetas viejas sin tarjetas TR, las limpia a
+   esqueletos y dispara un repintado TR (window.vgTR.pintar). El
+   intervalo de 500 ms conserva su tope de 20 s; el observador, no.
+   Este bloque no toca v112 ni la v1: solo esta capa. Aplica en todos
+   los anchos, como la v1 desde 5fa52d01. El riel «Recomendado para ti»
+   NO se toca. */
 (function () {
   'use strict';
   /* Sin filtro por ancho: como la v1 desde 5fa52d01, la guardia aplica en
@@ -65831,11 +66022,11 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   function clasePuesta() { try { return !!(document.body && document.body.classList.contains('vg-tr-cargando')); } catch (e) { return false; } }
 
   /* La tira vieja del héroe: portada() de v112 la re-crea en cada
-     pintar() viejo con 3 fotos de Bing. Al entrar sin catálogo se borra
-     del DOM; mejorarPortada() la borra también al llegar el catálogo y
-     pone la tira propia (.vg-tr-portada), así que borrarla aquí no rompe
-     el camino de listo. La clase en body la esconde además por CSS
-     mientras carga, por si reaparece por otro camino. */
+     pintar() viejo con 3 fotos de Bing. Al entrar se borra del DOM;
+     mejorarPortada() la borra también al llegar el catálogo y pone la
+     tira propia (.vg-tr-portada), así que borrarla aquí no rompe el
+     camino de listo. La clase en body la esconde además por CSS
+     mientras se esté en retro, por si reaparece por otro camino. */
   function borrarTiraVieja() {
     try {
       var hero = heroEl();
@@ -65846,14 +66037,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     return false;
   }
 
-  /* Limpieza INCONDICIONAL de tarjetas viejas: si hay .card.vgxr-card
-     (sin .vg-tr-card) en retro sin catálogo, esqueletos. A diferencia
-     de aEsqueletos() de la v1, NO se niega cuando la descarga no está ni
-     lista ni cargando (!listo && !cargando): en ese estado la v1 deja
-     pasar la rejilla vieja hasta medio segundo. Nunca toca tarjetas TR
-     ni el error con reintento. */
+  /* Limpieza de tarjetas viejas (FIX v3: SIN la puerta de listo). Si
+     hay .card.vgxr-card (sin .vg-tr-card) en retro, esqueletos, esté el
+     catálogo listo o no: el pintado viejo de v112 cae también DESPUÉS
+     de listo (en cada entrada y con los overrides). Nunca toca tarjetas
+     TR ni el error con reintento. Devuelve true solo si limpió. */
   function limpiarViejas() {
-    if (!aplicaCR2() || !enRetro() || trListo()) return false;
+    if (!aplicaCR2() || !enRetro()) return false;
     var grid = gridTR();
     if (!grid) return false;
     if (grid.querySelector('.vg-tr-card')) return false;
@@ -65866,14 +66056,25 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     } catch (e) { return false; }
   }
 
-  /* Parar: catálogo listo, tarjetas TR pintadas, error con reintento
-     visible, o fuera de retro. */
+  /* Repintado TR tras limpiar viejas: window.vgTR.pintar es pintarTR()
+     (sin argumentos). Es no-op si el catálogo no está listo, y su clave
+     anti doble pintado no se traga el repintado cuando la rejilla ya no
+     trae tarjetas TR (que es justo el caso tras limpiar). No hay bucle:
+     tras pintar TR el observador ve tarjetas TR y no hace nada. */
+  function repintarTR() {
+    try {
+      if (window.vgTR && typeof window.vgTR.pintar === 'function') window.vgTR.pintar();
+    } catch (e) {}
+  }
+
+  /* Parar (FIX v3): SOLO fuera de retro. Antes incluía trListo() y las
+     tarjetas TR, y eso apagaba la guardia justo cuando v112 volvía a
+     pintar viejo. El error con reintento NO para la guardia: la clase
+     no lo esconde (no es .card) y limpiarViejas() no lo toca, así que
+     quedarse prendido con el error visible no tapa nada. */
   function debeParar() {
     try {
       if (!enRetro()) return true;
-      if (trListo()) return true;
-      var grid = gridTR();
-      if (grid && (grid.querySelector('.vg-tr-card') || grid.querySelector('#vgTRErrorReintentar'))) return true;
     } catch (e) { return true; }
     return false;
   }
@@ -65886,59 +66087,73 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     if (!grid || typeof MutationObserver === 'undefined') return;
     obsGrid2 = new MutationObserver(function () {
       try {
+        /* FIX v3: el observador se queda armado mientras se esté en
+           retro (no para con listo ni con tarjetas TR). Solo se para
+           al salir de retro. Si la rejilla trae viejas sin TR ni error,
+           se limpia y se repinta TR; con tarjetas TR ya pintadas no se
+           toca nada (la clase esconde por CSS cualquier vieja que se
+           cuele mezclada). */
         if (debeParar()) { pararObs2(); quitarClase(); return; }
-        limpiarViejas();
+        if (limpiarViejas()) repintarTR();
       } catch (e) {}
     });
     obsGrid2.observe(grid, { childList: true, subtree: true });
   }
 
-  var guardiaTimer2 = null, guardiaN2 = 0;
+  var guardiaTimer2 = null, guardiaN2 = 0, guardiaTope2 = false;
   function pararGuardia2() { if (guardiaTimer2) { clearInterval(guardiaTimer2); guardiaTimer2 = null; } }
   function arrancarGuardia2() {
     vigilarGrid2();
-    if (guardiaTimer2) return;
+    /* Tope DURO de 20 s por entrada: si el intervalo ya se agotó, no
+       se re-arranca (el instalador de 1 s re-llama a entrarRetro y sin
+       este freno el intervalo correría de nuevo otros 20 s). El
+       observador sí se re-arma arriba en cada llamada. */
+    if (guardiaTimer2 || guardiaTope2) return;
     guardiaN2 = 0;
     guardiaTimer2 = setInterval(function () {
       guardiaN2++;
       try {
         if (debeParar()) { pararGuardia2(); pararObs2(); quitarClase(); return; }
-        /* Re-arme: si el observador se desconectó y seguimos en retro
-           sin catálogo, volver a conectarlo. */
+        /* Re-arme: si el observador se desconectó y seguimos en retro,
+           volver a conectarlo. */
         vigilarGrid2();
         /* A los 20 s se apaga el intervalo, pero el observador y la
-           clase SIGUEN: la capa CSS no se levanta hasta listo, error o
-           salir de retro (si se quitara aquí, la rejilla vieja que
-           pintara v112 después quedaría visible). */
-        if (guardiaN2 >= 40) { pararGuardia2(); return; }
-        limpiarViejas();
-      } catch (e) { pararGuardia2(); pararObs2(); }
+           clase SIGUEN mientras se esté en retro: la capa CSS no se
+           levanta hasta salir de retro (si se quitara aquí, la rejilla
+           vieja que pintara v112 después quedaría visible). */
+        if (guardiaN2 >= 40) { guardiaTope2 = true; pararGuardia2(); return; }
+        if (limpiarViejas()) repintarTR();
+      } catch (e) { pararGuardia2(); }
     }, 500);
   }
 
   function entrarRetro() {
-    /* Si ya hay tarjetas TR o el error con reintento, NO poner la clase
-       ni arrancar la guardia: el error debe quedarse visible, y sin
-       este freno el instalador de 1 s volvería a poner la clase en cada
-       tick (oscilación pone/quita). */
-    if (!aplicaCR2() || debeParar()) return;
+    /* FIX v3: en CADA entrada a retro (listo o no) se pone la clase, se
+       borra la tira vieja, se limpian viejas (y se repinta TR si se
+       limpió algo) y se arranca guardia/observador. Con tarjetas TR ya
+       pintadas la clase no esconde nada y la guardia no encuentra nada
+       que limpiar. No hay oscilación pone/quita: nada quita la clase
+       mientras se esté en retro salvo salirRetro(). */
+    if (!aplicaCR2() || !enRetro()) return;
     ponerClase();
     borrarTiraVieja();
-    limpiarViejas();
+    if (limpiarViejas()) repintarTR();
     arrancarGuardia2();
   }
   function salirRetro() {
     pararGuardia2();
     pararObs2();
     quitarClase();
+    guardiaTope2 = false; /* la próxima entrada tiene su propio tope de 20 s */
   }
 
   /* Envoltorio externo de showSection (por fuera del de la v1: este
      script es el último del archivo). Después de llamar al original,
-     si es retro sin catálogo pone la clase, limpia y arranca la
-     guardia; si no es retro, quita la clase. Corre en la misma tarea
-     que el pintar() viejo, antes de que el navegador pinte: la capa
-     CSS ya está puesta cuando se pintaría la rejilla vieja. */
+     si es retro entra (FIX v3: siempre, listo o no — antes con listo
+     llamaba a salirRetro() y la rejilla vieja de v112 quedaba sin
+     tapar); si no es retro, sale. Corre en la misma tarea que el
+     pintar() viejo, antes de que el navegador pinte: la capa CSS ya
+     está puesta cuando se pintaría la rejilla vieja. */
   function envolverShowSection2() {
     try {
       if (typeof window.showSection !== 'function' || window.showSection.__vgCR2) return false;
@@ -65947,12 +66162,8 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
         var r = orig.apply(this, arguments);
         try {
           if (aplicaCR2()) {
-            if (cat === 'retro') {
-              if (trListo()) salirRetro();
-              else entrarRetro();
-            } else {
-              salirRetro();
-            }
+            if (cat === 'retro') entrarRetro();
+            else salirRetro();
           }
         } catch (e) {}
         return r;
@@ -65966,12 +66177,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   function instalar2() {
     envolverShowSection2();
     /* Entrada directa (?seccion=retro): el envoltorio no corrió al
-       entrar; si seguimos en retro sin catálogo, clase + limpieza +
-       guardia. Fuera de retro, la clase no debe quedar puesta. */
+       entrar; si seguimos en retro, clase + limpieza + guardia (FIX v3:
+       también con el catálogo ya listo). Fuera de retro, la clase no
+       debe quedar puesta. */
     try {
       if (aplicaCR2()) {
-        if (enRetro() && !trListo()) entrarRetro();
-        else if (!enRetro()) quitarClase();
+        if (enRetro()) entrarRetro();
+        else quitarClase();
       }
     } catch (e) {}
   }
@@ -65996,6 +66208,8 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     entrarRetro: entrarRetro,
     salirRetro: salirRetro,
     limpiarViejas: limpiarViejas,
+    repintarTR: repintarTR,
+    debeParar: debeParar,
     trListo: trListo,
     clasePuesta: clasePuesta,
     guardiaActiva: function () { return !!guardiaTimer2; },
