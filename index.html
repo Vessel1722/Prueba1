@@ -66217,5 +66217,435 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   };
 })();
 </script>
+<style id="vg-buscador-v2-css">
+  /* ===== Buscador v2 (2026-12-05) · Opción 4: paleta de comandos =====
+     - La barra del encabezado queda con altura fija y el icono es un SVG
+       (antes era un emoji sin tamaño ni alineación propia: de ahí lo
+       "desalineado" junto al texto, distinto en cada navegador).
+     - El desplegable pasa a paleta centrada, grande, con portada y precio
+       legibles, en vez del panel chico pegado a la barra. */
+  .searchbar{height:52px !important;align-items:center !important;gap:10px !important;padding:0 8px 0 16px !important;overflow:hidden !important}
+  .searchbar .vg-srch-ico{flex:0 0 auto !important;width:20px !important;height:20px !important;display:flex !important;align-items:center !important;justify-content:center !important;color:#19e6c1 !important}
+  .searchbar .vg-srch-ico svg{display:block !important}
+  .searchbar input{height:100% !important;min-width:0 !important;flex:1 1 auto !important}
+  .searchbar:focus-within{border-color:rgba(25,230,193,.65) !important;box-shadow:0 0 0 3px rgba(25,230,193,.16) !important}
+  .vg-srch-kbd{flex:0 0 auto !important;border:1px solid rgba(255,255,255,.18) !important;border-radius:6px !important;padding:3px 7px !important;font-size:11px !important;color:#aab2c8 !important;white-space:nowrap !important}
+  @media(max-width:980px){
+    .searchbar{height:48px !important;border-radius:14px !important}
+    .vg-srch-kbd{display:none !important}
+  }
+  /* Paleta centrada: positionPanel() escribe left/top/width en línea en
+     cada tecla; el !important de aquí manda sobre esos estilos. */
+  .search-results-panel{
+    left:50% !important;transform:translateX(-50%) !important;top:9vh !important;
+    width:min(760px,calc(100vw - 24px)) !important;max-height:min(76vh,780px) !important;
+    border-radius:20px !important;
+  }
+  .search-result-item.active{background:rgba(139,92,246,.20) !important;outline:1px solid rgba(139,92,246,.55) !important}
+  .vg-busq-grupo-titulo{padding:14px 14px 4px !important;font-size:.72rem !important;font-weight:900 !important;letter-spacing:.12em !important;text-transform:uppercase !important;color:#19e6c1 !important}
+  .vg-srch-cotizar{display:inline-block !important;margin-top:14px !important;background:linear-gradient(135deg,#19e6c1,#0d9488) !important;color:#04110e !important;font-weight:900 !important;border-radius:999px !important;padding:11px 18px !important;text-decoration:none !important}
+</style>
+<script id="vg-buscador-v2-fix">
+(function(){
+  'use strict';
+  if(window.__VG_BUSCADOR_V2__) return;
+  window.__VG_BUSCADOR_V2__ = true;
+
+  /* Por qué fallaba (medido 2026-12-05 con los catálogos vivos):
+     1. vgBuscar exige TODAS las palabras al principio de una palabra del
+        título. "5" no es "V", "3" no es "III", "mw3" no es nada: por eso
+        "gta v", "modern warfare 3", "mw3" o "f1 23" daban cero o basura.
+     2. Sin coincidencia dura, el desplegable "aflojaba" a alguna palabra:
+        "god of war" (no existe en Xbox) devolvía 169 juegos y el primero
+        era WARTILE; "gears of war 5" devolvía 154 y Gears 5 ni entraba en
+        el cupo de 6 por grupo.
+     3. El alias se ponía por delante de lo exacto: "ac valhalla" mostraba
+        toda la saga de Assassin's Creed antes que Valhalla.
+     4. El desplegable buscaba también en la descripción, que para las
+        cuentas nuevas dice "Xbox 360 · cuenta nueva": el "3" de
+        "modern warfare 3" casaba con "360" y colaba MW2 y COD 4.
+     5. Los catálogos llegan asíncronos (~2-3 s) y el panel solo se
+        repintaba al teclear: escribir al abrir la página daba
+        "Sin coincidencias" y el panel se quedaba vacío hasta reescribir.
+     Este bloque envuelve window.vgBuscar (lo usan el desplegable, la
+     rejilla, buscarTR y la sección de códigos), así que el arreglo vale
+     en los cuatro sitios a la vez. No toca precios, datos ni compras. */
+
+  var ROMAN = {i:'1',ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10',xi:'11',xii:'12'};
+  var ARABIC = {'1':'i','2':'ii','3':'iii','4':'iv','5':'v','6':'vi','7':'vii','8':'viii','9':'ix','10':'x','11':'xi','12':'xii'};
+  var ALIAS = {
+    gta:'grand theft auto', rdr:'red dead redemption', ac:"assassin's creed",
+    gow:'gears of war', mk:'mortal kombat', fc:'ea sports fc', fifa:'ea sports fc',
+    re:'resident evil', f1:'formula 1', mw:'modern warfare',
+    mw2:'modern warfare 2', mw3:'modern warfare 3',
+    bo6:'black ops 6', bo7:'black ops 7', bocw:'black ops cold war'
+  };
+  var EDICION_FINAL = {remake:1, remastered:1, remaster:1, definitive:1, deluxe:1, ultimate:1, goty:1, bundle:1, edition:1, collection:1, dlc:1, pack:1};
+
+  function llano(s){
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function palabrasDe(s){ return llano(s).split(/\s+/).filter(Boolean); }
+
+  /* Expande las abreviaturas que sí se usan (gta, mw3, bo6...) y quita
+     duplicados que deja la expansión ("ea sports fc" ya trae "ea"). */
+  function expandirAlias(q){
+    var vistos = {};
+    var out = [];
+    palabrasDe(q).forEach(function(w){
+      var exp = ALIAS[w] || w;
+      palabrasDe(exp).forEach(function(p){ if(!vistos[p]){ vistos[p] = 1; out.push(p); } });
+    });
+    return out.join(' ');
+  }
+
+  /* Consulta canónica para ordenar: alias expandidos y romanos pasados a
+     arábigos, así "Grand Theft Auto V" == "grand theft auto 5". */
+  function canon(q){
+    return palabrasDe(expandirAlias(q)).map(function(w){ return ROMAN[w] || w; }).join(' ');
+  }
+
+  function conNumerales(s, mapa){
+    return palabrasDe(s).map(function(w){ return mapa[w] || w; }).join(' ');
+  }
+
+  function variantes(q){
+    var out = [], vistos = {};
+    function push(s){
+      s = String(s || '').trim().replace(/\s+/g, ' ');
+      if(s && !vistos[s]){ vistos[s] = 1; out.push(s); }
+    }
+    var base = String(q || '').trim();
+    if(!base) return out;
+    push(base);
+    var exp = expandirAlias(base);
+    if(exp !== llano(base)) push(exp);
+    [base, exp].forEach(function(s){
+      push(conNumerales(s, ROMAN));
+      push(conNumerales(s, ARABIC));
+    });
+    /* "gears of war 5" es "Gears 5": el título no lleva "of war". */
+    var compacto = llano(base).replace(/^gears of war\b/, 'gears');
+    if(compacto !== llano(base)) push(compacto);
+    /* "resident evil 4 remake": el juego es "Resident Evil 4"; la última
+       palabra (remake, deluxe, edition...) es adorno y no puede dejar
+       la búsqueda en cero habiendo coincidencia sin ella. */
+    var ws = palabrasDe(base);
+    if(ws.length > 1 && EDICION_FINAL[ws[ws.length - 1]]){
+      var sin = ws.slice(0, -1).join(' ');
+      push(sin);
+      var sinExp = expandirAlias(sin);
+      if(sinExp !== sin) push(sinExp);
+    }
+    return out.slice(0, 6);
+  }
+
+  /* ¿Empieza alguna palabra de este texto por la palabra dada? Igual que
+     empieza() de fase139, pero aquí para el filtro de alias. */
+  function empiezaTexto(texto, palabra){
+    if(!palabra) return true;
+    var i = texto.indexOf(palabra);
+    while(i >= 0){
+      if(i === 0 || texto.charAt(i - 1) === ' ') return true;
+      i = texto.indexOf(palabra, i + 1);
+    }
+    return false;
+  }
+
+  /* La plataforma NO va en el texto buscable: "Xbox 360" casaba con el
+     "3" de cualquier búsqueda con 3. Solo se limpia el texto, nunca el
+     título (buscarTR ya lo hacía así desde el 29-nov; el desplegable no). */
+  var PLAT = /\bxbox\s+one\s*\/\s*series\b|\bxbox\s+(360|one|series)\b|\b360\b/gi;
+  function limpiarTexto(t){
+    return String(t || '').replace(PLAT, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function envolverCampos(campos){
+    if(typeof campos !== 'function') return campos;
+    if(campos.__vgV2) return campos;
+    var n = function(item){
+      var c = campos(item) || {};
+      return { titulo: c.titulo, texto: limpiarTexto(c.texto) };
+    };
+    n.__vgV2 = true;
+    return n;
+  }
+
+  function instalarBusqueda(){
+    if(!window.vgBuscar || typeof window.vgBuscar.buscar !== 'function') return false;
+    if(window.vgBuscar.buscar.__vgV2) return true;
+    var origBuscar = window.vgBuscar.buscar;
+    var origPuntos = window.vgBuscar.puntos;
+    var origCoincide = window.vgBuscar.coincide;
+
+    window.vgBuscar.buscar = function(lista, consulta, campos, sinonimos, opciones){
+      lista = lista || [];
+      var q = String(consulta == null ? '' : consulta).trim();
+      if(!q) return origBuscar(lista, consulta, campos, sinonimos, opciones);
+      var c2 = envolverCampos(campos);
+      var vars = variantes(q);
+      var vistos = new Set();
+      var merged = [];
+      vars.forEach(function(v, idx){
+        /* Las variantes generadas siempre son estrictas: si no, el
+           "aflojar" de cada variante volvería a inundar de parecidos. */
+        var op = (idx === 0) ? opciones : { sinAflojar: true };
+        var r = [];
+        try{ r = origBuscar(lista, v, c2, idx === 0 ? sinonimos : null, op) || []; }catch(e){ r = []; }
+        r.forEach(function(it){ if(!vistos.has(it)){ vistos.add(it); merged.push(it); } });
+      });
+      /* ── Filtro de alias ──
+         Cuando la consulta trae una abreviatura (gta, f1, fifa...), el
+         canal de sinónimos mete por la puerta de atrás cualquier ficha
+         que tenga UNA palabra suelta de la expansión: "grand" casaba con
+         "Grand Prix" (Nickelodeon) y "1" con "Elea - Episode 1". Aquí
+         solo sobrevive lo que casa con TODAS las palabras de alguna
+         variante ("grand theft auto"), o —si nada casa entero— lo que
+         casa con 2+ palabras sin contar números y con el número presente
+         ("fifa 23" no puede devolver FC 26: el 23 no está en el título).
+         Sin abreviatura en la consulta no se filtra nada: "pelis" sigue
+         llegando a Netflix por sinónimos, como siempre. */
+      var tieneAlias = palabrasDe(q).some(function(w){ return !!ALIAS[w]; });
+      if(tieneAlias){
+        var varsQ = vars;
+        merged = merged.filter(function(it){
+          var c = c2(it) || {};
+          var junto = (c.titulo || '') + ' ' + (c.texto || '');
+          for(var i = 0; i < varsQ.length; i++){
+            try{ if(origCoincide(junto, varsQ[i])) return true; }catch(e){}
+          }
+          var exp = palabrasDe(expandirAlias(q));
+          var nums = exp.filter(function(w){ return /^[0-9]+$/.test(w); });
+          var largas = exp.filter(function(w){ return !/^[0-9]+$/.test(w); });
+          var textoLlano = llano(junto);
+          var n = 0;
+          largas.forEach(function(w){ if(empiezaTexto(textoLlano, w)) n++; });
+          if(n < 2) return false;
+          if(nums.length){
+            var okNum = nums.some(function(nw){ return empiezaTexto(textoLlano, nw); });
+            if(!okNum) return false;
+          }
+          return true;
+        });
+      }
+      /* Reordenar: lo exacto primero (con numerales ya equiparados),
+         luego lo que más se parece a lo expandido. Sin esto, "ac
+         valhalla" seguía poniendo la saga por delante de Valhalla y
+         "gears of war 5" ponía WARTILE por delante de Gears 5. */
+      var cq = canon(q);
+      function rango(it){
+        var t = '';
+        try{ t = canon((c2(it) || {}).titulo || ''); }catch(e){}
+        if(t && t === cq) return 0;
+        if(t && cq && t.indexOf(cq) === 0) return 1;
+        return 2;
+      }
+      function puntosDe(it){
+        try{
+          var c = c2(it) || {};
+          return origPuntos(expandirAlias(q), c.titulo || '', c.texto || '');
+        }catch(e){ return 0; }
+      }
+      merged.sort(function(a, b){
+        var ra = rango(a), rb = rango(b);
+        if(ra !== rb) return ra - rb;
+        var pa = puntosDe(a), pb = puntosDe(b);
+        if(pa !== pb) return pb - pa;
+        var ta = '', tb = '';
+        try{ ta = String((c2(a) || {}).titulo || ''); tb = String((c2(b) || {}).titulo || ''); }catch(e){}
+        return ta.length - tb.length;
+      });
+      return merged;
+    };
+    window.vgBuscar.buscar.__vgV2 = true;
+
+    /* coincide() lo usan la tira de códigos y la sección Xbox: con la
+       misma tolerancia (alias + numerales), o "Ver todos" no diría lo
+       mismo que el desplegable. */
+    if(typeof origCoincide === 'function' && !window.vgBuscar.coincide.__vgV2){
+      window.vgBuscar.coincide = function(texto, consulta){
+        try{ if(origCoincide(texto, consulta)) return true; }catch(e){}
+        var vs = variantes(consulta);
+        for(var i = 0; i < vs.length; i++){
+          try{ if(origCoincide(texto, vs[i])) return true; }catch(e){}
+        }
+        return false;
+      };
+      window.vgBuscar.coincide.__vgV2 = true;
+    }
+
+    /* El desplegable y la rejilla de servicios pasan por aquí: estricto
+       siempre (sin "aflojar" a alguna palabra). Un juego que no existe
+       contesta "sin resultados" + botón de cotizar, no 169 parecidos.
+       La rejilla de cuentas nuevas (buscarTR) y la de códigos siguen
+       con su propio comportamiento, que ya es estricto en códigos. */
+    if(typeof window.vgBuscarConAlias === 'function' && !window.vgBuscarConAlias.__vgV2){
+      window.vgBuscarConAlias = function(lista, consulta, campos, sinonimos){
+        return window.vgBuscar.buscar(lista, consulta, campos, sinonimos, { sinAflojar: true });
+      };
+      window.vgBuscarConAlias.__vgV2 = true;
+    }
+    return true;
+  }
+
+  /* ── El panel se repinta cuando llegan los catálogos ──
+     Si el cliente escribió en los primeros 2-3 s, el índice estaba vacío
+     y el panel se quedaba en "Sin coincidencias" hasta reescribir.
+     Ahora, en cuanto TR y Xbox están listos, se vuelve a disparar la
+     búsqueda que ya está escrita. También se precargan los códigos si
+     en Inicio aún no arrancaron (ahí no se pedían solos). */
+  var reRenderHecho = false;
+  function reRenderSiHayBusqueda(){
+    try{
+      var input = document.getElementById('globalSearch');
+      if(!input || !(input.value || '').trim()) return false;
+      var panel = document.getElementById('searchResultsPanel');
+      if(!panel || !panel.classList.contains('active')) return false;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }catch(e){ return false; }
+  }
+  function vigilarCatalogos(){
+    if(typeof document === 'undefined') return;
+    if(window.__vgV2Vigilando) return;
+    window.__vgV2Vigilando = true;
+    setTimeout(function(){
+      try{
+        var cargado = (typeof window.vgXboxCargado === 'function') ? window.vgXboxCargado() : true;
+        if(!cargado && typeof window.loadXboxGames === 'function') window.loadXboxGames();
+      }catch(e){}
+    }, 800);
+    var t0 = Date.now();
+    var timer = setInterval(function(){
+      var trOK = !!window.__vgTRListo;
+      var xbOK = true;
+      try{ xbOK = (typeof window.vgXboxCargado !== 'function') || !!window.vgXboxCargado(); }catch(e){}
+      if((trOK && xbOK) || Date.now() - t0 > 15000){
+        clearInterval(timer);
+        if(!reRenderHecho){ reRenderHecho = true; reRenderSiHayBusqueda(); }
+      }
+    }, 400);
+  }
+
+  /* ── Interfaz: paleta de comandos (opción 4) ── */
+  var indiceActivo = -1;
+  function itemsPanel(){
+    try{ return Array.prototype.slice.call(document.querySelectorAll('#searchResultsPanel .search-result-item')); }
+    catch(e){ return []; }
+  }
+  function pintarActivo(){
+    var items = itemsPanel();
+    items.forEach(function(el, i){ el.classList.toggle('active', i === indiceActivo); });
+    if(indiceActivo >= 0 && items[indiceActivo] && items[indiceActivo].scrollIntoView){
+      try{ items[indiceActivo].scrollIntoView({ block: 'nearest' }); }catch(e){}
+    }
+  }
+  function instalarTeclado(){
+    if(typeof document === 'undefined') return false;
+    var input = document.getElementById('globalSearch');
+    if(!input || input.__vgV2Teclado) return !!input;
+    input.__vgV2Teclado = true;
+    input.addEventListener('input', function(){ indiceActivo = -1; });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        var items = itemsPanel();
+        if(!items.length) return;
+        e.preventDefault();
+        if(e.key === 'ArrowDown') indiceActivo = Math.min(indiceActivo + 1, items.length - 1);
+        else indiceActivo = Math.max(indiceActivo - 1, 0);
+        pintarActivo();
+      } else if(e.key === 'Enter' && indiceActivo >= 0){
+        var items2 = itemsPanel();
+        if(items2[indiceActivo]){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var idxElegido = indiceActivo;
+          indiceActivo = -1;
+          items2[idxElegido].click();
+        }
+      } else if(e.key === 'Escape'){
+        indiceActivo = -1;
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k'){
+        e.preventDefault();
+        try{ input.focus(); if(input.select) input.select(); }catch(err){}
+      }
+    });
+    return true;
+  }
+  function instalarIcono(){
+    if(typeof document === 'undefined') return false;
+    var bar = document.querySelector('.searchbar');
+    if(!bar) return false;
+    var ic = bar.querySelector('span[aria-hidden="true"]');
+    if(ic && !ic.dataset.vgV2){
+      ic.dataset.vgV2 = '1';
+      ic.className = 'vg-srch-ico';
+      ic.textContent = '';
+      ic.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
+    }
+    if(!bar.querySelector('.vg-srch-kbd')){
+      var kbd = document.createElement('span');
+      kbd.className = 'vg-srch-kbd';
+      kbd.textContent = 'Ctrl K';
+      bar.appendChild(kbd);
+    }
+    return true;
+  }
+  /* Sin resultados: en vez de dejar al cliente sin salida, botón para
+     cotizar ese juego por WhatsApp. */
+  function instalarObservador(){
+    if(typeof document === 'undefined' || typeof MutationObserver === 'undefined') return false;
+    var panel = document.getElementById('searchResultsPanel');
+    if(!panel) return false;
+    if(panel.__vgV2Obs) return true;
+    panel.__vgV2Obs = true;
+    var mo = new MutationObserver(function(){
+      var nr = panel.querySelector('.search-no-results');
+      if(nr && !nr.querySelector('.vg-srch-cotizar')){
+        var q = '';
+        try{ q = (document.getElementById('globalSearch') || {}).value || ''; }catch(e){}
+        var num = window.WHATSAPP_NUMBER || '526611078412';
+        var a = document.createElement('a');
+        a.className = 'vg-srch-cotizar';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hola, busco "' + q + '". ¿Lo tienen en código o en cuenta nueva?');
+        a.textContent = 'Cotizar "' + q + '" por WhatsApp';
+        nr.appendChild(a);
+      }
+    });
+    mo.observe(panel, { childList: true, subtree: true });
+    return true;
+  }
+
+  function instalarTodo(){
+    instalarBusqueda();
+    if(typeof document !== 'undefined'){
+      instalarIcono();
+      instalarTeclado();
+      vigilarCatalogos();
+      var intentos = 0;
+      var t = setInterval(function(){
+        intentos++;
+        if(instalarObservador() || intentos >= 20) clearInterval(t);
+      }, 500);
+    }
+  }
+  instalarTodo();
+  if(typeof document !== 'undefined'){
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', instalarTodo, { once: true });
+    } else {
+      setTimeout(instalarTodo, 300);
+      setTimeout(instalarTodo, 2500);
+    }
+    if(typeof window.addEventListener === 'function'){
+      window.addEventListener('load', function(){ setTimeout(instalarTodo, 500); }, { once: true });
+    }
+  }
+})();
+</script>
 </body>
 </html>
