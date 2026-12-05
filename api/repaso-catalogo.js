@@ -1,0 +1,573 @@
+/* POST /api/repaso-catalogo
+ *
+ * Repaso de precios Xbox One/Series con el catálogo de Kinguin que trae el
+ * cliente, en vez de bajarlo desde Vercel. Es el mismo repaso que
+ * api/cron-precios.js, con la misma lógica, los mismos topes y la misma
+ * forma de escribir — solo cambia de dónde sale el catálogo.
+ *
+ * POR QUÉ EXISTE: Kinguin bloquea el fetch desde Vercel/Node con HTTP 403
+ * (IP de centro de datos + huella de fetch). Su API sí responde desde un
+ * navegador real (el Chrome de Miguel y el navegador de la nube). Así que
+ * la descarga corre en un navegador y el resultado se le manda a este
+ * endpoint, que hace el resto en Vercel (Microsoft Store sí responde
+ * desde Vercel, y Supabase también).
+ *
+ * CÓMO SE LLAMA (ver vessel-precios/kinguin-consola-post.js):
+ *   POST /api/repaso-catalogo?ensayo=1   -> no escribe nada, devuelve el resumen
+ *   POST /api/repaso-catalogo            -> aplica los cambios, como el cron
+ *   Header: Authorization: Bearer <token de admin de Supabase>
+ *           o Bearer <CRON_SECRET> (trabajo automático, sin sesión)
+ *   Body JSON: { fecha, tipoCambio, totalProductos, fallos, juegos, rechazados }
+ *     fecha:          "2026-12-05" (fecha del catálogo, la del navegador)
+ *     tipoCambio:     EUR->MXN que dio Kinguin; si falta, respaldo 20.310158
+ *     totalProductos: nº de productos crudos únicos descargados (~19.882)
+ *     fallos:         [] si la descarga fue limpia; si trae algo, se aborta
+ *     juegos:         catálogo YA AGRUPADO por slug (ver abajo), ~4.655 entradas
+ *     rechazados:     los de la puerta 1 (título) que sacó agrupar()
+ *
+ * DECISIÓN DE TAMAÑO (medido 2026-12-04 con el catálogo real):
+ *   Vercel limita el body de una función a 4,5 MB (413 si se pasa; el
+ *   opt-in a 20 MiB exige plan Pro + memoria 4 GB, que este proyecto no
+ *   tiene). El catálogo crudo son 23,4 MB de JSON (2,6 MB en gzip, pero
+ *   Vercel no descomprime el body por nosotros y no se puede confiar en
+ *   que el límite cuente los bytes comprimidos). Por banda tampoco sirve:
+ *   la banda 0-200 € trae sola ~13.000 productos / ~16 MB.
+ *   En cambio, el catálogo AGRUPADO por slug (lo que devuelve agrupar():
+ *   slug, titulo, edicion, costoBase, ofertas, generos, region, url,
+ *   plataforma, portada) son 4.655 juegos y 2,34 MB de JSON — cabe en un
+ *   solo POST, sin tabla de staging, sin subir a Blob/Storage y sin
+ *   estado entre llamadas. El agrupado lo hace el script de consola en el
+ *   navegador, con las mismas funciones de api/_precios.js copiadas
+ *   tal cual (slugDe, tituloLimpio, tituloRechazado, generosDe, regionDe,
+ *   urlDeKinguin, agrupar); si esas funciones cambian, hay que cambiarlas
+ *   en los dos sitios, como ya pasa con vessel-precios/nucleo.mjs.
+ *   El servidor NO vuelve a agrupar: reconstruye el Map desde `juegos`
+ *   y sigue con el resto del cron tal cual (precios Microsoft, fichas,
+ *   validación de ingesta, cálculo de cambios, topes, escritura).
+ *
+ * DIFERENCIA CON EL CRON EN VIVO (documentada, a propósito):
+ *   api/cron-precios.js en vivo (parche 2026-12-04) NO llama a
+ *   validarIngesta(): sus altas entran sin comprobar ficha One/Series.
+ *   Este endpoint SÍ la llama (límite 120, como el ensayo del 4 dic),
+ *   así que sus altas son las 101 validadas del ensayo, no las ~2.869
+ *   sin validar. Es más estricto y más seguro; si algún día el cron en
+ *   vivo recupera validarIngesta, los dos volverán a coincidir.
+ *   Con ?validar=0 se salta la puerta 2 (por si el minuto de Vercel
+ *   aprieta: son hasta 120 búsquedas a Microsoft).
+ *
+ * SEGURIDAD: solo admin (P.esAdmin, igual que cron-precios.js) o Bearer
+ * CRON_SECRET. Sin token válido, 403 y no se lee ni el body.
+ * FAIL-CLOSED: si el catálogo viene incompleto (pocos productos/juegos)
+ * o con fallos de descarga, se responde 502 SIN escribir nada.
+ *
+ * NO desplegar sin revisar: este archivo vive solo en
+ * ~/workspace/admin-fix-upload/api/ hasta que se apruebe su subida.
+ */
+const P = require('./_precios');
+
+const TOPE_ESCRITURAS = 300;   // cambios de precio por corrida, para no pasarse del minuto
+const TOPE_ALTAS = 200;        // altas por corrida; el resto entra al día siguiente
+/* La corrida diaria comparte el minuto que da Vercel con los precios, así
+   que ahí se reparan de poco en poco. Pidiendo solo portadas no compite con
+   nada y caben todas de una: hoy hay 538 por arreglar. */
+const TOPE_PORTADAS = 250;
+const TOPE_PORTADAS_SOLAS = 800;
+/* 390 juegos de la tienda no tienen ficha de Microsoft guardada, y sin ella
+   no hay contra qué comparar: se publican sin la red que impide venderlos más
+   caros que la tienda oficial. Se buscan de poco en poco, que buscar un
+   título son hasta cuatro consultas y el minuto de Vercel es para todos. */
+const TOPE_FICHAS = 60;
+/* El precio oficial solo se guardaba cuando el juego cambiaba de precio.
+   Los que no cambiaban se quedaban con el hueco vacío para siempre, y ése
+   es justo el número que decide si el juego se puede publicar: 29 se
+   estaban vendiendo por encima de la tienda de Xbox por esto. Ahora se
+   guarda aunque no cambie nada más. */
+const TOPE_LISTA = 500;
+const CONCURRENCIA_PAGINAS = 10;
+const CONCURRENCIA = 12;
+/* Vercel corta el body a 4,5 MB (413 FUNCTION_PAYLOAD_TOO_LARGE). El
+   catálogo agrupado mide ~2,3 MB; si llega más grande, se rechaza aquí
+   con un error claro en vez de dejar que Vercel lo corte a medias. */
+const MAX_BODY_BYTES = 4500000;
+
+/* Lee el body JSON. Vercel ya lo trae parseado en req.body cuando el
+   Content-Type es application/json; si viene como stream, se lee a mano. */
+async function leerBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  const trozos = [];
+  let total = 0;
+  for await (const t of req) {
+    total += t.length;
+    if (total > MAX_BODY_BYTES) {
+      const e = new Error('Body demasiado grande (' + total + ' bytes, tope ' + MAX_BODY_BYTES + '): manda el catálogo agrupado por slug, no el crudo.');
+      e.codigo = 'body_demasiado_grande';
+      throw e;
+    }
+    trozos.push(t);
+  }
+  if (!trozos.length) throw new Error('Body vacío: falta el catálogo agrupado { fecha, tipoCambio, totalProductos, fallos, juegos, rechazados }.');
+  return JSON.parse(Buffer.concat(trozos).toString('utf8'));
+}
+
+/* Reconstruye el mapa de Kinguin desde el catálogo agrupado que manda el
+   navegador. Valida la forma y aplica la salvaguarda de catálogo
+   incompleto con los mismos umbrales del cron (15.000 productos crudos,
+   3.500 juegos agrupados). Si la descarga trajo fallos, se aborta: un
+   catálogo a medias escondería juegos que sí se venden. */
+function mapaDesdeBody(body) {
+  if (!body || typeof body !== 'object' || !Array.isArray(body.juegos)) {
+    throw new Error('Body inválido: se esperaba { fecha, tipoCambio, totalProductos, fallos, juegos, rechazados }.');
+  }
+  const totalProductos = Number(body.totalProductos || 0);
+  const fallos = Array.isArray(body.fallos) ? body.fallos : [];
+  if (fallos.length) {
+    throw new Error('Catálogo de Kinguin incompleto: la descarga trajo ' + fallos.length + ' fallo(s) (' + String(fallos[0]).slice(0, 120) + '); se aborta sin escribir nada.');
+  }
+  if (totalProductos < 15000 || body.juegos.length < 3500) {
+    throw new Error('Catálogo de Kinguin incompleto (' + totalProductos + ' productos, ' + body.juegos.length + ' juegos); se aborta sin escribir nada.');
+  }
+  const tipoCambio = (typeof body.tipoCambio === 'number' && body.tipoCambio > 0)
+    ? body.tipoCambio : P.CFG.tipoCambioRespaldo;
+  const mapa = new Map();
+  for (const j of body.juegos) {
+    if (!j || !j.slug || !j.titulo || typeof j.costoBase !== 'number') continue;
+    mapa.set(j.slug, {
+      slug: j.slug, titulo: j.titulo, edicion: j.edicion || 'Standard',
+      costoBase: j.costoBase, ofertas: j.ofertas || 1,
+      generos: Array.isArray(j.generos) ? j.generos : [],
+      region: j.region || 'Otra región', url: j.url || '',
+      plataforma: j.plataforma || 'Xbox One / Series', portada: j.portada || '',
+    });
+  }
+  if (mapa.size < 3500) {
+    throw new Error('Catálogo de Kinguin incompleto: solo ' + mapa.size + ' juegos válidos tras reconstruir el mapa; se aborta sin escribir nada.');
+  }
+  mapa.rechazados = Array.isArray(body.rechazados) ? body.rechazados : [];
+  return { mapa, tipoCambio, totalProductos, fallos, fecha: body.fecha || '' };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  const ensayo = String(req.query.ensayo || '') === '1';
+  /* Con ?soloPortadas=1 se repara la imagen y no se toca ni un precio.
+     Sirve para arreglar el catálogo hoy sin esperar al repaso de mañana y
+     sin mover nada de lo que el cliente ya vio anunciado. */
+  const soloPortadas = String(req.query.soloPortadas || '') === '1';
+
+  /* Vercel manda el CRON_SECRET en la cabecera. A mano, lo puede mandar el
+     administrador con su sesión. Cualquier otro se queda fuera. */
+  const secreto = process.env.CRON_SECRET || '';
+  const auth = req.headers.authorization || '';
+  const esCron = secreto && auth === 'Bearer ' + secreto;
+  if (!esCron) {
+    const quien = await P.esAdmin(req);
+    if (!quien.ok) {
+      return res.status(403).json({ error: 'Solo el administrador o el cron. ' + quien.motivo });
+    }
+  }
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
+    return res.status(500).json({ error: 'Faltan las variables de entorno de Supabase en Vercel.' });
+  }
+
+  const t0 = Date.now();
+  try {
+    /* ── Catálogo: viene en el body, NO se baja de Kinguin ──
+       Kinguin bloquea el fetch desde Vercel con 403; el navegador ya lo
+       descargó y agrupó. mapaDesdeBody() valida la forma, aplica la
+       salvaguarda de catálogo incompleto (mismos umbrales del cron) y
+       reconstruye el Map. Si algo falla, lanza y el catch de abajo
+       responde 502 SIN haber escrito nada en Supabase. */
+    const body = await leerBody(req);
+    const catalogo = mapaDesdeBody(body);
+    const tipoCambio = catalogo.tipoCambio;
+    let kinguin = catalogo.mapa;
+
+    // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
+    const filas = [];
+    let desde = 0;
+    while (true) {
+      const lote = await P.supa('vg_xbox_games?select=slug,title,price,precio_lista,ms_id,status,image&slug=not.is.null&order=slug.asc&limit=1000&offset=' + desde);
+      filas.push.apply(filas, lote);
+      if (lote.length < 1000) break;
+      desde += 1000;
+    }
+
+    /* El precio de la tienda de Xbox se relee cada vez. Guardarlo y no volver
+       a mirarlo era el fallo que dejaba publicar un juego más caro que en la
+       propia tienda: las rebajas de Microsoft duran días. */
+    const preciosMS = await P.preciosDeMicrosoft(filas.map((f) => f.ms_id));
+
+    /* ── Fichas de Microsoft que faltan ──
+
+       Sin ms_id no hay precio oficial, y sin precio oficial precioDeVenta()
+       no puede comprobar que el juego quede por debajo de la tienda de Xbox:
+       se publica a lo que salga. Así se colaron 29 juegos más caros que la
+       tienda, uno a $4,065 contra los $999 que cobra Microsoft.
+
+       Se buscan de TOPE_FICHAS en TOPE_FICHAS por corrida, empezando por los
+       más caros, que son los que más dinero cuestan si el precio está mal.
+       En una semana quedan todos. Solo se guarda el número de la ficha: la
+       portada NO se toca, que emparejar por nombre fue lo que cruzó 328
+       carátulas entre juegos de la misma saga. */
+    const sinFicha = filas.filter((f) => !f.ms_id && f.status !== 'hidden')
+      .sort((a, b) => Number(b.price || 0) - Number(a.price || 0))
+      .slice(0, TOPE_FICHAS);
+    const fichasNuevas = new Map();
+    await P.enTanda(sinFicha, 8, async (f) => {
+      const m = await P.buscarEnMicrosoft(f.title, f.edicion);
+      if (m) fichasNuevas.set(f.slug, m.id);
+    });
+    if (fichasNuevas.size) {
+      const masPrecios = await P.preciosDeMicrosoft([...fichasNuevas.values()]);
+      for (const k of Object.keys(masPrecios)) if (k !== '__fallidos') preciosMS[k] = masPrecios[k];
+    }
+    const fichaDe = (f) => f.ms_id || fichasNuevas.get(f.slug) || '';
+
+    /* ── Validación de ingesta, puerta 2 (ficha Microsoft) ──
+       La puerta 1 (título) ya corrió en el navegador, dentro de agrupar().
+       Aquí corre la puerta 2: un juego nuevo o escondido sin ficha
+       One/Series no entra. Los rechazados salen del mapa — el cron los
+       trata como "ya no están en Kinguin" y los esconde si estaban
+       activos; los pendientes no se admiten ni se rechazan y se reintentan
+       en la próxima corrida.
+       NOTA: el cron en vivo no llama a validarIngesta (ver cabecera); este
+       endpoint sí, para que sus altas sean las 101 validadas del ensayo.
+       Con ?validar=0 se salta (por si el minuto de Vercel aprieta). */
+    const validar = String(req.query.validar || '') !== '0';
+    let rechazadosIngesta = new Set((kinguin.rechazados || []).map((r) => r.slug));
+    if (validar) {
+      const validacion = await P.validarIngesta(kinguin, filas, preciosMS, { limite: 120 });
+      rechazadosIngesta = new Set(validacion.rechazados.map((r) => r.slug));
+      kinguin = validacion.mapa;
+    }
+
+    /* ── Carátulas cruzadas ──
+
+       Se vendía "Call of Duty: Advanced Warfare Gold Edition" con la
+       portada de "Call of Duty: WWII". No era una ficha suelta: 328 de
+       2.744 juegos (el 12%) enseñaban la carátula de otro juego, en 110
+       montones donde una sola imagen valía para siete títulos distintos.
+       Vendiendo por foto, eso es dinero: el cliente compra lo que ve.
+
+       De dónde venían. Esta función pone la portada de Kinguin, que es
+       de cada producto, y solo al dar de alta. La herramienta de la PC
+       (vessel-precios) las reescribe con las de la tienda de Microsoft, y
+       ésas las empareja por nombre: toda la saga acababa con la misma.
+       Los números lo dicen solos: de los 186 montones que compartían
+       imagen, 184 eran direcciones de Microsoft y ninguna de las 325
+       portadas de Kinguin estaba repartida entre juegos distintos.
+
+       Qué se repara. Solo lo demostrablemente ambiguo: una portada que
+       usan DOS O MÁS juegos de la tienda. A ésas se les devuelve la de
+       Kinguin de ese juego exacto. Una portada que solo usa un juego no
+       se toca, aunque no coincida: no hay motivo para pensar que esté
+       mal y no vale la pena arriesgar una buena.
+
+       Dos juegos que de verdad son el mismo (la versión japonesa y la de
+       aquí) comparten portada con razón. No hay que distinguirlos a mano:
+       Kinguin les da la misma imagen a los dos, así que se quedan igual. */
+    const slugsPorImagen = new Map();
+    for (const f of filas) {
+      const img = String(f.image || '');
+      if (!img) continue;
+      if (!slugsPorImagen.has(img)) slugsPorImagen.set(img, new Set());
+      slugsPorImagen.get(img).add(f.slug);
+    }
+    const portadaCompartida = (img) => {
+      const s = slugsPorImagen.get(String(img || ''));
+      return !!s && s.size > 1;
+    };
+
+    const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [] };
+
+    for (const f of filas) {
+      const o = kinguin.get(f.slug);
+      const guardado = Number(f.precio_lista || 0);
+      const idMS = fichaDe(f);
+      const listaMXN = (idMS && preciosMS[idMS]) ? preciosMS[idMS] : guardado;
+      if (listaMXN && listaMXN !== guardado) {
+        cambios.store.push({ slug: f.slug, title: f.title, antes: guardado, ahora: listaMXN, ficha: fichasNuevas.get(f.slug) || null });
+      } else if (fichasNuevas.has(f.slug)) {
+        /* Se encontró la ficha aunque hoy no dé precio: se guarda igual para
+           no volver a buscarla mañana. */
+        cambios.store.push({ slug: f.slug, title: f.title, antes: guardado, ahora: 0, ficha: fichasNuevas.get(f.slug) });
+      }
+
+      if (!o) {
+        /* Aquí el catálogo SÍ se descargó entero (si no, ya se habría
+           lanzado el error de arriba): que no aparezca es que de verdad
+           ya no está en Kinguin. */
+        if (f.status !== 'hidden') cambios.oculta.push({ slug: f.slug, title: f.title, motivo: rechazadosIngesta.has(f.slug) ? 'rechazado por validación de ingesta' : 'ya no está en Kinguin' });
+        else cambios.igual++;
+        continue;
+      }
+
+      /* BUG 2026-12-04 (altas fantasma): este slug YA está en la tienda, así
+         que sale del mapa de juegos nuevos AHORA, antes de cualquier
+         `continue` de abajo. Antes el `delete` estaba al final del bucle y
+         el `continue` de "precioDeVenta null" lo saltaba: el slug quedaba en
+         el mapa y en el bucle de altas se recalculaba con listaMXN=0 y
+         entraba como alta nueva de un juego que ya existe. */
+      kinguin.delete(f.slug);
+
+      /* La portada se revisa aunque el juego acabe escondido: si mañana
+         vuelve, vuelve con la suya. */
+      if (o.portada && o.portada !== f.image && portadaCompartida(f.image)) {
+        cambios.portada.push({ slug: f.slug, title: f.title, antes: f.image, ahora: o.portada });
+      }
+
+      const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
+      const r = P.precioDeVenta(costo, o.ofertas, listaMXN);
+
+      if (r.venta == null) {
+        if (f.status !== 'hidden') cambios.oculta.push({ slug: f.slug, title: f.title, motivo: r.motivo });
+        else cambios.igual++;
+        continue;
+      }
+
+      const antes = Number(f.price || 0);
+      const store = listaMXN || null;
+      if (f.status === 'hidden') {
+        cambios.revive.push({ slug: f.slug, title: f.title, ahora: r.venta, costo, region: o.region, url: o.url, store });
+      } else if (r.venta !== antes) {
+        (r.venta > antes ? cambios.sube : cambios.baja)
+          .push({ slug: f.slug, title: f.title, antes, ahora: r.venta, costo, region: o.region, url: o.url, store });
+      } else if (listaMXN && listaMXN !== guardado) {
+        /* El precio nuestro no cambia pero el de Xbox sí: hay que guardarlo
+           igual, que es el tachado que ve el cliente y el que decide mañana
+           si el juego sigue conviniendo. */
+        cambios.baja.push({ slug: f.slug, title: f.title, antes, ahora: r.venta, costo, region: o.region, url: o.url, store });
+      } else {
+        cambios.igual++;
+      }
+      kinguin.delete(f.slug);   // lo que sobre al final son juegos nuevos
+    }
+
+    /* ── Altas ──
+       Lo que quedó en el mapa de Kinguin no está en la tienda. Antes esto
+       solo lo hacía el script de la PC, así que un juego nuevo no entraba
+       hasta que se corría a mano y se reimportaba el CSV. Con el catálogo
+       moviéndose todos los días, eso es un catálogo que envejece solo.
+
+       Sin precio de la Store no se puede comprobar que no salga más caro que
+       Microsoft, así que esos esperan a la siguiente corrida del script de
+       la PC, que sí sabe preguntárselo. */
+    for (const [slug, o] of kinguin) {
+      const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
+      const r = P.precioDeVenta(costo, o.ofertas, 0);
+      if (r.venta == null) continue;
+      cambios.alta.push({
+        slug, title: o.titulo, edicion: o.edicion, plataforma: o.plataforma,
+        ahora: r.venta, costo, region: o.region, url: o.url,
+        generos: (o.generos || []).join(' · '), portada: o.portada,
+        ms_id: o.ms_id || null, precio_lista: o.precio_lista || null,
+      });
+    }
+
+    /* ── Una versión por juego (regla 2026-12-04) ──
+       En la tienda hay UNA fila por cada juego: el título ya trae la
+       edición. Si el cron reviviera o diera de alta un duplicado, el cliente
+       vería el mismo juego dos veces a precios distintos. Por eso:
+       · revive: de cada título, solo el más barato, y solo si el título no
+         tiene ya una fila activa;
+       · alta: solo si el título no está ya en la tienda (ni activo ni por
+         revivir);
+       · duplicados activos: si dos filas activas comparten título, la más
+         cara pasa a esconderse (su venta queda en cambios.oculta). */
+    const tituloDe = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const titulosActivos = new Set();
+    for (const f of filas) if (f.status === 'active') titulosActivos.add(tituloDe(f.title));
+    const revivePorTitulo = new Map();
+    for (const c of cambios.revive) {
+      if (titulosActivos.has(tituloDe(c.title))) continue;
+      const k = tituloDe(c.title);
+      if (!revivePorTitulo.has(k) || c.ahora < revivePorTitulo.get(k).ahora) revivePorTitulo.set(k, c);
+    }
+    cambios.revive = [...revivePorTitulo.values()];
+    const titulosCubiertos = new Set(titulosActivos);
+    for (const c of cambios.revive) titulosCubiertos.add(tituloDe(c.title));
+    cambios.alta = cambios.alta.filter((a) => !titulosCubiertos.has(tituloDe(a.title)));
+    const baratoPorTitulo = new Map();
+    for (const f of filas) {
+      if (f.status !== 'active') continue;
+      const k = tituloDe(f.title);
+      if (!baratoPorTitulo.has(k) || Number(f.price || 0) < Number(baratoPorTitulo.get(k).price || 0)) baratoPorTitulo.set(k, f);
+    }
+    for (const f of filas) {
+      if (f.status !== 'active') continue;
+      const k = tituloDe(f.title);
+      if (baratoPorTitulo.get(k) !== f) cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'duplicado de ' + baratoPorTitulo.get(k).slug + ' (una versión por juego)' });
+    }
+
+    const resumen = {
+      ensayo,
+      revisados: filas.length,
+      suben: cambios.sube.length,
+      bajan: cambios.baja.length,
+      seEsconden: cambios.oculta.length,
+      vuelven: cambios.revive.length,
+      sinCambio: cambios.igual,
+      preciosDeXboxQueCambiaron: cambios.store.length,
+      /* Totales del catálogo que sí se pueden calcular aquí (la DDL no
+         está en el repo, pero estas dos columnas vienen en las filas
+         leídas): cuántos juegos tienen precio de la tienda guardado y
+         cuántos tienen ficha de Microsoft. No confundir con el número
+         de arriba, que solo cuenta los que cambiaron HOY. */
+      conPrecioDeXbox: filas.filter((f) => Number(f.precio_lista || 0) > 0).length,
+      conFichaDeXbox: filas.filter((f) => f.ms_id).length,
+      altasNuevas: cambios.alta.length,
+      portadasCruzadas: cambios.portada.length,
+      ejemplosPortadas: cambios.portada.slice(0, 6).map(function (c) { return c.title; }),
+      primerasAltas: cambios.alta.slice(0, 6).map(function (a) { return a.title + ' a ' + a.ahora; }),
+      tipoCambio: Number(tipoCambio.toFixed(4)),
+      /* Si Kinguin no dio el tipo de cambio, tipoDeCambio() devuelve el de
+         respaldo en silencio: que se vea en el informe, para no cotizar
+         con un número viejo sin que nadie lo note. */
+      tipoCambioEsRespaldo: tipoCambio === P.CFG.tipoCambioRespaldo,
+      /* Si Microsoft dejó bloques sin contestar, hay juegos que pasaron el
+         repaso sin comparar contra la tienda oficial. Sale en el informe
+         para que no se lea como "todo revisado" cuando no lo fue. */
+      bloquesDeXboxSinRespuesta: preciosMS.__fallidos || 0,
+      masSuben: cambios.sube.slice().sort((a, b) => (b.ahora - b.antes) - (a.ahora - a.antes)).slice(0, 8),
+      seEscondieron: cambios.oculta.slice(0, 8),
+      /* Origen del catálogo: no se bajó de Kinguin en Vercel, vino en el
+         body desde un navegador. */
+      fuente: 'catalogo-cliente',
+      catalogoFecha: catalogo.fecha,
+      catalogoProductos: catalogo.totalProductos,
+      catalogoJuegos: catalogo.mapa.size,
+      catalogoFallos: catalogo.fallos.length,
+      validacionIngesta: validar,
+    };
+
+    if (ensayo) {
+      resumen.segundos = Math.round((Date.now() - t0) / 1000);
+      return res.json(resumen);
+    }
+
+    // ── Escribir ──
+
+    /* Las portadas van primero y aparte del tope de precios: son el fallo
+       que se ve en la tarjeta, y no compiten por el mismo cupo. */
+    const topePortadas = soloPortadas ? TOPE_PORTADAS_SOLAS : TOPE_PORTADAS;
+    const aRepintar = cambios.portada.slice(0, topePortadas);
+    await P.enTanda(aRepintar, 8, async (c) => {
+      await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(c.slug), {
+        method: 'PATCH',
+        body: JSON.stringify({ image: c.ahora, updated_at: new Date().toISOString() }),
+      });
+    });
+    resumen.portadasArregladas = aRepintar.length;
+    resumen.portadasPendientes = Math.max(0, cambios.portada.length - aRepintar.length);
+
+    /* Con ?soloPortadas=1 se acaba aquí: ni precios, ni altas, ni bajas. */
+    if (soloPortadas) {
+      resumen.soloPortadas = true;
+      resumen.segundos = Math.round((Date.now() - t0) / 1000);
+      return res.json(resumen);
+    }
+
+    const aTocar = cambios.sube.concat(cambios.baja, cambios.revive).slice(0, TOPE_ESCRITURAS);
+    await P.enTanda(aTocar, 8, async (c) => {
+      const cuerpo = { price: c.ahora, status: 'active', updated_at: new Date().toISOString() };
+      if (c.store) cuerpo.precio_lista = c.store;
+      await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(c.slug), {
+        method: 'PATCH',
+        body: JSON.stringify(cuerpo),
+      });
+      await P.supa('vg_xbox_costos', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({
+          slug: c.slug, costo: c.costo, region: c.region,
+          url_proveedor: c.url, actualizado: new Date().toISOString(),
+        }),
+      });
+    });
+
+    /* Las altas entran al final del catálogo, con orden alto, para no
+       desordenar lo que ya estaba colocado. */
+    const aDarDeAlta = cambios.alta.slice(0, TOPE_ALTAS);
+    if (aDarDeAlta.length) {
+      const lotes = [];
+      for (let i = 0; i < aDarDeAlta.length; i += 100) lotes.push(aDarDeAlta.slice(i, i + 100));
+      for (const lote of lotes) {
+        await P.supa('vg_xbox_games', {
+          method: 'POST',
+          body: JSON.stringify(lote.map(function (a, i) {
+            return {
+              slug: a.slug, title: a.title, edicion: a.edicion, platform: a.plataforma,
+              generos: a.generos || null, price: a.ahora, precio_lista: null,
+              image: a.portada || '', status: 'active', orden: 9000 + i,
+            };
+          })),
+        });
+        await P.supa('vg_xbox_costos', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify(lote.map(function (a) {
+            return { slug: a.slug, costo: a.costo, region: a.region, url_proveedor: a.url, actualizado: new Date().toISOString() };
+          })),
+        });
+      }
+    }
+
+    /* ── Cortacircuitos de escondidos ──
+       Un día normal esconde un puñado de juegos (sin llave o sin ganancia).
+       Si la lista pasa de 150, algo anda mal con la descarga o con los
+       precios de hoy: no se esconde nada y queda registrado en el resumen
+       para revisarlo a mano. El tope de 300 existe para acotar el daño, no
+       para esconder 300 juegos de un jalón cada mañana. */
+    const aEsconder = cambios.oculta.length > 150 ? [] : cambios.oculta.slice(0, TOPE_ESCRITURAS);
+    resumen.escondidosBloqueados = cambios.oculta.length > 150 ? cambios.oculta.length : 0;
+    await P.enTanda(aEsconder, 8, async (o) => {
+      await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(o.slug), {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'hidden', updated_at: new Date().toISOString() }),
+      });
+    });
+
+    /* ── Guardar el precio oficial de Xbox ──
+
+       Antes esto solo se escribía de rebote, cuando el juego cambiaba de
+       precio o se revivía. Un juego estable no lo guardaba nunca, y uno que
+       acababa escondido tampoco: la casilla se quedaba vacía, el panel no
+       tenía qué enseñar y la comprobación contra la tienda oficial se hacía
+       contra un cero, o sea que no se hacía. Ahora se guarda siempre, aparte
+       de todo lo demás, y de paso el número de ficha recién encontrado. */
+    const yaEscritos = new Set(aTocar.map((c) => c.slug));
+    const listaPendiente = cambios.store.filter((c) => !yaEscritos.has(c.slug));
+    /* Vercel corta la función al minuto. Esta etapa es la última y la que
+       menos prisa tiene -lo que no quepa hoy entra mañana-, así que se
+       ajusta a lo que quede de minuto en vez de arriesgarse a que el corte
+       pille a medias el guardado y no se sepa qué quedó escrito. */
+    const quedanMs = 52000 - (Date.now() - t0);
+    const cabenAhora = Math.max(0, Math.min(TOPE_LISTA, Math.floor(quedanMs / 15)));
+    const aGuardarLista = listaPendiente.slice(0, cabenAhora);
+    await P.enTanda(aGuardarLista, 10, async (c) => {
+      const cuerpo = {};
+      if (c.ahora) cuerpo.precio_lista = c.ahora;
+      if (c.ficha) cuerpo.ms_id = c.ficha;
+      if (!Object.keys(cuerpo).length) return;
+      await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(c.slug), {
+        method: 'PATCH',
+        body: JSON.stringify(cuerpo),
+      });
+    });
+
+    resumen.escritos = aTocar.length;
+    resumen.dadosDeAlta = aDarDeAlta.length;
+    resumen.escondidos = aEsconder.length;
+    resumen.fichasDeXboxEncontradas = fichasNuevas.size;
+    resumen.preciosDeXboxGuardados = aGuardarLista.length;
+    resumen.preciosDeXboxPorGuardar = listaPendiente.length - aGuardarLista.length;
+    resumen.pendientes = Math.max(0,
+      (cambios.sube.length + cambios.baja.length + cambios.revive.length - aTocar.length) +
+      (cambios.oculta.length - aEsconder.length));
+    resumen.segundos = Math.round((Date.now() - t0) / 1000);
+    res.json(resumen);
+  } catch (e) {
+    res.status(502).json({ error: String(e.message).slice(0, 200), segundos: Math.round((Date.now() - t0) / 1000) });
+  }
+};
