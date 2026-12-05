@@ -23,6 +23,19 @@
      una portada, cambia la dirección y esta caché ni se entera de la
      vieja.
 
+   · FASE 82 (5 dic): las PORTADAS de Xbox Cuentas (store-images) y las
+     dos de la tira del héroe (static.kinguin.net) también van de caché
+     primero, con TTL de 7 días. En el teléfono las fotos tardaban ~10 s
+     en cada entrada aunque el CDN dice caché de 90 días: el navegador
+     no las retenía. La bajada es CORS primero (store-images manda
+     Access-Control-Allow-Origin: * en GET y así no se guarda un 404);
+     si el CORS falla (kinguin no manda ACAO) se cae a no-cors y se
+     guarda la respuesta opaca. La copia de más de 7 días se devuelve
+     pero se re-baja en segundo plano; si no hay señal, se queda la
+     copia. La 1ª entrada tras el despliegue sigue tardando (las fotos
+     se bajan una vez para guardarse); la mejora se ve desde la 2ª
+     entrada.
+
    · Los datos de Supabase (pedidos, chat, precios) siguen sin tocarse:
      solo se intercepta /storage/v1/object/public/, que son archivos.
 
@@ -30,10 +43,15 @@
    propio service worker, sube el número de VERSION.
    ═══════════════════════════════════════════════════════════════════ */
 
-const VERSION = 'vg-v3';   /* fase 81: sube al cambiar este archivo */
+const VERSION = 'vg-v4';   /* fase 82 (5 dic): portadas en caché + purga */
 const CACHE_PAGINA  = VERSION + '-pagina';
 const CACHE_ESTATIC = VERSION + '-estaticos';
 const CACHE_FOTOS   = VERSION + '-portadas';
+const CACHE_FOTOS_META = VERSION + '-portadas-meta';
+/* TTL de las portadas de la tienda: a los 7 días la copia se sirve
+   pero se re-baja en segundo plano. Acota un 404 guardado como opaca
+   (kinguin no manda ACAO y su estado no se puede mirar). */
+const TTL_PORTADAS = 7 * 24 * 60 * 60 * 1000;
 
 /* Tope de portadas guardadas. Un catálogo grande más los retro no pasa
    de unos cientos; el límite existe para que la caché no crezca sin
@@ -123,13 +141,114 @@ async function fotoDeCache(ev, req) {
   }
 }
 
+/* Portadas de la tienda: las de Xbox Cuentas (store-images) y las dos
+   de la tira B1 del héroe (static.kinguin.net). Las dos mandan
+   direcciones estables; la primera manda ACAO en GET y la segunda no,
+   por eso la bajada es CORS primero con caída a no-cors (bajarPortada).
+   La clave es la URL completa con sus parámetros (?w=320...): cada
+   tamaño es una entrada distinta. */
+function esPortadaTienda(url) {
+  return url.hostname === 'store-images.s-microsoft.com' ||
+         url.hostname === 'static.kinguin.net';
+}
+
+function metaResp(t) {
+  return new Response(JSON.stringify({ t: t }), { headers: { 'Content-Type': 'application/json' } });
+}
+
+async function leerMeta(metaCache, req) {
+  try {
+    const r = await metaCache.match(req);
+    if (!r) return null;
+    const d = await r.json();
+    return (d && typeof d.t === 'number') ? d : null;
+  } catch (e) { return null; }
+}
+
+/* Baja una portada de la tienda. Primero CORS (store-images manda
+   Access-Control-Allow-Origin: * en GET y así se puede mirar el estado
+   y no guardar un 404); si el CORS falla (kinguin no manda ACAO) se cae
+   a no-cors y se guarda la respuesta opaca (el TTL de 7 días acota un
+   404 guardado). Devuelve { resp, guardar }: guardar es false solo con
+   un 404 real con CORS. Lanza si no hay señal. */
+async function bajarPortada(req) {
+  try {
+    const resp = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+    if (resp && resp.ok) return { resp: resp, guardar: true };
+    if (resp) return { resp: resp, guardar: false };
+    throw new Error('sin respuesta');
+  } catch (e) {
+    const resp = await fetch(req);
+    return { resp: resp, guardar: true };
+  }
+}
+
+/* Re-baja una copia vieja en segundo plano (stale-while-revalidate).
+   Si falla (sin señal) se queda la copia vieja; si el original ya no
+   existe (404 real) también se queda hasta que caduque. */
+async function revalidarPortada(req, cache, metaCache) {
+  try {
+    const r = await bajarPortada(req);
+    if (!r.guardar) return;
+    await cache.put(req, r.resp.clone());
+    await metaCache.put(req, metaResp(Date.now()));
+    await podarFotos(cache);
+  } catch (e) { /* sin señal: se queda la copia vieja */ }
+}
+
+/* Portadas de la tienda: caché primero con TTL de 7 días. La 1ª vez se
+   baja y se guarda; la 2ª en adelante sale de la caché sin red. La
+   copia de más de 7 días se devuelve pero se re-baja en segundo plano.
+   Sin señal y sin copia se deja fallar para que el onerror de la
+   tarjeta ponga la portada de respaldo, igual que fotoDeCache. */
+async function fotoTiendaDeCache(ev, req) {
+  const cache = await caches.open(CACHE_FOTOS);
+  const metaCache = await caches.open(CACHE_FOTOS_META);
+
+  const guardada = await cache.match(req);
+  if (guardada) {
+    const meta = await leerMeta(metaCache, req);
+    if (!meta) {
+      /* Entrada sin fecha (no debería pasar con vg-v4): se devuelve
+         tal cual y se le escribe la fecha para la próxima vez. */
+      ev.waitUntil(metaCache.put(req, metaResp(Date.now())).catch(() => {}));
+      return guardada;
+    }
+    if ((Date.now() - meta.t) >= TTL_PORTADAS) {
+      ev.waitUntil(revalidarPortada(req, cache, metaCache));
+    }
+    return guardada;
+  }
+
+  try {
+    const r = await bajarPortada(req);
+    if (r.guardar) {
+      const copia = r.resp.clone();
+      ev.waitUntil(
+        cache.put(req, copia)
+          .then(() => metaCache.put(req, metaResp(Date.now())))
+          .then(() => podarFotos(cache))
+          .catch(() => {})
+      );
+    }
+    return r.resp;
+  } catch (e) {
+    return Response.error();
+  }
+}
+
 /* Las claves salen en orden de llegada, así que las primeras son las
-   más viejas. */
+   más viejas. Las portadas de la tienda llevan su fecha en la caché de
+   metas: al podar la foto se borra también su meta. */
 async function podarFotos(cache) {
   const claves = await cache.keys();
   if (claves.length <= MAX_FOTOS) return;
   const sobran = claves.slice(0, claves.length - MAX_FOTOS);
   await Promise.all(sobran.map((k) => cache.delete(k)));
+  try {
+    const metaCache = await caches.open(CACHE_FOTOS_META);
+    await Promise.all(sobran.map((k) => metaCache.delete(k)));
+  } catch (e) {}
 }
 
 self.addEventListener('fetch', (ev) => {
@@ -143,6 +262,12 @@ self.addEventListener('fetch', (ev) => {
   /* ── Portadas del almacén: caché primero ── */
   if (esFotoDelAlmacen(url)) {
     ev.respondWith(fotoDeCache(ev, req));
+    return;
+  }
+
+  /* ── Portadas de la tienda: caché primero (con TTL de 7 días) ── */
+  if (esPortadaTienda(url)) {
+    ev.respondWith(fotoTiendaDeCache(ev, req));
     return;
   }
 
