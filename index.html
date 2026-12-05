@@ -50145,11 +50145,19 @@ html body footer{padding-bottom:84px !important}
     if (partes[0] === 'cod') {
       var slugCod = partes.slice(1).join(':');
       var gCod = codPorSlug(slugCod);
-      /* Comprar directo si la sección Xbox ya tiene el juego cargado;
-         si no, se fija el juego en su sección y ahí se compra. */
+      /* Comprar directo si el catálogo Xbox ya tiene el juego cargado.
+         OJO (2026-12-04): window.vgXboxTodos es del módulo v6 y en el
+         inicio está vacío, porque ese catálogo solo se carga al entrar
+         a la sección; el que manda para comprar es window.vgXboxJuegos,
+         del módulo viejo, que carga al arrancar y es el mismo que usa
+         buyXboxCurrentGame. Por eso el "+" caía siempre a fijar el
+         juego en su sección. */
       if (gCod && typeof window.buyXboxCurrentGame === 'function') {
         var cargado = false;
-        try { if (typeof window.vgXboxTodos === 'function') cargado = (window.vgXboxTodos() || []).some(function (x) { return String(x.slug) === slugCod; }); } catch (e) {}
+        try {
+          if (typeof window.vgXboxJuegos === 'function') cargado = (window.vgXboxJuegos() || []).some(function (x) { return String(x.slug) === slugCod; });
+          if (!cargado && typeof window.vgXboxTodos === 'function') cargado = (window.vgXboxTodos() || []).some(function (x) { return String(x.slug) === slugCod; });
+        } catch (e) {}
         if (cargado) { window.buyXboxCurrentGame(gCod.id); return; }
       }
       if (typeof window.vgXboxFijar === 'function') { window.vgXboxFijar(slugCod); return; }
