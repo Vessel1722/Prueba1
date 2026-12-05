@@ -282,9 +282,22 @@ module.exports = async (req, res) => {
       return !!s && s.size > 1;
     };
 
-    const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [] };
+    const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [], excluidos: [] };
+
+    /* Exclusiones 2026-12-04 (revisión Play Anywhere): ?excluir=slug1,slug2
+       deja esas filas EXACTAMENTE como están: sin cambio de precio, sin
+       esconder, sin revivir y sin tocar su precio de Xbox. Se usa para las
+       subidas sin red de Xbox (juegos delistados) y para filas con la ficha
+       de Microsoft mal emparejada, hasta que se revisen a mano. */
+    const excluidos = new Set(String(req.query.excluir || '').split(',').map((s) => s.trim()).filter(Boolean));
 
     for (const f of filas) {
+      if (excluidos.has(f.slug)) {
+        kinguin.delete(f.slug); // que no reentre como alta
+        cambios.excluidos.push({ slug: f.slug, title: f.title, precio: f.price });
+        cambios.igual++;
+        continue;
+      }
       const o = kinguin.get(f.slug);
       const guardado = Number(f.precio_lista || 0);
       const idMS = fichaDe(f);
@@ -420,6 +433,7 @@ module.exports = async (req, res) => {
       conPrecioDeXbox: filas.filter((f) => Number(f.precio_lista || 0) > 0).length,
       conFichaDeXbox: filas.filter((f) => f.ms_id).length,
       altasNuevas: cambios.alta.length,
+      excluidos: cambios.excluidos,
       portadasCruzadas: cambios.portada.length,
       ejemplosPortadas: cambios.portada.slice(0, 6).map(function (c) { return c.title; }),
       primerasAltas: cambios.alta.slice(0, 6).map(function (a) { return a.title + ' a ' + a.ahora; }),

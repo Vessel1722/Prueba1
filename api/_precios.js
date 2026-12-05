@@ -226,11 +226,21 @@ const TITULOS_RECHAZADOS = [
   { re: /\bps5\b/i, etiqueta: 'PS5' },
   { re: /\bps4\b/i, etiqueta: 'PS4' },
   { re: /\bsteam\b/i, etiqueta: 'Steam' },
-  { re: /\bpc\s+windows\b/i, etiqueta: 'PC Windows' },
-  /* "PC Windows" solo no basta: el bundle de MSFS viene como "Windows 10"
-     (auditoría, Categoría B). "Windows" a secas no se rechaza: lo decide la
-     puerta 2. */
-  { re: /\bwindows\s*\d/i, etiqueta: 'Windows 10/11' },
+  /* "Windows" con Xbox en el título es una clave Play Anywhere
+     ("XBOX One / Xbox Series X|S / Windows 10 CD Key"): la misma clave de
+     Microsoft Store sirve en consola y en PC, no es una clave solo de PC.
+     Verificado 2026-12-04 con el catálogo: de 544 productos con
+     "Windows 10/11" en el nombre, 390 de los 392 tipo GAME dicen XBOX
+     (TUNIC, Halo Infinite, Forza Horizon 4/5, Stray, Deep Rock Galactic…,
+     todos con sello Play Anywhere en xbox.com) y solo 2 son solo-PC
+     ("ARK: Survival Evolved US Windows 10", inactivo, y "Microsoft Flight
+     Simulator Premium Deluxe Bundle EU Windows 10"). Esos 2 NO dicen Xbox
+     y siguen rechazándose. Por eso la excepción es solo para las dos
+     reglas de Windows, y solo cuando el título menciona Xbox: la regla
+     "XBOX 360" NO la tiene, porque "Fable III XBOX 360 / XBOX One" dice
+     Xbox y sigue siendo una clave 360. */
+  { re: /\bpc\s+windows\b/i, etiqueta: 'PC Windows', salvoSiXbox: true },
+  { re: /\bwindows\s*\d/i, etiqueta: 'Windows 10/11', salvoSiXbox: true },
 ];
 
 /* Devuelve el motivo del rechazo, o null si el título pasa.
@@ -240,7 +250,9 @@ const TITULOS_RECHAZADOS = [
    - "PS4"/"PS5" solo como token: no cazan subcadenas dentro de otra palabra.
    - "360" solo NO basta: hace falta "xbox 360", para no rechazar juegos con
      360 en el nombre por otro motivo.
-   - "Windows" solo NO basta: hace falta "PC Windows" o "Windows 10/11".
+   - "Windows" solo NO basta: hace falta "PC Windows" o "Windows 10/11",
+     y ni siquiera entonces si el título menciona Xbox (Play Anywhere,
+     ver la nota de la tabla).
    - "XBOX 360" en nota de compatibilidad ("incluye versión Xbox 360") también
      rechaza: fail-closed; va a la lista de rechazados para revisión manual.
    - "PlayStation 5/4" escrito con letras NO está en la lista: los títulos de
@@ -248,7 +260,11 @@ const TITULOS_RECHAZADOS = [
      uno escrito, lo caza la puerta 2 (no hay ficha One/Series con ese título). */
 function tituloRechazado(nombre) {
   const t = String(nombre || '');
-  for (const r of TITULOS_RECHAZADOS) if (r.re.test(t)) return 'título contiene "' + r.etiqueta + '"';
+  const esXbox = /xbox/i.test(t);
+  for (const r of TITULOS_RECHAZADOS) {
+    if (r.salvoSiXbox && esXbox) continue;
+    if (r.re.test(t)) return 'título contiene "' + r.etiqueta + '"';
+  }
   return null;
 }
 
