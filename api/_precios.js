@@ -685,9 +685,22 @@ async function buscarEnMicrosoft(titulo, edicion) {
       const r = await json(MS_CATALOGO + 'productFamilies/autosuggest?market=MX&languages=es-MX&productFamilyNames=Games&query=' + encodeURIComponent(intento.slice(0, 60)));
       for (const grupo of r.Results || []) {
         for (const c of grupo.Products || []) {
-          if (!mismoJuego(titulo, c.Title)) continue;
-          if (edicionQueNoEs(titulo, edicion, c.Title)) continue;
-          let s = parecido(titulo, c.Title);
+          /* La ficha de PC ("... Enhanced (PC)") puntúa más alto que la de
+             Xbox porque su título es más corto, y la de Xbox pierde por el
+             sufijo largo "(Xbox One y Xbox Series X|S)". Esta función busca
+             la ficha de Xbox: la de PC se salta y el sufijo de plataforma no
+             se cuenta al comparar. 2026-12-05, auditoría de faltantes. */
+          if (/\(PC\)/i.test(c.Title)) continue;
+          const tituloXbox = String(c.Title)
+            .replace(/\([^)]*(xbox|pc|windows)[^)]*\)/gi, ' ')
+            .replace(/\s+para\s+xbox\b.*$/i, '')
+            .replace(/\s+/g, ' ').trim();
+          if (!mismoJuego(titulo, tituloXbox)) continue;
+          if (edicionQueNoEs(titulo, edicion, tituloXbox)) continue;
+          /* La edición ("Standard Edition") tampoco se cuenta al puntuar:
+             si no, la ficha combinada One+Series pierde contra la de solo
+             Series, que no tiene precio. */
+          let s = parecido(titulo, sinEdicion(tituloXbox));
           /* Entre "Diablo IV Deluxe" y "Diablo IV Standard" hay que quedarse
              con la que estamos vendiendo, que es la que cuesta lo mismo. */
           const ed = String(edicion || '').toLowerCase();
