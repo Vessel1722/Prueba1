@@ -49565,6 +49565,7 @@ html body footer{padding-bottom:84px !important}
     ofertas: POR_DEFECTO.ofertas.slice(),
     fuente: 'respaldo',
     tr: [], trTotal: 0, trFuente: '',
+    codigos: [], codTotal: 0, codError: false,
     filtroOfertas: 'all',
     slide: 0, timer: null,
     recoInicio: 0, recoTimer: null
@@ -49626,6 +49627,71 @@ html body footer{padding-bottom:84px !important}
     return null;
   }
 
+  /* ── Rotación diaria (2026-12-04) ─────────────────────────────────
+     Día 0 = 4 dic 2026 (lanzamiento): la ventana de 12 avanza un paso
+     por día y envuelve al final de la lista. Así cada día se ven juegos
+     nuevos sin repetir hasta agotar la lista. */
+  function diasDesdeLanzamiento() {
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var lan = new Date(2026, 11, 4);
+    var d = Math.floor((hoy - lan) / 86400000);
+    return d < 0 ? 0 : d;
+  }
+  function ventanaDiaria(lista, n) {
+    if (!lista || !lista.length) return [];
+    var ini = (diasDesdeLanzamiento() * n) % lista.length;
+    var out = [];
+    for (var k = 0; k < Math.min(n, lista.length); k++) out.push(lista[(ini + k) % lista.length]);
+    return out;
+  }
+
+  /* ── Códigos baratos para Ofertas destacadas (2026-12-04) ─────────
+     La sección muestra solo juegos en código de $300 MXN o menos,
+     ordenados del más barato al más caro, 12 por día. Los DLC y los
+     Season Pass no son juegos y quedan fuera. Si la API falla, se
+     intenta con el catálogo ya cargado por la sección Xbox
+     (window.vgXboxTodos). */
+  var TOPE_CODIGO_BARATO = 300;
+  var ES_DLC_O_PASE = /dlc|season pass|pase de temporada/i;
+  function esCodigoBarato(g) {
+    var p = Number(g.price || 0);
+    return p > 0 && p <= TOPE_CODIGO_BARATO && !ES_DLC_O_PASE.test(String(g.title || ''));
+  }
+  function ordenarCodigos(list) {
+    return list.slice().sort(function (a, b) {
+      var d = Number(a.price || 0) - Number(b.price || 0);
+      return d || String(a.title || '').localeCompare(String(b.title || ''), 'es');
+    });
+  }
+  function codPorSlug(slug) {
+    for (var i = 0; i < state.codigos.length; i++) if (state.codigos[i].slug === slug) return state.codigos[i];
+    return null;
+  }
+  function cargarCodigos() {
+    state.codError = false;
+    fetchJSON('/api/catalogo-xbox?fresco=1&_=' + Date.now()).then(function (d) {
+      if (d && Array.isArray(d.juegos) && d.juegos.length) {
+        state.codigos = ordenarCodigos(d.juegos.filter(esCodigoBarato));
+        state.codTotal = state.codigos.length;
+        pintarOfertas();
+      } else { codPorVentana(0); }
+    }).catch(function () { codPorVentana(0); });
+  }
+  function codPorVentana(intent) {
+    /* La sección Xbox carga el mismo catálogo; si ya lo tiene, se
+       reutiliza en vez de dejar la sección vacía. */
+    var juegos = null;
+    try { if (typeof window.vgXboxTodos === 'function') juegos = window.vgXboxTodos(); } catch (e) {}
+    if (juegos && juegos.length > 100) {
+      state.codigos = ordenarCodigos(juegos.filter(esCodigoBarato));
+      state.codTotal = state.codigos.length;
+      pintarOfertas();
+      return;
+    }
+    if (intent < 10) setTimeout(function () { codPorVentana(intent + 1); }, 600);
+    else { state.codError = true; pintarOfertas(); }
+  }
+
   /* ── Construcción del inicio ─────────────────────────────────────── */
   function construir() {
     var home = document.getElementById('homeView');
@@ -49652,17 +49718,13 @@ html body footer{padding-bottom:84px !important}
       '<div class="vgk-marquee" aria-hidden="true"><div class="vgk-marquee-track" id="vgkCinta"></div></div>' +
       /* (6) Destacados */
       '<section class="vgk-section" id="vgkDestacados"><div class="vgk-sec-head"><h2>Ofertas destacadas</h2>' +
-        '</div>' +
-        '<div class="vgk-chips" id="vgkFiltros">' +
-          '<button class="vgk-chip vgk-on" type="button" data-vgk-filtro="all">Todos</button>' +
-          '<button class="vgk-chip" type="button" data-vgk-filtro="retro">Xbox Cuentas</button>' +
-          '<button class="vgk-chip" type="button" data-vgk-filtro="streaming">Streaming</button>' +
-          '<button class="vgk-chip" type="button" data-vgk-filtro="gaming">Gaming</button>' +
-        '</div>' +
+        '<p>Juegos en código baratos · hasta $300 MXN · 12 nuevos cada día</p>' +
+        '<span class="vgk-count" id="vgkCodCount"></span><span class="vgk-spacer"></span>' +
+        '<button class="vgk-btn vgk-btn-ghost" type="button" data-vgk-ir="xbox">Ver todos los códigos</button></div>' +
         '<div class="vgk-grid" id="vgkGridOfertas"></div></section>' +
       /* (7) Xbox Cuentas */
       '<section class="vgk-section"><div class="vgk-sec-head"><h2>Xbox Cuentas</h2>' +
-        '<p>Juegos en cuenta nueva, más baratos que en México</p>' +
+        '<p>Juegos en cuenta nueva, más baratos que en México · 12 nuevos cada día</p>' +
         '<span class="vgk-count" id="vgkTrCount"></span><span class="vgk-spacer"></span>' +
         '<button class="vgk-btn vgk-btn-ghost" type="button" data-vgk-ir="retro">Ver todos</button></div>' +
         '<div class="vgk-row" id="vgkGridTR"></div></section>' +
@@ -49694,6 +49756,7 @@ html body footer{padding-bottom:84px !important}
     enlazar(root);
     cargarContenido();
     cargarTR();
+    cargarCodigos();
   }
 
   /* (1) 7 mini portadas reales del catálogo. */
@@ -49952,44 +50015,34 @@ html body footer{padding-bottom:84px !important}
   function pintarOfertas() {
     var grid = qs('#vgkGridOfertas');
     if (!grid) return;
-    /* Publicar los títulos destacados para que el buscador de
-       Xbox Cuentas pueda darles prioridad (productos destacados
-       primero, como en cualquier tienda). Se actualiza en cada
-       repintado, así sigue lo que el panel admin configure. */
-    try {
-      window.vgOfertasDestacadas = (state.ofertas || []).map(function (o) { return norm(o.titulo); }).filter(Boolean);
-    } catch (e0) {}
-    var list = state.ofertas.filter(function (o) {
-      if (state.filtroOfertas === 'all') return true;
-      return categoriaOferta(o) === state.filtroOfertas;
-    });
-    var fuente = qs('#vgkFuente');
-    /* Etiqueta interna eliminada 2026-12-03: nada del panel admin se muestra al público. */
-    if (!list.length) {
-      grid.innerHTML = '<div class="vgk-empty">No hay ofertas en este filtro por ahora.' +
-        '<br><button class="vgk-btn" type="button" data-vgk-ir="all">Ver catálogo completo</button></div>';
+    var count = qs('#vgkCodCount');
+    if (count) count.textContent = state.codTotal ? (state.codTotal.toLocaleString('es-MX') + ' juegos hasta $300') : 'Juegos en código';
+    if (!state.codigos.length) {
+      if (state.codError) {
+        grid.innerHTML = '<div class="vgk-empty">No pude cargar los juegos en código.' +
+          '<br><button class="vgk-btn" type="button" id="vgkCodReintentar">Intentar de nuevo</button></div>';
+        var b = qs('#vgkCodReintentar');
+        if (b) b.onclick = function () { cargarCodigos(); };
+      } else {
+        grid.innerHTML = '<div class="vgk-empty">Cargando los juegos en código baratos…' +
+          '<br><button class="vgk-btn" type="button" data-vgk-ir="xbox">Ver la sección completa</button></div>';
+      }
       return;
     }
-    grid.innerHTML = list.map(function (o, i) {
-      var s = servicioPorTitulo(o.titulo);
-      var tr = trPorTitulo(o.titulo);
-      var img = o.imagen || (tr && tr.image) || (s && s.image) || '';
-      var tag = categoriaOferta(o) === 'retro' ? 'Xbox Cuentas' : (s ? s.categoryName : 'Vessel Games');
-      var clave = 'oferta:' + i;
-      /* Precio vivo (2026-12-03): si la oferta es un juego TR o un
-         servicio, manda el precio actual del catálogo del panel; el
-         precio guardado en la oferta solo es respaldo. Así un cambio
-         de precio en el admin se refleja en el inicio y el precio que
-         se muestra es el mismo que cobra el carrito. */
-      var precioVivo = tr ? Number(tr.venta_mxn || 0) : (s && s.options && s.options[0] ? Number(s.options[0].price || 0) : 0);
-      var mxVivo = tr ? Number(tr.mx || 0) : 0;
-      var precioOferta = precioVivo > 0 ? precioVivo : Number(o.precio);
-      var precioMxOferta = mxVivo > 0 ? mxVivo : Number(o.precio_mx || 0);
+    /* Publicar los títulos del día para que el buscador de Xbox Cuentas
+       pueda darles prioridad (productos destacados primero, como en
+       cualquier tienda). Se actualiza en cada repintado, así sigue la
+       ventana del día. */
+    var delDia = ventanaDiaria(state.codigos, 12);
+    try {
+      window.vgOfertasDestacadas = delDia.map(function (g) { return norm(g.title); }).filter(Boolean);
+    } catch (e0) {}
+    grid.innerHTML = delDia.map(function (g) {
       return tarjetaKinguin({
-        titulo: o.titulo, subtitulo: o.subtitulo, precio: precioOferta,
-        precio_mx: precioMxOferta, imagen: img, tag: tag,
-        cuentaNueva: categoriaOferta(o) === 'retro',
-        clave: clave, alAgregar: !!(tr || s), icono: '★'
+        titulo: g.title, subtitulo: 'Código para Xbox One / Series · se entrega en código.',
+        precio: Number(g.price || 0), precio_mx: Number(g.precio_lista || 0),
+        imagen: g.image || '', tag: 'Xbox One / Series', cuentaNueva: false,
+        clave: 'cod:' + g.slug, alAgregar: true, icono: '🎮'
       });
     }).join('');
   }
@@ -50007,7 +50060,9 @@ html body footer{padding-bottom:84px !important}
         '<br><button class="vgk-btn" type="button" data-vgk-ir="retro">Ver la sección completa</button></div>';
       return;
     }
-    grid.innerHTML = state.tr.slice(0, 12).map(function (g) {
+    /* Rotación diaria (2026-12-04): 12 juegos por día, avanzando por la
+       lista; mañana toca la siguiente ventana. */
+    grid.innerHTML = ventanaDiaria(state.tr, 12).map(function (g) {
       return tarjetaKinguin({
         titulo: g.title, subtitulo: g.platform + ' · se entrega en una cuenta nueva y completa, solo tuya.',
         precio: Number(g.venta_mxn || 0), precio_mx: Number(g.mx || 0),
@@ -50066,6 +50121,11 @@ html body footer{padding-bottom:84px !important}
       irA('retro'); return;
     }
     if (partes[0] === 'srv') { irA(Number(partes[1])); return; }
+    if (partes[0] === 'cod') {
+      var slugVer = partes.slice(1).join(':');
+      if (typeof window.vgXboxFijar === 'function') { window.vgXboxFijar(slugVer); return; }
+      irA('xbox'); return;
+    }
     if (partes[0] === 'oferta') {
       var r = resolverOferta(Number(partes[1]));
       if (!r) return;
@@ -50082,6 +50142,19 @@ html body footer{padding-bottom:84px !important}
       irA('retro'); return;
     }
     if (partes[0] === 'srv') { agregarServicio(Number(partes[1])); return; }
+    if (partes[0] === 'cod') {
+      var slugCod = partes.slice(1).join(':');
+      var gCod = codPorSlug(slugCod);
+      /* Comprar directo si la sección Xbox ya tiene el juego cargado;
+         si no, se fija el juego en su sección y ahí se compra. */
+      if (gCod && typeof window.buyXboxCurrentGame === 'function') {
+        var cargado = false;
+        try { if (typeof window.vgXboxTodos === 'function') cargado = (window.vgXboxTodos() || []).some(function (x) { return String(x.slug) === slugCod; }); } catch (e) {}
+        if (cargado) { window.buyXboxCurrentGame(gCod.id); return; }
+      }
+      if (typeof window.vgXboxFijar === 'function') { window.vgXboxFijar(slugCod); return; }
+      irA('xbox'); return;
+    }
     if (partes[0] === 'oferta') {
       var r = resolverOferta(Number(partes[1]));
       if (!r) return;
