@@ -49584,6 +49584,14 @@ html body footer{padding-bottom:84px !important}
     });
   }
   function cargarTR() {
+    /* Carga ligera v1 (móvil): si el módulo TR ya tiene el catálogo
+       en memoria (lo baja al arrancar), se reutiliza sin otro fetch. */
+    if (window.innerWidth < 981) {
+      try {
+        var _j = (typeof window.vgRetroJuegos === 'function') ? window.vgRetroJuegos() : null;
+        if (_j && _j.length > 1000) { trPorVentana(0); return; }
+      } catch (e) {}
+    }
     /* Fresco siempre: igual que en el módulo v2, la API guarda el
        catálogo en el borde 10 minutos y el inicio pintaba el precio
        viejo tras un cambio en el panel. */
@@ -49668,6 +49676,17 @@ html body footer{padding-bottom:84px !important}
     return null;
   }
   function cargarCodigos() {
+    /* Carga ligera v1 (móvil): si algún módulo Xbox ya tiene el
+       catálogo en memoria (v6 o el viejo, que carga al arrancar), se
+       reutiliza sin otro fetch. */
+    if (window.innerWidth < 981) {
+      try {
+        var _t = (typeof window.vgXboxTodos === 'function') ? window.vgXboxTodos() : null;
+        if (_t && _t.length > 100) { codPorVentana(0); return; }
+        var _v = (typeof window.vgXboxJuegos === 'function') ? window.vgXboxJuegos() : null;
+        if (_v && _v.length > 100) { codPorVentana(0); return; }
+      } catch (e) {}
+    }
     state.codError = false;
     fetchJSON('/api/catalogo-xbox?fresco=1&_=' + Date.now()).then(function (d) {
       if (d && Array.isArray(d.juegos) && d.juegos.length) {
@@ -49682,6 +49701,12 @@ html body footer{padding-bottom:84px !important}
        reutiliza en vez de dejar la sección vacía. */
     var juegos = null;
     try { if (typeof window.vgXboxTodos === 'function') juegos = window.vgXboxTodos(); } catch (e) {}
+    /* Carga ligera v1 (móvil): el módulo viejo de Xbox ya baja el
+       catálogo al arrancar (window.vgXboxJuegos); si el v6 aún no lo
+       tiene, se reutiliza ese en vez de bajarlo otra vez. */
+    if ((!juegos || juegos.length <= 100) && window.innerWidth < 981) {
+      try { if (typeof window.vgXboxJuegos === 'function') juegos = window.vgXboxJuegos(); } catch (e) {}
+    }
     if (juegos && juegos.length > 100) {
       state.codigos = ordenarCodigos(juegos.filter(esCodigoBarato));
       state.codTotal = state.codigos.length;
@@ -49755,8 +49780,16 @@ html body footer{padding-bottom:84px !important}
     pintarFilaTR();
     enlazar(root);
     cargarContenido();
-    cargarTR();
-    cargarCodigos();
+    /* Carga ligera v1 (2026-12-04, móvil): en móvil los catálogos
+       grandes (TR y códigos) no se bajan al construir el inicio: se
+       programan tras el primer pintado, escalonados (TR primero, los
+       códigos ~600 ms después). En escritorio todo sigue inmediato. */
+    if (window.innerWidth < 981 && window.vgCargaLigera && typeof window.vgCargaLigera.diferirInicio === 'function') {
+      window.vgCargaLigera.diferirInicio(function () { cargarTR(); }, function () { cargarCodigos(); });
+    } else {
+      cargarTR();
+      cargarCodigos();
+    }
   }
 
   /* (1) 7 mini portadas reales del catálogo. */
@@ -63889,6 +63922,11 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     'Xbox Series': 'Xbox Series', 'Xbox One / Series': 'Xbox One / Series',
   };
   var LIMITE_BLOQUE_F = 12;
+  /* Carga ligera v1 (móvil, 2026-12-04): en la vista de bloques se
+     pintan 5 tarjetas por bloque al principio (~25) y el resto con
+     «Ver más». En escritorio sigue 12 por bloque. */
+  var LIMITE_BLOQUE_MOVIL = 5;
+  var bloquesTRExpandido = false;
   /* Tope de precio efectivo (chip «Hasta $…» o window.vgPriceMax):
      extraído de filtradosTR para reutilizarlo en esVistaBloquesTR. */
   function topePrecioTR() {
@@ -64037,7 +64075,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
      reinicia solo cuando cambia el filtro (la firma de la lista).
      Las imágenes ya llevan loading="lazy" en la tarjeta. */
   var LIMITE_TR_PAGINA = 60;
-  var limiteTR = LIMITE_TR_PAGINA;
+  var limiteTR = (typeof window !== 'undefined' && window.innerWidth < 981) ? 24 : LIMITE_TR_PAGINA;
   var firmaTR = '';
   var ultimaPinturaTR = ''; /* 2026-12-03: clave de la última rejilla TR pintada (anti doble cargado). */
   function pintarTR() {
@@ -64045,7 +64083,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     if (!grid || !state.listo) return;
     var l = filtradosTR();
     var firma = l.length + '|' + (l[0] ? l[0].slug : '') + '|' + (l[l.length - 1] ? l[l.length - 1].slug : '');
-    if (firma !== firmaTR) { firmaTR = firma; limiteTR = LIMITE_TR_PAGINA; }
+    if (firma !== firmaTR) { firmaTR = firma; limiteTR = (window.innerWidth < 981 ? 24 : LIMITE_TR_PAGINA); bloquesTRExpandido = false; }
     /* 2026-12-03 · Anti doble cargado: al entrar a la sección,
        showSection y renderProducts pintaban la misma rejilla dos
        veces seguidas (la vista parpadeaba y parecía recargarse).
@@ -64055,14 +64093,14 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
        filtros, búsqueda, "Ver más" y catálogo nuevo cambian la
        clave y repintan normal. */
     var vistaTR = esVistaBloquesTR() ? 'bloques' : 'lista';
-    var clavePinturaTR = firma + '|' + vistaTR + '|' + limiteTR;
+    var clavePinturaTR = firma + '|' + vistaTR + '|' + limiteTR + '|' + ((window.innerWidth < 981 && !bloquesTRExpandido) ? 'b5' : 'b12');
     if (clavePinturaTR === ultimaPinturaTR && grid.querySelector('.vg-tr-card')) return;
     ultimaPinturaTR = clavePinturaTR;
     var vacio = document.getElementById('emptyState');
     if (vacio) vacio.style.display = 'none';
     /* F · Por plataforma: vista «Todos» sin filtros en 5 bloques. */
     if (esVistaBloquesTR()) {
-      grid.innerHTML = barraTR() + pintarBloquesTR(l);
+      grid.innerHTML = barraTR() + pintarBloquesTR(l) + botonMasBloquesTR(l);
       if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
       return;
     }
@@ -64099,7 +64137,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
             '<button type="button" class="vgxr-bloque-todos" onclick="window.vgxrFiltrar(\'' + esc(p) + '\')">Ver todos</button>' +
           '</span>' +
         '</div>' +
-        '<div class="vgxr-fila">' + juegos.slice(0, LIMITE_BLOQUE_F).map(tarjetaTR).join('') + '</div>' +
+        '<div class="vgxr-fila">' + juegos.slice(0, (window.innerWidth < 981 && !bloquesTRExpandido) ? LIMITE_BLOQUE_MOVIL : LIMITE_BLOQUE_F).map(tarjetaTR).join('') + '</div>' +
       '</section>';
     }
     return html;
@@ -64113,6 +64151,32 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       var paso = Math.max(200, (fila.clientWidth || 600) * 0.8);
       if (typeof fila.scrollBy === 'function') fila.scrollBy({ left: dir * paso, behavior: 'smooth' });
       else fila.scrollLeft += dir * paso;
+    } catch (e) {}
+  };
+  /* Carga ligera v1 (móvil): «Ver más» de la vista de bloques. Al
+     pulsarlo se pintan los 12 por bloque y se repinta; la clave de
+     pintura incluye el tope, así que el anti doble cargado no se
+     traga el repintado. */
+  function botonMasBloquesTR(l) {
+    try {
+      if (window.innerWidth >= 981 || bloquesTRExpandido || !l || !l.length) return '';
+      var pintadas = 0;
+      for (var i = 0; i < ORDEN_BLOQUES_F.length; i++) {
+        var n = 0;
+        for (var j = 0; j < l.length; j++) if (l[j].platform === ORDEN_BLOQUES_F[i]) n++;
+        pintadas += Math.min(n, LIMITE_BLOQUE_MOVIL);
+      }
+      var resto = l.length - pintadas;
+      if (resto <= 0) return '';
+      return '<button type="button" class="vg-tr-mas" onclick="window.vgTRMasBloques()">Ver más juegos (' + resto + ' restantes)</button>';
+    } catch (e) { return ''; }
+  }
+  window.vgTRMasBloques = function () {
+    bloquesTRExpandido = true;
+    pintarTR();
+    try {
+      var b = document.querySelector('.vg-tr-mas');
+      if (b) b.scrollIntoView({ block: 'nearest' });
     } catch (e) {}
   };
   window.vgTRMas = function () {
@@ -65471,6 +65535,34 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     }
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar, {once:true}); else instalar();
+})();
+</script>
+<script id="vg-carga-ligera-v1">
+/* Carga ligera v1 (2026-12-04, móvil): el inicio no baja los
+   catálogos grandes al construir. En móvil, cargarTR() y
+   cargarCodigos() se programan tras el primer pintado con
+   requestIdleCallback (respaldo setTimeout 1200 ms), escalonadas:
+   primero TR y los códigos ~600 ms después. cargarContenido() sigue
+   inmediata (es pequeña y alimenta cinta/héroes). En escritorio
+   todo sigue inmediato como antes. */
+(function(){
+  'use strict';
+  function programar(fn, extraMs){
+    if(typeof window.requestIdleCallback === 'function'){
+      window.requestIdleCallback(function(){ setTimeout(fn, extraMs); }, {timeout: 3000});
+    }else{
+      setTimeout(fn, 1200 + extraMs);
+    }
+  }
+  window.vgCargaLigera = {
+    /* estado: para verificar (y depurar) cuándo se disparó cada
+       descarga diferida del inicio. */
+    estado: { tr: false, cod: false },
+    diferirInicio: function(fnTR, fnCod){
+      programar(function(){ try{ window.vgCargaLigera.estado.tr = true; }catch(e){} fnTR(); }, 0);
+      programar(function(){ try{ window.vgCargaLigera.estado.cod = true; }catch(e){} fnCod(); }, 600);
+    }
+  };
 })();
 </script>
 </body>
