@@ -50099,7 +50099,7 @@ html body footer{padding-bottom:84px !important}
       return tarjetaKinguin({
         titulo: g.title, subtitulo: g.platform + ' · se entrega en una cuenta nueva y completa, solo tuya.',
         precio: Number(g.venta_mxn || 0), precio_mx: Number(g.mx || 0),
-        imagen: g.image || '', tag: 'Xbox Cuentas', cuentaNueva: true,
+        imagen: (window.innerWidth < 981 && g.image && g.image.indexOf('store-images.s-microsoft.com/image/') >= 0 && g.image.indexOf('?') < 0) ? g.image + '?w=480&format=jpg' : (g.image || ''), tag: 'Xbox Cuentas', cuentaNueva: true,
         clave: 'tr:' + g.slug, alAgregar: true, icono: '🎮'
       });
     }).join('');
@@ -64021,6 +64021,13 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
   }
   function tarjetaTR(g) {
     var img = g.image || 'portada.png';
+    /* Cuentas rápida v1 (móvil): las portadas de store-images sin
+       parámetro llegan a tamaño completo (~340 KB). En móvil se pide
+       la versión de 480 px (el CDN la sirve igual, ~92 KB). Las que
+       ya traen ?w=480 y las de Kinguin (webp) se dejan como están. */
+    if (window.innerWidth < 981 && img.indexOf('store-images.s-microsoft.com/image/') >= 0 && img.indexOf('?') < 0) {
+      img = img + '?w=480&format=jpg';
+    }
     return '<article class="card vgxr-card vg-tr-card' + clasePlat(g) + '">' +
       '<div class="imgbox">' +
         '<span class="card-badge ' + (g.platform === 'Xbox 360' ? 'ready' : 'hot') + '">' + esc(g.platform) + '</span>' +
@@ -65562,6 +65569,203 @@ footer{ background:transparent !important; position:relative; z-index:1; }
       programar(function(){ try{ window.vgCargaLigera.estado.tr = true; }catch(e){} fnTR(); }, 0);
       programar(function(){ try{ window.vgCargaLigera.estado.cod = true; }catch(e){} fnCod(); }, 600);
     }
+  };
+})();
+</script>
+<script id="vg-cuentas-rapida-v1">
+/* ── Cuentas rápida v1 (2026-12-04) ──────────────────────────────────
+   Por qué se trababa «Xbox Cuentas» en móvil: al entrar, v112 pintaba
+   la rejilla VIEJA entera (315 juegos, sin paginar) y solo ~5 s después
+   llegaba el catálogo TR (1,621) y se repintaba. Cada tarjeta vieja trae
+   un fondo con background-image a tamaño completo: 315 descargas de
+   golpe en el teléfono. El módulo TR ya intentaba dejar esqueletos
+   (mostrarCargando), pero v112 repinta la rejilla vieja DESPUÉS (en el
+   mismo showSection y otra vez cuando resuelven los overrides), así
+   que los esqueletos no sobrevivían.
+   Este bloque no toca v112: se pone POR ENCIMA de showSection y de
+   vgRetroCargarOverrides y, solo en móvil, deja esqueletos mientras
+   el catálogo TR no está listo. Todo pasa en la misma tarea o en la
+   misma tanda de microtareas, antes de que el navegador pinte: la
+   rejilla vieja no llega a verse ni a bajar sus portadas.
+   El riel «Recomendado para ti» NO se toca: a <=760 px está oculto
+   por diseño (.vgk-reco{display:none} en el CSS del inicio); sí está
+   en el DOM y sigue rotando. */
+(function () {
+  'use strict';
+  function esMovil() { try { return window.innerWidth < 981; } catch (e) { return false; } }
+  function trListo() {
+    try { return !!(window.vgTR && window.vgTR.state && window.vgTR.state.listo); } catch (e) { return false; }
+  }
+  function trCargando() {
+    try { return !!(window.vgTR && window.vgTR.state && window.vgTR.state.cargando); } catch (e) { return false; }
+  }
+  /* Si la descarga TR ya falló, reintentarla una sola vez por entrada:
+     su propio catch vuelve a mostrar el error real con reintento (o
+     pinta, si la red ya volvió). Sin esto, el repintado de v112
+     destruía el error y el wipe lo dejaba en esqueletos para siempre. */
+  var falloReintentado = false;
+  function reintentarSiFallo() {
+    if (trListo() || trCargando() || falloReintentado) return false;
+    if (!window.vgTR || typeof window.vgTR.recargar !== 'function') return false;
+    falloReintentado = true;
+    try { window.vgTR.recargar(); } catch (e) {}
+    return true;
+  }
+  function enRetro() {
+    try { return typeof activeCategory !== 'undefined' && activeCategory === 'retro'; } catch (e) { return false; }
+  }
+  function gridTR() { try { return document.getElementById('productsGrid'); } catch (e) { return null; } }
+
+  /* Esqueletos en vez de la rejilla vieja. No toca nada si ya hay
+     tarjetas TR, si hay error con reintento, o si no estamos en retro. */
+  function aEsqueletos() {
+    if (!esMovil() || trListo() || !enRetro()) return false;
+    var grid = gridTR();
+    if (!grid) return false;
+    if (grid.querySelector('.vg-tr-card')) return false;
+    if (grid.querySelector('#vgTRErrorReintentar')) return false;
+    /* La descarga ya falló (no listo, no cargando): no tapar nada con
+       esqueletos; reintentar una vez para que vuelva a salir el error
+       real (o pinte, si la red ya volvió). */
+    if (!trListo() && !trCargando()) { reintentarSiFallo(); return false; }
+    if (grid.querySelector('.vg-skeleton-card')) return true; /* ya están */
+    try {
+      if (typeof window.showSkeletons === 'function') window.showSkeletons('productsGrid', 12);
+      else grid.innerHTML = '<div class="vgxr-vacio"><b>Cargando juegos de Xbox Cuentas…</b></div>';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Guardia: si algo vuelve a pintar la rejilla vieja (overrides de
+     v112, búsqueda, chips) mientras el catálogo no llega, se repone
+     el esqueleto. Se apaga sola (listo, tarjetas TR, error, salir de
+     la sección, o 20 s). */
+  var guardiaTimer = null, guardiaN = 0;
+  function pararGuardia() { if (guardiaTimer) { clearInterval(guardiaTimer); guardiaTimer = null; } }
+  /* Red de seguridad independiente del orden de los envoltorios: la
+     rejilla vieja puede reaparecer por caminos que no pasan por
+     showSection (overrides, renderProducts, re-entradas del router,
+     chips). El observador la revierte en microtarea, antes del
+     pintado: no se ve ni baja sus portadas. Se apaga solo al llegar
+     el catálogo, al aparecer el error o al salir de la sección. */
+  var obsGrid = null;
+  function pararObs() { if (obsGrid) { try { obsGrid.disconnect(); } catch (e) {} obsGrid = null; } }
+  function vigilarGrid() {
+    if (obsGrid || !esMovil()) return;
+    var grid = gridTR();
+    if (!grid || typeof MutationObserver === 'undefined') return;
+    obsGrid = new MutationObserver(function () {
+      try {
+        if (!esMovil() || !enRetro() || trListo()) { pararObs(); return; }
+        var g = gridTR();
+        if (!g) { pararObs(); return; }
+        if (g.querySelector('.vg-tr-card') || g.querySelector('#vgTRErrorReintentar')) { pararObs(); return; }
+        if (g.querySelector('.card.vgxr-card')) aEsqueletos();
+      } catch (e) {}
+    });
+    obsGrid.observe(grid, { childList: true, subtree: true });
+  }
+  function arrancarGuardia() {
+    vigilarGrid();
+    if (guardiaTimer) return;
+    guardiaN = 0;
+    guardiaTimer = setInterval(function () {
+      guardiaN++;
+      try {
+        if (!esMovil() || !enRetro() || trListo()) { pararGuardia(); return; }
+        var grid = gridTR();
+        if (!grid) { pararGuardia(); return; }
+        if (grid.querySelector('.vg-tr-card') || grid.querySelector('#vgTRErrorReintentar')) { pararGuardia(); return; }
+        if (guardiaN >= 40) { pararGuardia(); return; }
+        if (!grid.querySelector('.vg-skeleton-card')) aEsqueletos();
+      } catch (e) { pararGuardia(); }
+    }, 500);
+  }
+
+  /* Envoltorio externo de showSection: corre DESPUÉS de toda la cadena
+     (incluido el pintar() viejo de v112) y deja esqueletos si el
+     catálogo TR aún no llegó. */
+  function envolverShowSection() {
+    try {
+      if (typeof window.showSection !== 'function' || window.showSection.__vgCR) return false;
+      var orig = window.showSection;
+      var nueva = function (cat) {
+        var r = orig.apply(this, arguments);
+        try {
+          if (esMovil() && cat === 'retro') {
+            falloReintentado = false;
+            if (!trListo()) { if (aEsqueletos()) arrancarGuardia(); }
+          }
+        } catch (e) {}
+        return r;
+      };
+      nueva.__vgCR = true;
+      window.showSection = nueva;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Los overrides de v112 repintan la rejilla vieja al resolver (async).
+     Se envuelve por fuera y se devuelve una promesa encadenada: el
+     repintado de v112 corre y en la misma tanda de microtareas se
+     repone el esqueleto, antes de que el navegador pinte. */
+  function envolverOverrides() {
+    try {
+      if (typeof window.vgRetroCargarOverrides !== 'function' || window.vgRetroCargarOverrides.__vgCR) return false;
+      var orig = window.vgRetroCargarOverrides;
+      var nueva = function () {
+        var p = orig.apply(this, arguments);
+        if (p && typeof p.then === 'function') {
+          return p.then(function (v) {
+            try {
+              if (esMovil() && !trListo()) {
+                if (typeof Promise !== 'undefined' && Promise.resolve) {
+                  Promise.resolve().then(function () { if (aEsqueletos()) arrancarGuardia(); });
+                } else {
+                  setTimeout(function () { if (aEsqueletos()) arrancarGuardia(); }, 0);
+                }
+              }
+            } catch (e) {}
+            return v;
+          });
+        }
+        return p;
+      };
+      nueva.__vgCR = true;
+      window.vgRetroCargarOverrides = nueva;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function instalar() {
+    envolverShowSection();
+    envolverOverrides();
+    /* Entrada directa (?seccion=retro): el envoltorio no corrió al
+       entrar; si seguimos en retro sin catálogo, esqueletos + guardia. */
+    try { if (esMovil() && enRetro() && !trListo()) { if (aEsqueletos()) arrancarGuardia(); } } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
+  else instalar();
+  /* Otros módulos envuelven showSection en intervalos (v112: 250 ms
+     x 60) y pueden quedar POR ENCIMA de este envoltorio: entonces el
+     wipe ya no corre después de su pintar(). Se reinstala cada 1 s
+     durante 30 s (todos los instaladores del archivo terminan antes)
+     para quedar siempre por fuera. Cada reinstalación solo envuelve
+     si el más externo ya no es este (bandera __vgCR). */
+  var reintentosInstalar = 0;
+  var timerInstalar = setInterval(function () {
+    reintentosInstalar++;
+    instalar();
+    if (reintentosInstalar >= 30) clearInterval(timerInstalar);
+  }, 1000);
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('load', function () { setTimeout(instalar, 500); });
+  }
+
+  window.vgCuentasRapida = {
+    aEsqueletos: aEsqueletos,
+    trListo: trListo,
+    guardiaActiva: function () { return !!guardiaTimer; }
   };
 })();
 </script>
