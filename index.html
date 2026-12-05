@@ -49330,12 +49330,12 @@ html body footer{padding-bottom:84px !important}
   /* Contenido por defecto (el de la muestra, SIN la regla interna). */
   var POR_DEFECTO = {
     cinta: [
-      'Entrega inmediata', 'Precios en MXN', 'Xbox Cuentas: 1,639 juegos',
+      'Entrega inmediata', 'Precios en MXN', 'Xbox Cuentas: 1,621 juegos',
       'Fortnite: 485 artículos', 'Nunca pagas más que el precio de México',
       'Atención directa en la página'
     ],
     heroes: [
-      { titulo: 'Xbox Cuentas', subtitulo: '1,639 juegos en cuenta nueva desde $20 MXN', enlace: 'retro', imagen: '' },
+      { titulo: 'Xbox Cuentas', subtitulo: '1,621 juegos en cuenta nueva desde $20 MXN', enlace: 'retro', imagen: '' },
       { titulo: 'Fortnite', subtitulo: 'Skins, lotes y pases desde $24 MXN', enlace: 'fortnite', imagen: '' },
       { titulo: 'CODPoints de Warzone', subtitulo: 'Recarga tu cuenta desde $200 MXN \u00b7 2,400 CP', enlace: 'gaming', imagen: '' },
       { titulo: 'Game Pass', subtitulo: 'Game Pass Ultimate desde $270 MXN', enlace: 'gaming', imagen: '' }
@@ -49926,7 +49926,7 @@ html body footer{padding-bottom:84px !important}
     { t: 'Fortnite', d: 'Skins, lotes, bailes, picos y música', ir: 'fortnite', img: 0, ico: '🪂' },
     { t: 'Free Fire', d: 'Diamantes desde $195 MXN', ir: 1, img: 1, ico: '💎' },
     { t: 'Warzone', d: 'CODPoints para Xbox', ir: 2, img: 2, ico: '🎯' },
-    { t: 'Xbox Cuentas', d: '1,639 juegos en cuenta nueva', ir: 'retro', img: 5, ico: '🆕' },
+    { t: 'Xbox Cuentas', d: '1,621 juegos en cuenta nueva', ir: 'retro', img: 5, ico: '🆕' },
     { t: 'Xbox Retro', d: 'Los clásicos: Xbox 360 y Clásico en cuenta nueva', ir: 'retro', filtro: 'retro', img: 0, ico: '📀' },
     { t: 'Streaming', d: 'Netflix, Disney+, MAX, Prime Video…', ir: 'streaming', img: 8, ico: '▶' },
     { t: 'Software', d: 'Office, ChatGPT Plus, Canva, Adobe…', ir: 'software', img: 33, ico: '💻' },
@@ -58561,10 +58561,10 @@ html, body{overflow-x:clip !important;}
       '<div class="vg-or-media" style="background-image:url(&quot;' + esc(GEARS_IMG) + '&quot;)">' +
         '<span>CUENTA NUEVA · XBOX 360</span></div>' +
       '<div class="vg-or-body">' +
-        '<span class="vg-or-tag">XBOX RETRO · 1,639 JUEGOS</span>' +
+        '<span class="vg-or-tag">XBOX RETRO · 1,621 JUEGOS</span>' +
         '<h3>Oferta Xbox Retro</h3>' +
         '<p><b>' + esc(GEARS_TITLE) + '</b> en cuenta nueva desde <b>' + fmtMXN(GEARS_PRICE) + '</b>. ' +
-          'Arma tu combo con 1,639 juegos de Xbox 360 y clásicos: elige los que quieras y paga en cuenta nueva.</p>' +
+          'Arma tu combo con 1,621 juegos de Xbox 360 y clásicos: elige los que quieras y paga en cuenta nueva.</p>' +
         '<div class="vg-or-feat"><span class="vg-or-price" id="vgAudH3Feat">' + esc(GEARS_TITLE) + ' · ' + fmtMXN(GEARS_PRICE) + '</span>' +
           '<small>En cuenta nueva</small>' +
           '<button type="button" class="vg-or-buy" id="vgAudH3Buy">Ver oferta Xbox Retro</button></div>' +
@@ -65772,6 +65772,234 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     aEsqueletos: aEsqueletos,
     trListo: trListo,
     guardiaActiva: function () { return !!guardiaTimer; }
+  };
+})();
+</script>
+<style id="vg-cuentas-rapida-v2">
+/* Cuentas rápida v2 (2026-12-05) — capa CSS hermética: mientras el catálogo
+   TR no está listo, la clase vg-tr-cargando en <body> esconde la rejilla
+   vieja de v112 y su tira del héroe, venga por el camino que venga
+   (showSection, overrides, re-entradas). Va al final del archivo, después
+   de todas las demás reglas, y gana por especificidad + posición a
+   #sectionHero.vg-tr-hero .vgfn-portada (línea 56558), que solo aparece
+   cuando el catálogo YA llegó. Nunca esconde las tarjetas TR (.vg-tr-card)
+   ni el error con reintento (#vgTRErrorReintentar, que no es .card). */
+body.vg-tr-cargando #productsGrid .card.vgxr-card:not(.vg-tr-card){display:none!important}
+body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!important}
+</style>
+<script id="vg-cuentas-rapida-v2">
+/* ── Cuentas rápida v2 (2026-12-05) ──────────────────────────────────
+   Miguel en su teléfono real: esqueletos -> fotos VIEJAS -> nueva.
+   Dos defectos de la v1, los dos aquí:
+   (1) La tira del héroe: cada pintar() viejo de v112 llama a portada()
+       (~37914) y mete 3 fotos viejas (Bing) en #marketView .section-hero
+       como .vgfn-portada. La v1 solo observa #productsGrid, nunca el
+       héroe, y la única regla que esconde la tira
+       (#sectionHero.vg-tr-hero .vgfn-portada, línea 56558) solo existe
+       cuando el catálogo YA llegó (mejorarPortada la pone con listo).
+       Mientras carga, las 3 fotos viejas SE VEN (con animación de 0.5 s).
+   (2) La rejilla vieja: el envoltorio v1 de vgRetroCargarOverrides
+       programa su limpieza con Promise.resolve().then(...) ANTES de que
+       corra el pintar() viejo de v112, así que la rejilla vieja se pinta
+       DESPUÉS de la limpieza y solo la revierte el MutationObserver o el
+       intervalo de 500 ms. Además aEsqueletos() de la v1 SE NIEGA a
+       limpiar si !listo && !cargando.
+   Este bloque no toca v112 ni la v1: añade una capa CSS hermética (clase
+   vg-tr-cargando en <body> mientras el catálogo no está listo, que
+   esconde rejilla vieja y tira del héroe venga por donde venga) y una
+   limpieza INCONDICIONAL de tarjetas viejas (sin el chequeo de
+   `cargando`). La clase se quita con listo, con el error con reintento,
+   o al salir de retro. Aplica en todos los anchos, como la v1 desde
+   5fa52d01. El riel «Recomendado para ti» NO se toca. */
+(function () {
+  'use strict';
+  /* Sin filtro por ancho: como la v1 desde 5fa52d01, la guardia aplica en
+     todos los anchos (en PC pasa lo mismo: primero la rejilla vieja y
+     luego la nueva). */
+  function aplicaCR2() { return true; }
+  function trListo() {
+    try { return !!(window.vgTR && window.vgTR.state && window.vgTR.state.listo); } catch (e) { return false; }
+  }
+  function enRetro() {
+    try { return typeof activeCategory !== 'undefined' && activeCategory === 'retro'; } catch (e) { return false; }
+  }
+  function gridTR() { try { return document.getElementById('productsGrid'); } catch (e) { return null; } }
+  function heroEl() { try { return document.querySelector('#marketView .section-hero'); } catch (e) { return null; } }
+
+  function ponerClase() { try { if (document.body) document.body.classList.add('vg-tr-cargando'); } catch (e) {} }
+  function quitarClase() { try { if (document.body) document.body.classList.remove('vg-tr-cargando'); } catch (e) {} }
+  function clasePuesta() { try { return !!(document.body && document.body.classList.contains('vg-tr-cargando')); } catch (e) { return false; } }
+
+  /* La tira vieja del héroe: portada() de v112 la re-crea en cada
+     pintar() viejo con 3 fotos de Bing. Al entrar sin catálogo se borra
+     del DOM; mejorarPortada() la borra también al llegar el catálogo y
+     pone la tira propia (.vg-tr-portada), así que borrarla aquí no rompe
+     el camino de listo. La clase en body la esconde además por CSS
+     mientras carga, por si reaparece por otro camino. */
+  function borrarTiraVieja() {
+    try {
+      var hero = heroEl();
+      if (!hero) return false;
+      var t = hero.querySelector('.vgfn-portada');
+      if (t) { t.remove(); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  /* Limpieza INCONDICIONAL de tarjetas viejas: si hay .card.vgxr-card
+     (sin .vg-tr-card) en retro sin catálogo, esqueletos. A diferencia
+     de aEsqueletos() de la v1, NO se niega cuando la descarga no está ni
+     lista ni cargando (!listo && !cargando): en ese estado la v1 deja
+     pasar la rejilla vieja hasta medio segundo. Nunca toca tarjetas TR
+     ni el error con reintento. */
+  function limpiarViejas() {
+    if (!aplicaCR2() || !enRetro() || trListo()) return false;
+    var grid = gridTR();
+    if (!grid) return false;
+    if (grid.querySelector('.vg-tr-card')) return false;
+    if (grid.querySelector('#vgTRErrorReintentar')) return false;
+    if (!grid.querySelector('.card.vgxr-card:not(.vg-tr-card)')) return false;
+    try {
+      if (typeof window.showSkeletons === 'function') window.showSkeletons('productsGrid', 12);
+      else grid.innerHTML = '<div class="vgxr-vacio"><b>Cargando juegos de Xbox Cuentas…</b></div>';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Parar: catálogo listo, tarjetas TR pintadas, error con reintento
+     visible, o fuera de retro. */
+  function debeParar() {
+    try {
+      if (!enRetro()) return true;
+      if (trListo()) return true;
+      var grid = gridTR();
+      if (grid && (grid.querySelector('.vg-tr-card') || grid.querySelector('#vgTRErrorReintentar'))) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+
+  var obsGrid2 = null;
+  function pararObs2() { if (obsGrid2) { try { obsGrid2.disconnect(); } catch (e) {} obsGrid2 = null; } }
+  function vigilarGrid2() {
+    if (obsGrid2 || !aplicaCR2()) return;
+    var grid = gridTR();
+    if (!grid || typeof MutationObserver === 'undefined') return;
+    obsGrid2 = new MutationObserver(function () {
+      try {
+        if (debeParar()) { pararObs2(); quitarClase(); return; }
+        limpiarViejas();
+      } catch (e) {}
+    });
+    obsGrid2.observe(grid, { childList: true, subtree: true });
+  }
+
+  var guardiaTimer2 = null, guardiaN2 = 0;
+  function pararGuardia2() { if (guardiaTimer2) { clearInterval(guardiaTimer2); guardiaTimer2 = null; } }
+  function arrancarGuardia2() {
+    vigilarGrid2();
+    if (guardiaTimer2) return;
+    guardiaN2 = 0;
+    guardiaTimer2 = setInterval(function () {
+      guardiaN2++;
+      try {
+        if (debeParar()) { pararGuardia2(); pararObs2(); quitarClase(); return; }
+        /* Re-arme: si el observador se desconectó y seguimos en retro
+           sin catálogo, volver a conectarlo. */
+        vigilarGrid2();
+        /* A los 20 s se apaga el intervalo, pero el observador y la
+           clase SIGUEN: la capa CSS no se levanta hasta listo, error o
+           salir de retro (si se quitara aquí, la rejilla vieja que
+           pintara v112 después quedaría visible). */
+        if (guardiaN2 >= 40) { pararGuardia2(); return; }
+        limpiarViejas();
+      } catch (e) { pararGuardia2(); pararObs2(); }
+    }, 500);
+  }
+
+  function entrarRetro() {
+    /* Si ya hay tarjetas TR o el error con reintento, NO poner la clase
+       ni arrancar la guardia: el error debe quedarse visible, y sin
+       este freno el instalador de 1 s volvería a poner la clase en cada
+       tick (oscilación pone/quita). */
+    if (!aplicaCR2() || debeParar()) return;
+    ponerClase();
+    borrarTiraVieja();
+    limpiarViejas();
+    arrancarGuardia2();
+  }
+  function salirRetro() {
+    pararGuardia2();
+    pararObs2();
+    quitarClase();
+  }
+
+  /* Envoltorio externo de showSection (por fuera del de la v1: este
+     script es el último del archivo). Después de llamar al original,
+     si es retro sin catálogo pone la clase, limpia y arranca la
+     guardia; si no es retro, quita la clase. Corre en la misma tarea
+     que el pintar() viejo, antes de que el navegador pinte: la capa
+     CSS ya está puesta cuando se pintaría la rejilla vieja. */
+  function envolverShowSection2() {
+    try {
+      if (typeof window.showSection !== 'function' || window.showSection.__vgCR2) return false;
+      var orig = window.showSection;
+      var nueva = function (cat) {
+        var r = orig.apply(this, arguments);
+        try {
+          if (aplicaCR2()) {
+            if (cat === 'retro') {
+              if (trListo()) salirRetro();
+              else entrarRetro();
+            } else {
+              salirRetro();
+            }
+          }
+        } catch (e) {}
+        return r;
+      };
+      nueva.__vgCR2 = true;
+      window.showSection = nueva;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function instalar2() {
+    envolverShowSection2();
+    /* Entrada directa (?seccion=retro): el envoltorio no corrió al
+       entrar; si seguimos en retro sin catálogo, clase + limpieza +
+       guardia. Fuera de retro, la clase no debe quedar puesta. */
+    try {
+      if (aplicaCR2()) {
+        if (enRetro() && !trListo()) entrarRetro();
+        else if (!enRetro()) quitarClase();
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar2);
+  else instalar2();
+  /* Otros módulos envuelven showSection en intervalos (v112: 250 ms
+     x 60) y pueden quedar POR ENCIMA de este envoltorio: se reinstala
+     cada 1 s durante 30 s (como la v1) para quedar siempre por fuera.
+     Cada reinstalación solo envuelve si el más externo ya no es este
+     (bandera __vgCR2). */
+  var reintentosInstalar2 = 0;
+  var timerInstalar2 = setInterval(function () {
+    reintentosInstalar2++;
+    instalar2();
+    if (reintentosInstalar2 >= 30) clearInterval(timerInstalar2);
+  }, 1000);
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('load', function () { setTimeout(instalar2, 500); });
+  }
+
+  window.vgCuentasRapida2 = {
+    entrarRetro: entrarRetro,
+    salirRetro: salirRetro,
+    limpiarViejas: limpiarViejas,
+    trListo: trListo,
+    clasePuesta: clasePuesta,
+    guardiaActiva: function () { return !!guardiaTimer2; },
+    observadorActivo: function () { return !!obsGrid2; }
   };
 })();
 </script>
