@@ -65580,16 +65580,16 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 </script>
 <script id="vg-cuentas-rapida-v1">
 /* ── Cuentas rápida v1 (2026-12-04) ──────────────────────────────────
-   Por qué se trababa «Xbox Cuentas» en móvil: al entrar, v112 pintaba
+   Por qué se trababa «Xbox Cuentas»: al entrar, v112 pintaba
    la rejilla VIEJA entera (315 juegos, sin paginar) y solo ~5 s después
    llegaba el catálogo TR (1,621) y se repintaba. Cada tarjeta vieja trae
    un fondo con background-image a tamaño completo: 315 descargas de
-   golpe en el teléfono. El módulo TR ya intentaba dejar esqueletos
+   golpe. El módulo TR ya intentaba dejar esqueletos
    (mostrarCargando), pero v112 repinta la rejilla vieja DESPUÉS (en el
    mismo showSection y otra vez cuando resuelven los overrides), así
    que los esqueletos no sobrevivían.
    Este bloque no toca v112: se pone POR ENCIMA de showSection y de
-   vgRetroCargarOverrides y, solo en móvil, deja esqueletos mientras
+   vgRetroCargarOverrides y deja esqueletos mientras
    el catálogo TR no está listo. Todo pasa en la misma tarea o en la
    misma tanda de microtareas, antes de que el navegador pinte: la
    rejilla vieja no llega a verse ni a bajar sus portadas.
@@ -65598,7 +65598,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
    en el DOM y sigue rotando. */
 (function () {
   'use strict';
-  function esMovil() { try { return window.innerWidth < 981; } catch (e) { return false; } }
+  function aplicaCR() { return true; } /* 2026-12-04 (PC): nació solo para móvil (<981 px), pero en PC pasa lo mismo — primero la rejilla vieja (315) y luego la nueva (1,621) — y Miguel pidió quitar la versión vieja por completo; desde entonces la guardia aplica en todos los anchos. */
   function trListo() {
     try { return !!(window.vgTR && window.vgTR.state && window.vgTR.state.listo); } catch (e) { return false; }
   }
@@ -65625,7 +65625,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   /* Esqueletos en vez de la rejilla vieja. No toca nada si ya hay
      tarjetas TR, si hay error con reintento, o si no estamos en retro. */
   function aEsqueletos() {
-    if (!esMovil() || trListo() || !enRetro()) return false;
+    if (!aplicaCR() || trListo() || !enRetro()) return false;
     var grid = gridTR();
     if (!grid) return false;
     if (grid.querySelector('.vg-tr-card')) return false;
@@ -65657,12 +65657,12 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   var obsGrid = null;
   function pararObs() { if (obsGrid) { try { obsGrid.disconnect(); } catch (e) {} obsGrid = null; } }
   function vigilarGrid() {
-    if (obsGrid || !esMovil()) return;
+    if (obsGrid || !aplicaCR()) return;
     var grid = gridTR();
     if (!grid || typeof MutationObserver === 'undefined') return;
     obsGrid = new MutationObserver(function () {
       try {
-        if (!esMovil() || !enRetro() || trListo()) { pararObs(); return; }
+        if (!aplicaCR() || !enRetro() || trListo()) { pararObs(); return; }
         var g = gridTR();
         if (!g) { pararObs(); return; }
         if (g.querySelector('.vg-tr-card') || g.querySelector('#vgTRErrorReintentar')) { pararObs(); return; }
@@ -65678,7 +65678,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     guardiaTimer = setInterval(function () {
       guardiaN++;
       try {
-        if (!esMovil() || !enRetro() || trListo()) { pararGuardia(); return; }
+        if (!aplicaCR() || !enRetro() || trListo()) { pararGuardia(); return; }
         var grid = gridTR();
         if (!grid) { pararGuardia(); return; }
         if (grid.querySelector('.vg-tr-card') || grid.querySelector('#vgTRErrorReintentar')) { pararGuardia(); return; }
@@ -65698,7 +65698,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
       var nueva = function (cat) {
         var r = orig.apply(this, arguments);
         try {
-          if (esMovil() && cat === 'retro') {
+          if (aplicaCR() && cat === 'retro') {
             falloReintentado = false;
             if (!trListo()) { if (aEsqueletos()) arrancarGuardia(); }
           }
@@ -65724,7 +65724,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
         if (p && typeof p.then === 'function') {
           return p.then(function (v) {
             try {
-              if (esMovil() && !trListo()) {
+              if (aplicaCR() && !trListo()) {
                 if (typeof Promise !== 'undefined' && Promise.resolve) {
                   Promise.resolve().then(function () { if (aEsqueletos()) arrancarGuardia(); });
                 } else {
@@ -65748,7 +65748,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     envolverOverrides();
     /* Entrada directa (?seccion=retro): el envoltorio no corrió al
        entrar; si seguimos en retro sin catálogo, esqueletos + guardia. */
-    try { if (esMovil() && enRetro() && !trListo()) { if (aEsqueletos()) arrancarGuardia(); } } catch (e) {}
+    try { if (aplicaCR() && enRetro() && !trListo()) { if (aEsqueletos()) arrancarGuardia(); } } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
   else instalar();
