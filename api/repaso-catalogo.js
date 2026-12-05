@@ -233,8 +233,11 @@ module.exports = async (req, res) => {
        en la próxima corrida.
        NOTA: el cron en vivo no llama a validarIngesta (ver cabecera); este
        endpoint sí, para que sus altas sean las 101 validadas del ensayo.
-       Con ?validar=0 se salta (por si el minuto de Vercel aprieta). */
-    const validar = String(req.query.validar || '') !== '0';
+       Con ?validar=0 se salta (por si el minuto de Vercel aprieta).
+       CORRECCIÓN 2026-12-04: el _precios.js en vivo NO exporta validarIngesta
+       (el local sí), así que si la función no existe se salta la puerta 2
+       y el endpoint se comporta como el cron en vivo. */
+    const validar = String(req.query.validar || '') !== '0' && typeof P.validarIngesta === 'function';
     let rechazadosIngesta = new Set((kinguin.rechazados || []).map((r) => r.slug));
     if (validar) {
       const validacion = await P.validarIngesta(kinguin, filas, preciosMS, { limite: 120 });
