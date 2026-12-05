@@ -2,6 +2,10 @@
  *
  * Este archivo no es una ruta: Vercel ignora los que empiezan con guion bajo.
  *
+ * Además de los precios, aquí vive la validación de ingesta (puertas 1 y 2):
+ * ningún producto entra al catálogo de códigos sin pasar el título y la ficha
+ * de Microsoft Store. Ver el bloque "Validación de ingesta" antes de agrupar().
+ *
  * OJO: las reglas de abajo son las mismas que las de nucleo.mjs, en la carpeta
  * vessel-precios de tu PC. Si cambias una, cámbiala en las dos, o la tienda y
  * el script te van a dar precios distintos.
@@ -190,12 +194,91 @@ async function tipoDeCambio() {
   } catch (e) { return CFG.tipoCambioRespaldo; }
 }
 
+/* ───────── Validación de ingesta: que no entre lo que no es código One/Series ─────────
+ *
+ * Causa raíz (auditoría 2026-11-28/29, 51 juegos mal clasificados): el barrido
+ * derivaba `platform` del array `platforms` de Kinguin sin validar nada, y
+ * Kinguin no distingue una clave 360 de una One dentro de su plataforma 10,
+ * ni Series de One, y los vendedores listan claves PS5/Steam/PC bajo esa
+ * misma plataforma. Corregir la columna a mano no basta: el próximo barrido
+ * vuelve a meter los mismos errores. La puerta está aquí, por producto: un
+ * producto rechazado se salta y se registra, y NUNCA aborta la corrida.
+ *
+ * Dos puertas, en orden:
+ *   1. Título (síncrona, sin red): el título de Kinguin delata la plataforma
+ *      real. Se aplica en agrupar(), a cada producto crudo.
+ *   2. Ficha de Microsoft (asíncrona): validarIngesta() exige ficha One/Series
+ *      en la Store (buscarEnMicrosoft, el mismo autosuggest que ya usa el cron)
+ *      y corrige la plataforma con XboxConsoleGenOptimized del producto.
+ *
+ * Si la herramienta de la PC (vessel-precios/nucleo.mjs) ingiere Kinguin en
+ * las mismas tablas, aplícale la misma lista: si no, el que corra después
+ * vuelve a meter lo que este cron rechazó. */
+
+/* Palabras que delatan que la clave NO es de Xbox One/Series, en el título
+   tal como lo manda Kinguin (p.name, ANTES de tituloLimpio, que ya quita
+   palabras de plataforma y códigos de región).
+   Insensible a mayúsculas; con límites de palabra para no cazar títulos
+   legítimos que contengan esas letras dentro de otra palabra.
+   La etiqueta es el motivo que se registra en la lista de rechazados. */
+const TITULOS_RECHAZADOS = [
+  { re: /xbox\s*360/i, etiqueta: 'XBOX 360' },
+  { re: /\bps5\b/i, etiqueta: 'PS5' },
+  { re: /\bps4\b/i, etiqueta: 'PS4' },
+  { re: /\bsteam\b/i, etiqueta: 'Steam' },
+  { re: /\bpc\s+windows\b/i, etiqueta: 'PC Windows' },
+  /* "PC Windows" solo no basta: el bundle de MSFS viene como "Windows 10"
+     (auditoría, Categoría B). "Windows" a secas no se rechaza: lo decide la
+     puerta 2. */
+  { re: /\bwindows\s*\d/i, etiqueta: 'Windows 10/11' },
+];
+
+/* Devuelve el motivo del rechazo, o null si el título pasa.
+   Casos límite considerados:
+   - "Steam" solo como palabra suelta: "Steampunk" y "SteamWorld Dig" NO
+     coinciden (no hay límite de palabra tras "steam") y pasan.
+   - "PS4"/"PS5" solo como token: no cazan subcadenas dentro de otra palabra.
+   - "360" solo NO basta: hace falta "xbox 360", para no rechazar juegos con
+     360 en el nombre por otro motivo.
+   - "Windows" solo NO basta: hace falta "PC Windows" o "Windows 10/11".
+   - "XBOX 360" en nota de compatibilidad ("incluye versión Xbox 360") también
+     rechaza: fail-closed; va a la lista de rechazados para revisión manual.
+   - "PlayStation 5/4" escrito con letras NO está en la lista: los títulos de
+     Kinguin usan PS5/PS4 (así vienen los 6 casos de la auditoría); si aparece
+     uno escrito, lo caza la puerta 2 (no hay ficha One/Series con ese título). */
+function tituloRechazado(nombre) {
+  const t = String(nombre || '');
+  for (const r of TITULOS_RECHAZADOS) if (r.re.test(t)) return 'título contiene "' + r.etiqueta + '"';
+  return null;
+}
+
 /* Convierte productos crudos de Kinguin en {slug: {costoBase, ofertas, …}},
-   quedándose siempre con la oferta más barata de cada juego. */
+   quedándose siempre con la oferta más barata de cada juego.
+   Puerta 1 de la validación: los productos cuyo título delata otra plataforma
+   no entran al mapa. Quedan en mapa.rechazados (uno por slug, con cuántas
+   ofertas se rechazaron) para que el admin los revise; validarIngesta()
+   recoge esa lista en su salida. */
 function agrupar(crudos, tipoCambio) {
   const mapa = new Map();
+  const rechazados = [];
+  const rechazadosPorSlug = new Map();
+  function anotarRechazo(p, motivo) {
+    const titulo = tituloLimpio(p.name);
+    if (titulo.length < 3) return;
+    const slug = slugDe(titulo, (p.attributes || {}).edition || 'Standard');
+    const previo = rechazadosPorSlug.get(slug);
+    if (previo) { previo.ofertas++; return; }
+    const r = { slug, titulo, motivo, ofertas: 1 };
+    rechazadosPorSlug.set(slug, r);
+    rechazados.push(r);
+  }
   for (const p of crudos) {
     const a = p.attributes || {};
+    /* La puerta 1 va primero: se registra aunque el producto además sea demo,
+       esté oculto o no tenga precio. Lo que se rechaza por título no entra al
+       mapa ni aunque sea lo más barato de su juego. */
+    const motivoRechazo = tituloRechazado(p.name);
+    if (motivoRechazo) { anotarRechazo(p, motivoRechazo); continue; }
     if (a.marketingProductType !== 'GAME') continue;
     if (!p.active || !p.visible || p.isDeleted) continue;
     const centavos = (p.price && p.price.calculated) || 0;
@@ -231,6 +314,10 @@ function agrupar(crudos, tipoCambio) {
       }
     }
   }
+  /* Se cuelga del mapa para no cambiar la firma: quien llama sigue usando
+     .get/.delete/iteración como antes y lee mapa.rechazados si quiere enseñar
+     la lista. */
+  mapa.rechazados = rechazados;
   return mapa;
 }
 
@@ -313,11 +400,18 @@ async function bajarCatalogo(concurrencia) {
  *
  * Las rebajas de Microsoft duran días, así que esto se relee en cada repaso:
  * un juego que hoy no conviene puede convenir la semana que viene, y al revés.
+ *
+ * Además devuelve __gen: id -> ['Gen8'|'Gen9'] con la generación de la ficha
+ * (ver generacionesDeMicrosoft): es la misma respuesta, sin llamada nueva, y
+ * es lo que usa validarIngesta() para corregir la plataforma. Como __fallidos,
+ * es una clave extra junto a los precios; quien itere las claves debe saltar
+ * las que empiezan por '__' (el cron ya lo hace con __fallidos).
  */
 const MS_CATALOGO = 'https://displaycatalog.mp.microsoft.com/v7.0/';
 
 async function preciosDeMicrosoft(ids) {
   const precios = {};
+  const genPorId = {};
   const limpios = [...new Set((ids || []).filter(Boolean))];
   const bloques = [];
   for (let i = 0; i < limpios.length; i += 20) bloques.push(limpios.slice(i, i + 20));
@@ -350,12 +444,60 @@ async function preciosDeMicrosoft(ids) {
         }
       }
       if (ahora > 0) precios[prod.ProductId] = Math.round(ahora);
+      /* La generación se guarda haya precio o no: que la ficha exista ya es
+         la prueba de que el juego está en la Store, aunque hoy no dé precio. */
+      const gens = generacionesDeMicrosoft(prod);
+      if (gens.length) genPorId[prod.ProductId] = gens;
     }
   });
   /* Se avisa de lo que se perdió: un precio que falta no es un precio
      bueno, y el resumen del panel debe poder decirlo. */
   if (fallidos) precios.__fallidos = fallidos;
+  if (Object.keys(genPorId).length) precios.__gen = genPorId;
   return precios;
+}
+
+/* ───────── Generación de la ficha de Microsoft (One vs Series) ─────────
+ *
+ * La API pública de Microsoft Store (el mismo products?bigIds= que usa
+ * preciosDeMicrosoft, sin llamada nueva) trae por producto la propiedad
+ * XboxConsoleGenOptimized: Gen8 = Xbox One, Gen9 = Xbox Series X|S.
+ * La auditoría 2026-11-28 lo verificó con los 1,555 ms_id no vacíos de
+ * Cuentas: los 1,555 resolvieron. Reglas, iguales que las de la auditoría:
+ *   · [Gen9] solo → no hay versión One → 'Xbox Series'.
+ *   · [Gen8] solo → no hay versión Series → 'Xbox One'.
+ *   · [Gen8, Gen9] → AMBIGUO (Smart Delivery o juego One con parche Series):
+ *     NO se usa para corregir; se queda la etiqueta de Kinguin.
+ *   · Sin señal → se queda la etiqueta de Kinguin (nunca se adivina).
+ * No sirven como árbitro: XboxCrossGenSetId (solo 16/1,555 lo tienen) y
+ * gen_comp (casi siempre [Gen8, Gen9]). La propiedad se lee a nivel de
+ * producto y, por si acaso, también en cada SKU: si no está en ningún sitio
+ * se devuelve [] (sin señal), nunca se inventa una generación. */
+function generacionesDeMicrosoft(prod) {
+  const gens = new Set();
+  const leer = (props) => {
+    if (!props || typeof props !== 'object') return;
+    const v = props.XboxConsoleGenOptimized;
+    const lista = Array.isArray(v) ? v : (v != null ? [v] : []);
+    for (const g of lista) {
+      const s = String(g).trim();
+      if (s === 'Gen8' || s === 'Gen9') gens.add(s);
+    }
+  };
+  leer(prod && prod.Properties);
+  for (const sku of (prod && prod.DisplaySkuAvailabilities) || []) {
+    leer(sku && sku.Sku && sku.Sku.Properties);
+  }
+  return [...gens].sort();
+}
+
+/* Corrige la plataforma con la generación de Microsoft, o deja la que
+   venía (de Kinguin) cuando la señal es ambigua o no existe. */
+function plataformaPorGeneracion(gens, actual) {
+  const lista = (gens || []).filter((g) => g === 'Gen8' || g === 'Gen9');
+  if (lista.length === 1 && lista[0] === 'Gen9') return 'Xbox Series';
+  if (lista.length === 1 && lista[0] === 'Gen8') return 'Xbox One';
+  return actual;
 }
 
 /* ───────── Encontrar la ficha de Microsoft por el nombre ─────────
@@ -493,6 +635,144 @@ async function buscarEnMicrosoft(titulo, edicion) {
   return { id: mejor.ProductId, titulo: mejor.Title, parecido: Number(score.toFixed(2)) };
 }
 
+/* ───────── Puerta 2: validar la ingesta contra Microsoft Store ─────────
+ *
+ * validarIngesta(mapa, filas, preciosMS, opciones) -> { mapa, rechazados, pendientes }
+ *
+ *   mapa:      el Map que devuelve agrupar() (slug -> { titulo, edicion,
+ *              plataforma, costoBase, ... }). El mapa de entrada no se
+ *              modifica: se devuelve un mapa nuevo solo con lo admitido, y
+ *              cada entrada admitida lleva ms_id, precio_lista (cuando se
+ *              conoce) y la plataforma ya corregida.
+ *   filas:     las filas de vg_xbox_games que el cron ya leyó
+ *              ({ slug, ms_id, status }). Sin ellas todo se trata como nuevo.
+ *   preciosMS: lo que devolvió preciosDeMicrosoft() para los ms_id guardados
+ *              (precios + __gen + __fallidos). Sin él, cada slug costaría una
+ *              búsqueda; pásalo siempre.
+ *   opciones:  { limite = 120, concurrencia = 8 }.
+ *
+ * Qué decide, por slug del mapa:
+ *   · Fila ACTIVA en la tienda: pasa tal cual. Su etiqueta la manda el SQL de
+ *     corrección, no el barrido: el cron no reescribe `platform` al cambiar
+ *     precios, así que un juego activo ya corregido no se toca. (La puerta 1
+ *     ya lo sacó del mapa si su título delata otra plataforma, y entonces el
+ *     cron lo esconde solo: al no estar en el mapa, cae en "ya no está en
+ *     Kinguin".)
+ *   · NUEVO o ESCONDIDO: hay que probar que existe ficha One/Series.
+ *       - Tiene ms_id guardado y Microsoft lo devolvió en esta corrida
+ *         (precio o generación): la ficha existe, sin buscar nada. Se admite,
+ *         se corrige la plataforma con su generación y se le pegan ms_id y
+ *         precio de lista para el alta.
+ *       - Si no: se busca con buscarEnMicrosoft() (el mismo autosuggest que
+ *         ya usa el cron para las fichas que faltan). Si hay ficha, se admite
+ *         con ms_id, precio de lista y plataforma corregida (un solo lote de
+ *         preciosDeMicrosoft para todos los hallados). Si no hay ficha, se
+ *         RECHAZA: sin ficha One/Series en la Store, el producto no entra.
+ *       - Si se acaba el cupo de búsquedas (limite) o Microsoft no contestó
+ *         al leer precios (__fallidos > 0): PENDIENTE. No se admite sin probar
+ *         y no se rechaza por un fallo ajeno: se reintenta en la próxima
+ *         corrida. Un pendiente nunca revive ni se da de alta esta corrida.
+ *
+ * Fail-closed por producto, nunca por corrida: un rechazo, un pendiente o un
+ * error en un juego solo afecta a ese juego. La función no lanza por un
+ * producto (buscarEnMicrosoft ya devuelve null ante cualquier fallo suyo);
+ * si algo catastrófico la hiciera lanzar, el cron responde 502 sin escribir
+ * nada, como ya hace con bajarCatalogo().
+ *
+ * Costo: 0 llamadas nuevas para los slugs con ms_id ya verificado (se reusa
+ * preciosMS, que el cron ya descargó). Solo cuestan las búsquedas de los
+ * slugs nuevos o escondidos sin ficha verificada: 1 buscarEnMicrosoft por
+ * slug (hasta 4 consultas de autosuggest, normalmente 1–2) + 1 lote de
+ * preciosDeMicrosoft por cada 20 hallados. Con limite 120 son ~180 consultas
+ * a concurrencia 8, unos segundos. El cron ya gasta 60 búsquedas en fichas de
+ * filas activas; son poblaciones distintas, no se duplica trabajo.
+ *
+ * La lista de rechazados junta las dos puertas (título + sin ficha) con
+ * { slug, titulo, motivo, ofertas }. El cron la enseña en su resumen; con
+ * ?ensayo=1 se ve sin escribir nada. */
+async function validarIngesta(mapa, filas, preciosMS, opciones) {
+  const opts = opciones || {};
+  const limite = Math.max(0, Number(opts.limite || 120));
+  const concurrencia = Math.max(1, Number(opts.concurrencia || 8));
+  const precios = preciosMS || {};
+  const gens = precios.__gen || {};
+  /* Si la lectura de precios de Microsoft ya falló en bloques, la Store
+     puede estar caída: lo no probado se APLAZA (pendientes, se reintenta
+     mañana), no se rechaza. Sin este guarda, una caída de Microsoft
+     rechazaría en bloque todos los juegos nuevos de la corrida. */
+  const msCaido = (precios.__fallidos || 0) > 0;
+
+  const porSlug = new Map();
+  for (const f of filas || []) if (f && f.slug) porSlug.set(f.slug, f);
+
+  const admitidos = new Map();
+  const rechazados = (mapa.rechazados || []).slice();
+  const pendientes = [];
+  const porBuscar = [];
+
+  for (const [slug, o] of mapa) {
+    const f = porSlug.get(slug);
+    if (f && f.status !== 'hidden') { admitidos.set(slug, o); continue; }
+    /* Nuevo o escondido: hay que probar que existe ficha One/Series. */
+    const idMS = f && f.ms_id;
+    if (idMS && (precios[idMS] || gens[idMS])) {
+      o.ms_id = idMS;
+      if (precios[idMS]) o.precio_lista = precios[idMS];
+      o.plataforma = plataformaPorGeneracion(gens[idMS], o.plataforma);
+      admitidos.set(slug, o);
+    } else {
+      porBuscar.push({ slug, o });
+    }
+  }
+
+  /* Cupo de búsquedas por corrida: lo que no quepa se aplaza, no se admite
+     sin probar. */
+  const aBuscar = porBuscar.slice(0, limite);
+  for (const item of porBuscar.slice(limite)) {
+    pendientes.push({ slug: item.slug, titulo: item.o.titulo, motivo: 'sin validar: se acabó el cupo de búsquedas de esta corrida', ofertas: item.o.ofertas || 1 });
+  }
+
+  const hallados = new Map();
+  await enTanda(aBuscar, concurrencia, async (item) => {
+    /* buscarEnMicrosoft ya se traga sus propios errores y devuelve null:
+       null aquí es "sin ficha", no un fallo de la corrida. */
+    let m = null;
+    try { m = await buscarEnMicrosoft(item.o.titulo, item.o.edicion); } catch (e) { m = null; }
+    if (m && m.id) hallados.set(item.slug, m);
+  });
+
+  /* Un solo lote para los hallados: precio de lista y generación, con la
+     misma consulta que ya usa el cron. Si este lote falla, la ficha ya está
+     probada por el autosuggest: se admite con ms_id pero sin precio de lista
+     ni corrección de plataforma. */
+  const idsHallados = [...hallados.values()].map((m) => m.id);
+  let mas = {};
+  if (idsHallados.length) {
+    try { mas = await preciosDeMicrosoft(idsHallados); } catch (e) { mas = {}; }
+  }
+  const masGens = (mas && mas.__gen) || {};
+
+  for (const item of aBuscar) {
+    const m = hallados.get(item.slug);
+    if (!m) {
+      if (msCaido) {
+        pendientes.push({ slug: item.slug, titulo: item.o.titulo, motivo: 'Microsoft no contestó al buscar la ficha; se reintenta mañana', ofertas: item.o.ofertas || 1 });
+      } else {
+        rechazados.push({ slug: item.slug, titulo: item.o.titulo, motivo: 'sin ficha One/Series en Microsoft Store', ofertas: item.o.ofertas || 1 });
+      }
+      continue;
+    }
+    item.o.ms_id = m.id;
+    if (mas[m.id]) item.o.precio_lista = mas[m.id];
+    item.o.plataforma = plataformaPorGeneracion(masGens[m.id] || gens[m.id], item.o.plataforma);
+    admitidos.set(item.slug, item.o);
+  }
+
+  admitidos.rechazados = rechazados;
+  admitidos.pendientes = pendientes;
+  return { mapa: admitidos, rechazados, pendientes };
+}
+
 /* Busca un juego suelto por nombre. Para el botón de "precio de ahora". */
 async function buscarUno(frase) {
   const j = await json(LIB + 'phrase=' + encodeURIComponent(frase) + '&platforms=10,20&size=100');
@@ -579,4 +859,5 @@ module.exports = {
   CFG, ganancia, redondear, precioDeVenta, slugDe,
   tipoDeCambio, agrupar, bajarCatalogo, buscarUno, enTanda,
   preciosDeMicrosoft, buscarEnMicrosoft, supa, esAdmin,
+  tituloRechazado, generacionesDeMicrosoft, plataformaPorGeneracion, validarIngesta,
 };
