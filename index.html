@@ -44120,19 +44120,21 @@ button.vg119-incompleto{
         hueco.className = 'vg-x92-vivo vg-x92-mal';
         hueco.textContent = 'Kinguin ya no lo tiene con ese nombre';
       } else {
-        var t = 'hoy te cuesta ' + pesos(d.costoAhora);
-        if(d.ganas != null) t += ' · ganarías ' + pesos(d.ganas) + ' (' + d.margen + '%)';
-        if(d.precioXbox) t += ' · Xbox lo vende a ' + pesos(d.precioXbox);
+        var partes = [];
+        if(d.costoAhora != null) partes.push('hoy te cuesta ' + pesos(d.costoAhora));
+        if(d.ganas != null) partes.push('ganarías ' + pesos(d.ganas) + ' (' + d.margen + '%)');
+        if(d.precioXbox) partes.push('Xbox lo vende a ' + pesos(d.precioXbox));
         /* Los juegos sin ficha de Microsoft guardada no enseñaban precio de
            Xbox: no era que no lo tuvieran, era que nadie lo había buscado.
            Ahora se busca al vuelo y se guarda, así que la próxima vez sale
            solo, y el repaso diario ya puede comparar contra la tienda. */
-        else if(!d.fichaDeXboxEncontrada) t += ' · Xbox no lo vende en México';
-        if(d.fichaDeXboxEncontrada) t += ' · ficha de Xbox encontrada y guardada (' + d.fichaDeXboxEncontrada + ')';
-        if(d.precioSugerido && d.precioSugerido !== d.tuPrecio) t += ' · sugerido ' + pesos(d.precioSugerido);
-        if(d.alerta) t += ' · ' + d.alerta;
+        else if(!d.fichaDeXboxEncontrada) partes.push('Xbox no lo vende en México');
+        if(d.fichaDeXboxEncontrada) partes.push('ficha de Xbox encontrada y guardada (' + d.fichaDeXboxEncontrada + ')');
+        if(d.precioSugerido && d.precioSugerido !== d.tuPrecio) partes.push('sugerido ' + pesos(d.precioSugerido));
+        if(d.alerta) partes.push(d.alerta);
+        if(d.aviso) partes.push(d.aviso);
         hueco.className = 'vg-x92-vivo ' + (d.alerta ? 'vg-x92-mal' : 'vg-x92-bien');
-        hueco.textContent = t;
+        hueco.textContent = partes.join(' · ') || 'no se pudo consultar';
       }
     }catch(e){
       hueco.className = 'vg-x92-vivo vg-x92-mal';
@@ -62462,14 +62464,16 @@ async function vg6R_precioDeHoy(sec, boton){
     if(d.error){ hueco.textContent = d.error; }
     else if(!d.encontrado){ hueco.textContent = 'Kinguin ya no lo tiene con ese nombre'; }
     else{
-      var t = 'hoy te cuesta ' + dinero(d.costoAhora);
-      if(d.ganas != null) t += ' · ganarías ' + dinero(d.ganas) + ' (' + d.margen + '%)';
-      if(d.precioXbox) t += ' · Xbox lo vende a ' + dinero(d.precioXbox);
-      else if(!d.fichaDeXboxEncontrada) t += ' · Xbox no lo vende en México';
-      if(d.fichaDeXboxEncontrada) t += ' · ficha de Xbox encontrada y guardada (' + d.fichaDeXboxEncontrada + ')';
-      if(d.precioSugerido && d.precioSugerido !== d.tuPrecio) t += ' · sugerido ' + dinero(d.precioSugerido);
-      if(d.alerta) t += ' · ' + d.alerta;
-      hueco.textContent = t;
+      var partes = [];
+      if(d.costoAhora != null) partes.push('hoy te cuesta ' + dinero(d.costoAhora));
+      if(d.ganas != null) partes.push('ganarías ' + dinero(d.ganas) + ' (' + d.margen + '%)');
+      if(d.precioXbox) partes.push('Xbox lo vende a ' + dinero(d.precioXbox));
+      else if(!d.fichaDeXboxEncontrada) partes.push('Xbox no lo vende en México');
+      if(d.fichaDeXboxEncontrada) partes.push('ficha de Xbox encontrada y guardada (' + d.fichaDeXboxEncontrada + ')');
+      if(d.precioSugerido && d.precioSugerido !== d.tuPrecio) partes.push('sugerido ' + dinero(d.precioSugerido));
+      if(d.alerta) partes.push(d.alerta);
+      if(d.aviso) partes.push(d.aviso);
+      hueco.textContent = partes.join(' · ') || 'no se pudo consultar';
     }
   }catch(e){ hueco.textContent = 'no se pudo consultar'; }
   boton.disabled = false;
