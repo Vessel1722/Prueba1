@@ -5,6 +5,10 @@
  * para comprarlo. Es lo que el navegador no puede hacer solo: Kinguin no
  * acepta llamadas desde una página web (CORS), pero sí desde un servidor.
  *
+ * Si Kinguin no responde (bloquea las IPs de Vercel con HTTP 403), no se
+ * falla toda la consulta: se contesta igual con el precio de Xbox de hoy,
+ * que no depende de Kinguin, y el costo de hoy queda en null.
+ *
  * Solo contesta al administrador.
  */
 const P = require('./_precios');
@@ -33,26 +37,34 @@ module.exports = async (req, res) => {
     }
 
     const frase = titulo || (fila && fila.title) || slug.replace(/-/g, ' ');
-    const [tipoCambio, crudos] = await Promise.all([P.tipoDeCambio(), P.buscarUno(frase)]);
-    const mapa = P.agrupar(crudos, tipoCambio);
+    const tipoCambio = await P.tipoDeCambio();
 
-    // Se busca por slug exacto; si no, el más parecido por nombre.
-    let oferta = slug ? mapa.get(slug) : null;
-    if (!oferta) {
-      const objetivo = (frase || '').toLowerCase();
-      let mejor = null, puntos = 0;
-      for (const o of mapa.values()) {
-        const a = new Set(o.titulo.toLowerCase().split(/\s+/));
-        const b = new Set(objetivo.split(/\s+/));
-        let comunes = 0;
-        for (const w of a) if (b.has(w)) comunes++;
-        const p = comunes / Math.max(a.size, b.size);
-        if (p > puntos) { puntos = p; mejor = o; }
+    /* Kinguin bloquea las IPs de Vercel (HTTP 403): si no responde, se sigue
+       con el precio de Xbox, que no depende de Kinguin. El costo de hoy
+       queda en null y el botón lo muestra así. */
+    let oferta = null, kinguinError = null;
+    try {
+      const crudos = await P.buscarUno(frase);
+      const mapa = P.agrupar(crudos, tipoCambio);
+
+      // Se busca por slug exacto; si no, el más parecido por nombre.
+      oferta = slug ? mapa.get(slug) : null;
+      if (!oferta) {
+        const objetivo = (frase || '').toLowerCase();
+        let mejor = null, puntos = 0;
+        for (const o of mapa.values()) {
+          const a = new Set(o.titulo.toLowerCase().split(/\s+/));
+          const b = new Set(objetivo.split(/\s+/));
+          let comunes = 0;
+          for (const w of a) if (b.has(w)) comunes++;
+          const p = comunes / Math.max(a.size, b.size);
+          if (p > puntos) { puntos = p; mejor = o; }
+        }
+        if (puntos >= 0.5) oferta = mejor;
       }
-      if (puntos >= 0.5) oferta = mejor;
-    }
+    } catch (e) { kinguinError = String(e.message).slice(0, 120); }
 
-    if (!oferta) {
+    if (!oferta && !kinguinError) {
       return res.json({
         encontrado: false,
         buscado: frase,
@@ -60,8 +72,11 @@ module.exports = async (req, res) => {
         enlaceBusqueda: 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent(frase) + '&platforms=10,20&hideUnavailable=1&active=1',
       });
     }
+    if (!oferta && !fila) {
+      return res.status(502).json({ error: 'No se pudo consultar Kinguin: ' + kinguinError });
+    }
 
-    const costo = Math.round(oferta.costoBase * (1 + P.CFG.cuota));
+    const costo = oferta ? Math.round(oferta.costoBase * (1 + P.CFG.cuota)) : null;
 
     /* El precio de Xbox se pregunta ahora, no se lee el guardado: sus rebajas
        duran días y es justo contra ese número contra el que compites. */
@@ -75,8 +90,10 @@ module.exports = async (req, res) => {
        el nombre. Lo que se encuentra se guarda, así que cada juego se busca
        una sola vez y a partir de ahí el repaso diario ya lo compara solo. */
     if (!msId) {
-      const encontrada = await P.buscarEnMicrosoft(oferta.titulo || (fila && fila.title), (fila && fila.edicion) || oferta.edicion);
-      if (encontrada) { msId = encontrada.id; fichaNueva = encontrada.titulo; }
+      try {
+        const encontrada = await P.buscarEnMicrosoft((oferta && oferta.titulo) || (fila && fila.title), (fila && fila.edicion) || (oferta && oferta.edicion));
+        if (encontrada) { msId = encontrada.id; fichaNueva = encontrada.titulo; }
+      } catch (e) { /* sin ficha, se usa el precio guardado */ }
     }
 
     if (msId) {
@@ -101,18 +118,18 @@ module.exports = async (req, res) => {
       } catch (e) { /* si no se puede guardar, el informe sale igual */ }
     }
 
-    const sugerido = P.precioDeVenta(costo, oferta.ofertas, listaMXN, slug);
+    const sugerido = oferta ? P.precioDeVenta(costo, oferta.ofertas, listaMXN, slug) : { venta: null, motivo: null };
     const tuPrecio = fila ? Number(fila.price || 0) : 0;
-    const ganas = tuPrecio ? tuPrecio - costo : null;
+    const ganas = (tuPrecio && costo) ? tuPrecio - costo : null;
     const margen = (tuPrecio && costo) ? Math.round((tuPrecio - costo) / costo * 100) : null;
     const masCaroQueXbox = !!(tuPrecio && listaMXN && tuPrecio >= listaMXN);
 
     res.json({
       encontrado: true,
-      titulo: oferta.titulo,
-      edicion: oferta.edicion,
-      region: oferta.region,
-      ofertas: oferta.ofertas,
+      titulo: (oferta && oferta.titulo) || (fila && fila.title) || frase,
+      edicion: (oferta && oferta.edicion) || (fila && fila.edicion) || null,
+      region: (oferta && oferta.region) || null,
+      ofertas: (oferta && oferta.ofertas) || 0,
       tipoCambio: Number(tipoCambio.toFixed(4)),
       costoAhora: costo,
       tuPrecio: tuPrecio || null,
@@ -123,16 +140,17 @@ module.exports = async (req, res) => {
       precioXbox: listaMXN || null,
       fichaDeXboxEncontrada: fichaNueva,
       masCaroQueXbox,
+      aviso: kinguinError ? 'Kinguin no respondió (' + kinguinError + '): el costo de hoy no se pudo consultar; el precio de Xbox sí es el de hoy.' : null,
       // Las dos señales que importan: ¿te deja dinero? ¿le ganas a Xbox?
       alerta: masCaroQueXbox
         ? 'MÁS CARO que en la tienda de Xbox ($' + listaMXN.toLocaleString('es-MX') + ')'
         : (ganas !== null && ganas < P.CFG.gananciaMinima)
           ? (ganas <= 0 ? 'PIERDES dinero a tu precio actual' : 'Ganas menos de $' + P.CFG.gananciaMinima)
           : null,
-      enlace: oferta.url,
-      enlaceBusqueda: 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent(oferta.titulo) + '&platforms=10,20&hideUnavailable=1&active=1',
+      enlace: (oferta && oferta.url) || null,
+      enlaceBusqueda: 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent((oferta && oferta.titulo) || frase) + '&platforms=10,20&hideUnavailable=1&active=1',
     });
   } catch (e) {
-    res.status(502).json({ error: 'No se pudo consultar Kinguin: ' + String(e.message).slice(0, 160) });
+    res.status(502).json({ error: 'No se pudo consultar: ' + String(e.message).slice(0, 160) });
   }
 };
