@@ -66972,7 +66972,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 /* COINS v1 (2026-12-05) — sección COINS (antes Gaming): héroe rotativo
    con las 5 monedas + paquetes; banner de Game Pass en Xbox Código.
    Paleta de la tienda: fondo oscuro, morado #7c3aed, menta #34d399. */
-.vg-coins{margin-bottom:8px}
+.vg-coins{margin-bottom:8px;grid-column:1 / -1}
 .vg-coins-hero{position:relative;border-radius:20px;overflow:hidden;background:#14161f;border:1px solid rgba(255,255,255,.09);min-height:250px}
 .vg-coins-slide{position:relative;min-height:250px;display:flex;align-items:flex-end}
 .vg-coins-media{position:absolute;inset:0;overflow:hidden}
@@ -66991,7 +66991,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-next{right:12px}
 .vg-coins-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:7px}
 .vg-coins-dot{width:9px;height:9px;border-radius:99px;border:none;background:rgba(255,255,255,.4);cursor:pointer;padding:0;transition:width .2s,background .2s}
-.vg-coins-dot.on{width:26px;background:#fff}
+.vg-coins-dot.on{width:26px;background:#fff} @media(max-width:560px){.vg-coins-arrow{display:none}}
 .vg-coins-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
 .vg-coins-pack{background:#12141d;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px 14px;text-align:center}
 .vg-coins-pack-amt{font-weight:800;font-size:17px;color:#fff}
