@@ -20451,6 +20451,7 @@ async function seedCatalog(){
 function openCatAdmin(){ qs('#vgCatAdmin').classList.add('active'); renderAdmin(); }
 function closeCatAdmin(){ qs('#vgCatAdmin').classList.remove('active'); }
 window.vgCatalogAdmin = openCatAdmin;
+window.openCatAdmin = openCatAdmin; /* v6 abrirOverlayPorEncima() y vgAdminIrA() buscan window.openCatAdmin: sin esto el Catálogo no abre ("No se encontró el editor de Catálogo."). La función vive dentro del IIFE de este bloque, así que hay que exponerla. */
 
 async function renderAdmin(){
   var w = qs('#vgCatWrap');
@@ -21001,6 +21002,7 @@ function openOfferAdmin(){
   var m = qs('#vgOfferAdminModal');
   if(m){ m.classList.add('active'); renderOfferAdmin(); }
 }
+window.openOfferAdmin = openOfferAdmin; /* v6 abrirOverlayPorEncima() busca window.openOfferAdmin: sin esto la Oferta principal falla igual que el Catálogo. La función vive dentro del IIFE de este bloque, así que hay que exponerla. */
 var offerObs = new MutationObserver(injectOfferButton);
 
 function init(){
