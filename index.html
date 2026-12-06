@@ -62456,7 +62456,7 @@ async function vg6R_precioDeHoy(sec, boton){
   boton.disabled = true;
   hueco.textContent = 'consultando…';
   try{
-    var d = await vg6R_api('/api/precio?slug=' + encodeURIComponent(boton.getAttribute('data-slug') || ''));
+    var d = await vg6R_api('/api/precio?slug=' + encodeURIComponent(boton.getAttribute('data-vg6-ahora') || boton.getAttribute('data-slug') || ''));
     if(d.error){ hueco.textContent = d.error; }
     else if(!d.encontrado){ hueco.textContent = 'Kinguin ya no lo tiene con ese nombre'; }
     else{
