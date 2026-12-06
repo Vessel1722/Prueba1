@@ -13,6 +13,10 @@
     {
       "path": "/api/cron-precios-tr",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/revisar-temporadas-coins",
+      "schedule": "0 14 * * *"
     }
   ],
   "headers": [
@@ -58,7 +62,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "no-store"
         }
       ]
     },
@@ -67,7 +71,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "no-store"
         }
       ]
     },
@@ -76,7 +80,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "no-store"
         }
       ]
     },

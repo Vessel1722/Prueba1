@@ -12022,6 +12022,7 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="inicio">Inicio</button>
 <button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
 <button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
+<button class="vg-admin-tab" data-tab="coins">COINS</button>
 <button class="vg-admin-tab" data-tab="imagenes">🖼 Imágenes</button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">Sistema</span><div class="vg5-grupo-tabs">
@@ -12085,6 +12086,7 @@ window.vgProofPick=function(fuente){
 <section class="vg-admin-section" id="vgAdminInicio"><div class="vg-admin-note vg-admin-ok"><b>Contenido del inicio:</b> lo que se muestra en la página principal y que se edita aquí: la cinta informativa, las promociones del héroe y las ofertas destacadas. Los cambios se ven en la tienda al recargar (la cinta y el héroe se leen con /api/contenido-inicio).</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadInicioAdmin()">Recargar contenido</button></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Cinta informativa</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioCintaTexto" placeholder="Texto de la cinta..."><input class="vg-admin-input" id="vgInicioCintaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioCintaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('cinta')">Guardar en la cinta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaCinta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Promociones del héroe</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioHeroeTitulo" placeholder="Título (ej. Xbox Cuentas)"><input class="vg-admin-input" id="vgInicioHeroeSub" placeholder="Subtítulo"><input class="vg-admin-input" id="vgInicioHeroeImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioHeroeEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioHeroeOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioHeroeActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('heroe')">Guardar promoción</button></div><div class="vg-xbox-admin-list" id="vgInicioListaHeroe"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Ofertas destacadas</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioOfertaTitulo" placeholder="Título (ej. Gears Of War 3)"><input class="vg-admin-input" id="vgInicioOfertaSub" placeholder="Subtítulo (ej. Xbox 360 · Cuenta nueva)"><input class="vg-admin-input" id="vgInicioOfertaPrecio" placeholder="Precio MXN" type="number"><input class="vg-admin-input" id="vgInicioOfertaMx" placeholder="Precio en México (tachado)" type="number"><input class="vg-admin-input" id="vgInicioOfertaImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioOfertaEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioOfertaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioOfertaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('oferta')">Guardar oferta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaOferta"></div></div><div id="vgInicioAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminPagos"><div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button><button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div><div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3><div class="vg-pagos-grid"><label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label><label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label><label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label><label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label><label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label><label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label><label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label><label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label></div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div><div id="vgPagosLista"></div><div id="vgPagosAdminMsg" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminCoins"><div class="vg-admin-note vg-admin-ok"><b>Precios COINS:</b> los paquetes de las 5 monedas (Diamantes Free Fire, CODPoints, Pavos Fortnite, Créditos Halo Infinite, Robux). Los precios se guardan en la tabla <b>products</b> de Supabase (la misma que lee la tienda al cargar) y se ven en los banners al guardar. Si Pavos aún es virtual, al guardar se crea su fila real en products.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="window.vgCoinsAdminRender()">Recargar precios</button><button class="vg-admin-btn primary" onclick="window.vgCoinsAdminGuardar()">Guardar todos los cambios</button></div><div id="vgCoinsAdminLista"></div><div id="vgCoinsAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminImagenes"></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminTokens"></section>
 <section class="vg-admin-section" id="vgAdminSetup">
@@ -66968,35 +66970,31 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }
 })();
 </script>
-<style id="vg-coins-v1">
-/* COINS v1 (2026-12-05) — sección COINS (antes Gaming): héroe rotativo
-   con las 5 monedas + paquetes; banner de Game Pass en Xbox Código.
-   Paleta de la tienda: fondo oscuro, morado #7c3aed, menta #34d399. */
-.vg-coins{margin-bottom:8px;grid-column:1 / -1}
-.vg-coins-hero{position:relative;border-radius:20px;overflow:hidden;background:#14161f;border:1px solid rgba(255,255,255,.09);min-height:250px}
-.vg-coins-slide{position:relative;min-height:250px;display:flex;align-items:flex-end}
-.vg-coins-media{position:absolute;inset:0;overflow:hidden}
-.vg-coins-media img{width:100%;height:100%;object-fit:cover;display:block}
-.vg-coins-sim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:rgba(255,255,255,.9);text-shadow:0 4px 24px rgba(0,0,0,.45);letter-spacing:-2px}
-.vg-coins-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.93) 0%,rgba(4,5,10,.62) 52%,rgba(4,5,10,.18) 100%)}
-.vg-coins-info{position:relative;padding:24px 80px;max-width:600px}
-.vg-coins-cont{font-size:11px;letter-spacing:2px;color:#9be8d8;font-weight:700;text-transform:uppercase}
-.vg-coins-info h3{margin:6px 0 0;font-size:30px;line-height:1.05;color:#fff}
-.vg-coins-desde{margin-top:8px;font-size:19px;font-weight:800;color:#34d399}
-.vg-coins-info p{margin:6px 0 0;color:#cfd2e4;font-size:13px;line-height:1.45}
-.vg-coins-ver{margin-top:14px;display:inline-block;background:#7c3aed;color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer}
-.vg-coins-ver:hover{background:#8b5cf6}
-.vg-coins-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(8,9,16,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.vg-coins-prev{left:12px}
-.vg-coins-next{right:12px}
-.vg-coins-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:7px}
-.vg-coins-dot{width:9px;height:9px;border-radius:99px;border:none;background:rgba(255,255,255,.4);cursor:pointer;padding:0;transition:width .2s,background .2s}
-.vg-coins-dot.on{width:26px;background:#fff} @media(max-width:560px){.vg-coins-arrow{display:none}.vg-coins-info{padding:24px 22px}}
-.vg-coins-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
-.vg-coins-pack{background:#12141d;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px 14px;text-align:center}
-.vg-coins-pack-amt{font-weight:800;font-size:17px;color:#fff}
-.vg-coins-pack-price{margin-top:5px;font-size:15px;font-weight:800;color:#34d399}
-.vg-coins-buy{margin-top:12px;width:100%;background:#7c3aed;color:#fff;border:none;border-radius:11px;padding:10px;font-weight:800;font-size:14px;cursor:pointer}
+<style id="vg-coins-v4">
+/* COINS v4 (2026-12-05) — concepto D (banners por moneda): cada moneda
+   es un banner ancho con el arte de su temporada de fondo; nombre,
+   temporada y «desde $X» a la izquierda, paquetes como fichas a la
+   derecha con «Comprar» por ficha. Sin encabezado de sección (el bloque
+   oculta #sectionHero y el título al entrar a COINS). Sin héroe
+   rotativo: v1 retirado por completo. Paleta de la tienda: fondo
+   oscuro, morado #7c3aed, menta #34d399. */
+.vg-coins{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.vg-coins-banner{position:relative;border-radius:18px;overflow:hidden;min-height:150px;border:1px solid rgba(255,255,255,.10);display:flex;align-items:flex-end;background:#14161f}
+.vg-coins-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vg-coins-ph{position:absolute;inset:0;background:linear-gradient(135deg,#1e1b4b,#7c3aed 45%,#0ea5e9);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.vg-coins-ph .vg-coins-inf{font-size:64px;font-weight:900;color:rgba(255,255,255,.85);line-height:1}
+.vg-coins-ph .vg-coins-lbl{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#fff;margin-top:6px}
+.vg-coins-ph .vg-coins-pend{font-size:11px;color:#e0e7ff;margin-top:6px}
+.vg-coins-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.94) 0%,rgba(4,5,10,.60) 55%,rgba(4,5,10,.20) 100%)}
+.vg-coins-inner{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;width:100%;padding:18px 22px;flex-wrap:wrap}
+.vg-coins-badge{display:inline-block;background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.45);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.4px}
+.vg-coins-inner h4{margin:6px 0 2px;font-size:22px;line-height:1.1;color:#fff}
+.vg-coins-fecha{color:#cfd2e4;font-size:12px;margin-top:4px}
+.vg-coins-fecha b{color:#34d399;font-weight:800}
+.vg-coins-chips{display:flex;gap:8px;flex-wrap:wrap}
+.vg-coins-chip{display:flex;align-items:center;gap:8px;background:rgba(13,15,22,.85);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;color:#fff}
+.vg-coins-chip b{color:#34d399}
+.vg-coins-buy{background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:5px 11px;font-weight:800;font-size:12px;cursor:pointer}
 .vg-coins-buy:hover{background:#8b5cf6}
 .vg-coins-vacio{padding:28px;text-align:center;color:#9aa0b5}
 .vg-gp-banner{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(139,92,246,.30),rgba(25,230,193,.12));border:1px solid rgba(139,92,246,.55);border-radius:18px;padding:14px;margin:0 0 14px}
@@ -67008,59 +67006,104 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-gp-precio{margin-top:8px;font-size:20px;font-weight:900;color:#34d399}
 .vg-gp-cta{flex:0 0 auto;background:#7c3aed;color:#fff;border:none;border-radius:12px;padding:13px 22px;font-weight:800;font-size:15px;cursor:pointer}
 .vg-gp-cta:hover{background:#8b5cf6}
+.vg-coins-admin-card{background:#12141d;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.vg-coins-admin-card h4{margin:0 0 2px;font-size:16px;color:#fff}
+.vg-coins-admin-card h4 small{color:#9aa0b5;font-weight:400;font-size:12px}
+.vg-coins-admin-temp{color:#9be8d8;font-size:12px;margin-bottom:10px}
+.vg-coins-admin-oprow{display:flex;gap:10px;align-items:center;margin:6px 0}
+.vg-coins-admin-oprow label{flex:1;min-width:0;color:#d6d9e6;font-size:13px}
+.vg-coins-admin-oprow input{width:130px}
 @media(max-width:640px){
-.vg-coins-info h3{font-size:24px}
-.vg-coins-slide{min-height:220px}
-.vg-coins-packs{grid-template-columns:repeat(2,1fr);gap:10px}
+.vg-coins-inner{padding:16px}
+.vg-coins-inner h4{font-size:19px}
+.vg-coins-banner{min-height:132px}
 .vg-gp-banner{flex-wrap:wrap}
 .vg-gp-img{width:84px;height:84px}
 .vg-gp-cta{width:100%}
 }
 </style>
-<script id="vg-coins-v1">
-/* ── COINS v1 (2026-12-05) ─────────────────────────────────────────────
-   Miguel eligió el diseño #4 (héroe rotativo) de los mockups: la sección
-   Gaming pasa a llamarse COINS y solo trae las 5 monedas (Free Fire,
-   CODPoints, Pavos Fortnite, Créditos Halo, Robux). Salen de la tienda:
-   «Juegos Retro (Xbox)» (id 5) y «Cotizar Juego Xbox» (id 7). «Game Pass
-   Ultimate» (id 6) sale de COINS y queda como banner destacado en la
-   sección Xbox One/Series (códigos), con su precio en vivo y el mismo
-   flujo de compra de su tarjeta.
-   Por qué la exclusión es post-merge: loadCatalog() fusiona las filas de
-   Supabase (tabla products) sobre el seed SERVICES y vuelve a agregar
-   cualquier fila que falte; borrar del seed NO basta. Por eso aplicarReglas()
-   corre (1) al instalar el bloque, (2) al inicio de CADA renderProducts
-   (así cubre también el merge inicial, que viene por setTimeout(loadCatalog,600)
-   con la referencia original y dispara renderProducts al final), (3) al
-   resolver loadCatalog/vgReloadCatalog, y (4) al entrar a una sección.
-   No hay escrituras en Supabase: las filas 5 y 7 siguen en la BD.
-   Pavos: NO existe como producto en SERVICES ni en Supabase (solo la
-   calculadora de la sección Fortnite: 100 pavos = $12 MXN, tarifa en
-   localStorage vg_fn_por_100). Se crea un servicio virtual (id 9500001)
-   con los 4 paquetes estándar a la tarifa, para que «Comprar» use el
-   flujo estándar de openProduct/modal/pago. Si Miguel confirma otros
-   paquetes, se cambian aquí.
-   Precios: el héroe y el banner leen SIEMPRE los objetos fusionados en
-   vivo (min de options), nunca precios escritos a mano. Hoy en vivo:
-   COD desde $295 (no $200 del seed) y Game Pass $280 (no $290 del seed).
-   Imágenes: el merge pisa la foto del seed con 'portada.png' (mapRow:
-   image: r.image || 'portada.png'; la BD no trae image). aplicarReglas()
-   restaura la foto del seed (URLs imgur del propio archivo) solo cuando
-   la actual es 'portada.png' o vacía; si el panel trae una foto real,
-   esa se respeta. La descripción del seed no se restaura (trae precios
-   viejos); el héroe no muestra descripción.
-   El bloque es el último script del archivo (antes del último cierre
-   de body), como v1/v2/v3. No toca TR, códigos, pago, riel ni barra superior. */
+<script id="vg-coins-v4">
+/* ── COINS v4 (2026-12-05) ─────────────────────────────────────────────
+   Concepto D (banners por moneda), elegido por Miguel: cada moneda es un
+   banner ancho con el arte de su temporada de fondo; nombre, temporada y
+   «desde $X» a la izquierda, paquetes como fichas a la derecha con
+   «Comprar» por ficha. Sin héroe rotativo (el de v1 se retiró entero)
+   y SIN encabezado de
+   sección: al entrar a COINS se ocultan #sectionHero y el título
+   «Productos de COINS» (productsTitle, productsSubtitle y su fila
+   .market-head); al salir a otra sección se restauran, re-aplicado en
+   cada cambio de sección.
+   Reglas que se conservan de v1: exclusión post-merge de «Juegos Retro
+   (Xbox)» (id 5) y «Cotizar Juego Xbox» (id 7) — loadCatalog fusiona las
+   filas de Supabase (tabla products) sobre el seed y vuelve a agregar lo
+   que falte, así que borrar del seed NO basta; banner Game Pass (id 6)
+   en Xbox One/Series con su precio en vivo y el mismo flujo de compra;
+   restauración de la imagen del seed (IMAGEN_SEED) cuando el merge la
+   pisa con 'portada.png'; servicio virtual Pavos (id 9500001) como
+   respaldo; envoltorios de renderProducts / showSection / loadCatalog,
+   re-afirmados cada 1 s x 30 s como v1/v2/v3 (otros módulos re-envuelven
+   showSection y renderProducts).
+   Temporadas (tabla vg_coins_temporadas, ver
+   coins-v4-temporadas-pavos.sql): la tienda lee la tabla con el cliente
+   Supabase del navegador y muestra la temporada cuya [inicio, fin] cubre
+   hoy (fin NULL = vigente hasta nuevo aviso); si ninguna cubre hoy, usa
+   la más reciente de ese juego (por fin desc); si la tabla no existe o la
+   consulta falla, usa las temporadas de RESPALDO de este bloque (las 5
+   actuales del .sql, con sus URLs de arte). Los banners se pintan con el
+   respaldo y se repintan solos cuando llega la tabla. Fortnite (Pavos)
+   no tiene URL de arte: baldosa con el símbolo infinito y la leyenda
+   «ARTE OFICIAL PENDIENTE». La etiqueta de temporada es solo el tema y
+   el arte del banner: el producto de Free Fire es «Diamantes Free Fire»,
+   nunca el pase de temporada como producto.
+   Pavos real vs virtual: si la fila real (legacy_id 9500001) existe en
+   products, el merge la convierte en el servicio id 9500001 (con _dbId)
+   y asegurarPavos NO crea el virtual; los banners leen SUS precios (los
+   de la BD). Si hubiera duplicado (virtual + real), dedupPavos se queda
+   con el real (el que tiene _dbId).
+   Precios: los banners y el panel leen SIEMPRE los objetos fusionados en
+   vivo (options del servicio), nunca precios escritos a mano. Hoy en
+   vivo: COD desde $295 (no $200 del seed) y Game Pass $280.
+   Panel admin, pestaña COINS: lista las 5 monedas con sus paquetes y un
+   input de precio por paquete + «Guardar». Al guardar, upsert en la
+   tabla products (onConflict legacy_id: 1, 2, 3, 4 y 9500001 para
+   Pavos), la misma tabla que lee loadCatalog para los precios, y
+   refresca el catálogo (vgReloadCatalog). No escribe en products_admin.
+   La pestaña se integra en el sistema v6 del panel: el botón
+   data-tab="coins" y la sección #vgAdminCoins viven en el HTML, y este
+   bloque registra CARGADORES.coins (el cargador que v6 llama al pulsar
+   la pestaña; sin él, v6 pinta «Cargador no disponible» y borra la
+   sección). El oyente delegado de v6 para la barra de pestañas corre en
+   captura con stopPropagation, así que un oyente propio en document no
+   llegaría a disparar: el cargador es el único camino.
+   El bloque es el último script del archivo (antes del último cierre de
+   body). No toca TR, códigos, pago, riel ni barra superior. */
 (function () {
   'use strict';
-  if (window.__VG_COINS_V1__) return;
-  window.__VG_COINS_V1__ = true;
+  if (window.__VG_COINS_V4__) return;
+  window.__VG_COINS_V4__ = true;
 
   var ID_RETRO = 5, ID_COTIZAR = 7, ID_GP = 6, ID_PAVOS = 9500001;
   var ORDEN_MONEDAS = [1, 2, ID_PAVOS, 3, 4];
-  var ROT_MS = 4500;
-  var indiceHero = 0, timerHero = null, pausaHero = false, timerReanudar = null;
+  var JUEGO_DE_ID = { 1: 'free_fire', 2: 'warzone', 9500001: 'fortnite', 3: 'halo', 4: 'roblox' };
 
+  /* Temporadas de RESPALDO (las 5 actuales de coins-v4-temporadas-pavos.sql,
+     diciembre 2026). Se usan cuando la tabla vg_coins_temporadas no existe,
+     la consulta falla o no trae filas: la tienda nunca se queda sin banner. */
+  var TEMP_FALLBACK = {
+    free_fire: { juego: 'free_fire', temporada: 'Fruit Frenzy', etiqueta: 'Temporada · Fruit Frenzy', imagen: 'https://freefireinfo.in/wp-content/uploads/2026/08/subtype1_103.jpg', inicio: '2026-12-01', fin: '2026-12-31', activo: true },
+    warzone: { juego: 'warzone', temporada: 'Temporada 1 · Modern Warfare 4', etiqueta: 'Temporada 1 · Modern Warfare 4', imagen: 'https://assets.games.gg/call_of_duty_modern_warfare_4_season_1_release_og_a6d64865da292c7f9be521ca_d5f56f3cee.webp', inicio: '2026-11-06', fin: '2027-01-06', activo: true },
+    fortnite: { juego: 'fortnite', temporada: 'Infinite S1', etiqueta: 'Infinite S1 · The Future Has A Beginning', imagen: null, inicio: '2026-12-05', fin: null, activo: true },
+    halo: { juego: 'halo', temporada: 'Operation: Infinite', etiqueta: 'Operation: Infinite', imagen: 'https://wpassets.halowaypoint.com/wp-content/2025/11/AST_Operation_Infinite_1920x1080_Watermarked.jpg', inicio: '2025-11-18', fin: null, activo: true },
+    roblox: { juego: 'roblox', temporada: 'Navidad 2026', etiqueta: 'Navidad 2026 · Sleigh Days', imagen: 'https://tr.rbxcdn.com/180DAY-4c250f5c08def9097874ef96b7d5c8a6/512/512/Image/Png/noFilter', inicio: '2026-12-01', fin: '2026-12-31', activo: true }
+  };
+  var JUEGOS_TEMP = ['free_fire', 'warzone', 'fortnite', 'halo', 'roblox'];
+  var temporadasCache = null; /* {juego: fila} leída de la tabla, o null */
+  var temporadasOrigen = 'respaldo'; /* 'tabla' cuando la tabla respondió */
+  var temporadasPromesa = null;
+
+  function clienteSB() {
+    try { return (typeof window.vgGetSB === 'function') ? window.vgGetSB() : null; } catch (e) { return null; }
+  }
   function servicios() {
     try { if (typeof SERVICES !== 'undefined' && Array.isArray(SERVICES)) return SERVICES; } catch (e) {}
     try { if (Array.isArray(window.SERVICES)) return window.SERVICES; } catch (e) {}
@@ -67075,17 +67118,12 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     }
     return null;
   }
-  /* Fuera de la tienda: Retro (id 5) y Cotizar (id 7), por id y por
-     título (por si la fila de Supabase trae otro id). La entrada
-     SINTÉTICA del buscador id 9100000 (sección Xbox Cuentas) NO es
-     este servicio y no se toca: no está en SERVICES. */
   /* Imágenes reales del seed (leídas del propio archivo, no inventadas):
      el merge de Supabase las pisa con 'portada.png' (mapRow: image:
-     r.image || 'portada.png'; las filas de la BD no traen image), así que
-     sin esto el héroe y el banner mostrarían la portada genérica. Se
+     r.image || 'portada.png'; las filas de la BD no traen image). Se
      restauran solo cuando la imagen actual es 'portada.png' o vacía: si
      el panel trae una imagen real en la BD, esa se respeta. Pavos no
-     está aquí a propósito: no tiene imagen real (baldosa con «V»). */
+     está aquí: no tiene imagen real en el seed. */
   var IMAGEN_SEED = {
     1: 'https://i.imgur.com/8zUIcAFh.jpg',
     2: 'https://i.imgur.com/NbxACqwh.jpg',
@@ -67124,10 +67162,25 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     var arr = servicios();
     if (!arr || !arr.length) return null;
     var ex = buscarServicio(ID_PAVOS);
-    if (ex) return ex;
+    if (ex) return ex; /* Ya está: el real fusionado (con _dbId) o el virtual. */
     var p = crearPavos();
     arr.push(p);
     return p;
+  }
+  /* Si la fila real de Pavos llegó con otro id (legacy_id vacío en la BD),
+     el merge la agrega como servicio aparte y el virtual quedaría duplicado.
+     Se quita el virtual (sin _dbId) y manda el real (con _dbId). */
+  function dedupPavos() {
+    var arr = servicios();
+    if (!arr || !arr.length) return;
+    var hayReal = false, i;
+    for (i = 0; i < arr.length; i++) {
+      if (/pavos/i.test(String(arr[i].title || '')) && arr[i]._dbId != null) { hayReal = true; break; }
+    }
+    if (!hayReal) return;
+    for (i = arr.length - 1; i >= 0; i--) {
+      if (/pavos/i.test(String(arr[i].title || '')) && arr[i]._dbId == null) arr.splice(i, 1);
+    }
   }
   function restaurarImagenes() {
     [1, 2, 3, 4, 6].forEach(function (id) {
@@ -67141,6 +67194,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     var arr = servicios();
     if (!arr || !arr.length) return;
     asegurarPavos();
+    dedupPavos();
     var i;
     for (i = arr.length - 1; i >= 0; i--) { if (esFuera(arr[i])) arr.splice(i, 1); }
     restaurarImagenes();
@@ -67151,11 +67205,88 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       if (s && s.categoryName === 'Gaming') s.categoryName = 'COINS';
     });
   }
+  /* El servicio de una moneda; para Pavos prefiere el real (con _dbId)
+     aunque tenga otro id, para que los banners lean sus precios de BD. */
+  function servicioMoneda(id) {
+    var s = buscarServicio(id);
+    if (Number(id) !== ID_PAVOS) return s;
+    var arr = servicios(), i;
+    for (i = 0; i < arr.length; i++) {
+      if (/pavos/i.test(String(arr[i].title || '')) && arr[i]._dbId != null) return arr[i];
+    }
+    return s;
+  }
 
-  /* ── Héroe COINS ────────────────────────────────────────────────── */
+  /* ── Temporadas (tabla vg_coins_temporadas, con respaldo) ───────── */
+  /* Gancho solo para pruebas (verificar-coins-v4.js): fija el «hoy» que
+     usa la elección de temporada. En la tienda real no se define. */
+  function hoyISO() {
+    try { if (window.__VG_COINS_V4_HOY__) return String(window.__VG_COINS_V4_HOY__); } catch (e) {}
+    var d = new Date();
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+    var dia = String(d.getDate()); if (dia.length < 2) dia = '0' + dia;
+    return d.getFullYear() + '-' + m + '-' + dia;
+  }
+  function elegirTemporada(juego, filas) {
+    var hoy = hoyISO();
+    var lista = (filas || []).filter(function (r) {
+      return r && String(r.juego) === juego && r.activo !== false;
+    });
+    if (!lista.length) return TEMP_FALLBACK[juego] || null;
+    var cubren = lista.filter(function (r) {
+      return String(r.inicio || '') <= hoy && (!r.fin || hoy <= String(r.fin));
+    });
+    var pool = cubren.length ? cubren : lista;
+    pool.sort(function (a, b) {
+      var fa = a.fin || '9999-12-31', fb = b.fin || '9999-12-31';
+      if (fa !== fb) return fb < fa ? -1 : 1; /* fin desc (NULL = vigente) */
+      var ia = String(a.inicio || ''), ib = String(b.inicio || '');
+      return ia < ib ? 1 : (ia > ib ? -1 : 0); /* inicio desc */
+    });
+    return pool[0];
+  }
+  function cargarTemporadas(forzar) {
+    if (temporadasPromesa && !forzar) return temporadasPromesa;
+    var c = clienteSB();
+    if (!c) { temporadasPromesa = null; return null; } /* sin cliente aún: no se cachea el fallo, el re-afirmado reintenta */
+    temporadasPromesa = (async function () {
+      try {
+        var r = await c.from('vg_coins_temporadas').select('*').eq('activo', true);
+        if (r && !r.error && Array.isArray(r.data) && r.data.length) {
+          var mapa = {};
+          JUEGOS_TEMP.forEach(function (j) { mapa[j] = elegirTemporada(j, r.data) || TEMP_FALLBACK[j]; });
+          temporadasCache = mapa;
+          temporadasOrigen = 'tabla';
+          repintarSiCoins();
+          try { refrescarAdminSiActivo(); } catch (e) {}
+          return mapa;
+        }
+      } catch (e) {}
+      return null; /* tabla ausente o consulta fallida: se sigue con el respaldo */
+    })();
+    return temporadasPromesa;
+  }
+  function temporadaDe(s) {
+    var juego = s ? JUEGO_DE_ID[Number(s.id)] : null;
+    if (!juego && s && /pavos/i.test(String(s.title || ''))) juego = 'fortnite';
+    if (!juego) return null;
+    if (temporadasCache && temporadasCache[juego]) return temporadasCache[juego];
+    return TEMP_FALLBACK[juego] || null;
+  }
+  function repintarSiCoins() {
+    try {
+      var cat = null;
+      try { cat = (typeof activeCategory !== 'undefined') ? activeCategory : null; } catch (e) {}
+      if (cat !== 'gaming') return;
+      var grid = document.getElementById('productsGrid');
+      if (grid && grid.querySelector('#vgCoins')) pintarCoins();
+    } catch (e) {}
+  }
+
+  /* ── Banners D ──────────────────────────────────────────────────── */
   function monedas() {
     var out = [];
-    ORDEN_MONEDAS.forEach(function (id) { var s = buscarServicio(id); if (s) out.push(s); });
+    ORDEN_MONEDAS.forEach(function (id) { var s = servicioMoneda(id); if (s) out.push(s); });
     return out;
   }
   function desdeDe(s) {
@@ -67172,127 +67303,106 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function esGenerica(s) { var img = String((s && s.image) || ''); return !img || img === 'portada.png'; }
   function simboloMoneda(s) {
     var t = String((s && s.title) || '').toLowerCase();
-    if (Number(s && s.id) === ID_PAVOS) return 'V';
+    if (Number(s && s.id) === ID_PAVOS || t.indexOf('pavos') !== -1) return '∞';
     if (t.indexOf('free fire') !== -1) return '◆';
     if (t.indexOf('codpoints') !== -1) return 'CP';
     if (t.indexOf('halo') !== -1) return 'H';
     if (t.indexOf('robux') !== -1) return 'R$';
     return '●';
   }
-  function colorMoneda(s) {
-    var t = String((s && s.title) || '').toLowerCase();
-    if (Number(s && s.id) === ID_PAVOS) return '#3b82f6';
-    if (t.indexOf('free fire') !== -1) return '#ff6b35';
-    if (t.indexOf('codpoints') !== -1) return '#f5a623';
-    if (t.indexOf('halo') !== -1) return '#2dd4bf';
-    if (t.indexOf('robux') !== -1) return '#22c55e';
-    return '#7c3aed';
+  var MESES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fechaCorta(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return '';
+    var d = Number(p[2]), m = Number(p[1]);
+    if (!d || !m || m < 1 || m > 12) return '';
+    return d + ' ' + MESES_CORTO[m - 1] + ' ' + p[0];
   }
-  function slideHTML(s, idx, total) {
-    var color = colorMoneda(s), desde = desdeDe(s);
-    var media = '<div class="vg-coins-media" style="background:linear-gradient(135deg,' + color + ',' + color + '55)">' +
-      '<span class="vg-coins-sim">' + esc(simboloMoneda(s)) + '</span>';
-    if (!esGenerica(s)) media += '<img src="' + esc(s.image) + '" alt="' + esc(s.title) + '" loading="lazy" onerror="this.remove()">';
-    media += '</div><div class="vg-coins-veil"></div>';
-    /* Sin descripción: la del seed trae precios viejos («2,400 CP $200»)
-       que contradicen el precio en vivo ($295), y el merge la deja en ''.
-       El héroe lleva solo nombre + «desde $X» + botón, como el mockup #4. */
-    return '<div class="vg-coins-slide" id="vgCoinsSlide">' + media +
-      '<div class="vg-coins-info"><span class="vg-coins-cont">Moneda ' + (idx + 1) + ' de ' + total + ' · COINS</span>' +
-      '<h3>' + esc(s.title) + '</h3>' +
-      '<div class="vg-coins-desde">desde ' + fmtPrecio(desde === null ? 0 : desde) + '</div>' +
-      '<button type="button" class="vg-coins-ver" onclick="window.vgCoinsVerPaquetes()">Ver paquetes</button></div></div>';
+  function vigenciaTexto(t) {
+    if (!t) return '';
+    var ini = fechaCorta(t.inicio), fin = t.fin ? fechaCorta(t.fin) : '';
+    if (ini && fin) return ini + ' – ' + fin;
+    if (ini) return 'desde ' + ini;
+    return '';
   }
-  function dotsHTML(lista) {
-    var h = '';
-    for (var i = 0; i < lista.length; i++) h += '<button type="button" class="vg-coins-dot' + (i === indiceHero ? ' on' : '') + '" data-vgcoins-dot="' + i + '" aria-label="Moneda ' + (i + 1) + '"></button>';
-    return h;
+  /* Arte de temporada de fondo; detrás queda siempre la baldosa con el
+     símbolo de la moneda (si la foto falla, se ve la baldosa, no un hueco).
+     Sin imagen de temporada: baldosa con el símbolo y «ARTE OFICIAL
+     PENDIENTE» (hoy solo Pavos, hasta que Miguel tenga el arte de Epic). */
+  function mediaHTML(s, temp) {
+    var ph = '<div class="vg-coins-ph"><div class="vg-coins-inf">' + esc(simboloMoneda(s)) + '</div>';
+    if (temp && !temp.imagen) {
+      ph += '<div class="vg-coins-lbl">' + esc(String(temp.temporada || '').toUpperCase()) + '</div>' +
+        '<div class="vg-coins-pend">ARTE OFICIAL PENDIENTE</div>';
+    }
+    ph += '</div>';
+    var img = (temp && temp.imagen) ? '<img class="vg-coins-bg" src="' + esc(temp.imagen) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+    return ph + img;
   }
-  function packsHTML(s) {
+  function chipsHTML(s) {
     var ops = (s && s.options) || [], h = '', i, o;
     for (i = 0; i < ops.length; i++) {
       o = ops[i];
-      h += '<div class="vg-coins-pack"><div class="vg-coins-pack-amt">' + esc(o.name) + '</div>' +
-        '<div class="vg-coins-pack-price">' + fmtPrecio(o.price) + '</div>' +
-        '<button type="button" class="vg-coins-buy" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">Comprar</button></div>';
+      h += '<span class="vg-coins-chip">' + esc(o.name) + ' · <b>' + fmtPrecio(o.price) + '</b>' +
+        '<button type="button" class="vg-coins-buy" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">Comprar</button></span>';
     }
-    return h || '<div class="vg-coins-vacio">Sin paquetes por ahora.</div>';
+    return h || '<span class="vg-coins-chip">Sin paquetes por ahora.</span>';
   }
-  function enlazarHero() {
-    var hero = document.getElementById('vgCoinsHero');
-    if (!hero) return;
-    hero.addEventListener('mouseenter', function () { pausaHero = true; });
-    hero.addEventListener('mouseleave', function () { pausaHero = false; });
-    hero.addEventListener('touchstart', function () { pausaHero = true; }, { passive: true });
-    hero.addEventListener('touchend', function () {
-      if (timerReanudar) clearTimeout(timerReanudar);
-      timerReanudar = setTimeout(function () { pausaHero = false; }, 5000);
-    }, { passive: true });
-    hero.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('[data-vgcoins-dot]') : null;
-      if (!t) return;
-      var i = Number(t.getAttribute('data-vgcoins-dot'));
-      if (isFinite(i)) { irA(i); reiniciarRotacion(); }
-    });
+  function bannerHTML(s, temp) {
+    var desde = desdeDe(s), vig = vigenciaTexto(temp);
+    var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+    /* La etiqueta es solo el tema/arte del banner y va encima del nombre,
+       sin taparlo (en D no hay flechas): nombre grande, temporada como
+       pastilla arriba, «desde» abajo. */
+    return '<div class="vg-coins-banner" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
+      '<div class="vg-coins-veil"></div>' +
+      '<div class="vg-coins-inner"><div class="vg-coins-meta">' +
+      (etiqueta ? '<span class="vg-coins-badge">' + esc(etiqueta) + '</span>' : '') +
+      '<h4>' + esc(s.title) + '</h4>' +
+      '<div class="vg-coins-fecha">' + (vig ? esc(vig) + ' · ' : '') + 'desde <b>' + fmtPrecio(desde === null ? 0 : desde) + '</b></div></div>' +
+      '<div class="vg-coins-chips">' + chipsHTML(s) + '</div></div></div>';
   }
   function pintarCoins() {
     var grid = document.getElementById('productsGrid');
     if (!grid) return;
     aplicarReglas();
     quitarBannerGP();
+    if (!temporadasCache) cargarTemporadas();
     var lista = monedas();
-    if (indiceHero >= lista.length) indiceHero = 0;
     var vacio = document.getElementById('emptyState');
     if (vacio) vacio.style.display = 'none';
-    if (!lista.length) { grid.innerHTML = '<div class="vg-coins-vacio">Las monedas no están disponibles por ahora.</div>'; pararRotacion(); return; }
-    grid.innerHTML = '<div class="vg-coins" id="vgCoins"><div class="vg-coins-hero" id="vgCoinsHero">' +
-      slideHTML(lista[indiceHero], indiceHero, lista.length) +
-      '<button type="button" class="vg-coins-arrow vg-coins-prev" onclick="window.vgCoinsMover(-1)" aria-label="Anterior">‹</button>' +
-      '<button type="button" class="vg-coins-arrow vg-coins-next" onclick="window.vgCoinsMover(1)" aria-label="Siguiente">›</button>' +
-      '<div class="vg-coins-dots" id="vgCoinsDots">' + dotsHTML(lista) + '</div></div>' +
-      '<div class="vg-coins-packs" id="vgCoinsPacks">' + packsHTML(lista[indiceHero]) + '</div></div>';
-    enlazarHero();
-    arrancarRotacion();
+    if (!lista.length) {
+      grid.innerHTML = '<div class="vg-coins" id="vgCoins"><div class="vg-coins-vacio">Las monedas no están disponibles por ahora.</div></div>';
+      aplicarEncabezado(true);
+      return;
+    }
+    grid.innerHTML = '<div class="vg-coins" id="vgCoins">' +
+      lista.map(function (s) { return bannerHTML(s, temporadaDe(s)); }).join('') + '</div>';
+    aplicarEncabezado(true);
   }
-  function actualizarHero() {
-    var lista = monedas();
-    if (!lista.length) return;
-    if (indiceHero >= lista.length) indiceHero = 0;
-    var hero = document.getElementById('vgCoinsHero');
-    var packs = document.getElementById('vgCoinsPacks');
-    var dots = document.getElementById('vgCoinsDots');
-    if (!hero || !packs || !dots) { pintarCoins(); return; }
-    var slide = document.getElementById('vgCoinsSlide');
-    if (slide) slide.outerHTML = slideHTML(lista[indiceHero], indiceHero, lista.length);
-    packs.innerHTML = packsHTML(lista[indiceHero]);
-    dots.innerHTML = dotsHTML(lista);
-  }
-  function arrancarRotacion() {
-    pararRotacion();
-    timerHero = setInterval(function () {
-      if (pausaHero) return;
-      if (document.hidden) return;
-      try { if (typeof activeCategory !== 'undefined' && activeCategory !== 'gaming') return; } catch (e) {}
-      var lista = monedas();
-      if (!lista.length) return;
-      indiceHero = (indiceHero + 1) % lista.length;
-      actualizarHero();
-    }, ROT_MS);
-  }
-  function pararRotacion() { if (timerHero) { clearInterval(timerHero); timerHero = null; } }
-  function reiniciarRotacion() { arrancarRotacion(); }
-  function irA(i) {
-    var lista = monedas();
-    if (!lista.length) return;
-    indiceHero = ((Number(i) || 0) % lista.length + lista.length) % lista.length;
-    actualizarHero();
-  }
-  function mover(d) { irA(indiceHero + d); reiniciarRotacion(); }
 
-  /* ── Banner Game Pass (Xbox One/Series) ─────────────────────────── */
+  /* ── Sin encabezado de sección (solo COINS) ─────────────────────── */
+  /* El encabezado es #sectionHero (badge/título/descripción/fondo que
+     llena showSection, más el botón «Copiar enlace de esta sección» y
+     las 3 imágenes que portada() añade: todo vive dentro del héroe) y
+     la fila .market-head con #productsTitle («Productos de COINS»). Al
+     entrar a COINS se ocultan los dos; al salir a otra sección se
+     restauran. showSection vuelve a llenar el encabezado en cada
+     entrada, así que el ocultar/restaurar se re-aplica en cada cambio
+     de sección (envoltorios de showSection y de renderProducts). */
+  function aplicarEncabezado(enCoins) {
+    var hero = document.getElementById('sectionHero');
+    var tit = document.getElementById('productsTitle');
+    var sub = document.getElementById('productsSubtitle');
+    var head = tit && tit.closest ? tit.closest('.market-head') : null;
+    [hero, tit, sub, head].forEach(function (el) {
+      if (el) el.style.display = enCoins ? 'none' : '';
+    });
+  }
+
+  /* ── Banner Game Pass (Xbox One/Series, sin cambios desde v1) ───── */
   function bannerGPHTML(gp) {
     var precio = null, nombreOp = '', i, o, p;
     var ops = (gp && gp.options) || [];
@@ -67323,14 +67433,6 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   function quitarBannerGP() { var ex = document.getElementById('vgGpBanner'); if (ex) ex.remove(); }
 
   /* ── API pública (flujo de compra estándar, sin checkout nuevo) ── */
-  window.vgCoinsMover = function (d) { try { mover(Number(d) || 0); } catch (e) {} };
-  window.vgCoinsIr = function (i) { try { irA(i); reiniciarRotacion(); } catch (e) {} };
-  window.vgCoinsVerPaquetes = function () {
-    try { var p = document.getElementById('vgCoinsPacks'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-  };
-  /* Abre el modal del servicio con el paquete preseleccionado: el
-     usuario completa la compra con «Comprar / ver métodos de pago»
-     (buySelectedNow) como en la tarjeta de hoy. */
   window.vgCoinsComprar = function (id, idx) {
     try {
       if (typeof openProduct !== 'function') return;
@@ -67343,15 +67445,130 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   window.vgCoins = {
     monedas: monedas, aplicarReglas: aplicarReglas, pintar: pintarCoins,
     pintarBanner: pintarBannerGP, quitarBanner: quitarBannerGP,
-    indice: function () { return indiceHero; }, irA: irA, mover: mover,
-    rotando: function () { return !!timerHero; }, pausado: function () { return pausaHero; },
-    banner: function () { return document.getElementById('vgGpBanner'); }
+    banner: function () { return document.getElementById('vgGpBanner'); },
+    temporadaDe: temporadaDe, recargarTemporadas: function () { temporadasPromesa = null; return cargarTemporadas(true); },
+    origenTemporadas: function () { return temporadasOrigen; }, hoy: hoyISO
   };
+
+  /* ── Panel admin, pestaña COINS ─────────────────────────────────── */
+  /* La pestaña (botón data-tab="coins" + sección #vgAdminCoins) vive en
+     el HTML del panel; aquí solo se llena y se guarda. Los precios que
+     muestra son los que lee la tienda (options fusionadas en vivo). Al
+     guardar, upsert en la tabla products (onConflict legacy_id), la misma
+     que lee loadCatalog para los precios; después refresca el catálogo
+     para que los precios nuevos se vean en los banners. NO se escribe en
+     products_admin: esa tabla solo alimenta overrides que se aplican al
+     abrir el panel (applyProductsToCatalog); el cliente lee products. */
+  function msgAdmin(t, ok) {
+    var m = document.getElementById('vgCoinsAdminMsg');
+    if (m) { m.textContent = t; m.style.color = ok ? '#34d399' : '#fb7185'; }
+  }
+  window.vgCoinsAdminRender = function () {
+    var lista = document.getElementById('vgCoinsAdminLista');
+    if (!lista) return;
+    aplicarReglas();
+    var html = '';
+    ORDEN_MONEDAS.forEach(function (id) {
+      var s = servicioMoneda(id);
+      if (!s) return;
+      var temp = temporadaDe(s);
+      var opts = (s.options || []).map(function (o, i) {
+        return '<div class="vg-coins-admin-oprow"><label>' + esc(o.name || ('Opción ' + (i + 1))) + '</label>' +
+          '<input class="vg-admin-input" type="number" min="0" step="1" data-vgcoins-id="' + Number(s.id) + '" data-vgcoins-op="' + i + '" value="' + Number(o.price || 0) + '"></div>';
+      }).join('');
+      html += '<div class="vg-coins-admin-card"><h4>' + esc(s.title) + ' <small>ID ' + Number(s.id) +
+        (s._dbId ? ' · fila real en products' : ' · virtual (aún no existe en products)') + '</small></h4>' +
+        '<div class="vg-coins-admin-temp">Temporada: ' + esc(temp ? (temp.etiqueta || temp.temporada || '') : '—') + '</div>' + opts + '</div>';
+    });
+    lista.innerHTML = html || '<div class="vg-admin-note">Sin monedas en el catálogo.</div>';
+  };
+  /* Solo llena la lista si está vacía: el re-afirmado corre cada segundo
+     y no debe borrar los precios que el admin esté escribiendo. */
+  function renderAdminSiVacio() {
+    var l = document.getElementById('vgCoinsAdminLista');
+    if (l && !l.children.length) { try { window.vgCoinsAdminRender(); } catch (e) {} }
+  }
+  window.vgCoinsAdminGuardar = async function () {
+    var c = clienteSB();
+    if (!c) { msgAdmin('Sin conexión con Supabase.'); return; }
+    var filas = [];
+    ORDEN_MONEDAS.forEach(function (id) {
+      var s = servicioMoneda(id);
+      if (!s) return;
+      var opts = (s.options || []).map(function (o, i) {
+        var inp = document.querySelector('[data-vgcoins-id="' + Number(s.id) + '"][data-vgcoins-op="' + i + '"]');
+        var precio = inp ? Number(inp.value) : Number(o.price || 0);
+        if (!isFinite(precio) || precio < 0) precio = 0;
+        return { name: o.name || '', price: precio };
+      });
+      var min = null;
+      opts.forEach(function (o) { if (o.price > 0 && (min === null || o.price < min)) min = o.price; });
+      var esPavos = /pavos/i.test(String(s.title || '')) || Number(s.id) === ID_PAVOS;
+      var payload = {
+        legacy_id: esPavos ? '9500001' : String(s.id),
+        title: s.title,
+        description: s.description || '',
+        category: 'gaming',
+        category_name: 'COINS',
+        price_label: min === null ? '' : ('$' + Number(min).toLocaleString('es-MX') + ' MXN'),
+        options: opts,
+        active: true,
+        updated_at: new Date().toISOString()
+      };
+      if (s.image && s.image !== 'portada.png') payload.image = s.image;
+      if (!s._dbId) payload.sort_order = esPavos ? 10 : (ORDEN_MONEDAS.indexOf(Number(s.id)) + 1);
+      filas.push(payload);
+    });
+    if (!filas.length) { msgAdmin('Sin monedas para guardar.'); return; }
+    msgAdmin('Guardando…', true);
+    try {
+      var r = await c.from('products').upsert(filas, { onConflict: 'legacy_id' });
+      if (r && r.error) { msgAdmin('Error: ' + r.error.message); return; }
+    } catch (e) { msgAdmin('Error: ' + (e.message || e)); return; }
+    msgAdmin('Guardado en products. Precios actualizados en la tienda.', true);
+    try {
+      if (typeof window.vgReloadCatalog === 'function') await window.vgReloadCatalog();
+      else if (typeof window.loadCatalog === 'function') await window.loadCatalog();
+    } catch (e) {}
+    try { window.vgCoinsAdminRender(); } catch (e) {}
+  };
+  /* Al abrir la pestaña COINS la carga v6 (CARGADORES.coins, registrado
+     abajo): el oyente delegado de v6 corre en captura con
+     stopPropagation, así que un oyente propio en document no llegaría a
+     disparar. El cargador es el único camino; sin él, v6 pinta
+     «Cargador no disponible» y borra el contenido de la sección. */
+  function registrarCargador() {
+    try {
+      /* CARGADORES vive dentro del IIFE del core v6 (no es global); el
+         mapa se expone como window.vgAdminV6.cargadores. */
+      var mapa = (typeof window.CARGADORES === 'object' && window.CARGADORES) ||
+        (window.vgAdminV6 && window.vgAdminV6.cargadores) || null;
+      if (!mapa || mapa.coins) return;
+      mapa.coins = function (sec) {
+        try { window.vgCoinsAdminRender(); } catch (e) {}
+        return Promise.resolve(true);
+      };
+    } catch (e) {}
+  }
+  /* Re-pinta la lista si la pestaña está abierta y el admin NO está
+     escribiendo un precio (si el foco está en un input de la lista, no
+     se toca nada para no borrar lo que escribe). Se usa tras cada
+     loadCatalog y cuando llegan las temporadas. */
+  function refrescarAdminSiActivo() {
+    var sec = document.getElementById('vgAdminCoins');
+    if (!sec || !sec.classList.contains('active')) return;
+    var lista = document.getElementById('vgCoinsAdminLista');
+    if (!lista) return;
+    var ae = null;
+    try { ae = document.activeElement; } catch (e) {}
+    if (ae && lista.contains(ae)) return;
+    try { window.vgCoinsAdminRender(); } catch (e) {}
+  }
 
   /* ── Envoltorios ────────────────────────────────────────────────── */
   function envolverRender() {
     try {
-      if (typeof window.renderProducts !== 'function' || window.renderProducts.__vgCoinsV1__) return;
+      if (typeof window.renderProducts !== 'function' || window.renderProducts.__vgCoinsV4__) return;
       var orig = window.renderProducts;
       var env = function () {
         aplicarReglas();
@@ -67360,45 +67577,47 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
         if (cat === 'gaming') { pintarCoins(); return; }
         var r = orig.apply(this, arguments);
         if (cat === 'xbox') pintarBannerGP(); else quitarBannerGP();
-        if (cat !== 'gaming') pararRotacion();
+        aplicarEncabezado(false);
         return r;
       };
-      env.__vgCoinsV1__ = true;
+      env.__vgCoinsV4__ = true;
       window.renderProducts = env;
     } catch (e) {}
   }
   function envolverSeccion() {
     try {
-      if (typeof window.showSection !== 'function' || window.showSection.__vgCoinsV1__) return;
+      if (typeof window.showSection !== 'function' || window.showSection.__vgCoinsV4__) return;
       var orig = window.showSection;
       var env = function (cat) {
         var r = orig.apply(this, arguments);
         try {
           aplicarReglas();
-          if (cat === 'xbox') { pintarBannerGP(); pararRotacion(); }
+          if (cat === 'xbox') { pintarBannerGP(); aplicarEncabezado(false); }
           else if (cat === 'gaming') {
             quitarBannerGP();
+            cargarTemporadas();
             var grid = document.getElementById('productsGrid');
             if (grid && !grid.querySelector('#vgCoins')) pintarCoins();
-          } else { quitarBannerGP(); pararRotacion(); }
+            aplicarEncabezado(true);
+          } else { quitarBannerGP(); aplicarEncabezado(false); }
         } catch (e) {}
         return r;
       };
-      env.__vgCoinsV1__ = true;
+      env.__vgCoinsV4__ = true;
       window.showSection = env;
     } catch (e) {}
   }
   function envolverCarga() {
     try {
-      if (typeof window.loadCatalog !== 'function' || window.loadCatalog.__vgCoinsV1__) return;
+      if (typeof window.loadCatalog !== 'function' || window.loadCatalog.__vgCoinsV4__) return;
       var orig = window.loadCatalog;
       var env = function () {
         var p = orig.apply(this, arguments);
         try {
-          return Promise.resolve(p).then(function () { aplicarReglas(); }, function () { aplicarReglas(); });
+          return Promise.resolve(p).then(function () { aplicarReglas(); try { refrescarAdminSiActivo(); } catch (e) {} }, function () { aplicarReglas(); });
         } catch (e) { aplicarReglas(); return p; }
       };
-      env.__vgCoinsV1__ = true;
+      env.__vgCoinsV4__ = true;
       window.loadCatalog = env;
       window.vgReloadCatalog = env;
     } catch (e) {}
@@ -67408,11 +67627,14 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     envolverRender();
     envolverSeccion();
     envolverCarga();
+    registrarCargador();
+    cargarTemporadas();
+    renderAdminSiVacio();
   }
   instalarTodo();
   /* Re-afirmar como v1/v2/v3: otros módulos re-envuelven showSection y
      renderProducts (v112 cada 250 ms x 60; TR tras DCL). La bandera
-     __vgCoinsV1__ evita envolver dos veces el mismo. */
+     __vgCoinsV4__ evita envolver dos veces el mismo. */
   var intentos = 0;
   var tInst = setInterval(function () {
     intentos++;
