@@ -67200,9 +67200,16 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-admin-card h4{margin:0 0 2px;font-size:16px;color:#fff}
 .vg-coins-admin-card h4 small{color:#9aa0b5;font-weight:400;font-size:12px}
 .vg-coins-admin-temp{color:#9be8d8;font-size:12px;margin-bottom:10px}
-.vg-coins-admin-oprow{display:flex;gap:10px;align-items:center;margin:6px 0}
-.vg-coins-admin-oprow label{flex:1;min-width:0;color:#d6d9e6;font-size:13px}
-.vg-coins-admin-oprow input{width:130px}
+.vg-coins-admin-oprow{display:grid;grid-template-columns:minmax(120px,1fr) 140px;gap:10px;align-items:center;margin:6px 0}
+.vg-coins-admin-oprow label{min-width:0;color:#d6d9e6;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-coins-admin-oprow input.vg-admin-input{width:140px;min-width:0}
+.vg-coins-admin-field{margin:8px 0}
+.vg-coins-admin-field>label{display:block;color:#9aa0b5;font-size:12px;margin-bottom:4px}
+.vg-coins-admin-field>input.vg-admin-input{width:100%;min-width:0;box-sizing:border-box}
+.vg-coins-admin-imgrow{display:flex;gap:10px;align-items:flex-start}
+.vg-coins-admin-imgrow input.vg-admin-input{flex:1;min-width:0;box-sizing:border-box}
+.vg-coins-admin-thumb{width:120px;height:68px;object-fit:cover;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,.10);flex:0 0 auto}
+.vg-coins-admin-nota{color:#9aa0b5;font-size:12px;margin:4px 0 0}
 @media(max-width:760px){
 .vg-coins-inner{padding:16px 14px 42px;min-height:320px}
 .vg-coins-inner h3{font-size:28px}
@@ -67922,6 +67929,19 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     var m = document.getElementById('vgCoinsAdminMsg');
     if (m) { m.textContent = t; m.style.color = ok ? '#34d399' : '#fb7185'; }
   }
+  /* Vista previa de la imagen del banner: actualiza la miniatura al
+     teclear la URL, sin re-pintar la lista (para no perder el foco). */
+  window.vgCoinsAdminImgPreview = function (inp) {
+    try {
+      var row = inp && inp.parentNode;
+      var img = row ? row.querySelector('img.vg-coins-admin-thumb') : null;
+      if (!img) return;
+      var url = String((inp.value || '')).trim();
+      if (!url) { img.style.display = 'none'; return; }
+      img.style.display = '';
+      if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+    } catch (e) {}
+  };
   window.vgCoinsAdminRender = function () {
     var lista = document.getElementById('vgCoinsAdminLista');
     if (!lista) return;
@@ -67931,13 +67951,36 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       var s = servicioMoneda(id);
       if (!s) return;
       var temp = temporadaDe(s);
+      /* La fila activa de vg_coins_temporadas es la que devuelve
+         temporadaDe desde la tabla (tiene id). Sin id, la temporada es
+         el respaldo del código: etiqueta e imagen no editables. */
+      var tempId = (temp && temp.id != null) ? String(temp.id) : '';
+      var tempEtiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+      var tempImagen = temp ? (temp.imagen || '') : '';
       var opts = (s.options || []).map(function (o, i) {
         return '<div class="vg-coins-admin-oprow"><label>' + esc(o.name || ('Opción ' + (i + 1))) + '</label>' +
           '<input class="vg-admin-input" type="number" min="0" step="1" data-vgcoins-id="' + Number(s.id) + '" data-vgcoins-op="' + i + '" value="' + Number(o.price || 0) + '"></div>';
       }).join('');
+      var campos = '<div class="vg-coins-admin-field"><label>Título</label>' +
+        '<input class="vg-admin-input" type="text" data-vgcoins-titulo="' + Number(s.id) + '" value="' + esc(s.title || '') + '"></div>';
+      if (tempId) {
+        campos += '<div class="vg-coins-admin-field"><label>Etiqueta de temporada</label>' +
+          '<input class="vg-admin-input" type="text" data-vgcoins-etiqueta="' + Number(s.id) + '" data-vgcoins-tempid="' + esc(tempId) + '" data-vgcoins-orig-etiqueta="' + esc(tempEtiqueta) + '" value="' + esc(tempEtiqueta) + '"></div>' +
+          '<div class="vg-coins-admin-field"><label>Imagen del banner (URL)</label><div class="vg-coins-admin-imgrow">' +
+          '<input class="vg-admin-input" type="url" data-vgcoins-imagen="' + Number(s.id) + '" data-vgcoins-tempid="' + esc(tempId) + '" data-vgcoins-orig-imagen="' + esc(tempImagen) + '" value="' + esc(tempImagen) + '" oninput="window.vgCoinsAdminImgPreview(this)">' +
+          (tempImagen ? '<img class="vg-coins-admin-thumb" src="' + esc(tempImagen) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+          '</div></div>';
+      } else {
+        campos += '<div class="vg-coins-admin-field"><label>Etiqueta de temporada</label>' +
+          '<input class="vg-admin-input" type="text" value="' + esc(tempEtiqueta) + '" disabled></div>' +
+          '<div class="vg-coins-admin-field"><label>Imagen del banner (URL)</label><div class="vg-coins-admin-imgrow">' +
+          '<input class="vg-admin-input" type="url" value="' + esc(tempImagen) + '" disabled>' +
+          (tempImagen ? '<img class="vg-coins-admin-thumb" src="' + esc(tempImagen) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+          '</div><div class="vg-coins-admin-nota">Sin fila activa en vg_coins_temporadas (se usa el respaldo del código): etiqueta e imagen no editables.</div></div>';
+      }
       html += '<div class="vg-coins-admin-card"><h4>' + esc(s.title) + ' <small>ID ' + Number(s.id) +
         (s._dbId ? ' · fila real en products' : ' · virtual (aún no existe en products)') + '</small></h4>' +
-        '<div class="vg-coins-admin-temp">Temporada: ' + esc(temp ? (temp.etiqueta || temp.temporada || '') : '—') + '</div>' + opts + '</div>';
+        '<div class="vg-coins-admin-temp">Temporada: ' + esc(tempEtiqueta || '—') + '</div>' + campos + opts + '</div>';
     });
     lista.innerHTML = html || '<div class="vg-admin-note">Sin monedas en el catálogo.</div>';
   };
@@ -67954,6 +67997,8 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     ORDEN_MONEDAS.forEach(function (id) {
       var s = servicioMoneda(id);
       if (!s) return;
+      var tituloInp = document.querySelector('[data-vgcoins-titulo="' + Number(s.id) + '"]');
+      var tituloNuevo = tituloInp ? String(tituloInp.value || '').trim() : '';
       var opts = (s.options || []).map(function (o, i) {
         var inp = document.querySelector('[data-vgcoins-id="' + Number(s.id) + '"][data-vgcoins-op="' + i + '"]');
         var precio = inp ? Number(inp.value) : Number(o.price || 0);
@@ -67965,7 +68010,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       var esPavos = /pavos/i.test(String(s.title || '')) || Number(s.id) === ID_PAVOS;
       var payload = {
         legacy_id: esPavos ? '9500001' : String(s.id),
-        title: s.title,
+        title: tituloNuevo || s.title,
         description: s.description || '',
         category: 'gaming',
         category_name: 'COINS',
@@ -67984,11 +68029,65 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       var r = await c.from('products').upsert(filas, { onConflict: 'legacy_id' });
       if (r && r.error) { msgAdmin('Error: ' + r.error.message); return; }
     } catch (e) { msgAdmin('Error: ' + (e.message || e)); return; }
-    msgAdmin('Guardado en products. Precios actualizados en la tienda.', true);
+    /* Temporadas: solo la fila activa de cada moneda (id guardado al
+       pintar) y solo los campos que cambiaron respecto a lo pintado.
+       Sin id de fila (respaldo del código) no se toca nada. */
+    var tempCambios = [];
+    ORDEN_MONEDAS.forEach(function (id) {
+      var s = servicioMoneda(id);
+      if (!s) return;
+      var etInp = document.querySelector('[data-vgcoins-etiqueta="' + Number(s.id) + '"]');
+      var imInp = document.querySelector('[data-vgcoins-imagen="' + Number(s.id) + '"]');
+      var tempId = (etInp && etInp.getAttribute('data-vgcoins-tempid')) || (imInp && imInp.getAttribute('data-vgcoins-tempid')) || '';
+      if (!tempId) return;
+      var upd = {};
+      if (etInp) {
+        var etNueva = String(etInp.value || '').trim();
+        if (etNueva !== String(etInp.getAttribute('data-vgcoins-orig-etiqueta') || '')) upd.etiqueta = etNueva;
+      }
+      if (imInp) {
+        var imNueva = String(imInp.value || '').trim();
+        if (imNueva !== String(imInp.getAttribute('data-vgcoins-orig-imagen') || '')) upd.imagen = imNueva;
+      }
+      if (Object.keys(upd).length) tempCambios.push({ coin: id, id: tempId, upd: upd });
+    });
+    var tempErr = null, tempOk = 0;
+    for (var k = 0; k < tempCambios.length; k++) {
+      try {
+        var rt = await c.from('vg_coins_temporadas').update(tempCambios[k].upd).eq('id', tempCambios[k].id);
+        if (rt && rt.error) { tempErr = rt.error.message; break; }
+        tempOk++;
+      } catch (e) { tempErr = (e.message || e); break; }
+    }
+    if (tempErr) {
+      /* products ya se guardó; no se re-pinta para no borrar lo que
+         el admin escribió en etiqueta/imagen y que pueda reintentar. */
+      msgAdmin('Guardado en products, pero temporadas: ' + tempErr);
+      try {
+        if (typeof window.vgReloadCatalog === 'function') await window.vgReloadCatalog();
+        else if (typeof window.loadCatalog === 'function') await window.loadCatalog();
+      } catch (e) {}
+      /* La recarga puede haber re-pintado la lista (refrescarAdminSiActivo
+         re-pinta si el foco no está en la lista): se devuelven a los campos
+         los valores que no se pudieron guardar, para no re-escribirlos
+         tras arreglar el permiso. */
+      tempCambios.forEach(function (tc) {
+        try {
+          var et2 = document.querySelector('[data-vgcoins-etiqueta="' + Number(tc.coin) + '"]');
+          if (et2 && tc.upd.etiqueta !== undefined) et2.value = tc.upd.etiqueta;
+          var im2 = document.querySelector('[data-vgcoins-imagen="' + Number(tc.coin) + '"]');
+          if (im2 && tc.upd.imagen !== undefined) im2.value = tc.upd.imagen;
+          if (im2) { try { window.vgCoinsAdminImgPreview(im2); } catch (e2) {} }
+        } catch (e3) {}
+      });
+      return;
+    }
+    msgAdmin(tempOk ? ('Guardado en products y ' + tempOk + ' temporada(s) actualizada(s).') : 'Guardado en products. Precios actualizados en la tienda.', true);
     try {
       if (typeof window.vgReloadCatalog === 'function') await window.vgReloadCatalog();
       else if (typeof window.loadCatalog === 'function') await window.loadCatalog();
     } catch (e) {}
+    try { if (tempOk && window.vgCoins && typeof window.vgCoins.recargarTemporadas === 'function') await window.vgCoins.recargarTemporadas(); } catch (e) {}
     try { window.vgCoinsAdminRender(); } catch (e) {}
   };
   /* Al abrir la pestaña COINS la carga v6 (CARGADORES.coins, registrado
