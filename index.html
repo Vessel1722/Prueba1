@@ -67013,32 +67013,105 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }
 })();
 </script>
-<style id="vg-coins-v4">
-/* COINS v4 (2026-12-05) — concepto D (banners por moneda): cada moneda
-   es un banner ancho con el arte de su temporada de fondo; nombre,
-   temporada y «desde $X» a la izquierda, paquetes como fichas a la
-   derecha con «Comprar» por ficha. Sin encabezado de sección (el bloque
-   oculta #sectionHero y el título al entrar a COINS). Sin héroe
-   rotativo: v1 retirado por completo. Paleta de la tienda: fondo
-   oscuro, morado #7c3aed, menta #34d399. */
+<style id="vg-coins-v6">
+/* COINS v6 (2026-12-06) — diseño "evento" (copia exacta de la referencia
+   de Miguel): cada moneda es un banner con borde de fuego naranja;
+   insignia de evento especial + entrega en 1 minuto arriba; título
+   grande con el beneficio; paquetes en rejilla de 3 con la miniatura
+   SVG de la moneda y botón RECARGAR; un paquete RECOMENDADO dorado por
+   moneda; sello de confianza abajo a la derecha. Sin encabezado de
+   sección. Paleta: naranja de fuego #f97316, dorado #f59e0b, precio
+   #fb923c. */
 .vg-coins{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
-.vg-coins-banner{position:relative;border-radius:18px;overflow:hidden;min-height:400px;border:1px solid rgba(255,255,255,.10);display:flex;align-items:flex-end;background:#14161f}
+.vg-coins-banner{position:relative;border-radius:16px;overflow:hidden;min-height:340px;border:1.5px solid rgba(249,115,22,.75);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 38px rgba(249,115,22,.28);display:flex;align-items:stretch;background:#14161f}
 .vg-coins-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.vg-coins-banner[data-vgcoins-banner="1"] .vg-coins-bg{object-position:center 25%}.vg-coins-banner[data-vgcoins-banner="3"] .vg-coins-bg{object-position:center 25%}
 .vg-coins-ph{position:absolute;inset:0;background:linear-gradient(135deg,#1e1b4b,#7c3aed 45%,#0ea5e9);display:flex;align-items:center;justify-content:center;flex-direction:column}
 .vg-coins-ph .vg-coins-inf{font-size:64px;font-weight:900;color:rgba(255,255,255,.85);line-height:1}
 .vg-coins-ph .vg-coins-lbl{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#fff;margin-top:6px}
 .vg-coins-ph .vg-coins-pend{font-size:11px;color:#e0e7ff;margin-top:6px}
-.vg-coins-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.94) 0%,rgba(4,5,10,.60) 55%,rgba(4,5,10,.20) 100%)}
-.vg-coins-inner{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;width:100%;padding:18px 22px;flex-wrap:wrap}
-.vg-coins-badge{display:inline-block;background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.45);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.4px}
-.vg-coins-inner h4{margin:6px 0 2px;font-size:22px;line-height:1.1;color:#fff}
-.vg-coins-fecha{color:#cfd2e4;font-size:12px;margin-top:4px}
-.vg-coins-fecha b{color:#34d399;font-weight:800}
-.vg-coins-chips{display:flex;gap:8px;flex-wrap:wrap}
-.vg-coins-chip{display:flex;align-items:center;gap:8px;background:rgba(13,15,22,.85);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;color:#fff}
-.vg-coins-chip b{color:#34d399}
-.vg-coins-buy{background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:5px 11px;font-weight:800;font-size:12px;cursor:pointer}
-.vg-coins-buy:hover{background:#8b5cf6}
+.vg-coins-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,10,.92) 0%,rgba(4,5,10,.58) 55%,rgba(4,5,10,.16) 100%)}
+.vg-coins-inner{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;padding:20px 24px 24px;min-height:340px}
+.vg-coins-topbadges{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vg-coins-badge-event{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(251,191,36,.55);color:#fbbf24;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+.vg-coins-badge-fast{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vg-coins-inner h3{margin:16px 0 0;font-family:'Barlow Condensed',Inter,system-ui,sans-serif;font-size:40px;font-weight:900;line-height:1.08;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.vg-coins-sub{margin-top:9px;font-size:14.5px;line-height:1.5;color:#e5e7eb;max-width:780px}
+.vg-coins-temp{margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#9aa0b4}
+.vg-coins-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.vg-coins-pack{position:relative;display:flex;align-items:center;gap:9px;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 11px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-pack .vg-coins-pl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-coins-pack .vg-coins-p{color:#fb923c;font-weight:800;white-space:nowrap}
+.vg-coins-ic{flex:0 0 auto}
+.vg-coins-buy{flex:0 0 auto;background:linear-gradient(180deg,#f97316,#dc2626);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.vg-coins-pack.reco{border:2px solid #f59e0b;background:rgba(245,158,11,.16);box-shadow:0 0 26px rgba(245,158,11,.38)}
+.vg-coins-pack.reco .vg-coins-p{color:#fbbf24}
+.vg-coins-pack.reco .vg-coins-buy{background:linear-gradient(180deg,#fbbf24,#d97706);color:#451a03}
+.vg-coins-reco-badge{position:absolute;top:-13px;left:12px;background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#451a03;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+.vg-coins-trust{position:absolute;right:16px;bottom:12px;z-index:3;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#e5e7eb}
+/* COD/Warzone: diseño verde Xbox (referencia de Miguel, 6 dic 17:56).
+   NO usa la plantilla naranja: borde verde, insignia SOLO XBOX,
+   título muy grande, paquetes en una fila de 5 tarjetas verticales
+   con la moneda CP grande y botón verde con el logo de Xbox. */
+.vg-coins-banner--xbox{border:1.5px solid rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 38px rgba(16,185,129,.22)}
+.vg-coins-badge-xbox{display:inline-block;background:rgba(4,120,87,.55);border:1px solid rgba(110,231,183,.5);color:#a7f3d0;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+.vg-coins-badge-legal{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(251,191,36,.55);color:#fbbf24;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vg-coins-banner--xbox .vg-coins-inner h3{font-size:56px;line-height:1.02}
+.vg-coins-packs--xbox{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.vg-coins-packx{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 10px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-packx .vg-coins-plx{white-space:nowrap}
+.vg-coins-packx .vg-coins-px{color:#34d399;font-weight:800;white-space:nowrap}
+.vg-coins-buyx{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#16a34a,#107c10);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.vg-coins-xbox{flex:0 0 auto}
+.vg-coins-packx.reco{border:2px solid #f59e0b;background:rgba(245,158,11,.14);box-shadow:0 0 26px rgba(245,158,11,.35)}
+.vg-coins-packx.reco .vg-coins-px{color:#fbbf24}
+.vg-coins-reco-badgex{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#451a03;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+/* Pavos/Fortnite: diseño morado/rosa (referencia de Miguel, 6 dic 18:06).
+   Borde morado, insignia verde CUENTA NUEVA, paquetes en una fila de 4
+   tarjetas con pila de monedas V arriba y botón morado OBTENER. */
+.vg-coins-banner--fortnite{border:1.5px solid rgba(168,85,247,.55);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 38px rgba(168,85,247,.22)}
+.vg-coins-badge-nueva{display:inline-block;background:rgba(5,150,105,.5);border:1px solid rgba(110,231,183,.5);color:#a7f3d0;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+.vg-coins-badge-acceso{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vg-coins-banner--fortnite .vg-coins-inner h3{font-size:56px;line-height:1.02}
+.vg-coins-packs--fortnite{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vg-coins-packf{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 12px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-pf-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.vg-coins-plf{white-space:nowrap}
+.vg-coins-pf{color:#34d399;font-weight:800;white-space:nowrap}
+.vg-coins-buyf{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+.vg-coins-packf.reco{border:2px solid #f59e0b;background:rgba(245,158,11,.14);box-shadow:0 0 26px rgba(245,158,11,.35)}
+.vg-coins-packf.reco .vg-coins-pf{color:#fbbf24}
+.vg-coins-packf.reco .vg-coins-buyf{background:linear-gradient(180deg,#fbbf24,#d97706);color:#451a03}
+.vg-coins-reco-badgef{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#451a03;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+/* Halo: diseño cian/teal (referencia de Miguel, 6 dic 18:08).
+   Borde cian, insignia OPERATION: INFINITE, paquetes en una fila de 5
+   tarjetas verticales con moneda dorada de crédito grande y botón cian. */
+.vg-coins-banner--halo{border:1.5px solid rgba(34,211,238,.55);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 38px rgba(34,211,238,.22)}
+.vg-coins-badge-op{display:inline-block;background:linear-gradient(90deg,#22d3ee,#06b6d4);color:#082f49;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+.vg-coins-badge-carga{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vg-coins-banner--halo .vg-coins-inner h3{font-size:56px;line-height:1.02}
+.vg-coins-packs--halo{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.vg-coins-packh{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 10px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-plh{font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.vg-coins-ph{color:#22d3ee;font-weight:800;white-space:nowrap}
+.vg-coins-buyh{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#22d3ee,#0891b2);color:#082f49;border:0;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.vg-coins-packh.reco{border:2px solid #22d3ee;background:rgba(34,211,238,.12);box-shadow:0 0 26px rgba(34,211,238,.35)}
+.vg-coins-reco-badgeh{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#451a03;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+/* Robux: diseño azul/morado Navidad (referencia de Miguel, 6 dic 18:16).
+   Borde morado, insignia RECARGA VÍA GAME PASS, SIN insignia a la
+   derecha (Miguel la quitó), paquetes en una fila de 6 tarjetas
+   verticales con pila de monedas doradas y botón morado RECARGAR. */
+.vg-coins-banner--robux{border:1.5px solid rgba(168,85,247,.55);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 38px rgba(168,85,247,.22)}
+.vg-coins-badge-gp{display:inline-block;background:rgba(5,150,105,.5);border:1px solid rgba(110,231,183,.5);color:#a7f3d0;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
+.vg-coins-banner--robux .vg-coins-inner h3{font-size:56px;line-height:1.02}
+.vg-coins-packs--robux{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.vg-coins-packr{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 10px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-plr{white-space:nowrap}
+.vg-coins-pr{color:#34d399;font-weight:800;white-space:nowrap}
+.vg-coins-buyr{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+.vg-coins-packr.reco{border:2px solid #f59e0b;background:rgba(245,158,11,.14);box-shadow:0 0 26px rgba(245,158,11,.35)}
+.vg-coins-packr.reco .vg-coins-pr{color:#fbbf24}
+.vg-coins-packr.reco .vg-coins-buyr{background:linear-gradient(180deg,#fbbf24,#d97706);color:#451a03}
+.vg-coins-reco-badger{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#451a03;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
 .vg-coins-vacio{padding:28px;text-align:center;color:#9aa0b5}
 .vg-gp-banner{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(139,92,246,.30),rgba(25,230,193,.12));border:1px solid rgba(139,92,246,.55);border-radius:18px;padding:14px;margin:0 0 14px}
 .vg-gp-img{width:110px;height:110px;object-fit:cover;border-radius:12px;flex:0 0 auto}
@@ -67056,36 +67129,47 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-admin-oprow{display:flex;gap:10px;align-items:center;margin:6px 0}
 .vg-coins-admin-oprow label{flex:1;min-width:0;color:#d6d9e6;font-size:13px}
 .vg-coins-admin-oprow input{width:130px}
+@media(max-width:760px){
+.vg-coins-inner{padding:16px 14px 42px;min-height:320px}
+.vg-coins-inner h3{font-size:28px}
+.vg-coins-packs{grid-template-columns:1fr 1fr}
+.vg-coins-banner{min-height:320px}
+.vg-coins-trust{bottom:10px;right:12px}
+.vg-coins-banner--xbox .vg-coins-inner h3{font-size:30px}
+.vg-coins-packs--xbox{grid-template-columns:1fr 1fr}
+.vg-coins-banner--fortnite .vg-coins-inner h3{font-size:30px}
+.vg-coins-packs--fortnite{grid-template-columns:1fr 1fr}
+.vg-coins-banner--halo .vg-coins-inner h3{font-size:30px}
+.vg-coins-packs--halo{grid-template-columns:1fr 1fr}
+.vg-coins-banner--robux .vg-coins-inner h3{font-size:30px}
+.vg-coins-packs--robux{grid-template-columns:1fr 1fr}
+}
 @media(max-width:640px){
-.vg-coins-inner{padding:16px}
-.vg-coins-inner h4{font-size:19px}
-.vg-coins-banner{min-height:132px}
 .vg-gp-banner{flex-wrap:wrap}
 .vg-gp-img{width:84px;height:84px}
 .vg-gp-cta{width:100%}
 }
 </style>
-<script id="vg-coins-v4">
-/* ── COINS v4 (2026-12-05) ─────────────────────────────────────────────
-   Concepto D (banners por moneda), elegido por Miguel: cada moneda es un
-   banner ancho con el arte de su temporada de fondo; nombre, temporada y
-   «desde $X» a la izquierda, paquetes como fichas a la derecha con
-   «Comprar» por ficha. Sin héroe rotativo (el de v1 se retiró entero)
-   y SIN encabezado de
-   sección: al entrar a COINS se ocultan #sectionHero y el título
-   «Productos de COINS» (productsTitle, productsSubtitle y su fila
-   .market-head); al salir a otra sección se restauran, re-aplicado en
-   cada cambio de sección.
-   Reglas que se conservan de v1: exclusión post-merge de «Juegos Retro
-   (Xbox)» (id 5) y «Cotizar Juego Xbox» (id 7) — loadCatalog fusiona las
-   filas de Supabase (tabla products) sobre el seed y vuelve a agregar lo
-   que falte, así que borrar del seed NO basta; banner Game Pass (id 6)
-   en Xbox One/Series con su precio en vivo y el mismo flujo de compra;
-   restauración de la imagen del seed (IMAGEN_SEED) cuando el merge la
-   pisa con 'portada.png'; servicio virtual Pavos (id 9500001) como
-   respaldo; envoltorios de renderProducts / showSection / loadCatalog,
-   re-afirmados cada 1 s x 30 s como v1/v2/v3 (otros módulos re-envuelven
-   showSection y renderProducts).
+<script id="vg-coins-v6">
+/* ── COINS v6 (2026-12-06) ─────────────────────────────────────────────
+   Diseño "evento" (copia exacta de la referencia de Miguel): cada moneda
+   es un banner con borde de fuego naranja; insignia de evento especial +
+   entrega en 1 minuto arriba; título grande con el beneficio; paquetes
+   en rejilla de 3 con la miniatura SVG de la moneda y botón RECARGAR;
+   un paquete RECOMENDADO dorado por moneda (se elige por CANTIDAD, no
+   por índice, para que sobreviva si el panel cambia precios); sello de
+   confianza abajo a la derecha. Sin encabezado de sección (se ocultan
+   #sectionHero y el título al entrar a COINS; se restauran al salir).
+   Reglas que se conservan de v4/v5: exclusión post-merge de «Juegos
+   Retro (Xbox)» (id 5) y «Cotizar Juego Xbox» (id 7) — loadCatalog
+   fusiona las filas de Supabase (tabla products) sobre el seed y vuelve
+   a agregar lo que falte, así que borrar del seed NO basta; banner Game
+   Pass (id 6) en Xbox One/Series con su precio en vivo y el mismo flujo
+   de compra; restauración de la imagen del seed (IMAGEN_SEED) cuando el
+   merge la pisa con 'portada.png'; servicio virtual Pavos (id 9500001)
+   como respaldo; envoltorios de renderProducts / showSection /
+   loadCatalog, re-afirmados cada 1 s x 30 s como v1/v2/v3 (otros módulos
+   re-envuelven showSection y renderProducts).
    Temporadas (tabla vg_coins_temporadas, ver
    coins-v4-temporadas-pavos.sql): la tienda lee la tabla con el cliente
    Supabase del navegador y muestra la temporada cuya [inicio, fin] cubre
@@ -67093,11 +67177,10 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
    la más reciente de ese juego (por fin desc); si la tabla no existe o la
    consulta falla, usa las temporadas de RESPALDO de este bloque (las 5
    actuales del .sql, con sus URLs de arte). Los banners se pintan con el
-   respaldo y se repintan solos cuando llega la tabla. Fortnite (Pavos)
-   no tiene URL de arte: baldosa con el símbolo infinito y la leyenda
-   «ARTE OFICIAL PENDIENTE». La etiqueta de temporada es solo el tema y
-   el arte del banner: el producto de Free Fire es «Diamantes Free Fire»,
-   nunca el pase de temporada como producto.
+   respaldo y se repintan solos cuando llega la tabla. La etiqueta de
+   temporada es solo el tema y el arte del banner: el producto de Free
+   Fire es «Diamantes Free Fire», nunca el pase de temporada como
+   producto.
    Pavos real vs virtual: si la fila real (legacy_id 9500001) existe en
    products, el merge la convierte en el servicio id 9500001 (con _dbId)
    y asegurarPavos NO crea el virtual; los banners leen SUS precios (los
@@ -67122,12 +67205,118 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
    body). No toca TR, códigos, pago, riel ni barra superior. */
 (function () {
   'use strict';
-  if (window.__VG_COINS_V4__) return;
-  window.__VG_COINS_V4__ = true;
+  if (window.__VG_COINS_V6__) return;
+  window.__VG_COINS_V6__ = true;
 
   var ID_RETRO = 5, ID_COTIZAR = 7, ID_GP = 6, ID_PAVOS = 9500001;
   var ORDEN_MONEDAS = [1, 2, ID_PAVOS, 3, 4];
   var JUEGO_DE_ID = { 1: 'free_fire', 2: 'warzone', 9500001: 'fortnite', 3: 'halo', 4: 'roblox' };
+
+  /* ── Diseño "evento" v6 (copia exacta de la referencia de Miguel,
+     2026-12-06) ─────────────────────────────────────────────────── */
+  /* Contenido del evento por moneda. El RECOMENDADO se elige por la
+     CANTIDAD del paquete (el número inicial del nombre de la opción),
+     no por índice, para que sobreviva si el panel cambia precios o el
+     orden. El "desde" del subtítulo sale de las opciones reales
+     (desdeDe), nunca de un precio escrito aquí. */
+  var EVENTO_MONEDA = {
+    1: { beneficio: 'Consigue tus diamantes al instante y domina el campo de juego', entrega: 'RECARGA AL ID', confianza: 'SIN RIESGO DE BANEO', recoCantidad: 4136, titulo: '¡Sube de Nivel tus Armas Evolutivas!' },
+    2: { plantilla: 'xbox', beneficio: 'Asegura el Pase de Batalla, lotes exclusivos y operadores para Xbox', entrega: 'SOLO XBOX', confianza: 'COMPRA SEGURA', recoCantidad: 7200, titulo: '¡DESBLOQUEA TU ARSENAL CON CP!' },
+    9500001: { plantilla: 'fortnite', beneficio: 'Recibe una cuenta nueva cargada para enviar regalos o jugar', entrega: 'CUENTA NUEVA', confianza: 'COMPRA SEGURA', recoCantidad: 2800, titulo: '¡ESTRENA CUENTA CON PAVOS LISTOS!' },
+    3: { plantilla: 'halo', beneficio: 'Desbloquea pases de operación, armaduras y recubrimientos', entrega: 'OPERATION: INFINITE • ARMERÍA SPARTAN', confianza: 'COMPRA SEGURA', recoCantidad: 2200, titulo: '¡EQUIPA A TU SPARTAN CON CRÉDITOS!' },
+    4: { plantilla: 'robux', beneficio: 'Consigue tus Robux para skins, pases y tus juegos favoritos', entrega: 'RECARGA VÍA GAME PASS', confianza: 'COMPRA SEGURA', recoCantidad: 3000, titulo: '¡POTENCIA TU JUEGO CON ROBUX!' }
+  };
+  var ICONO_DE_ID = { 1: 'vgc-ic-diamond', 2: 'vgc-ic-cp', 9500001: 'vgc-ic-vbuck', 3: 'vgc-ic-halo', 4: 'vgc-ic-robux' };
+  /* Miniaturas de moneda: símbolos SVG inline (diamante, CP, V, H,
+     hexágono), sin hotlinks. Se inyectan una sola vez en el DOM; los
+     paquetes los usan con <use>. */
+  var ICONOS_SVG = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    '<linearGradient id="vgc-gDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></linearGradient>' +
+    '<radialGradient id="vgc-gCp" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient>' +
+    '<linearGradient id="vgc-gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>' +
+    '<linearGradient id="vgc-gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient>' +
+    '<linearGradient id="vgc-gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#6b7280"/></linearGradient>' +
+    '<symbol id="vgc-ic-diamond" viewBox="0 0 64 64"><polygon points="32,4 56,24 32,60 8,24" fill="url(#vgc-gDia)"/><polygon points="32,4 44,24 32,60 20,24" fill="#ffffff" opacity=".30"/><polyline points="8,24 56,24" stroke="#e0f2fe" stroke-width="2" fill="none"/><polyline points="20,24 32,60 44,24" fill="none" stroke="#e0f2fe" stroke-width="1.4" opacity=".75"/></symbol>' +
+    '<symbol id="vgc-ic-cp" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="url(#vgc-gCp)" stroke="#78350f" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#78350f" stroke-width="1.5" opacity=".5"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" fill="#451a03">CP</text></symbol>' +
+    '<symbol id="vgc-ic-vbuck" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="url(#vgc-gV)" stroke="#1e3a8a" stroke-width="2"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="900" fill="#ffffff">V</text></symbol>' +
+    '<symbol id="vgc-ic-halo" viewBox="0 0 64 64"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="url(#vgc-gH)" stroke="#134e4a" stroke-width="2"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="#ffffff">H</text></symbol>' +
+    '<symbol id="vgc-ic-robux" viewBox="0 0 64 64"><path fill-rule="evenodd" fill="url(#vgc-gR)" stroke="#374151" stroke-width="2" d="M32 4 L56 18 L56 46 L32 60 L8 46 L8 18 Z M32 22 L44 29 L44 39 L32 46 L20 39 L20 29 Z"/></symbol>' +
+    '<symbol id="vgc-ic-xbox" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#107c10"/><path d="M21 21 L43 43 M43 21 L21 43" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/></symbol>' +
+    '<symbol id="vgc-ic-vpila" viewBox="0 0 96 64"><use href="#vgc-ic-vbuck" x="0" y="2" width="44" height="44" opacity="0.65"/><use href="#vgc-ic-vbuck" x="52" y="2" width="44" height="44" opacity="0.65"/><use href="#vgc-ic-vbuck" x="26" y="16" width="44" height="44"/></symbol>' +
+    '<symbol id="vgc-ic-credit" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="url(#vgc-gCp)" stroke="#92400e" stroke-width="2"/><circle cx="32" cy="32" r="21" fill="none" stroke="#92400e" stroke-width="1.5" opacity=".5"/><path d="M32 17 L43 32 L32 47 L21 32 Z" fill="#451a03"/></symbol>' +
+    '<symbol id="vgc-ic-rpila" viewBox="0 0 96 64"><circle cx="28" cy="26" r="19" fill="url(#vgc-gCp)" stroke="#92400e" stroke-width="2" opacity="0.65"/><circle cx="68" cy="26" r="19" fill="url(#vgc-gCp)" stroke="#92400e" stroke-width="2" opacity="0.65"/><circle cx="48" cy="34" r="19" fill="url(#vgc-gCp)" stroke="#92400e" stroke-width="2"/><use href="#vgc-ic-robux" x="33" y="19" width="30" height="30"/></symbol>' +
+    '</defs></svg>';
+  function inyectarIconos() {
+    try {
+      if (document.getElementById('vgc-iconos')) return;
+      var d = document.createElement('div');
+      d.id = 'vgc-iconos';
+      d.innerHTML = ICONOS_SVG;
+      (document.body || document.documentElement).appendChild(d);
+    } catch (e) {}
+  }
+  function iconoSVG(s, tam) {
+    var id = ICONO_DE_ID[Number(s && s.id)] || null;
+    if (!id) {
+      var t = String((s && s.title) || '').toLowerCase();
+      if (t.indexOf('pavos') !== -1) id = 'vgc-ic-vbuck';
+      else if (t.indexOf('free fire') !== -1) id = 'vgc-ic-diamond';
+      else if (t.indexOf('codpoints') !== -1) id = 'vgc-ic-cp';
+      else if (t.indexOf('halo') !== -1) id = 'vgc-ic-halo';
+      else if (t.indexOf('robux') !== -1) id = 'vgc-ic-robux';
+    }
+    if (!id) return '';
+    var n = Number(tam) || 22;
+    return '<svg class="vg-coins-ic" width="' + n + '" height="' + n + '" viewBox="0 0 64 64" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+  /* Logo de Xbox para el botón verde del banner COD: círculo verde
+     oscuro con una X blanca. */
+  function xboxSVG(tam) {
+    var n = Number(tam) || 16;
+    return '<svg class="vg-coins-xbox" width="' + n + '" height="' + n + '" viewBox="0 0 64 64" aria-hidden="true"><use href="#vgc-ic-xbox"></use></svg>';
+  }
+  /* Pila de monedas V para las tarjetas de Pavos: 3 monedas V azules
+     superpuestas (una al frente y dos detrás desplazadas). */
+  function pilaVSVG() {
+    return '<svg class="vg-coins-vpila" width="72" height="48" viewBox="0 0 96 64" aria-hidden="true"><use href="#vgc-ic-vpila"></use></svg>';
+  }
+  /* Moneda dorada de crédito para las tarjetas de Halo: círculo dorado
+     con degradado radial y símbolo angular oscuro. */
+  function creditoSVG(tam) {
+    var n = Number(tam) || 48;
+    return '<svg class="vg-coins-credit" width="' + n + '" height="' + n + '" viewBox="0 0 64 64" aria-hidden="true"><use href="#vgc-ic-credit"></use></svg>';
+  }
+  /* Pila de monedas doradas de Robux para las tarjetas de Robux: varias
+     monedas doradas apiladas con el hexágono de Robux al frente. */
+  function pilaRobuxSVG() {
+    return '<svg class="vg-coins-rpila" width="72" height="48" viewBox="0 0 96 64" aria-hidden="true"><use href="#vgc-ic-rpila"></use></svg>';
+  }
+  /* Respaldo de imagen: si la imagen de la temporada (tabla) falla al
+     cargar (error/404), probar primero el URL del respaldo del código
+     (TEMP_FALLBACK) y solo quitar la imagen si ese también falla. Así
+     Halo no queda en blanco por el 404 del 3840x2160 de la tabla. */
+  function imagenRespaldoDe(juego) {
+    var fb = (typeof TEMP_FALLBACK !== 'undefined' ? TEMP_FALLBACK : null) || null;
+    if (fb && fb[juego] && fb[juego].imagen) return fb[juego].imagen;
+    return null;
+  }
+  window.vgCoinsImgError = function (img) {
+    var fb = img && img.getAttribute ? img.getAttribute('data-vgfb') : null;
+    if (!img || !fb || img.dataset.vgFb) { if (img) img.remove(); return; }
+    img.dataset.vgFb = '1';
+    img.src = fb;
+  };
+  /* Cantidad del paquete: el número inicial del nombre de la opción
+     ("4,136 Diamantes" → 4136). Es lo que define el RECOMENDADO. */
+  function cantidadDe(o) {
+    var m = String((o && o.name) || '').match(/^\s*([\d.,]+)/);
+    if (!m) return null;
+    var n = Number(m[1].replace(/[.,]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+  function eventoDe(s) {
+    return EVENTO_MONEDA[Number(s && s.id)] || null;
+  }
 
   /* Temporadas de RESPALDO (las 5 actuales de coins-v4-temporadas-pavos.sql,
      diciembre 2026). Se usan cuando la tabla vg_coins_temporadas no existe,
@@ -67261,10 +67450,10 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }
 
   /* ── Temporadas (tabla vg_coins_temporadas, con respaldo) ───────── */
-  /* Gancho solo para pruebas (verificar-coins-v4.js): fija el «hoy» que
+  /* Gancho solo para pruebas (verificar-coins-v6.js): fija el «hoy» que
      usa la elección de temporada. En la tienda real no se define. */
   function hoyISO() {
-    try { if (window.__VG_COINS_V4_HOY__) return String(window.__VG_COINS_V4_HOY__); } catch (e) {}
+    try { if (window.__VG_COINS_V6_HOY__) return String(window.__VG_COINS_V6_HOY__); } catch (e) {}
     var d = new Date();
     var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
     var dia = String(d.getDate()); if (dia.length < 2) dia = '0' + dia;
@@ -67326,7 +67515,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     } catch (e) {}
   }
 
-  /* ── Banners D ──────────────────────────────────────────────────── */
+  /* ── Banners evento v6 ──────────────────────────────────────────────────── */
   function monedas() {
     var out = [];
     ORDEN_MONEDAS.forEach(function (id) { var s = servicioMoneda(id); if (s) out.push(s); });
@@ -67345,15 +67534,6 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  }
-  function simboloMoneda(s) {
-    var t = String((s && s.title) || '').toLowerCase();
-    if (Number(s && s.id) === ID_PAVOS || t.indexOf('pavos') !== -1) return '∞';
-    if (t.indexOf('free fire') !== -1) return '◆';
-    if (t.indexOf('codpoints') !== -1) return 'CP';
-    if (t.indexOf('halo') !== -1) return 'H';
-    if (t.indexOf('robux') !== -1) return 'R$';
-    return '●';
   }
   var MESES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   function fechaCorta(iso) {
@@ -67374,38 +67554,201 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
      símbolo de la moneda (si la foto falla, se ve la baldosa, no un hueco).
      Sin imagen de temporada: baldosa con el símbolo y «ARTE OFICIAL
      PENDIENTE» (hoy solo Pavos, hasta que Miguel tenga el arte de Epic). */
+
   function mediaHTML(s, temp) {
-    var ph = '<div class="vg-coins-ph"><div class="vg-coins-inf">' + esc(simboloMoneda(s)) + '</div>';
+    var ph = '<div class="vg-coins-ph"><div class="vg-coins-inf">' + iconoSVG(s, 64) + '</div>';
     if (temp && !temp.imagen) {
       ph += '<div class="vg-coins-lbl">' + esc(String(temp.temporada || '').toUpperCase()) + '</div>' +
         '<div class="vg-coins-pend">ARTE OFICIAL PENDIENTE</div>';
     }
     ph += '</div>';
-    var img = (temp && temp.imagen) ? '<img class="vg-coins-bg" src="' + esc(temp.imagen) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+    var img = '';
+    if (temp && temp.imagen) {
+      var fb = imagenRespaldoDe(JUEGO_DE_ID[s.id]);
+      var fbAttr = (fb && fb !== temp.imagen) ? ' data-vgfb="' + esc(fb) + '"' : '';
+      img = '<img class="vg-coins-bg" src="' + esc(temp.imagen) + '" alt="" loading="lazy"' + fbAttr + ' onerror="window.vgCoinsImgError(this)">';
+    }
     return ph + img;
   }
-  function chipsHTML(s) {
-    var ops = (s && s.options) || [], h = '', i, o;
+
+  function packsHTML(s) {
+    var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
     for (i = 0; i < ops.length; i++) {
       o = ops[i];
-      h += '<span class="vg-coins-chip">' + esc(o.name) + ' · <b>' + fmtPrecio(o.price) + '</b>' +
-        '<button type="button" class="vg-coins-buy" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">Comprar</button></span>';
+      reco = !!(ev && cantidadDe(o) === ev.recoCantidad);
+      h += '<span class="vg-coins-pack' + (reco ? ' reco' : '') + '">' +
+        (reco ? '<span class="vg-coins-reco-badge">👑 RECOMENDADO</span>' : '') +
+        iconoSVG(s, 22) +
+        '<span class="vg-coins-pl">' + esc(o.name) + ' · <span class="vg-coins-p">' + fmtPrecio(o.price) + '</span></span>' +
+        '<button type="button" class="vg-coins-buy" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">' + (reco ? 'EQUIPAR ⚡' : 'RECARGAR ⚡') + '</button></span>';
     }
-    return h || '<span class="vg-coins-chip">Sin paquetes por ahora.</span>';
+    return h || '<span class="vg-coins-pack">Sin paquetes por ahora.</span>';
   }
-  function bannerHTML(s, temp) {
-    var desde = desdeDe(s), vig = vigenciaTexto(temp);
+
+  /* COD/Warzone: diseño verde Xbox (referencia de Miguel, 6 dic 17:56).
+     Paquetes en UNA fila de 5 tarjetas verticales: moneda CP grande
+     centrada arriba, cantidad y precio centrados, botón verde con el
+     logo de Xbox. El destacado (cantidad 7200) lleva "EL MÁS POPULAR"
+     y botón DESBLOQUEAR. */
+  function packsHTMLXbox(s) {
+    var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
+    for (i = 0; i < ops.length; i++) {
+      o = ops[i];
+      reco = !!(ev && cantidadDe(o) === ev.recoCantidad);
+      h += '<span class="vg-coins-packx' + (reco ? ' reco' : '') + '">' +
+        (reco ? '<span class="vg-coins-reco-badgex">🔥 EL MÁS POPULAR</span>' : '') +
+        iconoSVG(s, 48) +
+        '<span class="vg-coins-plx">' + esc(o.name) + ' · <span class="vg-coins-px">' + fmtPrecio(o.price) + '</span></span>' +
+        '<button type="button" class="vg-coins-buyx" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">' + xboxSVG(16) + (reco ? 'DESBLOQUEAR ⚡' : 'RECARGAR ⚡') + '</button></span>';
+    }
+    return h || '<span class="vg-coins-packx">Sin paquetes por ahora.</span>';
+  }
+  function bannerHTMLXbox(s, temp, ev) {
+    var desde = desdeDe(s);
     var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
-    /* La etiqueta es solo el tema/arte del banner y va encima del nombre,
-       sin taparlo (en D no hay flechas): nombre grande, temporada como
-       pastilla arriba, «desde» abajo. */
+    var sub = (ev.beneficio || '') + ' • Desde ' + fmtPrecio(desde === null ? 0 : desde);
+    return '<div class="vg-coins-banner vg-coins-banner--xbox" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
+      '<div class="vg-coins-veil"></div>' +
+      '<div class="vg-coins-inner">' +
+      '<div class="vg-coins-topbadges">' +
+      '<span class="vg-coins-badge-xbox">🎮 SOLO XBOX</span>' +
+      '<span class="vg-coins-badge-legal">🛡️ 100% LEGAL Y SEGURO • ENTREGA 24/7</span></div>' +
+      '<h3>' + esc(ev.titulo || (s && s.title) || '') + '</h3>' +
+      '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
+      (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
+      '<div class="vg-coins-packs vg-coins-packs--xbox">' + packsHTMLXbox(s) + '</div>' +
+      '</div></div>';
+  }
+
+  /* Pavos/Fortnite: diseño morado/rosa (referencia de Miguel, 6 dic 18:06).
+     Paquetes en UNA fila de 4 tarjetas: pila de monedas V arriba
+     centrada, y debajo una fila con "cantidad Pavos · $precio" a la
+     izquierda y botón morado OBTENER a la derecha. El destacado
+     (cantidad 2800) lleva "MÁS PEDIDA" y botón dorado ESTRENA HOY. */
+  function packsHTMLFortnite(s) {
+    var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
+    for (i = 0; i < ops.length; i++) {
+      o = ops[i];
+      reco = !!(ev && cantidadDe(o) === ev.recoCantidad);
+      h += '<span class="vg-coins-packf' + (reco ? ' reco' : '') + '">' +
+        (reco ? '<span class="vg-coins-reco-badgef">🔥 MÁS PEDIDA</span>' : '') +
+        pilaVSVG() +
+        '<span class="vg-coins-pf-row"><span class="vg-coins-plf">' + esc(o.name) + ' · <span class="vg-coins-pf">' + fmtPrecio(o.price) + '</span></span>' +
+        '<button type="button" class="vg-coins-buyf" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">' + (reco ? 'ESTRENA HOY ⚡' : 'OBTENER ⚡') + '</button></span></span>';
+    }
+    return h || '<span class="vg-coins-packf">Sin paquetes por ahora.</span>';
+  }
+  function bannerHTMLFortnite(s, temp, ev) {
+    var desde = desdeDe(s);
+    var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+    var sub = (ev.beneficio || '') + ' • Desde ' + fmtPrecio(desde === null ? 0 : desde);
+    return '<div class="vg-coins-banner vg-coins-banner--fortnite" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
+      '<div class="vg-coins-veil"></div>' +
+      '<div class="vg-coins-inner">' +
+      '<div class="vg-coins-topbadges">' +
+      '<span class="vg-coins-badge-nueva">⚡ CUENTA NUEVA</span>' +
+      '<span class="vg-coins-badge-acceso">🔑 ACCESO COMPLETO • 100% SEGURO</span></div>' +
+      '<h3>' + esc(ev.titulo || (s && s.title) || '') + '</h3>' +
+      '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
+      (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
+      '<div class="vg-coins-packs vg-coins-packs--fortnite">' + packsHTMLFortnite(s) + '</div>' +
+      '</div></div>';
+  }
+
+  /* Halo: diseño cian/teal (referencia de Miguel, 6 dic 18:08).
+     Paquetes en UNA fila de 5 tarjetas verticales: moneda dorada de
+     crédito grande centrada arriba, "500 CRÉDITOS" y "• $70 MXN" en
+     líneas centradas, botón cian RECARGAR. El destacado (cantidad
+     2200) lleva "MÁS POPULAR" y botón EQUIPAR. */
+  function packsHTMLHalo(s) {
+    var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
+    for (i = 0; i < ops.length; i++) {
+      o = ops[i];
+      reco = !!(ev && cantidadDe(o) === ev.recoCantidad);
+      h += '<span class="vg-coins-packh' + (reco ? ' reco' : '') + '">' +
+        (reco ? '<span class="vg-coins-reco-badgeh">🔥 MÁS POPULAR</span>' : '') +
+        creditoSVG(48) +
+        '<span class="vg-coins-plh">' + esc(o.name) + '</span>' +
+        '<span class="vg-coins-ph">• ' + fmtPrecio(o.price) + '</span>' +
+        '<button type="button" class="vg-coins-buyh" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">' + (reco ? 'EQUIPAR ⚡' : 'RECARGAR ⚡') + '</button></span>';
+    }
+    return h || '<span class="vg-coins-packh">Sin paquetes por ahora.</span>';
+  }
+  function bannerHTMLHalo(s, temp, ev) {
+    var desde = desdeDe(s);
+    var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+    var sub = (ev.beneficio || '') + ' • Desde ' + fmtPrecio(desde === null ? 0 : desde);
+    return '<div class="vg-coins-banner vg-coins-banner--halo" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
+      '<div class="vg-coins-veil"></div>' +
+      '<div class="vg-coins-inner">' +
+      '<div class="vg-coins-topbadges">' +
+      '<span class="vg-coins-badge-op">🛡️ OPERATION: INFINITE • ARMERÍA SPARTAN</span>' +
+      '<span class="vg-coins-badge-carga">⚡ CARGA SEGURA • 100% LEGAL</span></div>' +
+      '<h3>' + esc(ev.titulo || (s && s.title) || '') + '</h3>' +
+      '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
+      (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
+      '<div class="vg-coins-packs vg-coins-packs--halo">' + packsHTMLHalo(s) + '</div>' +
+      '</div></div>';
+  }
+
+  /* Robux: diseño azul/morado Navidad (referencia de Miguel, 6 dic 18:16).
+     SIN insignia arriba a la derecha (Miguel la quitó: nada de "100%
+     SEGURO • SIN RIESGO DE BANEO"). Paquetes en UNA fila de 6 tarjetas
+     verticales: pila de monedas doradas arriba, cantidad y precio, botón
+     morado RECARGAR. El destacado (cantidad 3000) lleva "MÁS PEDIDO" y
+     botón dorado "¡LO QUIERO!". */
+  function packsHTMLRobux(s) {
+    var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
+    for (i = 0; i < ops.length; i++) {
+      o = ops[i];
+      reco = !!(ev && cantidadDe(o) === ev.recoCantidad);
+      h += '<span class="vg-coins-packr' + (reco ? ' reco' : '') + '">' +
+        (reco ? '<span class="vg-coins-reco-badger">🔥 MÁS PEDIDO</span>' : '') +
+        pilaRobuxSVG() +
+        '<span class="vg-coins-plr">' + esc(o.name) + ' · <span class="vg-coins-pr">' + fmtPrecio(o.price) + '</span></span>' +
+        '<button type="button" class="vg-coins-buyr" onclick="window.vgCoinsComprar(' + Number(s.id) + ',' + i + ')">' + (reco ? '¡LO QUIERO! ⚡' : 'RECARGAR ⚡') + '</button></span>';
+    }
+    return h || '<span class="vg-coins-packr">Sin paquetes por ahora.</span>';
+  }
+  function bannerHTMLRobux(s, temp, ev) {
+    var desde = desdeDe(s);
+    var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+    var sub = (ev.beneficio || '') + ' • Desde ' + fmtPrecio(desde === null ? 0 : desde);
+    return '<div class="vg-coins-banner vg-coins-banner--robux" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
+      '<div class="vg-coins-veil"></div>' +
+      '<div class="vg-coins-inner">' +
+      '<div class="vg-coins-topbadges">' +
+      '<span class="vg-coins-badge-gp">⚡ RECARGA VÍA GAME PASS</span></div>' +
+      '<h3>' + esc(ev.titulo || (s && s.title) || '') + '</h3>' +
+      '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
+      (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
+      '<div class="vg-coins-packs vg-coins-packs--robux">' + packsHTMLRobux(s) + '</div>' +
+      '</div></div>';
+  }
+
+  function bannerHTML(s, temp) {
+    var ev = eventoDe(s) || {};
+    if (ev.plantilla === 'xbox') return bannerHTMLXbox(s, temp, ev);
+    if (ev.plantilla === 'fortnite') return bannerHTMLFortnite(s, temp, ev);
+    if (ev.plantilla === 'halo') return bannerHTMLHalo(s, temp, ev);
+    if (ev.plantilla === 'robux') return bannerHTMLRobux(s, temp, ev);
+    var desde = desdeDe(s);
+    var etiqueta = temp ? (temp.etiqueta || temp.temporada || '') : '';
+    var titulo = ev.titulo || (s && s.title) || '';
+    var sub = (ev.beneficio || '') + ' • Seguro y Rápido • Desde ' + fmtPrecio(desde === null ? 0 : desde);
     return '<div class="vg-coins-banner" data-vgcoins-banner="' + Number(s.id) + '">' + mediaHTML(s, temp) +
       '<div class="vg-coins-veil"></div>' +
-      '<div class="vg-coins-inner"><div class="vg-coins-meta">' +
-      (etiqueta ? '<span class="vg-coins-badge">' + esc(etiqueta) + '</span>' : '') +
-      '<h4>' + esc(s.title) + '</h4>' +
-      '<div class="vg-coins-fecha">' + (vig ? esc(vig) + ' · ' : '') + 'desde <b>' + fmtPrecio(desde === null ? 0 : desde) + '</b></div></div>' +
-      '<div class="vg-coins-chips">' + chipsHTML(s) + '</div></div></div>';
+      '<div class="vg-coins-inner">' +
+      '<div class="vg-coins-topbadges">' +
+      '<span class="vg-coins-badge-event">🔥 EVENTO ESPECIAL • ' + esc(ev.entrega || '') + '</span>' +
+      '<span class="vg-coins-badge-fast">⚡ ENTREGA EN 1 MINUTO</span></div>' +
+      '<h3>🔥 ' + esc(titulo) + '</h3>' +
+      '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
+      (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
+      '<div class="vg-coins-packs">' + packsHTML(s) + '</div>' +
+      '</div>' +
+      '<div class="vg-coins-trust">🛡️ ' + esc(ev.confianza || 'COMPRA SEGURA') + '</div>' +
+      '</div>';
   }
   function pintarCoins() {
     var grid = document.getElementById('productsGrid');
@@ -67611,7 +67954,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   /* ── Envoltorios ────────────────────────────────────────────────── */
   function envolverRender() {
     try {
-      if (typeof window.renderProducts !== 'function' || window.renderProducts.__vgCoinsV4__) return;
+      if (typeof window.renderProducts !== 'function' || window.renderProducts.__vgCoinsV6__) return;
       var orig = window.renderProducts;
       var env = function () {
         aplicarReglas();
@@ -67623,13 +67966,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
         aplicarEncabezado(false);
         return r;
       };
-      env.__vgCoinsV4__ = true;
+      env.__vgCoinsV6__ = true;
       window.renderProducts = env;
     } catch (e) {}
   }
   function envolverSeccion() {
     try {
-      if (typeof window.showSection !== 'function' || window.showSection.__vgCoinsV4__) return;
+      if (typeof window.showSection !== 'function' || window.showSection.__vgCoinsV6__) return;
       var orig = window.showSection;
       var env = function (cat) {
         var r = orig.apply(this, arguments);
@@ -67646,13 +67989,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
         } catch (e) {}
         return r;
       };
-      env.__vgCoinsV4__ = true;
+      env.__vgCoinsV6__ = true;
       window.showSection = env;
     } catch (e) {}
   }
   function envolverCarga() {
     try {
-      if (typeof window.loadCatalog !== 'function' || window.loadCatalog.__vgCoinsV4__) return;
+      if (typeof window.loadCatalog !== 'function' || window.loadCatalog.__vgCoinsV6__) return;
       var orig = window.loadCatalog;
       var env = function () {
         var p = orig.apply(this, arguments);
@@ -67660,12 +68003,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
           return Promise.resolve(p).then(function () { aplicarReglas(); try { refrescarAdminSiActivo(); } catch (e) {} }, function () { aplicarReglas(); });
         } catch (e) { aplicarReglas(); return p; }
       };
-      env.__vgCoinsV4__ = true;
+      env.__vgCoinsV6__ = true;
       window.loadCatalog = env;
       window.vgReloadCatalog = env;
     } catch (e) {}
   }
   function instalarTodo() {
+    inyectarIconos();
     aplicarReglas();
     envolverRender();
     envolverSeccion();
@@ -67677,7 +68021,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   instalarTodo();
   /* Re-afirmar como v1/v2/v3: otros módulos re-envuelven showSection y
      renderProducts (v112 cada 250 ms x 60; TR tras DCL). La bandera
-     __vgCoinsV4__ evita envolver dos veces el mismo. */
+     __vgCoinsV6__ evita envolver dos veces el mismo. */
   var intentos = 0;
   var tInst = setInterval(function () {
     intentos++;
