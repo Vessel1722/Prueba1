@@ -12020,11 +12020,21 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="cuentas">Xbox Cuentas</button>
 <button class="vg-admin-tab" data-tab="retro">Xbox Retro</button>
 <button class="vg-admin-tab" data-tab="inicio">Inicio</button>
-<button class="vg-admin-tab" data-tab="secciones">🧩 Secciones</button>
 <button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
 <button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
 <button class="vg-admin-tab" data-tab="coins">COINS</button>
 <button class="vg-admin-tab" data-tab="imagenes">🖼 Imágenes</button>
+</div></div>
+<div class="vg5-grupo"><span class="vg5-grupo-titulo">Encabezados</span><div class="vg5-grupo-tabs">
+<button class="vg-admin-tab" data-tab="secTodos">Todos</button>
+<button class="vg-admin-tab" data-tab="secGaming">COINS</button>
+<button class="vg-admin-tab" data-tab="secFortnite">Fortnite</button>
+<button class="vg-admin-tab" data-tab="secXbox">Xbox One / Series</button>
+<button class="vg-admin-tab" data-tab="secRetro">Xbox Retro</button>
+<button class="vg-admin-tab" data-tab="secStreaming">Streaming</button>
+<button class="vg-admin-tab" data-tab="secSoftware">Software</button>
+<button class="vg-admin-tab" data-tab="secActas">Actas Gob</button>
+<button class="vg-admin-tab" data-tab="secRedes">Redes</button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">Sistema</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="tokens">🪙 Tokens</button>
@@ -12085,7 +12095,15 @@ window.vgProofPick=function(fuente){
 <section class="vg-admin-section" id="vgAdminCuentas"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Cuentas:</b> juegos en cuenta nueva, más baratos en Turquía que en México. Aquí puedes editar nombre, plataforma, precio de venta, precio de México, precio de Turquía, estado e imagen.</div><div id="vgTrAdminStats" class="vg-analytics-muted"></div><div class="vg-xbox-admin-form"><input id="vgTrAdminTitle" placeholder="Nombre del juego"><select id="vgTrAdminPlatform"><option>Xbox 360</option><option>Clásico</option><option>Xbox One</option><option>Xbox One / Series</option><option>Xbox Series</option></select><input id="vgTrAdminVenta" type="number" min="0" placeholder="Tu precio MXN"><input id="vgTrAdminMx" type="number" min="0" step="0.01" placeholder="Precio en Xbox MX"><input id="vgTrAdminTr" type="number" min="0" step="0.01" placeholder="Precio en Turquía (TRY)"><input id="vgTrAdminCosto" type="number" min="0" placeholder="Tu costo (MXN)" disabled><input id="vgTrAdminGanancia" type="number" min="0" placeholder="Ganancia (MXN)" disabled><input id="vgTrAdminImage" placeholder="URL de portada"><select id="vgTrAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveTrAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y ganancia son solo lectura: los escribe el repaso diario con la regla de ganancia. Si cambias el precio de México o el de Turquía, pulsa "Recalcular precios" para que la venta se actualice. La compra mínima es de $200 MXN por cuenta.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="vgClearTrAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadTrAdmin()">Recargar juegos</button><button class="vg-admin-btn" onclick="vgRecalcularTr(false)">Recalcular precios (ensayo)</button><button class="vg-admin-btn primary" onclick="vgRecalcularTr(true)">Aplicar recálculo</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgTrAdminSearch" placeholder="Buscar juego..." oninput="renderTrAdminList()"><select class="vg-admin-select" id="vgTrAdminFilter" onchange="renderTrAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option><option value="Xbox One">Xbox One</option><option value="Xbox One / Series">Xbox One / Series</option><option value="Xbox Series">Xbox Series</option></select></div><div id="vgTrAdminMsg" class="vg-analytics-muted"></div><div id="vgTrAdminInforme" class="vg-analytics-muted" style="white-space:pre-line"></div><div class="vg-xbox-admin-list" id="vgTrAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminRetro"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Retro:</b> aquí puedes editar nombre, plataforma, precio, estado e imagen de tus juegos Xbox 360 / Clásico.</div><div class="vg-retro-admin-form-v101"><input class="vg-admin-input" id="vgRetroAdminTitle" placeholder="Nombre del juego"><select class="vg-admin-select" id="vgRetroAdminPlatform"><option>Xbox 360</option><option>Clásico</option></select><input class="vg-admin-input" id="vgRetroAdminPrice" type="number" min="0" placeholder="Precio MXN"><input class="vg-admin-input" id="vgRetroAdminImage" placeholder="URL de portada directa"><select class="vg-admin-select" id="vgRetroAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveRetroAdminGame()">Guardar</button></div><div class="vg-retro-admin-preview-v101" id="vgRetroAdminPreview"><img id="vgRetroAdminPreviewImg" src="portada.png" alt=""><span>Vista previa. Puedes pegar enlaces de Imgur o URL directa de imagen.</span></div><div class="vg-retro-admin-tools-v101"><button class="vg-admin-btn" onclick="vgClearRetroAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="vgTestRetroAdminImage()">Probar imagen</button><button class="vg-admin-btn" onclick="loadRetroAdmin()">Recargar juegos</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgRetroAdminSearch" placeholder="Buscar juego retro..." oninput="renderRetroAdminList()"><select class="vg-admin-select" id="vgRetroAdminFilter" onchange="renderRetroAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option></select></div><div id="vgRetroAdminMsg" class="vg-analytics-muted"></div><div class="vg-retro-admin-list-v101" id="vgRetroAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminInicio"><div class="vg-admin-note vg-admin-ok"><b>Contenido del inicio:</b> lo que se muestra en la página principal y que se edita aquí: la cinta informativa, las promociones del héroe (cada una con su nombre: Xbox Cuentas, Fortnite, CODPoints, Game Pass…), la tarjeta de Diamantes Free Fire y las ofertas destacadas. El precio de cada promo se escribe dentro de su subtítulo (ej. «Game Pass Ultimate desde $270 MXN»). Los cambios se ven en la tienda al recargar (la cinta y el héroe se leen con /api/contenido-inicio).</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadInicioAdmin()">Recargar contenido</button></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Cinta informativa</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioCintaTexto" placeholder="Texto de la cinta..."><input class="vg-admin-input" id="vgInicioCintaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioCintaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('cinta')">Guardar en la cinta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaCinta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Promociones del héroe</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioHeroeTitulo" placeholder="Título (ej. Xbox Cuentas)"><input class="vg-admin-input" id="vgInicioHeroeSub" placeholder="Subtítulo"><input class="vg-admin-input" id="vgInicioHeroeImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioHeroeEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioHeroePrecio" placeholder="Precio MXN (opcional)" type="number"><input class="vg-admin-input" id="vgInicioHeroeBadge" placeholder="Insignia (opcional, ej. PROMOCIÓN)"><input class="vg-admin-input" id="vgInicioHeroeBoton" placeholder="Texto del botón (opcional)"><input class="vg-admin-input" id="vgInicioHeroeOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioHeroeActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('heroe')">Guardar promoción</button></div><div class="vg-xbox-admin-list" id="vgInicioListaHeroe"></div></div><div class="vg-admin-note">El héroe muestra hoy: foto, título, subtítulo y el botón «Ver promoción». El precio va dentro del subtítulo (ej. «Game Pass Ultimate desde $270 MXN»). La insignia y el texto del botón se guardan aquí y se verán en el héroe en la siguiente actualización.</div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Ofertas destacadas</h3><div class="vg-admin-note">Estas ofertas ya NO se muestran en el inicio: las Ofertas destacadas ahora son 12 juegos en código baratos, automáticos, cada día. Las filas que guardes aquí no se verán.</div><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioOfertaTitulo" placeholder="Título (ej. Gears Of War 3)"><input class="vg-admin-input" id="vgInicioOfertaSub" placeholder="Subtítulo (ej. Xbox 360 · Cuenta nueva)"><input class="vg-admin-input" id="vgInicioOfertaPrecio" placeholder="Precio MXN" type="number"><input class="vg-admin-input" id="vgInicioOfertaMx" placeholder="Precio en México (tachado)" type="number"><input class="vg-admin-input" id="vgInicioOfertaImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioOfertaEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioOfertaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioOfertaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('oferta')">Guardar oferta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaOferta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Tarjeta destacada: Diamantes Free Fire</h3><div class="vg-admin-note">La tarjeta junto al héroe (a la izquierda) muestra el producto Diamantes Free Fire: la foto y el precio «Desde $…» salen del producto en Catálogo. El título («Diamantes Free Fire») y el texto («Recarga diamantes al mejor precio, con entrega rápida.») están fijos en la página por ahora.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="if(window.openCatAdmin)window.openCatAdmin();">Editar Diamantes Free Fire en Catálogo</button></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Recomendado para ti</h3><div class="vg-admin-note">El riel de la derecha rota solo cada 12 s por todos los servicios con precio e imagen (nunca Free Fire ni el héroe visible). No se edita aquí: cada servicio se edita en Catálogo.</div></div><div id="vgInicioAdminMsg" class="vg-analytics-muted"></div></section>
-<section class="vg-admin-section" id="vgAdminSecciones"><div class="vg-admin-note vg-admin-ok"><b>Encabezados de sección:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de cada sección de la tienda (Todos, COINS, Fortnite, Xbox One / Series, Xbox Cuentas, Streaming, Software, Actas Gob y Redes). Los productos de cada sección se editan en su pestaña (Catálogo, Xbox One / Series, Xbox Cuentas, COINS o Actas Gob). <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin()">Recargar secciones</button><button class="vg-admin-btn primary" onclick="vgSeccionesGuardarTodo()">Guardar todos los cambios</button></div><div id="vgSeccionesLista"></div><div id="vgSeccionesAdminMsg" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecTodos"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Todos:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Todos de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secTodos')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('todos')">Guardar esta sección</button></div><div id="vgSecLista_todos"></div><div id="vgSecMsg_todos" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecGaming"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — COINS:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección COINS de la tienda. Los productos de esta sección se editan en: <b>COINS</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secGaming')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('gaming')">Guardar esta sección</button></div><div id="vgSecLista_gaming"></div><div id="vgSecMsg_gaming" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecFortnite"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Fortnite:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Fortnite de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secFortnite')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('fortnite')">Guardar esta sección</button></div><div id="vgSecLista_fortnite"></div><div id="vgSecMsg_fortnite" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecXbox"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Xbox One / Series:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Xbox One / Series de la tienda. Los productos de esta sección se editan en: <b>Xbox One / Series</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secXbox')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('xbox')">Guardar esta sección</button></div><div id="vgSecLista_xbox"></div><div id="vgSecMsg_xbox" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecRetro"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Xbox Retro:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Xbox Retro de la tienda. Los productos de esta sección se editan en: <b>Xbox Retro</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secRetro')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('retro')">Guardar esta sección</button></div><div id="vgSecLista_retro"></div><div id="vgSecMsg_retro" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecStreaming"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Streaming:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Streaming de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secStreaming')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('streaming')">Guardar esta sección</button></div><div id="vgSecLista_streaming"></div><div id="vgSecMsg_streaming" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecSoftware"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Software:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Software de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secSoftware')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('software')">Guardar esta sección</button></div><div id="vgSecLista_software"></div><div id="vgSecMsg_software" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecActas"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Actas Gob:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Actas Gob de la tienda. Los productos de esta sección se editan en: <b>Actas Gob</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secActas')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('actas')">Guardar esta sección</button></div><div id="vgSecLista_actas"></div><div id="vgSecMsg_actas" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminSecRedes"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Redes:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Redes de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secRedes')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('redes')">Guardar esta sección</button></div><div id="vgSecLista_redes"></div><div id="vgSecMsg_redes" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminPagos"><div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button><button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div><div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3><div class="vg-pagos-grid"><label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label><label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label><label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label><label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label><label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label><label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label><label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label><label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label></div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div><div id="vgPagosLista"></div><div id="vgPagosAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminCoins"><div class="vg-admin-note vg-admin-ok"><b>Precios COINS:</b> los paquetes de las 5 monedas (Diamantes Free Fire, CODPoints, Pavos Fortnite, Créditos Halo Infinite, Robux). Los precios se guardan en la tabla <b>products</b> de Supabase (la misma que lee la tienda al cargar) y se ven en los banners al guardar. Si Pavos aún es virtual, al guardar se crea su fila real en products.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="window.vgCoinsAdminRender()">Recargar precios</button><button class="vg-admin-btn primary" onclick="window.vgCoinsAdminGuardar()">Guardar todos los cambios</button></div><div id="vgCoinsAdminLista"></div><div id="vgCoinsAdminMsg" class="vg-analytics-muted"></div></section>
@@ -59202,7 +59220,7 @@ async function esOperador(){
 
 /* ── Pestañas ── */
 var TABS = ['pedidos','soporte','hoy','usuarios','dashboard',
-  'xboxcurrent','cuentas','retro','inicio','secciones','actas','pagos','imagenes',
+  'xboxcurrent','cuentas','retro','inicio','secTodos','secGaming','secFortnite','secXbox','secRetro','secStreaming','secSoftware','secActas','secRedes','actas','pagos','imagenes',
   'tokens','setup','export','debug','settings','analytics',
   'reviews','bitacora','buscado','enlaces'];
 var V17 = ['pedidos','soporte','tokens','imagenes'];
@@ -59525,9 +59543,49 @@ CARGADORES.pagos = function(sec){
   pintarError(sec, new Error('No se encontró el módulo de Métodos de pago (vg-pagos-admin-v1).'), function(){ cargarTab('pagos'); });
   return Promise.resolve(false);
 };
-CARGADORES.secciones = function(sec){
-  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin();
-  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v1).'), function(){ cargarTab('secciones'); });
+CARGADORES.secTodos = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secTodos');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secTodos'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secGaming = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secGaming');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secGaming'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secFortnite = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secFortnite');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secFortnite'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secXbox = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secXbox');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secXbox'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secRetro = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secRetro');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secRetro'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secStreaming = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secStreaming');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secStreaming'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secSoftware = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secSoftware');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secSoftware'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secActas = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secActas');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secActas'); });
+  return Promise.resolve(false);
+};
+CARGADORES.secRedes = function(sec){
+  if(typeof window.loadSeccionesAdmin === 'function') return window.loadSeccionesAdmin('secRedes');
+  pintarError(sec, new Error('No se encontró el módulo de Secciones (vg-secciones-admin-v2).'), function(){ cargarTab('secRedes'); });
   return Promise.resolve(false);
 };
 
@@ -68030,8 +68088,8 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }, 1000);
 })();
 </script>
-<style id="vg-secciones-admin-css-v1">
-/* Panel admin: Secciones (vg-secciones-admin-v1). Solo lo que no
+<style id="vg-secciones-admin-css-v2">
+/* Panel admin: Secciones (vg-secciones-admin-v2). Solo lo que no
    cubren las clases del panel: la tarjeta de cada sección y sus
    etiquetas. Las filas reutilizan .vg-inicio-sec/.vg-inicio-titulo/
    .vg-inicio-form y los botones .vg-admin-btn del panel. */
@@ -68042,23 +68100,27 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-seccion-card .vg-admin-input,.vg-seccion-card .vg-admin-textarea{width:100%}
 .vg-seccion-nota{color:#9aa0b5;font-size:.85rem;margin:10px 0 0}
 </style>
-<script id="vg-secciones-admin-v1">
-/* Panel admin: Secciones (vg-secciones-admin-v1).
+<script id="vg-secciones-admin-v2">
+/* Panel admin: Secciones separadas (vg-secciones-admin-v2).
  *
- * Pestaña "Secciones" en el panel admin: el encabezado de cada
- * sección de la tienda (título, descripción, imagen de portada y
- * fondo) en una tarjeta por sección, cada una con su nombre para no
- * poner nada en el lugar equivocado.
+ * Corrección 2026-12-06 de la v1: la v1 metía las 9 secciones en UNA
+ * sola pestaña "🧩 Secciones" y Miguel la rechazó ("no quiero todo en
+ * uno solo"). La v2 da a CADA sección su propia pestaña en el panel,
+ * dentro del grupo lateral "Encabezados" (después de Catálogo):
+ *   secTodos, secGaming, secFortnite, secXbox, secRetro, secStreaming,
+ *   secSoftware, secActas, secRedes
+ * (secciones #vgAdminSecTodos, #vgAdminSecGaming, ...). Cada pestaña
+ * pinta SOLO su tarjeta: título, descripción, imagen de portada,
+ * fondo, orden, visible + nota de dónde se editan sus productos +
+ * "Guardar esta sección" + "Ir a …". Ya NO hay "Guardar todos".
  *
- * Los datos viven en la tabla vg_secciones (una fila por sección:
- * todos, gaming, fortnite, xbox, retro, streaming, software, actas,
- * redes). La lectura va directo a Supabase con el cliente del panel
- * (sesión del administrador). El guardado hace upsert por seccion y
- * verifica rpc('is_admin') antes de escribir, como el módulo de
- * Inicio (vg-inicio-admin-v1). Si la tabla aún no existe o falta la
- * política de escritura, se avisa con la ruta del SQL:
- * ~/workspace/vessel-precios/crear-tabla-secciones.sql (una sola
- * vez en el editor SQL de Supabase).
+ * Los datos NO cambian: misma tabla vg_secciones (una fila por
+ * sección), mismo upsert por seccion, misma verificación
+ * rpc('is_admin') antes de CADA escritura, mismos ids de campo
+ * vgSec_<seccion>_<campo> y mismos valores por defecto del código.
+ * Corrección incluida: la fila "retro" ya no dice "Xbox Cuentas ·
+ * Xbox Retro" ni apunta a Cuentas: es "Xbox Retro", edita en
+ * "Xbox Retro" e "Ir a" va a la pestaña retro.
  *
  * IMPORTANTE (2026-12-06): hoy la tienda pinta los encabezados desde
  * el literal CATEGORIES del código (y las inyecciones de los módulos
@@ -68069,50 +68131,61 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
  * y tiene un botón para ir a su editor. */
 (function () {
   'use strict';
-  if (window.__vgSeccionesAdminV1) return;
-  window.__vgSeccionesAdminV1 = true;
+  if (window.__vgSeccionesAdminV2) return;
+  window.__vgSeccionesAdminV2 = true;
 
   var TABLA = 'vg_secciones';
   var SQL = 'crear-tabla-secciones.sql';
   var state = { filas: [] };
 
-  /* Las 9 secciones de la tienda. "edita" dice dónde se editan los
+  /* Las 9 secciones de la tienda. "tab" es la pestaña propia de cada
+     una en el grupo "Encabezados"; "edita" dice dónde se editan los
      productos de la sección; "ir" es el destino del botón (la pestaña
      del panel o 'catalogo' para el overlay de Catálogo). Los valores
      de titulo/descripcion/imagen/bg son los que hoy trae el código
      (literal CATEGORIES + inyecciones de Fortnite/Xbox/Retro) y se
      usan cuando la fila aún no existe en la tabla. */
   var SECCIONES = [
-    { seccion: 'todos', nombre: 'Todos (catálogo completo)', edita: 'Catálogo', ir: 'catalogo',
+    { seccion: 'todos', tab: 'secTodos', nombre: 'Todos', edita: 'Catálogo', ir: 'catalogo',
       titulo: 'Todos', descripcion: 'Todos los productos y servicios disponibles en un solo catálogo.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(139,92,246,.35), rgba(25,230,193,.18))', orden: 1 },
-    { seccion: 'gaming', nombre: 'COINS (Gaming)', edita: 'COINS', ir: 'coins',
+    { seccion: 'gaming', tab: 'secGaming', nombre: 'COINS', edita: 'COINS', ir: 'coins',
       titulo: 'COINS', descripcion: 'Diamantes, CODPoints, pavos, créditos y Robux. Recargas para tus juegos favoritos.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(139,92,246,.45), rgba(25,230,193,.20))', orden: 2 },
-    { seccion: 'fortnite', nombre: 'Fortnite', edita: 'Catálogo', ir: 'catalogo',
+    { seccion: 'fortnite', tab: 'secFortnite', nombre: 'Fortnite', edita: 'Catálogo', ir: 'catalogo',
       titulo: 'Fortnite', descripcion: 'La tienda del día, con los precios ya en pesos. Skins, lotes, bailes, picos y música. Todo se entrega vía regalo a tu cuenta de Epic.',
       imagen: 'https://fortnite-api.com/images/cosmetics/br/character_fondaim/featured.png',
       bg: 'radial-gradient(90% 120% at 78% 20%,#3a1d6e,#131046 45%,#0a1024)', orden: 3 },
-    { seccion: 'xbox', nombre: 'Xbox One / Series (códigos)', edita: 'Xbox One / Series', ir: 'xboxcurrent',
+    { seccion: 'xbox', tab: 'secXbox', nombre: 'Xbox One / Series', edita: 'Xbox One / Series', ir: 'xboxcurrent',
       titulo: 'Xbox One / Series', descripcion: 'Juegos digitales para Xbox One y Xbox Series. Se entregan por código: lo canjeas en tu cuenta y el juego queda a tu nombre para siempre.', imagen: '',
       bg: 'radial-gradient(90% 120% at 78% 20%,#12603c,#0b2f22 45%,#08140f)', orden: 4 },
-    { seccion: 'retro', nombre: 'Xbox Cuentas · Xbox Retro', edita: 'Xbox Cuentas', ir: 'cuentas',
+    { seccion: 'retro', tab: 'secRetro', nombre: 'Xbox Retro', edita: 'Xbox Retro', ir: 'retro',
       titulo: 'Xbox Retro', descripcion: 'Más de 300 juegos de Xbox 360 y Xbox clásico. Los que elijas se agregan a una cuenta nueva y completa, solo tuya, con contraseña y correo de recuperación a tu nombre.',
       imagen: 'https://i.imgur.com/CwZeUfrh.jpg',
       bg: 'radial-gradient(90% 120% at 78% 20%,#12563a,#0c2a1e 45%,#080f0d)', orden: 5 },
-    { seccion: 'streaming', nombre: 'Streaming', edita: 'Catálogo', ir: 'catalogo',
+    { seccion: 'streaming', tab: 'secStreaming', nombre: 'Streaming', edita: 'Catálogo', ir: 'catalogo',
       titulo: 'Streaming', descripcion: 'Perfiles y cuentas completas de entretenimiento, en la misma ficha y con entrega rápida.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(139,92,246,.38), rgba(26,31,52,.98))', orden: 6 },
-    { seccion: 'software', nombre: 'Software', edita: 'Catálogo', ir: 'catalogo',
+    { seccion: 'software', tab: 'secSoftware', nombre: 'Software', edita: 'Catálogo', ir: 'catalogo',
       titulo: 'Software', descripcion: 'Office, IA, VPN, edición y herramientas digitales.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(78,111,255,.32), rgba(139,92,246,.22))', orden: 7 },
-    { seccion: 'actas', nombre: 'Actas Gob', edita: 'Actas Gob', ir: 'actas',
+    { seccion: 'actas', tab: 'secActas', nombre: 'Actas Gob', edita: 'Actas Gob', ir: 'actas',
       titulo: 'Actas Gob', descripcion: 'Trámites legales de actas y servicios GOB con entrega estimada de 3 a 8 horas.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(25,230,193,.22), rgba(139,92,246,.18))', orden: 8 },
-    { seccion: 'redes', nombre: 'Redes', edita: 'Catálogo', ir: 'catalogo',
+    { seccion: 'redes', tab: 'secRedes', nombre: 'Redes', edita: 'Catálogo', ir: 'catalogo',
       titulo: 'Redes', descripcion: 'Servicios para TikTok, Instagram y Facebook.', imagen: '',
       bg: 'linear-gradient(135deg, rgba(25,230,193,.25), rgba(255,77,125,.15))', orden: 9 }
   ];
+
+  function defDeSeccion(seccion) {
+    for (var i = 0; i < SECCIONES.length; i++) if (SECCIONES[i].seccion === seccion) return SECCIONES[i];
+    return null;
+  }
+  function defDeTab(tab) {
+    for (var i = 0; i < SECCIONES.length; i++) if (SECCIONES[i].tab === tab) return SECCIONES[i];
+    return null;
+  }
+  function secId(tab) { return 'vgAdmin' + tab.charAt(0).toUpperCase() + tab.slice(1); }
 
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
@@ -68139,11 +68212,11 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   function mostrarPestana(name) {
     qsa('#vgAdminModal .vg-admin-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     qsa('#vgAdminModal .vg-admin-section').forEach(function (sec) { sec.classList.remove('active'); });
-    var sec = qs('#vgAdmin' + name.charAt(0).toUpperCase() + name.slice(1));
+    var sec = qs('#' + secId(name));
     if (sec) sec.classList.add('active');
   }
 
-  function setMsg(t) { var m = qs('#vgSeccionesAdminMsg'); if (m) m.textContent = t || ''; }
+  function setMsg(seccion, t) { var m = qs('#vgSecMsg_' + seccion); if (m) m.textContent = t || ''; }
 
   function msgSQL(err) {
     if (!err) return '';
@@ -68158,39 +68231,65 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     return '';
   }
 
-  /* ── Pestaña y sección ── */
-  var SECCION_HTML =
-    '<div class="vg-admin-note vg-admin-ok"><b>Encabezados de sección:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de cada sección de la tienda (Todos, COINS, Fortnite, Xbox One / Series, Xbox Cuentas, Streaming, Software, Actas Gob y Redes). Los productos de cada sección se editan en su pestaña (Catálogo, Xbox One / Series, Xbox Cuentas, COINS o Actas Gob). <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div>' +
-    '<div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin()">Recargar secciones</button>' +
-    '<button class="vg-admin-btn primary" onclick="vgSeccionesGuardarTodo()">Guardar todos los cambios</button></div>' +
-    '<div id="vgSeccionesLista"></div>' +
-    '<div id="vgSeccionesAdminMsg" class="vg-analytics-muted"></div>';
+  /* ── Pestañas y secciones (grupo "Encabezados") ── */
+  function seccionHTML(def) {
+    return '<div class="vg-admin-note vg-admin-ok"><b>Encabezado — ' + esc(def.nombre) + ':</b> el título, la descripción, la imagen y el fondo ' +
+      'que se muestran arriba de la sección ' + esc(def.nombre) + ' de la tienda. Los productos de esta sección se editan en: <b>' + esc(def.edita) + '</b>. ' +
+      '<b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, ' +
+      'el encabezado visible sigue siendo el del código.</div>' +
+      '<div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin(\'' + attr(def.tab) + '\')">Recargar</button>' +
+      '<button class="vg-admin-btn primary" onclick="vgSeccionGuardar(\'' + attr(def.seccion) + '\')">Guardar esta sección</button></div>' +
+      '<div id="vgSecLista_' + attr(def.seccion) + '"></div>' +
+      '<div id="vgSecMsg_' + attr(def.seccion) + '" class="vg-analytics-muted"></div>';
+  }
 
   function ensureSeccionesAdmin() {
     var tabs = qs('#vgAdminModal .vg-admin-tabs'), content = qs('#vgAdminModal .vg-admin-content');
     if (!tabs || !content) return;
-    var tab = qs('.vg-admin-tab[data-tab="secciones"]', tabs);
-    if (!tab) {
-      tab = document.createElement('button');
-      tab.className = 'vg-admin-tab';
-      tab.dataset.tab = 'secciones';
-      tab.textContent = '🧩 Secciones';
-      tabs.appendChild(tab);
+    /* Grupo "Encabezados" después del grupo Catálogo (si falta, se crea). */
+    var grupo = null;
+    qsa('.vg5-grupo', tabs).forEach(function (g) {
+      var tit = qs('.vg5-grupo-titulo', g);
+      if (tit && (tit.textContent || '').trim() === 'Encabezados') grupo = g;
+    });
+    if (!grupo) {
+      var grupoCat = null;
+      qsa('.vg5-grupo', tabs).forEach(function (g) {
+        var tit = qs('.vg5-grupo-titulo', g);
+        if (tit && (tit.textContent || '').trim() === 'Catálogo') grupoCat = g;
+      });
+      grupo = document.createElement('div');
+      grupo.className = 'vg5-grupo';
+      grupo.innerHTML = '<span class="vg5-grupo-titulo">Encabezados</span><div class="vg5-grupo-tabs"></div>';
+      if (grupoCat && grupoCat.parentNode) grupoCat.parentNode.insertBefore(grupo, grupoCat.nextSibling);
+      else tabs.appendChild(grupo);
     }
-    tab.onclick = function () { mostrarPestana('secciones'); window.loadSeccionesAdmin(); };
-    var sec = qs('#vgAdminSecciones', content);
-    if (!sec) {
-      sec = document.createElement('section');
-      sec.className = 'vg-admin-section';
-      sec.id = 'vgAdminSecciones';
-      content.appendChild(sec);
-    }
-    if (sec.dataset.vgSeccionesReady === '1') return;
-    sec.dataset.vgSeccionesReady = '1';
-    sec.innerHTML = SECCION_HTML;
+    var cont = qs('.vg5-grupo-tabs', grupo) || grupo;
+    SECCIONES.forEach(function (def) {
+      var tab = qs('.vg-admin-tab[data-tab="' + def.tab + '"]', tabs);
+      if (!tab) {
+        tab = document.createElement('button');
+        tab.className = 'vg-admin-tab';
+        tab.dataset.tab = def.tab;
+        tab.textContent = def.nombre;
+        cont.appendChild(tab);
+      }
+      tab.onclick = (function (d) { return function () { mostrarPestana(d.tab); window.loadSeccionesAdmin(d.tab); }; })(def);
+      var sec = qs('#' + secId(def.tab), content);
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.className = 'vg-admin-section';
+        sec.id = secId(def.tab);
+        content.appendChild(sec);
+      }
+      if (sec.dataset.vgSeccionesReady !== '1') {
+        sec.dataset.vgSeccionesReady = '1';
+        sec.innerHTML = seccionHTML(def);
+      }
+    });
   }
 
-  /* ── Tarjetas ── */
+  /* ── Tarjeta de UNA sección ── */
   function filaDe(seccion) {
     for (var i = 0; i < state.filas.length; i++) {
       if (String(state.filas[i].seccion) === String(seccion)) return state.filas[i];
@@ -68202,7 +68301,6 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     if (!f) return { seccion: def.seccion, titulo: def.titulo, descripcion: def.descripcion, imagen: def.imagen, bg: def.bg, orden: def.orden, activo: true, _nueva: true };
     return { seccion: f.seccion, titulo: f.titulo, descripcion: f.descripcion, imagen: f.imagen, bg: f.bg, orden: f.orden, activo: f.activo !== false, _nueva: false };
   }
-  function idCampo(seccion, campo) { return 'vgSec_' + seccion + '_' + campo; }
   function valor(id) { var el = qs('#' + id); return el ? el.value : ''; }
   function valorNum(id) { return Number(valor(id) || 0) || 0; }
   function valorCheck(id) { var el = qs('#' + id); return el ? !!el.checked : true; }
@@ -68226,16 +68324,21 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     return h;
   }
 
-  function pintarLista() {
-    var box = qs('#vgSeccionesLista');
+  function pintarSeccion(def) {
+    var box = qs('#vgSecLista_' + def.seccion);
     if (!box) return;
-    box.innerHTML = SECCIONES.map(tarjetaHTML).join('');
-    setMsg('Secciones cargadas: ' + state.filas.length + ' filas en la tabla (9 secciones).');
+    box.innerHTML = tarjetaHTML(def);
+    var f = filaDe(def.seccion);
+    setMsg(def.seccion, f
+      ? 'Sección cargada desde vg_secciones.'
+      : 'Sin fila en vg_secciones: se muestran los valores del código (se crea al guardar).');
   }
+  function pintarTodas() { SECCIONES.forEach(pintarSeccion); }
 
-  /* ── Carga ── */
-  window.loadSeccionesAdmin = async function () {
+  /* ── Carga: una lectura, pinta la pestaña pedida (o las 9 si no se pide ninguna) ── */
+  window.loadSeccionesAdmin = async function (tab) {
     ensureSeccionesAdmin();
+    var def = (typeof tab === 'string' && tab) ? defDeTab(tab) : null;
     var client = clienteSB();
     state.filas = [];
     var aviso = null;
@@ -68249,8 +68352,13 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     } else {
       aviso = 'No hay cliente de Supabase en esta página. Se muestran los valores actuales del código.';
     }
-    pintarLista();
-    if (aviso) setMsg(aviso);
+    if (def) {
+      pintarSeccion(def);
+      if (aviso) setMsg(def.seccion, aviso);
+    } else {
+      pintarTodas();
+      if (aviso) SECCIONES.forEach(function (d) { setMsg(d.seccion, aviso); });
+    }
   };
 
   /* ── Guardado (con verificación de admin, como Inicio) ── */
@@ -68288,26 +68396,8 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 
   window.vgSeccionGuardar = async function (seccion) {
     ensureSeccionesAdmin();
-    if (await guardarUno(seccion)) await window.loadSeccionesAdmin();
-  };
-
-  window.vgSeccionesGuardarTodo = async function () {
-    ensureSeccionesAdmin();
-    var cambiadas = 0, fallos = 0;
-    for (var i = 0; i < SECCIONES.length; i++) {
-      var def = SECCIONES[i];
-      var v = efectivo(def);
-      var f = leerFormulario(def.seccion);
-      var igual = f.titulo === v.titulo && f.descripcion === v.descripcion && f.imagen === v.imagen &&
-        f.bg === v.bg && Number(f.orden) === Number(v.orden) && !!f.activo === !!v.activo;
-      if (igual) continue;
-      cambiadas++;
-      if (!await guardarUno(def.seccion)) fallos++;
-    }
-    if (fallos) { setMsg('Se guardaron ' + (cambiadas - fallos) + ' de ' + cambiadas + ' secciones con cambios (' + fallos + ' con error).'); }
-    else if (!cambiadas) { setMsg('Sin cambios que guardar.'); }
-    await window.loadSeccionesAdmin();
-    if (!fallos && cambiadas) setMsg('Guardadas ' + cambiadas + ' secciones con cambios.');
+    var def = defDeSeccion(seccion);
+    if (await guardarUno(seccion)) await window.loadSeccionesAdmin(def ? def.tab : undefined);
   };
 
   window.vgSeccionIrA = function (dest) {
@@ -68322,25 +68412,30 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     }
   };
 
-  /* ── Registro del cargador (patrón COINS: el mapa vive en v6) ── */
-  function registrarCargador() {
+  /* ── Registro de los 9 cargadores (patrón COINS: el mapa vive en v6) ── */
+  function registrarCargadores() {
     try {
       var mapa = (typeof window.CARGADORES === 'object' && window.CARGADORES) ||
         (window.vgAdminV6 && window.vgAdminV6.cargadores) || null;
-      if (!mapa || mapa.secciones) return;
-      mapa.secciones = function (sec) {
-        try { window.loadSeccionesAdmin(); } catch (e) {}
-        return Promise.resolve(true);
-      };
+      if (!mapa) return;
+      SECCIONES.forEach(function (def) {
+        if (mapa[def.tab]) return;
+        mapa[def.tab] = (function (d) {
+          return function (sec) {
+            try { window.loadSeccionesAdmin(d.tab); } catch (e) {}
+            return Promise.resolve(true);
+          };
+        })(def);
+      });
     } catch (e) {}
   }
 
   ensureSeccionesAdmin();
-  registrarCargador();
+  registrarCargadores();
   var _intentos = 0;
   var _t = setInterval(function () {
     _intentos++;
-    try { registrarCargador(); } catch (e) {}
+    try { registrarCargadores(); } catch (e) {}
     if (_intentos >= 10) clearInterval(_t);
   }, 500);
 })();
