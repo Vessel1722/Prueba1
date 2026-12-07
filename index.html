@@ -67091,7 +67091,6 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-inner{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;padding:20px 24px 24px;min-height:340px}
 .vg-coins-topbadges{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .vg-coins-badge-event{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(251,191,36,.55);color:#fbbf24;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
-.vg-coins-badge-fast{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
 .vg-coins-inner h3{margin:16px 0 0;font-family:'Barlow Condensed',Inter,system-ui,sans-serif;font-size:40px;font-weight:900;line-height:1.08;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)}
 .vg-coins-sub{margin-top:9px;font-size:14.5px;line-height:1.5;color:#e5e7eb;max-width:780px}
 .vg-coins-temp{margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#9aa0b4}
@@ -67130,12 +67129,12 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-badge-nueva{display:inline-block;background:rgba(5,150,105,.5);border:1px solid rgba(110,231,183,.5);color:#a7f3d0;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.10em;text-transform:uppercase}
 .vg-coins-badge-acceso{display:inline-block;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.08em}
 .vg-coins-banner--fortnite .vg-coins-inner h3{font-size:56px;line-height:1.02}
-.vg-coins-packs--fortnite{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.vg-coins-packf{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 12px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
-.vg-coins-pf-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
-.vg-coins-plf{white-space:nowrap}
+.vg-coins-packs--fortnite{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vg-coins-packf{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 8px 14px;font-size:13.5px;color:#fff;backdrop-filter:blur(4px)}
+.vg-coins-pf-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;min-width:0}
+.vg-coins-plf{white-space:normal;min-width:0;flex:1}
 .vg-coins-pf{color:#34d399;font-weight:800;white-space:nowrap}
-.vg-coins-buyf{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+.vg-coins-buyf{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 10px;font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap;flex:0 0 auto}
 .vg-coins-packf.reco{border:2px solid #f59e0b;background:rgba(245,158,11,.14);box-shadow:0 0 26px rgba(245,158,11,.35)}
 .vg-coins-packf.reco .vg-coins-pf{color:#fbbf24}
 .vg-coins-packf.reco .vg-coins-buyf{background:linear-gradient(180deg,#fbbf24,#d97706);color:#451a03}
@@ -67798,8 +67797,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       '<div class="vg-coins-veil"></div>' +
       '<div class="vg-coins-inner">' +
       '<div class="vg-coins-topbadges">' +
-      '<span class="vg-coins-badge-event">🔥 EVENTO ESPECIAL • ' + esc(ev.entrega || '') + '</span>' +
-      '<span class="vg-coins-badge-fast">⚡ ENTREGA EN 1 MINUTO</span></div>' +
+      '<span class="vg-coins-badge-event">🔥 EVENTO ESPECIAL • ' + esc(ev.entrega || '') + '</span></div>' +
       '<h3>🔥 ' + esc(titulo) + '</h3>' +
       '<div class="vg-coins-sub">' + esc(sub) + '</div>' +
       (etiqueta ? '<div class="vg-coins-temp">' + esc(etiqueta) + '</div>' : '') +
