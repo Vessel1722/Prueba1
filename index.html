@@ -70288,12 +70288,16 @@ var VG_ACTAS_IMG = {
     }
     return norm(q.trim());
   }
-  /* El buscador y la pestaña activa se combinan (decisión de Miguel). */
+  /* El buscador manda en todo: si hay texto, busca en los 127 sin importar
+     la pestaña activa. Sin texto, vale la pestaña. (Miguel, 7 dic 21:31.) */
   function filtrar(){
     var q = consulta();
     return TODOS.filter(function(it){
+      if(q){
+        if(norm(it.n).indexOf(q) < 0 && norm(it.gl).indexOf(q) < 0) return false;
+        return true;
+      }
       if(grupoActivo !== 'todos' && it.g !== grupoActivo) return false;
-      if(q && norm(it.n).indexOf(q) < 0 && norm(it.gl).indexOf(q) < 0) return false;
       return true;
     });
   }
