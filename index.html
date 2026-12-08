@@ -60656,6 +60656,21 @@ function vg6PintarDetallePedido(sec, o) {
       ? esc(o.delivery_data)
       : esc(JSON.stringify(o.delivery_data, null, 2));
   }
+  /* ID Free Fire del pedido (7 dic): el ID se guarda en items[i].ff_id
+     y viaja al RPC vg_create_order_v17, pero el detalle nunca lo pintaba.
+     Al entregar (vg_deliver_order_v17) Miguel lo necesita para mandar los
+     diamantes a la cuenta correcta. Se muestra solo si el pedido lo trae. */
+  var ffIdHtml = '';
+  var ffId = '';
+  if (o.items && o.items.length) {
+    for (var k = 0; k < o.items.length; k++) {
+      var itm = o.items[k] || {};
+      if (itm.ff_id != null && String(itm.ff_id) !== '') { ffId = String(itm.ff_id); break; }
+    }
+  }
+  if (ffId) {
+    ffIdHtml = '<div class="vg6-detalle-bloque"><span>ID Free Fire</span><p><b>' + esc(ffId) + '</b></p></div>';
+  }
   var cuponHtml = '';
   if (o.cupon) {
     var ahorro = '';
@@ -60678,6 +60693,7 @@ function vg6PintarDetallePedido(sec, o) {
       (cl.email ? '<p>📧 ' + esc(cl.email) + '</p>' : '') +
     '</div>' +
     '<div class="vg6-detalle-bloque"><span>Producto solicitado</span><p>' + esc(vg6TituloPedido(o)) + '</p></div>' +
+    ffIdHtml +
     cuponHtml +
     '<div class="vg6-detalle-bloque"><span>Datos de entrega</span>' +
       '<p>' + (entrega || 'Sin datos de entrega.') + '</p></div>' +
