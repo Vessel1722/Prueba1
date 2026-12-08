@@ -12006,7 +12006,7 @@ window.vgProofPick=function(fuente){
 </script>
 <div class="vg-admin-modal" id="vgAdminModal">
 <div class="vg-admin-panel">
-<div class="vg-admin-head"><div class="vg11-head-brand"><div class="vg11-head-logo">VG</div><div><div class="vg11-head-titulo">VESSEL <span class="vg11-head-grad">GAMES</span> <span class="vg11-head-badge">SUPABASE ADMIN</span></div><p class="vg11-head-sub">vesselgames.xyz · Centro de gestión</p></div></div><div class="vg11-head-controls"><span class="vg11-head-online"><span class="vg11-head-dot"></span>Tienda Online</span><button class="vg-admin-x" onclick="vgAdminClose()">×</button></div></div>
+<div class="vg-admin-head"><div class="vg12-head-brand"><div class="vg12-head-logo">VG</div><div class="vg12-head-titulo">VESSEL <span class="vg12-head-grad">GAMES</span> <span class="vg12-head-panel">· Panel Admin</span></div></div><div class="vg12-head-controls"><span class="vg12-head-online"><span class="vg12-head-dot"></span>Online</span><button class="vg-admin-x" onclick="vgAdminClose()">×</button></div></div>
 <div class="vg-admin-tabs">
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">1. Centro de Control</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="pedidos">📦 Pedidos<span class="vg17-dot" id="vg17ADot"></span></button>
@@ -12019,12 +12019,11 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="cuentas">Xbox Cuentas</button>
 <button class="vg-admin-tab" data-tab="retro">Xbox Retro</button>
 <button class="vg-admin-tab" data-tab="coins">COINS</button>
-<button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
-<button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
 <button class="vg-admin-tab" data-tab="imagenes">🖼 Imágenes</button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">3. Tienda y Banners</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="inicio">Inicio</button>
+<button type="button" class="vg-admin-tab-x" id="vg12EncabezadosBtn" onclick="if(window.vg12MostrarEncabezados)vg12MostrarEncabezados()">🧩 Encabezados de sección</button>
 <button class="vg-admin-tab" data-tab="secTodos">Todos</button>
 <button class="vg-admin-tab" data-tab="secGaming">COINS</button>
 <button class="vg-admin-tab" data-tab="secFortnite">Fortnite</button>
@@ -12037,6 +12036,8 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="settings">Ajustes rápidos</button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">4. Sistema y Cuenta</span><div class="vg5-grupo-tabs">
+<button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
+<button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
 <button class="vg-admin-tab" data-tab="usuarios">👥 Usuarios</button>
 <button class="vg-admin-tab" data-tab="tokens">🪙 Tokens</button>
 <button class="vg-admin-tab" data-tab="setup">Supabase</button>
@@ -12073,21 +12074,20 @@ window.vgProofPick=function(fuente){
 </section>
 <section class="vg-admin-section" id="vgAdminDashboard">
 <div id="vg-dash-content" style="padding:4px 0;">
-<div class="vg-dash-grid" id="vgDashStats"></div>
-<h4 style="font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;color:#8b93b0;margin:0 0 10px;">Por Categoría</h4>
-<div class="vg-dash-cats" id="vgDashCats"></div>
-<h4 style="font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;color:#8b93b0;margin:0 0 10px;">Últimos Cambios</h4>
-<div class="vg-dash-changes" id="vgDashChanges">Sin cambios registrados aún.</div>
-<!-- Sales chart -->
-<div class="vg-chart-wrap" id="vgChartWrap">
-<p class="vg-chart-title">📈 Pedidos — últimos 7 días</p>
-<svg class="vg-chart-svg" id="vgSalesChartSvg" preserveaspectratio="none" viewbox="0 0 560 120"></svg>
-<div class="vg-chart-labels" id="vgChartLabels"></div>
+<div class="vg12-vista-head"><div><h2 class="vg12-vista-titulo">Dashboard</h2><p class="vg12-vista-sub">Así va la tienda hoy. Todo se lee de tus pedidos y tu catálogo; si aún no hay datos, se muestra vacío, nunca cifras inventadas.</p></div><button class="vg-admin-btn" onclick="window.renderDashboard && renderDashboard()">🔄 Actualizar</button></div>
+<div class="vg12-kpis" id="vg12Kpis">
+<div class="vg6-card vg12-kpi"><span>Vendido hoy</span><b id="vg12KpiVendidoHoy">—</b><small id="vg12KpiVendidoHoySub">Cargando…</small></div>
+<div class="vg6-card vg12-kpi vg12-kpi-pendiente"><span>Pendientes por entregar</span><b id="vg12KpiPendientes">—</b><small id="vg12KpiPendientesSub">Cargando…</small></div>
+<div class="vg6-card vg12-kpi"><span>Entregados</span><b id="vg12KpiEntregados">—</b><small id="vg12KpiEntregadosSub">Cargando…</small></div>
+<div class="vg6-card vg12-kpi"><span>Esta semana</span><b id="vg12KpiSemana">—</b><small id="vg12KpiSemanaSub">Cargando…</small></div>
 </div>
-<div class="vg-dash-actions">
-<button class="vg-dash-btn vg-dash-btn-primary" onclick="window.renderDashboard &amp;&amp; renderDashboard()">🔄 Actualizar</button>
-<button class="vg-dash-btn" onclick="vgAdminIrA('catalogo')">📦 Ir a Artículos</button>
-<button class="vg-dash-btn" onclick="vgAdminIrA('pedidos')">🛒 Ver Compras</button>
+<div class="vg12-grid-2">
+<div class="vg6-card vg12-card"><h3>Ventas de la semana</h3><p class="vg12-card-sub">Pedidos de los últimos 7 días</p><div class="vg-chart-wrap" id="vgChartWrap"><p class="vg-chart-title">📈 Pedidos — últimos 7 días</p><svg class="vg-chart-svg" id="vgSalesChartSvg" preserveaspectratio="none" viewbox="0 0 560 120"></svg><div class="vg-chart-labels" id="vgChartLabels"></div></div></div>
+<div class="vg6-card vg12-card"><h3>Lo más vendido</h3><p class="vg12-card-sub">Por número de pedidos</p><div id="vg12TopServicios"><p class="vg6-vacio">Cargando…</p></div></div>
+</div>
+<div class="vg12-grid-2">
+<div class="vg6-card vg12-card"><h3>Actividad reciente</h3><p class="vg12-card-sub">Últimos pedidos · toca uno para abrir Pedidos</p><div id="vg12Actividad"><p class="vg6-vacio">Cargando…</p></div><div class="vg12-cambios-titulo">Últimos cambios</div><div class="vg-dash-changes" id="vgDashChanges">Sin cambios registrados aún.</div></div>
+<div class="vg6-card vg12-card"><h3>Accesos rápidos</h3><p class="vg12-card-sub">Lo que más usas, a un clic</p><div class="vg12-acciones"><button class="vg-admin-btn" onclick="vgAdminIrA('pedidos')">📦 Ver pedidos pendientes</button><button class="vg-admin-btn" onclick="vgAdminIrA('inicio')">🏠 Editar inicio</button><button class="vg-admin-btn" onclick="vgAdminIrA('coins')">💎 Revisar COINS</button><button class="vg-admin-btn" onclick="vgAdminIrA('xboxcurrent')">🎮 Revisar precios Xbox</button><button class="vg-admin-btn" onclick="vgAdminIrA('catalogo')">📋 Ir a Artículos</button></div><p class="vg12-card-sub" id="vg12Catalogo" style="margin-top:16px">Catálogo: cargando…</p></div>
 </div>
 </div>
 </section>
@@ -12104,9 +12104,10 @@ window.vgProofPick=function(fuente){
 <section class="vg-admin-section" id="vgAdminSecSoftware"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Software:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Software de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secSoftware')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('software')">Guardar esta sección</button></div><div id="vgSecLista_software"></div><div id="vgSecServicios_software"></div><div id="vgSecMsg_software" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminSecActas"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Actas Gob:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Actas Gob de la tienda. Los productos de esta sección se editan en: <b>Actas Gob</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secActas')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('actas')">Guardar esta sección</button></div><div id="vgSecLista_actas"></div><div id="vgSecServicios_actas"></div><div id="vgSecMsg_actas" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminSecRedes"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Redes:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Redes de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secRedes')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('redes')">Guardar esta sección</button></div><div id="vgSecLista_redes"></div><div id="vgSecServicios_redes"></div><div id="vgSecMsg_redes" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminEncabezados"><div class="vg12-vista-head"><div><h2 class="vg12-vista-titulo">Encabezados de sección</h2><p class="vg12-vista-sub">Las 9 secciones de la tienda. «Editar» abre la sección, donde se edita en línea con «← Volver».</p></div><span class="vg12-pill">9 SECCIONES</span></div><div class="vg-admin-note">Estos títulos se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código. La vista previa fiel del encabezado en la tienda depende de ese render (fase 2 pendiente).</div><div id="vg12EncabezadosLista"><p class="vg6-vacio">Cargando…</p></div></section>
 <section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminPagos"><div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button><button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div><div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3><div class="vg-pagos-grid"><label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label><label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label><label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label><label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label><label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label><label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label><label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label><label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label></div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div><div id="vgPagosLista"></div><div id="vgPagosAdminMsg" class="vg-analytics-muted"></div></section>
-<section class="vg-admin-section" id="vgAdminCoins"><div class="vg-admin-note vg-admin-ok"><b>Precios COINS:</b> los paquetes de las 5 monedas (Diamantes Free Fire, CODPoints, Pavos Fortnite, Créditos Halo Infinite, Robux). Los precios se guardan en la tabla <b>products</b> de Supabase (la misma que lee la tienda al cargar) y se ven en los banners al guardar. Si Pavos aún es virtual, al guardar se crea su fila real en products.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="window.vgCoinsAdminRender()">Recargar precios</button><button class="vg-admin-btn primary" onclick="window.vgCoinsAdminGuardar()">Guardar todos los cambios</button></div><div id="vgCoinsAdminLista"></div><div id="vgCoinsAdminMsg" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminCoins"><div class="vg12-vista-head"><div><h2 class="vg12-vista-titulo">COINS · Monedas y Recargas</h2><p class="vg12-vista-sub">Las 5 monedas con su vista previa en vivo. Edita título, etiqueta, imagen y precios en cada tarjeta; el titular y el beneficio del banner son fijos del código.</p></div><span class="vg12-pill" id="vg12CoinsCount">…</span></div><div class="vg-admin-note vg-admin-ok"><b>Precios COINS:</b> los paquetes de las 5 monedas (Diamantes Free Fire, CODPoints, Pavos Fortnite, Créditos Halo Infinite, Robux). Los precios se guardan en la tabla <b>products</b> de Supabase (la misma que lee la tienda al cargar) y se ven en los banners al guardar. Si Pavos aún es virtual, al guardar se crea su fila real en products.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="window.vgCoinsAdminRender()">Recargar precios</button><button class="vg-admin-btn primary" onclick="window.vgCoinsAdminGuardar()">Guardar todos los cambios</button></div><div id="vgCoinsAdminLista"></div><div id="vgCoinsAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminImagenes"></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminTokens"></section>
 <section class="vg-admin-section" id="vgAdminSetup">
@@ -59708,7 +59709,7 @@ async function vgAdminOpenV6(){
     mostrarPanel();
     /* "Cargando…" desde ya: si esOperador tarda (tope 5 s), el
        usuario ve carga, nunca negro. */
-    try{ pintarCargando(secEl('pedidos')); }catch(e){}
+    try{ pintarCargando(secEl('dashboard')); }catch(e){}
     try{ asegurarBotonesEncabezado(); }catch(e){}
     try{
       /* esOperador con tope de 5 s: si la consulta se cuelga, el
@@ -59722,13 +59723,14 @@ async function vgAdminOpenV6(){
         if(b) b.style.display = op ? 'none' : '';
       });
     }catch(e){}
+    /* v12: el panel abre en Dashboard (antes Pedidos). */
     var tabOk = false;
-    try{ tabOk = mostrarTab('pedidos'); }catch(e){ tabOk = false; }
+    try{ tabOk = mostrarTab('dashboard'); }catch(e){ tabOk = false; }
     if(!tabOk){
-      pintarErrorApertura('No se pudo mostrar la pestaña Pedidos (botón o sección no encontrados).');
+      pintarErrorApertura('No se pudo mostrar la pestaña Dashboard (botón o sección no encontrados).');
       return;
     }
-    try{ cargarTab('pedidos'); }catch(e){ /* cargarTab ya pinta su propio error */ }
+    try{ cargarTab('dashboard'); }catch(e){ /* cargarTab ya pinta su propio error */ }
     try{ suscribirRealtime(); }catch(e){}
   }catch(e){
     pintarErrorApertura((e && e.message) ? e.message : String(e || 'Error desconocido al abrir el panel.'));
@@ -59803,9 +59805,10 @@ var VG7_GRUPOS = [
      pagos, coins y las 9 secciones, así que el grupo activo no se
      marcaba al entrar en ellas). */
   { nombre: '1. Centro de Control', tabs: ['pedidos', 'hoy', 'dashboard', 'soporte'] },
-  { nombre: '2. Catálogo y Stock', tabs: ['xboxcurrent', 'cuentas', 'retro', 'coins', 'actas', 'pagos', 'imagenes'] },
+  { nombre: '2. Catálogo y Stock', tabs: ['xboxcurrent', 'cuentas', 'retro', 'coins', 'imagenes'] },
   { nombre: '3. Tienda y Banners', tabs: ['inicio', 'secTodos', 'secGaming', 'secFortnite', 'secXbox', 'secRetro', 'secStreaming', 'secSoftware', 'secActas', 'secRedes', 'settings'] },
-  { nombre: '4. Sistema y Cuenta', tabs: ['usuarios', 'tokens', 'setup', 'export', 'debug', 'analytics', 'reviews', 'bitacora', 'buscado', 'enlaces'] }
+  /* v12: Actas Gob y Métodos de pago pasan del bloque 2 al bloque 4. */
+  { nombre: '4. Sistema y Cuenta', tabs: ['pagos', 'actas', 'usuarios', 'tokens', 'setup', 'export', 'debug', 'analytics', 'reviews', 'bitacora', 'buscado', 'enlaces'] }
 ];
 var VG7_GRUPO_DE = {};
 VG7_GRUPOS.forEach(function(g){ g.tabs.forEach(function(t){ VG7_GRUPO_DE[t] = g.nombre; }); });
@@ -60121,6 +60124,9 @@ function vg7VigilarAccesos(barra){
   var grupo = barra.querySelector('.vg7-grupo-accesos .vg5-grupo-tabs');
   if(!grupo) return;
   qsa('.vg-admin-tab-x', barra).forEach(function(b){
+    /* v12: el botón de Encabezados vive en el bloque 3 y NO es un
+       acceso (no lleva data-tab); no se mueve ni se le pone monograma. */
+    if(b.id === 'vg12EncabezadosBtn') return;
     if(b.parentNode !== grupo) grupo.appendChild(b);
     var mono = (b.id === 'vgCatAdminTab') ? 'CA' : 'OF';
     vg7EnvolverEtiqueta(b, mono);
@@ -61839,6 +61845,7 @@ function vgCopySQL() {
 async function cargarDashboard(sec) {
   sec = sec || vg6Sec('dashboard', 'vgAdminDashboard');
   try {
+    /* Catálogo (services()): productos / categorías / opciones. */
     var cat = [];
     try { if (typeof services === 'function') cat = services() || []; } catch (e) { cat = []; }
     if ((!cat || !cat.length) && Array.isArray(window.SERVICES)) cat = window.SERVICES;
@@ -61850,21 +61857,110 @@ async function cargarDashboard(sec) {
       var ops = (s && (s.options || s.packages)) || [];
       opciones += ops.length;
     });
-    var statsEl = (sec ? qs('#vgDashStats', sec) : null) || document.getElementById('vgDashStats');
-    if (statsEl) {
-      statsEl.innerHTML =
-        '<div class="vg6-card vg6-stat"><span class="vg6-stat-numero">' + esc(String(cat.length)) + '</span><span class="vg6-stat-etiqueta">Productos</span></div>'
-        + '<div class="vg6-card vg6-stat"><span class="vg6-stat-numero">' + esc(String(Object.keys(porCat).length)) + '</span><span class="vg6-stat-etiqueta">Categorías</span></div>'
-        + '<div class="vg6-card vg6-stat"><span class="vg6-stat-numero">' + esc(String(opciones)) + '</span><span class="vg6-stat-etiqueta">Opciones</span></div>';
+    /* Pedidos: MISMA fuente que Pedidos y que la tira v7
+       (vg6Pedidos.lista). Si aún no se cargó, se lee con la misma
+       consulta que cargarPedidos y se deja en vg6Pedidos.lista para
+       que la tira y Pedidos queden sincronizados. Sin datos, vacío
+       real («Sin datos todavía»): jamás cifras inventadas. */
+    var lista = null;
+    try {
+      lista = (typeof vg6Pedidos !== 'undefined' && vg6Pedidos && Array.isArray(vg6Pedidos.lista) && vg6Pedidos.lista.length)
+        ? vg6Pedidos.lista : null;
+    } catch (e) { lista = null; }
+    var sinDatos = false;
+    if (!lista) {
+      try {
+        var c = vg6Cliente();
+        if (!c) { sinDatos = true; }
+        else {
+          var r = await c.from('orders').select(
+            'id,status,total,product_title,product_option,items,created_at,source,' +
+            'cupon,cupon_pct,delivery_data,chat_unlocked,unread_admin,unread_client,' +
+            'customer_name,client_name,customer_phone,client_phone,customer_email'
+          ).order('created_at', { ascending: false }).limit(500);
+          if (r.error) { sinDatos = true; }
+          else {
+            lista = (r.data || []).filter(function (o) { return o.source !== 'recommendation'; });
+            try { vg6Pedidos.lista = lista; } catch (e2) {}
+            try { vg7PintarResumen(); } catch (e2) {}
+          }
+        }
+      } catch (e) { sinDatos = true; }
     }
-    var catsEl = (sec ? qs('#vgDashCats', sec) : null) || document.getElementById('vgDashCats');
-    if (catsEl) {
-      var filas = Object.keys(porCat).map(function (k) { return { nombre: k, n: porCat[k] }; });
-      filas.sort(function (a, b) { return b.n - a.n; });
-      catsEl.innerHTML = filas.length
-        ? filas.map(function (f) { return '<div class="vg6-dash-fila"><span>' + esc(f.nombre) + '</span><b>' + esc(String(f.n)) + ' servicios</b></div>'; }).join('')
-        : '<p class="vg6-vacio">Sin categorías.</p>';
+    if (!lista) lista = [];
+    /* KPIs (misma matemática que los KPIs de Pedidos v11). */
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var semana = new Date(hoy.getTime() - 6 * 24 * 60 * 60 * 1000);
+    var vendidoHoy = 0, vendidoSemana = 0, pendientes = 0, entregados = 0, pedHoy = 0;
+    lista.forEach(function (o) {
+      var st = String(o.status || '').toLowerCase();
+      var creado = o.created_at ? new Date(o.created_at) : null;
+      var esHoy = creado && creado.getTime() >= hoy.getTime();
+      if (esHoy) pedHoy++;
+      if (st === 'pendiente') pendientes++;
+      if (st === 'entregado') {
+        entregados++;
+        if (esHoy) vendidoHoy += Number(o.total) || 0;
+        if (creado && creado.getTime() >= semana.getTime()) vendidoSemana += Number(o.total) || 0;
+      }
+    });
+    function poner(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    if (sinDatos) {
+      poner('vg12KpiVendidoHoy', '—'); poner('vg12KpiVendidoHoySub', 'Sin datos todavía');
+      poner('vg12KpiPendientes', '—'); poner('vg12KpiPendientesSub', 'Sin datos todavía');
+      poner('vg12KpiEntregados', '—'); poner('vg12KpiEntregadosSub', 'Sin datos todavía');
+      poner('vg12KpiSemana', '—'); poner('vg12KpiSemanaSub', 'Sin datos todavía');
+    } else {
+      poner('vg12KpiVendidoHoy', dinero(vendidoHoy));
+      poner('vg12KpiVendidoHoySub', pedHoy + (pedHoy === 1 ? ' pedido hoy' : ' pedidos hoy'));
+      poner('vg12KpiPendientes', String(pendientes));
+      poner('vg12KpiPendientesSub', pendientes ? 'Requieren atención ahora' : 'Nada pendiente');
+      poner('vg12KpiEntregados', String(entregados));
+      poner('vg12KpiEntregadosSub', 'De ' + lista.length + (lista.length === 1 ? ' pedido' : ' pedidos'));
+      poner('vg12KpiSemana', dinero(vendidoSemana));
+      poner('vg12KpiSemanaSub', 'Últimos 7 días · entregados');
     }
+    /* Lo más vendido: conteo real de product_title en los pedidos. */
+    var topEl = document.getElementById('vg12TopServicios');
+    if (topEl) {
+      if (!lista.length) {
+        topEl.innerHTML = '<p class="vg6-vacio">Sin datos todavía.</p>';
+      } else {
+        var agg = {};
+        lista.forEach(function (o) {
+          /* Cancelados no son ventas: no entran en «lo más vendido». */
+          if (String(o.status || '').toLowerCase() === 'cancelado') return;
+          var t = String(o.product_title || 'Sin título').trim() || 'Sin título';
+          var a = agg[t] || (agg[t] = { titulo: t, n: 0, total: 0 });
+          a.n++; a.total += Number(o.total) || 0;
+        });
+        var filas = Object.keys(agg).map(function (k) { return agg[k]; });
+        filas.sort(function (a, b) { return (b.n - a.n) || (b.total - a.total); });
+        topEl.innerHTML = filas.slice(0, 5).map(function (f, i) {
+          return '<div class="vg12-fila vg12-fila-sin-clic"><span class="vg12-rango">' + (i + 1) + '</span>' +
+            '<div class="vg12-crece"><b>' + esc(f.titulo) + '</b><span>' + f.n + (f.n === 1 ? ' pedido' : ' pedidos') + '</span></div>' +
+            '<span class="vg12-precio">' + esc(dinero(f.total)) + '</span></div>';
+        }).join('');
+      }
+    }
+    /* Actividad reciente: últimos 5 pedidos. */
+    var actEl = document.getElementById('vg12Actividad');
+    if (actEl) {
+      if (!lista.length) {
+        actEl.innerHTML = '<p class="vg6-vacio">Sin datos todavía.</p>';
+      } else {
+        actEl.innerHTML = lista.slice(0, 5).map(function (o, i) {
+          var st = String(o.status || '').toLowerCase();
+          var pill = st === 'entregado' ? '<span class="vg12-pill vg12-pill-verde">Entregado</span>'
+            : (st === 'pendiente' ? '<span class="vg12-pill vg12-pill-ambar">Pendiente</span>'
+            : '<span class="vg12-pill">' + esc(st || '—') + '</span>');
+          return '<div class="vg12-fila" onclick="if(window.vgAdminIrA)vgAdminIrA(\'pedidos\')"><span class="vg12-rango">' + (i + 1) + '</span>' +
+            '<div class="vg12-crece"><b>' + esc(o.product_title || 'Pedido') + '</b><span>' + esc(fechaCorta(o.created_at)) + ' · ' + esc(String(o.id || '')) + '</span></div>' +
+            '<span class="vg12-precio">' + esc(dinero(o.total)) + '</span>' + pill + '</div>';
+        }).join('');
+      }
+    }
+    /* Últimos cambios (registro local, como antes). */
     var chEl = (sec ? qs('#vgDashChanges', sec) : null) || document.getElementById('vgDashChanges');
     if (chEl) {
       var cambios = [];
@@ -61877,25 +61973,17 @@ async function cargarDashboard(sec) {
         ? cambios.map(function (it) {
           var texto = (it && typeof it === 'object') ? (it.texto || it.accion || it.descripcion || '') : String(it);
           var fecha = (it && typeof it === 'object') ? (it.fecha || it.created_at || it.cuando || '') : '';
-          return '<div class="vg6-dash-fila"><span>' + esc(texto || 'Cambio') + '</span><b>' + esc(fecha ? fechaCorta(fecha) : '') + '</b></div>';
+          return '<div class="vg12-dash-fila"><span>' + esc(texto || 'Cambio') + '</span><b>' + esc(fecha ? fechaCorta(fecha) : '') + '</b></div>';
         }).join('')
         : 'Sin cambios registrados aún.';
     }
-    /* Gráfico con pedidos reales de los últimos 7 días. */
-    var pedidos = null;
-    var c = vg6Cliente();
-    if (c) {
-      var desde = new Date();
-      desde.setDate(desde.getDate() - 6);
-      desde.setHours(0, 0, 0, 0);
-      var r = await c.from('orders').select('created_at,source').gte('created_at', desde.toISOString()).order('created_at', { ascending: true }).limit(2000);
-      if (!r.error && Array.isArray(r.data)) {
-        pedidos = r.data.filter(function (o) { return o.source !== 'recommendation'; });
-      } else {
-        pedidos = null;
-      }
-    }
-    vgRenderSalesChart(pedidos);
+    /* Catálogo (services()). */
+    poner('vg12Catalogo', cat.length
+      ? ('Catálogo: ' + cat.length + ' productos · ' + Object.keys(porCat).length + ' categorías · ' + opciones + ' opciones')
+      : 'Catálogo: sin datos todavía.');
+    /* Gráfico con los mismos pedidos (vgRenderSalesChart ya muestra
+       su propio vacío si no hay datos en 7 días). */
+    vgRenderSalesChart(sinDatos ? null : lista);
   } catch (e) {
     pintarError(sec, e, function () { cargarDashboard(sec); });
   }
@@ -68697,6 +68785,304 @@ html body #vgAdminModal#vgAdminModal.vg6 .vg-sec-editor{background:#0b1424!impor
       obs.observe(m0, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
   } catch (e) {}
+})();
+
+</script>
+<style id="vg-panel-rediseno-v12">
+/* ════════════════════════════════════════════════════════════════════
+   v12 — Rediseño del panel admin (2026-12-07)
+   Sobre v11 (mockups v12 aprobados por Miguel: «aplicalo me gusta»).
+   SOLO presentación: no toca ninguna ruta de guardado ni ningún cargador.
+   Los selectores usan el patrón v6/v11 (2 IDs) para ganar al CSS anterior;
+   el tema claro (.vg7-claro) tiene más especificidad y sigue mandando
+   donde ya mandaba (ver sección final de este archivo).
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── D1 · Encabezado C: UN SOLO logo VG (30px) ───────────────────────
+   Causa del duplicado de v11: el HTML estático tenía un solo
+   .vg11-head-logo, pero DOS reglas viejas pintaban además un cuadro VG
+   con .vg-admin-head::before (content:"VG"): una en vg-admin-v5
+   (38px, morado #7c3aed→#8b5cf6) y otra en vg-admin-v6 (42px, morado
+   sólido con anillo menta). La v11 nunca las neutralizó, así que en
+   vivo se veían DOS cuadros VG seguidos. Estas dos reglas las apagan
+   (misma especificidad que las viejas, pero este <style> va después). */
+html body #vgAdminModal#vgAdminModal .vg-admin-head::before{display:none!important;content:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head::before{display:none!important;content:none!important}
+
+/* ── D1 · Encabezado C (una línea, sin insignia ni subtítulo) ─────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:64px!important;height:64px!important;padding:0 16px!important;background:rgba(17,17,27,.92)!important;backdrop-filter:blur(8px)!important;border-bottom:1px solid #232336!important;position:sticky!important;top:0!important;z-index:30!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;order:1!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-logo{width:30px!important;height:30px!important;flex:none!important;border-radius:9px!important;background:linear-gradient(135deg,#06B6D4,#7C3AED,#EC4899)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:900!important;font-size:11px!important;letter-spacing:-.5px!important;color:#fff!important;box-shadow:0 8px 20px rgba(124,58,237,.25)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-titulo{font-weight:800!important;font-size:16px!important;letter-spacing:-.02em!important;color:#fff!important;white-space:nowrap!important;line-height:1.2!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-grad{background:linear-gradient(90deg,#06B6D4,#7C3AED)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-panel{font-size:13px!important;color:#A8B3C7!important;font-weight:500!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-controls{display:flex!important;align-items:center!important;gap:8px!important;order:3!important;flex:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-online{display:flex!important;align-items:center!important;gap:7px!important;font-size:13px!important;font-weight:600!important;color:#34D399!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-dot{width:8px!important;height:8px!important;border-radius:9999px!important;background:#34D399!important;animation:vg11-pulso 2s infinite!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vg6SonidoBtn,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vg7TemaBtn,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vgAdminLogoutBtn{order:2!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg-admin-x{order:4!important;width:36px!important;height:36px!important;flex:none!important;border-radius:12px!important;background:#161624!important;border:1px solid #232336!important;color:#CBD5E1!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg-admin-x:hover{color:#fff!important;border-color:#475569!important}
+
+/* ── D1 · Hamburguesa (solo móvil; la pone el JS v12) ─────────────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-hamb{display:none!important;width:40px!important;height:40px!important;flex:none!important;border-radius:12px!important;border:1px solid #232336!important;background:#161624!important;color:#F8FAFC!important;font-size:18px!important;line-height:1!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;order:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-backdrop{display:none!important;position:fixed!important;inset:0!important;background:rgba(0,0,0,.65)!important;z-index:55!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg12-barra-abierta .vg12-backdrop{display:block!important}
+
+/* ── D2 · Más aire y jerarquía ─────────────────────────────────────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content{padding:28px 28px 120px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6 .vg6-card,html body #vgAdminModal#vgAdminModal.vg6 .vg17-box,html body #vgAdminModal#vgAdminModal.vg6 .vg17-card{padding:24px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg6-card,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg17-box,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg17-card{margin-bottom:20px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg6-card:last-child,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg-admin-note:last-child,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg17-box:last-child,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section>.vg17-card:last-child{margin-bottom:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-analytics-muted{color:#A8B3C7!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-vacio{color:#A8B3C7!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn{min-height:46px!important;padding:10px 18px!important;font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section h3{font-size:17px!important}
+
+/* ── D2 · Cabeceras de vista v12 (Dashboard, COINS, Encabezados) ──── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-head{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;margin-bottom:24px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-titulo{font-size:24px!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.2!important;color:#fff!important;margin:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-sub{color:#A8B3C7!important;font-size:14px!important;margin:4px 0 0!important;max-width:640px!important;line-height:1.5!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-pill{display:inline-flex!important;align-items:center!important;gap:6px!important;font-size:11px!important;font-weight:800!important;letter-spacing:.04em!important;border-radius:999px!important;padding:6px 12px!important;background:rgba(124,58,237,.16)!important;color:#C4B5FD!important;border:1px solid rgba(124,58,237,.35)!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-pill-verde{background:rgba(52,211,153,.12)!important;color:#34D399!important;border-color:rgba(52,211,153,.3)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-pill-ambar{background:rgba(245,158,11,.14)!important;color:#F59E0B!important;border-color:rgba(245,158,11,.35)!important}
+
+/* ── D3 · Lateral: buscador grande + botones de 46px ───────────────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-buscador-input{min-height:46px!important;font-size:14px!important;padding:10px 14px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab-x,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-fav-tab{min-height:46px!important;padding:10px 12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg5-grupo{margin-top:22px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg5-grupo:first-child{margin-top:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 #vg12EncabezadosBtn{border-style:dashed!important}
+html body #vgAdminModal#vgAdminModal.vg6 #vg12EncabezadosBtn.active{background:#7C3AED!important;color:#fff!important;font-weight:600!important;border-color:#7C3AED!important;border-style:solid!important;box-shadow:0 8px 20px rgba(124,58,237,.25)!important}
+
+/* ── D4 · Dashboard v12 ───────────────────────────────────────────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important;margin-bottom:20px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi{padding:22px 24px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi span{display:block!important;font-size:12px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#A8B3C7!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi b{display:block!important;font-size:30px!important;font-weight:900!important;letter-spacing:-.02em!important;color:#fff!important;margin-top:8px!important;font-variant-numeric:tabular-nums!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi small{display:block!important;font-size:13px!important;color:#A8B3C7!important;margin-top:6px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi-pendiente{border-color:rgba(245,158,11,.5)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi-pendiente b{color:#FBBF24!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-grid-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;margin-bottom:20px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-grid-2:last-child{margin-bottom:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-card h3{color:#fff!important;font-size:17px!important;font-weight:800!important;margin:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-card-sub{color:#A8B3C7!important;font-size:13px!important;margin:4px 0 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-fila{display:flex!important;align-items:center!important;gap:12px!important;padding:14px 0!important;border-bottom:1px solid #232336!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-fila:last-child{border-bottom:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-fila-sin-clic{cursor:default!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-rango{width:28px!important;height:28px!important;flex:none!important;border-radius:9px!important;background:#09090F!important;border:1px solid #232336!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;font-weight:800!important;color:#A8B3C7!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-fila:first-child .vg12-rango{background:rgba(245,158,11,.14)!important;border-color:rgba(245,158,11,.4)!important;color:#F59E0B!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-crece{flex:1 1 auto!important;min-width:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-crece b{display:block!important;font-size:14px!important;color:#fff!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-crece span{font-size:12px!important;color:#A8B3C7!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-precio{color:#fff!important;font-weight:800!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-acciones{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-cambios-titulo{font-size:12px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#A8B3C7!important;margin:20px 0 4px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-dash-fila{display:flex!important;justify-content:space-between!important;gap:12px!important;padding:8px 0!important;border-bottom:1px solid #232336!important;font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-dash-fila:last-child{border-bottom:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-dash-fila b{color:#fff!important;font-weight:600!important}
+
+/* ── D5 · COINS v12 (las tarjetas ya traen vista previa en vivo v11) ─ */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card{padding:24px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card h4{color:#fff!important;font-size:17px!important}
+
+/* ── D5 · Encabezados v12 (vista índice) ──────────────────────────── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-sec-row{display:flex!important;align-items:center!important;gap:14px!important;padding:18px 0!important;border-bottom:1px solid #232336!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-sec-row:last-child{border-bottom:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-sec-row .vg12-crece b{font-size:15px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-sec-row .vg12-crece span{font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-volver{margin-bottom:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-volver .vg-admin-btn{min-height:40px!important}
+
+/* ── D6 · Móvil (≤900px, patrón v11) ───────────────────────────────── */
+@media(max-width:900px){
+  html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-online,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg12-head-panel{display:none!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-hamb{display:flex!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra{position:fixed!important;top:64px!important;bottom:0!important;left:0!important;width:min(320px,86vw)!important;z-index:60!important;transform:translateX(-105%)!important;transition:transform .2s ease!important;background:#11111B!important;overflow-y:auto!important;box-shadow:24px 0 60px rgba(0,0,0,.5)!important}
+  html body #vgAdminModal#vgAdminModal.vg6.vg12-barra-abierta .vg7-barra{transform:none!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content{padding:20px 16px 120px!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-titulo{font-size:21px!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi b{font-size:26px!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-grid-2{grid-template-columns:1fr!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section{overflow-x:auto!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista{width:100%!important;max-width:100%!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview{min-height:160px!important}
+}
+
+/* ── Tema claro (.vg7-claro): misma especificidad + una clase ────────
+   Sin esto, los blancos/negritas v12 quedarían invisibles sobre el
+   fondo claro. Paleta del bloque claro v6/v7. */
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-head{background-color:#ffffff!important;background-image:linear-gradient(90deg,rgba(139,92,246,.14),rgba(25,230,193,.06) 55%,transparent 85%)!important;border-bottom:1px solid #e2e2ea!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-head .vg12-head-titulo{color:#1c1c28!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-head .vg12-head-panel{color:#5a5a72!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-hamb{background:#ffffff!important;border-color:#dcdce6!important;color:#1c1c28!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg7-barra{background:#ffffff!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-content{background:#f2f2f7!important;color:#1c1c28!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-vista-titulo{color:#1c1c28!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-vista-sub,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-card-sub,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-kpi span,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-kpi small,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-crece span,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-cambios-titulo,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-analytics-muted,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-vacio{color:#5a5a72!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-kpi b,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-crece b,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-precio,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-card h3,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-dash-fila b,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-coins-admin-card h4{color:#1c1c28!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-kpi-pendiente b{color:#B45309!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-fila,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-sec-row,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-dash-fila{border-bottom-color:#e2e2ea!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg12-rango{background:#f0f0f5!important;border-color:#dcdce6!important;color:#5a5a72!important}
+html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-card,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg17-box,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg17-card,html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-coins-admin-card{background:#ffffff!important;border-color:#e2e2ea!important;color:#1c1c28!important}
+
+@media (prefers-reduced-motion:reduce){
+  html body #vgAdminModal#vgAdminModal.vg6 .vg12-head-dot{animation:none!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra{transition:none!important}
+}
+
+</style>
+<script id="vg-panel-rediseno-v12-js">
+/* v12 (2026-12-07): hamburguesa móvil + vista índice de Encabezados +
+   contador real de COINS. SOLO presentación: no cambia ninguna ruta de
+   guardado. La edición en línea v10 de cada sección se reutiliza tal
+   cual (vgSecEditarInline / vgSecVolverLista); esta vista solo enlaza
+   a ella. Los 32 botones data-tab no se tocan: la entrada a
+   Encabezados es un botón .vg-admin-tab-x SIN data-tab (el mismo
+   patrón que el botón dinámico «Catálogo»), y vg7VigilarAccesos lo
+   deja en su sitio (parche en el build v12). */
+(function () {
+  'use strict';
+  var SECCIONES_TABS = ['secTodos', 'secGaming', 'secFortnite', 'secXbox', 'secRetro',
+                        'secStreaming', 'secSoftware', 'secActas', 'secRedes'];
+  function modal() { return document.getElementById('vgAdminModal'); }
+  function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function secIdDeTab(tab) { return 'vgAdmin' + tab.charAt(0).toUpperCase() + tab.slice(1); }
+
+  /* ── Hamburguesa + fondo (solo móvil, CSS ≤900px) ─────────────── */
+  function instalarHamburguesa(m) {
+    var head = q('.vg-admin-head', m);
+    if (head && !q('.vg12-hamb', head)) {
+      var hb = document.createElement('button');
+      hb.type = 'button';
+      hb.className = 'vg12-hamb';
+      hb.setAttribute('aria-label', 'Menú');
+      hb.textContent = '☰';
+      hb.addEventListener('click', function () { m.classList.toggle('vg12-barra-abierta'); });
+      head.insertBefore(hb, head.firstChild);
+    }
+    if (!q('.vg12-backdrop', m)) {
+      var bd = document.createElement('div');
+      bd.className = 'vg12-backdrop';
+      bd.addEventListener('click', function () { m.classList.remove('vg12-barra-abierta'); });
+      m.appendChild(bd);
+    }
+  }
+  function cerrarBarra() { var m = modal(); if (m) m.classList.remove('vg12-barra-abierta'); }
+
+  /* ── Encabezados: vista índice (sin data-tab, sin pestaña 33) ────
+     Los nombres salen de los botones reales del lateral y la
+     descripción, de la nota real de cada sección. Nada duplicado. */
+  function pintarEncabezados() {
+    var lista = document.getElementById('vg12EncabezadosLista');
+    if (!lista) return;
+    var filas = SECCIONES_TABS.map(function (tab) {
+      var btn = q('.vg-admin-tab[data-tab="' + tab + '"]', modal());
+      var et = btn ? q('.vg7-etiqueta', btn) : null;
+      var nombre = et ? (et.textContent || '').trim()
+                       : (btn ? (btn.textContent || '').trim() : tab);
+      var sec = document.getElementById(secIdDeTab(tab));
+      var nota = sec ? q('.vg-admin-note', sec) : null;
+      var desc = nota ? (nota.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (desc.length > 160) desc = desc.slice(0, 157) + '…';
+      return '<div class="vg12-sec-row"><div class="vg12-crece"><b>' + nombre + '</b>' +
+        (desc ? '<span>' + desc + '</span>' : '') + '</div>' +
+        '<button type="button" class="vg-admin-btn" onclick="if(window.vgAdminIrA)vgAdminIrA(\'' + tab + '\')">Editar</button></div>';
+    }).join('');
+    lista.innerHTML = filas || '<p class="vg6-vacio">Sin secciones.</p>';
+  }
+  function mostrarEncabezados() {
+    var m = modal(); if (!m) return;
+    qa('.vg-admin-tab', m).forEach(function (b) { b.classList.remove('active'); });
+    qa('.vg7-fav-tab', m).forEach(function (b) { b.classList.remove('active'); });
+    qa('.vg-admin-section', m).forEach(function (s) { s.classList.remove('active'); });
+    var sec = document.getElementById('vgAdminEncabezados');
+    if (sec) sec.classList.add('active');
+    var btn = document.getElementById('vg12EncabezadosBtn');
+    if (btn) btn.classList.add('active');
+    try { if (typeof vg7MarcarGrupoActivo === 'function') vg7MarcarGrupoActivo('secTodos'); } catch (e) {}
+    try { if (typeof vg7ActualizarAvisoPendiente === 'function') vg7ActualizarAvisoPendiente(); } catch (e) {}
+    pintarEncabezados();
+    cerrarBarra();
+  }
+  /* «← Encabezados» dentro de cada sección (vuelve al índice). Se
+     inyecta una sola vez por sección, sin tocar su contenido. */
+  function inyectarVolver(tab) {
+    var sec = document.getElementById(secIdDeTab(tab));
+    if (!sec || q('.vg12-volver', sec)) return;
+    var d = document.createElement('div');
+    d.className = 'vg12-volver';
+    d.innerHTML = '<button type="button" class="vg-admin-btn" onclick="if(window.vg12MostrarEncabezados)vg12MostrarEncabezados()">← Encabezados</button>';
+    sec.insertBefore(d, sec.firstChild);
+  }
+
+  /* ── COINS: contador real (tarjetas ya renderizadas) ───────────── */
+  function actualizarCoinsCount() {
+    var pill = document.getElementById('vg12CoinsCount');
+    var lista = document.getElementById('vgCoinsAdminLista');
+    if (!pill || !lista) return;
+    var n = lista.querySelectorAll('.vg-coins-admin-card').length;
+    if (n > 0) pill.textContent = n + (n === 1 ? ' MONEDA' : ' MONEDAS');
+  }
+  function envolverCoinsRender() {
+    try {
+      var orig = window.vgCoinsAdminRender;
+      if (typeof orig === 'function' && !orig.__vg12) {
+        var env = function () {
+          var r = orig.apply(this, arguments);
+          try { actualizarCoinsCount(); } catch (e) {}
+          return r;
+        };
+        env.__vg12 = true;
+        window.vgCoinsAdminRender = env;
+      }
+    } catch (e) {}
+    try { actualizarCoinsCount(); } catch (e) {}
+  }
+
+  function instalar() {
+    var m = modal(); if (!m) return;
+    instalarHamburguesa(m);
+    /* El buscador v7 ya filtra los módulos; v12 solo le pone id
+       estable (para pruebas) y lo deja fuera de la barra de cambios
+       sin guardar (vg11 ya lo excluye por clase vg7-buscador-input). */
+    var inp = q('.vg7-buscador-input', m);
+    if (inp && !inp.id) inp.id = 'vg12BuscadorLateral';
+    envolverCoinsRender();
+    if (!m.__vg12delegado) {
+      m.__vg12delegado = true;
+      m.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var encBtn = t.closest('#vg12EncabezadosBtn');
+        if (encBtn) { mostrarEncabezados(); return; }
+        var tab = t.closest('.vg-admin-tab');
+        if (tab) {
+          var b = document.getElementById('vg12EncabezadosBtn');
+          if (b) b.classList.remove('active');
+          var nombre = tab.getAttribute('data-tab') || '';
+          if (nombre.indexOf('sec') === 0) { try { inyectarVolver(nombre); } catch (e) {} }
+        }
+        if (t.closest('.vg-admin-tab, .vg-admin-tab-x, .vg7-fav-tab')) cerrarBarra();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape') cerrarBarra();
+      });
+    }
+  }
+  window.vg12MostrarEncabezados = mostrarEncabezados;
+  window.vg12PintarEncabezados = pintarEncabezados;
+  window.vg12CerrarBarra = cerrarBarra;
+  window.vg12 = {
+    mostrarEncabezados: mostrarEncabezados,
+    pintarEncabezados: pintarEncabezados,
+    cerrarBarra: cerrarBarra,
+    actualizarCoinsCount: actualizarCoinsCount
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
+  else instalar();
+  setTimeout(function () { try { instalar(); } catch (e) {} }, 800);
 })();
 
 </script>
