@@ -68186,6 +68186,61 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     m.addEventListener('click', function (ev) { if (ev.target === m) cerrarModalFFID(); });
     return m;
   }
+  /* Resumen del pedido pintado DIRECTO desde COINS (7 dic). No usa
+     upsertPaymentSummary de v56 (que no se pinta en vivo por una causa
+     que no se pudo ver en consola). Usa solo document y los datos del
+     pedido. Reutiliza #vgPaySummary si ya existe; si no, la crea antes
+     de #vgPayMethods. Blindado: nunca rompe el pago. */
+  function vgCoinsPintarResumen(order) {
+    try {
+      var modal = document.getElementById('paymentModal');
+      if (!modal) return;
+      var items = (order && order.items) || [];
+      if (!items.length) return;
+      function escTxt(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function fmtMoney(n) {
+        var v = Number(n || 0);
+        return '$' + v.toLocaleString('es-MX', { maximumFractionDigits: 0 }) + ' MXN';
+      }
+      var lines = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i] || {};
+        lines += (i + 1) + '. ' + escTxt(it.title || 'Pedido') + ' \u2014 ' +
+          escTxt(it.option || 'Opci\u00f3n seleccionada') + ' \u2014 <strong>' +
+          fmtMoney(it.price) + '</strong>';
+        if (it.ff_id != null && String(it.ff_id) !== '') {
+          lines += '<br>\uD83C\uDD94 ID Free Fire: ' + escTxt(String(it.ff_id));
+        }
+        if (i < items.length - 1) lines += '<br>';
+      }
+      var total = 0;
+      if (order.total != null) total = Number(order.total) || 0;
+      else { for (var j = 0; j < items.length; j++) total += Number(items[j].price || 0); }
+      var box = document.getElementById('vgPaySummary');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'vgPaySummary';
+        box.className = 'vg-pay-summary';
+        var cont = modal.querySelector('.vg-pay-modal-new') || modal;
+        var methods = cont.querySelector('#vgPayMethods');
+        if (methods && methods.parentNode === cont) cont.insertBefore(box, methods);
+        else if (methods && methods.parentNode) methods.parentNode.insertBefore(box, methods);
+        else {
+          var head = cont.querySelector('.vg-pay-header');
+          if (head && head.nextSibling) cont.insertBefore(box, head.nextSibling);
+          else cont.appendChild(box);
+        }
+      }
+      box.innerHTML = '<b>Resumen del pedido</b><p>' + lines +
+        '<br><br><strong>Total: ' + fmtMoney(total) + '</strong></p>';
+    } catch (e) {
+      try { console.warn('Resumen COINS no se pudo pintar:', e); } catch (e2) {}
+    }
+  }
   function abrirModalFFID(order) {
     ffidPendiente = order || null;
     var m = crearModalFFID();
@@ -68216,6 +68271,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     if (!order || !order.items || !order.items.length) return;
     order.items[0].ff_id = v;
     if (typeof window.openPaymentModal === 'function') window.openPaymentModal(order);
+    vgCoinsPintarResumen(order);
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { var m = ffidModal(); if (m && m.classList.contains('active')) cerrarModalFFID(); }
@@ -68239,6 +68295,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       var order = { items: [item], total: Number(o.price || 0), source: 'coins' };
       if (Number(s.id) === 1) { abrirModalFFID(order); return; }
       if (typeof window.openPaymentModal === 'function') window.openPaymentModal(order);
+      vgCoinsPintarResumen(order);
     } catch (e) {}
   };
   window.vgCoinsComprarGP = function () { try { if (typeof openProduct === 'function') openProduct(ID_GP); } catch (e) {} };
