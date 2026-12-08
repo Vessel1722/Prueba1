@@ -20260,6 +20260,7 @@ window.__vgClassicAdminOpen = function(){
 <style id="vg-catalog-css">
 #vgCatAdmin{position:fixed;inset:0;z-index:1000002;background:rgba(2,6,23,.92);backdrop-filter:blur(12px);display:none;padding:16px;overflow:auto;color:#f1f5f9;font-family:Inter,system-ui,sans-serif}
 #vgCatAdmin.active{display:block}
+#vgCatWrap{scroll-margin-top:90px}
 .vgcat-wrap{max-width:1100px;margin:0 auto;background:#0b1424;border:1px solid rgba(148,163,184,.2);border-radius:22px;padding:20px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
 .vgcat-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .vgcat-head h2{margin:0;font-size:20px}
@@ -20477,7 +20478,11 @@ window.openCatAdmin = openCatAdmin; /* v6 abrirOverlayPorEncima() y vgAdminIrA()
    openCatAdmin/renderAdmin/editProduct; no escribe nada. Si no hay
    fila con ese legacy_id, abre el Catálogo en la lista. */
 window.vgCatAdminEditar = async function(legacyId){
-  openCatAdmin();
+  /* v8 (2026-12-07): antes se llamaba openCatAdmin() (que dispara un
+     renderAdmin sin esperar) y luego otro renderAdmin con await: dos
+     renders en paralelo podían pisar el formulario con la lista. Un solo
+     render: abrir el overlay sin renderizar y esperar al render único. */
+  qs('#vgCatAdmin').classList.add('active');
   await renderAdmin();
   var row = null;
   if (legacyId != null && String(legacyId) !== '') {
@@ -20485,6 +20490,7 @@ window.vgCatAdminEditar = async function(legacyId){
           _dbRows.find(function(x){ return String(x.id) === String(legacyId); }) || null;
   }
   if (row) editProduct(row.id);
+  else { try { var _ov = qs('#vgCatAdmin'); if (_ov) { _ov.scrollTop = 0; if (_ov.scrollIntoView) _ov.scrollIntoView({behavior:'smooth', block:'start'}); } } catch (e) {} }
 };
 
 async function renderAdmin(){
@@ -20609,6 +20615,11 @@ function editProduct(id){
     }catch(e){ formMsg('Error: '+(e.message||e)); }
   };
   var delBtn = qs('#fDel'); if(delBtn) delBtn.onclick = function(){ deleteProduct(p.id); };
+  /* v8 (2026-12-07): al abrir el editor desde una sección, el formulario
+     quedaba fuera de la vista (al final del panel) y parecía que «no abría
+     nada». Reiniciar el scroll del overlay y del contenedor y llevar el
+     formulario a la vista. */
+  try { var _ov2 = qs('#vgCatAdmin'); if (_ov2) _ov2.scrollTop = 0; var _w2 = qs('#vgCatWrap'); if (_w2) { _w2.scrollTop = 0; if (_w2.scrollIntoView) _w2.scrollIntoView({behavior:'smooth', block:'start'}); } } catch (e) {}
   function formMsg(t, ok){ var m=qs('#vgCatFormMsg'); if(m){ m.textContent=t; m.style.color=ok?'#34d399':'#fb7185'; } }
 }
 
