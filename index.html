@@ -70158,12 +70158,34 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 .vg-a200-tabs .vg-a138-chip{ flex:0 0 auto; white-space:nowrap; }
 
 /* Rejilla del catálogo nuevo (misma base que la v138 en escritorio) */
+/* Rejilla del catálogo nuevo (misma base que la v138 en escritorio).
+   ARREGLO 7 dic 21:49: la 5.ª tarjeta se cortaba a la derecha. Causa: el
+   contenido de la tarjeta (nombre largo + precio sin corte) forzaba el
+   ancho mínimo de cada columna a ~335 px y 5 columnas ya no cabían en la
+   columna de contenido (~1587 px). Por eso: la tarjeta y sus hijos pueden
+   encogerse (min-width:0), el nombre parte palabras largas, la imagen
+   nunca pasa del ancho de la tarjeta, y la columna nunca supera el 100%
+   del contenedor. */
 #productsGrid.vg-a200-grid{
   display:grid !important;
-  grid-template-columns:repeat(auto-fill,minmax(288px,1fr)) !important;
+  grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)) !important;
   gap:14px !important;
   align-items:stretch !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
 }
+/* La columna de contenido junto al lateral también puede encogerse */
+.layout:has(#productsGrid.vg-a200-grid) > div{ min-width:0; }
+/* La tarjeta y todo su contenido pueden encogerse por debajo de su ancho mínimo natural */
+#productsGrid.vg-a200-grid .vg-a138-card{ min-width:0 !important; overflow:hidden; }
+#productsGrid.vg-a200-grid .vg-a138-media{ min-width:0; overflow:hidden; }
+#productsGrid.vg-a200-grid .vg-a138-foto{ width:100% !important; max-width:100% !important; height:auto !important; display:block; }
+#productsGrid.vg-a200-grid .vg-a138-top{ min-width:0; }
+#productsGrid.vg-a200-grid .vg-a138-top > *{ min-width:0; }
+#productsGrid.vg-a200-grid .vg-a138-nombre{ overflow-wrap:anywhere; word-break:break-word; }
+#productsGrid.vg-a200-grid .vg-a138-precio{ overflow-wrap:anywhere; }
+
 
 /* Precio por confirmar: texto más corto para que quepa */
 .vg-a200-sinprecio{ font-size:0.95rem !important; }
