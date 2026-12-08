@@ -12006,26 +12006,25 @@ window.vgProofPick=function(fuente){
 </script>
 <div class="vg-admin-modal" id="vgAdminModal">
 <div class="vg-admin-panel">
-<div class="vg-admin-head"><div><h2>Panel administrador Supabase</h2><p>Solo administradores de VG · Acceso privado y protegido.</p></div><button class="vg-admin-x" onclick="vgAdminClose()">×</button></div>
+<div class="vg-admin-head"><div class="vg11-head-brand"><div class="vg11-head-logo">VG</div><div><div class="vg11-head-titulo">VESSEL <span class="vg11-head-grad">GAMES</span> <span class="vg11-head-badge">SUPABASE ADMIN</span></div><p class="vg11-head-sub">vesselgames.xyz · Centro de gestión</p></div></div><div class="vg11-head-controls"><span class="vg11-head-online"><span class="vg11-head-dot"></span>Tienda Online</span><button class="vg-admin-x" onclick="vgAdminClose()">×</button></div></div>
 <div class="vg-admin-tabs">
-<div class="vg5-grupo"><span class="vg5-grupo-titulo">Operación</span><div class="vg5-grupo-tabs">
+<div class="vg5-grupo"><span class="vg5-grupo-titulo">1. Centro de Control</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="pedidos">📦 Pedidos<span class="vg17-dot" id="vg17ADot"></span></button>
-<button class="vg-admin-tab" data-tab="soporte">🛠 Soporte<span class="vg17-dot" id="vg17TDot"></span></button>
 <button class="vg-admin-tab" data-tab="hoy">⭑ Hoy</button>
-<button class="vg-admin-tab" data-tab="usuarios">👥 Usuarios</button>
 <button class="vg-admin-tab" data-tab="dashboard">📊 Dashboard</button>
+<button class="vg-admin-tab" data-tab="soporte">🛠 Soporte<span class="vg17-dot" id="vg17TDot"></span></button>
 </div></div>
-<div class="vg5-grupo"><span class="vg5-grupo-titulo">Catálogo</span><div class="vg5-grupo-tabs">
+<div class="vg5-grupo"><span class="vg5-grupo-titulo">2. Catálogo y Stock</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="xboxcurrent">Xbox One / Series</button>
 <button class="vg-admin-tab" data-tab="cuentas">Xbox Cuentas</button>
 <button class="vg-admin-tab" data-tab="retro">Xbox Retro</button>
-<button class="vg-admin-tab" data-tab="inicio">Inicio</button>
+<button class="vg-admin-tab" data-tab="coins">COINS</button>
 <button class="vg-admin-tab" data-tab="actas">Actas Gob</button>
 <button class="vg-admin-tab" data-tab="pagos">💳 Métodos de pago</button>
-<button class="vg-admin-tab" data-tab="coins">COINS</button>
 <button class="vg-admin-tab" data-tab="imagenes">🖼 Imágenes</button>
 </div></div>
-<div class="vg5-grupo"><span class="vg5-grupo-titulo">Encabezados</span><div class="vg5-grupo-tabs">
+<div class="vg5-grupo"><span class="vg5-grupo-titulo">3. Tienda y Banners</span><div class="vg5-grupo-tabs">
+<button class="vg-admin-tab" data-tab="inicio">Inicio</button>
 <button class="vg-admin-tab" data-tab="secTodos">Todos</button>
 <button class="vg-admin-tab" data-tab="secGaming">COINS</button>
 <button class="vg-admin-tab" data-tab="secFortnite">Fortnite</button>
@@ -12035,13 +12034,14 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="secSoftware">Software</button>
 <button class="vg-admin-tab" data-tab="secActas">Actas Gob</button>
 <button class="vg-admin-tab" data-tab="secRedes">Redes</button>
+<button class="vg-admin-tab" data-tab="settings">Ajustes rápidos</button>
 </div></div>
-<div class="vg5-grupo"><span class="vg5-grupo-titulo">Sistema</span><div class="vg5-grupo-tabs">
+<div class="vg5-grupo"><span class="vg5-grupo-titulo">4. Sistema y Cuenta</span><div class="vg5-grupo-tabs">
+<button class="vg-admin-tab" data-tab="usuarios">👥 Usuarios</button>
 <button class="vg-admin-tab" data-tab="tokens">🪙 Tokens</button>
 <button class="vg-admin-tab" data-tab="setup">Supabase</button>
 <button class="vg-admin-tab" data-tab="export">Exportar</button>
 <button class="vg-admin-tab" data-tab="debug">Diagnóstico</button>
-<button class="vg-admin-tab" data-tab="settings">Ajustes rápidos</button>
 <button class="vg-admin-tab" data-tab="analytics">Analítica</button>
 <button class="vg-admin-tab" data-tab="reviews">Recomendaciones</button>
 <button class="vg-admin-tab" data-tab="bitacora">📋 Bitácora</button>
@@ -12091,7 +12091,7 @@ window.vgProofPick=function(fuente){
 </div>
 </div>
 </section>
-<section class="vg-admin-section" id="vgAdminXboxcurrent"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox One / Series:</b> agrega aquí los juegos que tienes disponibles. Se muestran en la nueva ventana pública de Xbox One / Series.</div><div class="vg-xbox-admin-form"><input id="vgXboxAdminTitle" placeholder="Nombre del juego"><input id="vgXboxAdminEdicion" placeholder="Edición: Standard, Deluxe…"><select id="vgXboxAdminPlatform"><option>Xbox Series</option><option>Xbox One</option><option>Xbox One / Series</option></select><input id="vgXboxAdminPrice" type="number" min="0" placeholder="Tu precio MXN"><input id="vgXboxAdminLista" type="number" min="0" placeholder="Precio en Xbox (tachado)"><input id="vgXboxAdminCosto" type="number" min="0" placeholder="Tu costo Kinguin (MXN)" disabled><input id="vgXboxAdminRegion" placeholder="Región (Kinguin)" disabled><input id="vgXboxAdminImage" placeholder="URL de portada"><select id="vgXboxAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="saveXboxAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y región son solo lectura: los escribe el repaso diario en vg_xbox_costos. Para editarlos a mano falta confirmar en Supabase la política RLS de escritura y la clave única por slug.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="clearXboxAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadXboxGames(true)">Recargar juegos</button></div><div id="vgXboxAdminMessage" class="vg-analytics-muted"></div><div class="vg-xbox-admin-list" id="vgXboxAdminList"></div></section>
+<section class="vg-admin-section" id="vgAdminXboxcurrent"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox One / Series:</b> agrega aquí los juegos que tienes disponibles. Se muestran en la nueva ventana pública de Xbox One / Series.</div><div class="vg-xbox-admin-form"><input id="vgXboxAdminTitle" placeholder="Nombre del juego"><input id="vgXboxAdminEdicion" placeholder="Edición: Standard, Deluxe…"><select id="vgXboxAdminPlatform"><option>Xbox Series</option><option>Xbox One</option><option>Xbox One / Series</option></select><input id="vgXboxAdminPrice" type="number" min="0" placeholder="Tu precio MXN"><input id="vgXboxAdminLista" type="number" min="0" placeholder="Precio en Xbox (tachado)"><input id="vgXboxAdminCosto" type="number" min="0" placeholder="Tu costo Kinguin (MXN)" disabled><input id="vgXboxAdminRegion" placeholder="Región (Kinguin)" disabled><input id="vgXboxAdminImage" placeholder="URL de portada"><select id="vgXboxAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="saveXboxAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y región son solo lectura: los escribe el repaso diario en vg_xbox_costos. Para editarlos a mano falta confirmar en Supabase la política RLS de escritura y la clave única por slug.</div><div class="vg-analytics-muted">🔓 Auto: el repaso diario (05:30) recalcula el precio cada mañana. 🔒 Manual: juego excluido del repaso, su precio no se toca. Para fijar un precio a mano hay que agregarlo a la lista de exclusiones del repaso.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="clearXboxAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadXboxGames(true)">Recargar juegos</button></div><div id="vgXboxAdminMessage" class="vg-analytics-muted"></div><div class="vg-xbox-admin-list" id="vgXboxAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminCuentas"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Cuentas:</b> juegos en cuenta nueva, más baratos en Turquía que en México. Aquí puedes editar nombre, plataforma, precio de venta, precio de México, precio de Turquía, estado e imagen.</div><div id="vgTrAdminStats" class="vg-analytics-muted"></div><div class="vg-xbox-admin-form"><input id="vgTrAdminTitle" placeholder="Nombre del juego"><select id="vgTrAdminPlatform"><option>Xbox 360</option><option>Clásico</option><option>Xbox One</option><option>Xbox One / Series</option><option>Xbox Series</option></select><input id="vgTrAdminVenta" type="number" min="0" placeholder="Tu precio MXN"><input id="vgTrAdminMx" type="number" min="0" step="0.01" placeholder="Precio en Xbox MX"><input id="vgTrAdminTr" type="number" min="0" step="0.01" placeholder="Precio en Turquía (TRY)"><input id="vgTrAdminCosto" type="number" min="0" placeholder="Tu costo (MXN)" disabled><input id="vgTrAdminGanancia" type="number" min="0" placeholder="Ganancia (MXN)" disabled><input id="vgTrAdminImage" placeholder="URL de portada"><select id="vgTrAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveTrAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y ganancia son solo lectura: los escribe el repaso diario con la regla de ganancia. Si cambias el precio de México o el de Turquía, pulsa "Recalcular precios" para que la venta se actualice. La compra mínima es de $200 MXN por cuenta.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="vgClearTrAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadTrAdmin()">Recargar juegos</button><button class="vg-admin-btn" onclick="vgRecalcularTr(false)">Recalcular precios (ensayo)</button><button class="vg-admin-btn primary" onclick="vgRecalcularTr(true)">Aplicar recálculo</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgTrAdminSearch" placeholder="Buscar juego..." oninput="renderTrAdminList()"><select class="vg-admin-select" id="vgTrAdminFilter" onchange="renderTrAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option><option value="Xbox One">Xbox One</option><option value="Xbox One / Series">Xbox One / Series</option><option value="Xbox Series">Xbox Series</option></select></div><div id="vgTrAdminMsg" class="vg-analytics-muted"></div><div id="vgTrAdminInforme" class="vg-analytics-muted" style="white-space:pre-line"></div><div class="vg-xbox-admin-list" id="vgTrAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminRetro"><div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox Retro:</b> aquí puedes editar nombre, plataforma, precio, estado e imagen de tus juegos Xbox 360 / Clásico.</div><div class="vg-retro-admin-form-v101"><input class="vg-admin-input" id="vgRetroAdminTitle" placeholder="Nombre del juego"><select class="vg-admin-select" id="vgRetroAdminPlatform"><option>Xbox 360</option><option>Clásico</option></select><input class="vg-admin-input" id="vgRetroAdminPrice" type="number" min="0" placeholder="Precio MXN"><input class="vg-admin-input" id="vgRetroAdminImage" placeholder="URL de portada directa"><select class="vg-admin-select" id="vgRetroAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="vgSaveRetroAdminGame()">Guardar</button></div><div class="vg-retro-admin-preview-v101" id="vgRetroAdminPreview"><img id="vgRetroAdminPreviewImg" src="portada.png" alt=""><span>Vista previa. Puedes pegar enlaces de Imgur o URL directa de imagen.</span></div><div class="vg-retro-admin-tools-v101"><button class="vg-admin-btn" onclick="vgClearRetroAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="vgTestRetroAdminImage()">Probar imagen</button><button class="vg-admin-btn" onclick="loadRetroAdmin()">Recargar juegos</button></div><div class="vg-retro-admin-search-v101"><input class="vg-admin-input" id="vgRetroAdminSearch" placeholder="Buscar juego retro..." oninput="renderRetroAdminList()"><select class="vg-admin-select" id="vgRetroAdminFilter" onchange="renderRetroAdminList()"><option value="all">Todas las plataformas</option><option value="Xbox 360">Xbox 360</option><option value="Clásico">Clásico</option></select></div><div id="vgRetroAdminMsg" class="vg-analytics-muted"></div><div class="vg-retro-admin-list-v101" id="vgRetroAdminList"></div></section>
 <section class="vg-admin-section" id="vgAdminInicio"><div class="vg-admin-note vg-admin-ok"><b>Contenido del inicio:</b> lo que se muestra en la página principal y que se edita aquí: la cinta informativa, las promociones del héroe (cada una con su nombre: Xbox Cuentas, Fortnite, CODPoints, Game Pass…), la tarjeta de Diamantes Free Fire y las ofertas destacadas. El precio de cada promo se escribe dentro de su subtítulo (ej. «Game Pass Ultimate desde $270 MXN»). Los cambios se ven en la tienda al recargar (la cinta y el héroe se leen con /api/contenido-inicio).</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadInicioAdmin()">Recargar contenido</button></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Cinta informativa</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioCintaTexto" placeholder="Texto de la cinta..."><input class="vg-admin-input" id="vgInicioCintaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioCintaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('cinta')">Guardar en la cinta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaCinta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Promociones del héroe</h3><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioHeroeTitulo" placeholder="Título (ej. Xbox Cuentas)"><input class="vg-admin-input" id="vgInicioHeroeSub" placeholder="Subtítulo"><input class="vg-admin-input" id="vgInicioHeroeImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioHeroeEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioHeroePrecio" placeholder="Precio MXN (opcional)" type="number"><input class="vg-admin-input" id="vgInicioHeroeBadge" placeholder="Insignia (opcional, ej. PROMOCIÓN)"><input class="vg-admin-input" id="vgInicioHeroeBoton" placeholder="Texto del botón (opcional)"><input class="vg-admin-input" id="vgInicioHeroeOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioHeroeActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('heroe')">Guardar promoción</button></div><div class="vg-xbox-admin-list" id="vgInicioListaHeroe"></div></div><div class="vg-admin-note">El héroe muestra hoy: foto, título, subtítulo y el botón «Ver promoción». El precio va dentro del subtítulo (ej. «Game Pass Ultimate desde $270 MXN»). La insignia y el texto del botón se guardan aquí y se verán en el héroe en la siguiente actualización.</div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Ofertas destacadas</h3><div class="vg-admin-note">Estas ofertas ya NO se muestran en el inicio: las Ofertas destacadas ahora son 12 juegos en código baratos, automáticos, cada día. Las filas que guardes aquí no se verán.</div><div class="vg-inicio-form"><input class="vg-admin-input" id="vgInicioOfertaTitulo" placeholder="Título (ej. Gears Of War 3)"><input class="vg-admin-input" id="vgInicioOfertaSub" placeholder="Subtítulo (ej. Xbox 360 · Cuenta nueva)"><input class="vg-admin-input" id="vgInicioOfertaPrecio" placeholder="Precio MXN" type="number"><input class="vg-admin-input" id="vgInicioOfertaMx" placeholder="Precio en México (tachado)" type="number"><input class="vg-admin-input" id="vgInicioOfertaImagen" placeholder="URL de imagen (opcional)"><input class="vg-admin-input" id="vgInicioOfertaEnlace" placeholder="Sección al pulsar (ej. retro)"><input class="vg-admin-input" id="vgInicioOfertaOrden" placeholder="Orden" type="number"><label class="vg-inicio-check"><input type="checkbox" id="vgInicioOfertaActivo" checked> Activa</label><button class="vg-admin-btn primary" onclick="vgSaveInicioFila('oferta')">Guardar oferta</button></div><div class="vg-xbox-admin-list" id="vgInicioListaOferta"></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Tarjeta destacada: Diamantes Free Fire</h3><div class="vg-admin-note">La tarjeta junto al héroe (a la izquierda) muestra el producto Diamantes Free Fire: la foto y el precio «Desde $…» salen del producto en Catálogo. El título («Diamantes Free Fire») y el texto («Recarga diamantes al mejor precio, con entrega rápida.») están fijos en la página por ahora.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="if(window.openCatAdmin)window.openCatAdmin();">Editar Diamantes Free Fire en Catálogo</button></div></div><div class="vg-inicio-sec"><h3 class="vg-inicio-titulo">Recomendado para ti</h3><div class="vg-admin-note">El riel de la derecha rota solo cada 12 s por todos los servicios con precio e imagen (nunca Free Fire ni el héroe visible). No se edita aquí: cada servicio se edita en Catálogo.</div></div><div id="vgInicioAdminMsg" class="vg-analytics-muted"></div></section>
@@ -15922,7 +15922,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
     if(!$('.vg-admin-tab[data-tab="analytics"]',tabs)){var a=document.createElement('button');a.className='vg-admin-tab';a.dataset.tab='analytics';a.textContent='Analítica';a.onclick=function(){activateAdminTab('analytics')};tabs.appendChild(a)}
     if(!$('#vgAdminAnalytics',content)){var sec=document.createElement('section');sec.className='vg-admin-section';sec.id='vgAdminAnalytics';sec.innerHTML='<div class="vg-admin-tools"><button class="vg-admin-btn primary" onclick="loadAnalyticsAdmin()">Actualizar analítica</button><button class="vg-admin-btn danger vg-danger-reset" onclick="resetAnalyticsAdmin()">Reiniciar analítica</button></div><div class="vg-admin-note vg-admin-ok">Este panel muestra datos internos guardados en Supabase: visitas, productos vistos, scroll y ciudad aproximada. Google Analytics real sigue disponible en GA4.</div><div id="vgAdminAnalyticsBody"></div>';content.appendChild(sec)}
     if(!$('.vg-admin-tab[data-tab="xboxcurrent"]',tabs)){var x=document.createElement('button');x.className='vg-admin-tab';x.dataset.tab='xboxcurrent';x.textContent='Xbox One / Series';x.onclick=function(){activateAdminTab('xboxcurrent')};tabs.appendChild(x)}
-    if(!$('#vgAdminXboxcurrent',content)){var xs=document.createElement('section');xs.className='vg-admin-section';xs.id='vgAdminXboxcurrent';xs.innerHTML='<div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox One / Series:</b> agrega aquí los juegos que tienes disponibles. Se muestran en la nueva ventana pública de Xbox One / Series.</div><div class="vg-xbox-admin-form"><input id="vgXboxAdminTitle" placeholder="Nombre del juego"><input id="vgXboxAdminEdicion" placeholder="Edición: Standard, Deluxe…"><select id="vgXboxAdminPlatform"><option>Xbox Series</option><option>Xbox One</option><option>Xbox One / Series</option></select><input id="vgXboxAdminPrice" type="number" min="0" placeholder="Tu precio MXN"><input id="vgXboxAdminLista" type="number" min="0" placeholder="Precio en Xbox (tachado)"><input id="vgXboxAdminCosto" type="number" min="0" placeholder="Tu costo Kinguin (MXN)" disabled><input id="vgXboxAdminRegion" placeholder="Región (Kinguin)" disabled><input id="vgXboxAdminImage" placeholder="URL de portada"><select id="vgXboxAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="saveXboxAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y región son solo lectura: los escribe el repaso diario en vg_xbox_costos. Para editarlos a mano falta confirmar en Supabase la política RLS de escritura y la clave única por slug.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="clearXboxAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadXboxGames(true)">Recargar juegos</button></div><div id="vgXboxAdminMessage" class="vg-analytics-muted"></div><div class="vg-xbox-admin-list" id="vgXboxAdminList"></div>';content.appendChild(xs)}
+    if(!$('#vgAdminXboxcurrent',content)){var xs=document.createElement('section');xs.className='vg-admin-section';xs.id='vgAdminXboxcurrent';xs.innerHTML='<div class="vg-admin-note vg-admin-ok"><b>Catálogo Xbox One / Series:</b> agrega aquí los juegos que tienes disponibles. Se muestran en la nueva ventana pública de Xbox One / Series.</div><div class="vg-xbox-admin-form"><input id="vgXboxAdminTitle" placeholder="Nombre del juego"><input id="vgXboxAdminEdicion" placeholder="Edición: Standard, Deluxe…"><select id="vgXboxAdminPlatform"><option>Xbox Series</option><option>Xbox One</option><option>Xbox One / Series</option></select><input id="vgXboxAdminPrice" type="number" min="0" placeholder="Tu precio MXN"><input id="vgXboxAdminLista" type="number" min="0" placeholder="Precio en Xbox (tachado)"><input id="vgXboxAdminCosto" type="number" min="0" placeholder="Tu costo Kinguin (MXN)" disabled><input id="vgXboxAdminRegion" placeholder="Región (Kinguin)" disabled><input id="vgXboxAdminImage" placeholder="URL de portada"><select id="vgXboxAdminStatus"><option value="active">Activo</option><option value="soldout">Agotado</option><option value="hidden">Oculto</option></select><button class="vg-admin-btn primary" onclick="saveXboxAdminGame()">Guardar</button></div><div class="vg-analytics-muted">Costo y región son solo lectura: los escribe el repaso diario en vg_xbox_costos. Para editarlos a mano falta confirmar en Supabase la política RLS de escritura y la clave única por slug.</div><div class="vg-analytics-muted">🔓 Auto: el repaso diario (05:30) recalcula el precio cada mañana. 🔒 Manual: juego excluido del repaso, su precio no se toca. Para fijar un precio a mano hay que agregarlo a la lista de exclusiones del repaso.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="clearXboxAdminForm()">Limpiar formulario</button><button class="vg-admin-btn" onclick="loadXboxGames(true)">Recargar juegos</button></div><div id="vgXboxAdminMessage" class="vg-analytics-muted"></div><div class="vg-xbox-admin-list" id="vgXboxAdminList"></div>';content.appendChild(xs)}
   }
   window.renderXboxAdminGames=function(message){var box=$('#vgXboxAdminList'); if(!box)return; var msg=$('#vgXboxAdminMessage'); if(msg)msg.textContent=message||''; if(!state.games.length){box.innerHTML='<div class="vg-admin-note">Aún no hay juegos cargados.</div>';return;} /* FASE 90 · Con el catálogo importado son más de mil filas: pintarlas todas deja el panel pegado. Se enseñan las primeras 100 y el resto se busca desde la ventana pública. */ var tope=state.games.slice(0,100); box.innerHTML=(state.games.length>tope.length?'<div class="vg-admin-note">Mostrando '+tope.length+' de '+state.games.length+' juegos del catálogo.</div>':'')+tope.map(function(g){return '<div class="vg-xbox-admin-row"><img src="'+esc(g.image||'portada.png')+'" onerror="this.src=\'portada.png\'" alt=""><div><b>'+esc(g.title)+'</b><small>'+esc(g.platform)+(g.edicion?' · '+esc(g.edicion):'')+' · '+(Number(g.price)>0?money(g.price):'Cotizar')+(Number(g.precio_lista)>0?' (Store '+money(g.precio_lista)+')':'')+' · '+esc(g.status||'active')+'</small></div><div class="vg-xbox-admin-actions"><button class="vg-admin-btn" onclick="editXboxAdminGame(\''+esc(g.id)+'\')">Editar</button><button class="vg-admin-btn danger" onclick="deleteXboxAdminGame(\''+esc(g.id)+'\')">Borrar</button></div></div>'}).join('');};
   window.clearXboxAdminForm=function(){state.selectedEditId=null; ['vgXboxAdminTitle','vgXboxAdminEdicion','vgXboxAdminPrice','vgXboxAdminLista','vgXboxAdminCosto','vgXboxAdminRegion','vgXboxAdminImage'].forEach(function(id){var el=$('#'+id); if(el)el.value=''}); var p=$('#vgXboxAdminPlatform'); if(p)p.value='Xbox Series'; var st=$('#vgXboxAdminStatus'); if(st)st.value='active'};
@@ -20520,6 +20520,12 @@ window.vgCatAdminEditar = async function(legacyId){
   if (row) editProduct(row.id);
   else { try { var _ov = qs('#vgCatAdmin'); if (_ov) { _ov.scrollTop = 0; if (_ov.scrollIntoView) _ov.scrollIntoView({behavior:'smooth', block:'start'}); } } catch (e) {} }
 };
+/* v10 (2026-12-07): edición en línea desde las secciones. vgCatAdminCargar
+   puebla _dbRows (la memoria del Catálogo) sin abrir el overlay;
+   vgCatAdminEditarEn renderiza el formulario en el contenedor que se le
+   pase (la sección) con su contexto (volver). */
+window.vgCatAdminCargar = async function(){ await renderAdmin(); return _dbRows; };
+window.vgCatAdminEditarEn = function(id, targetEl, ctx){ editProduct(id, targetEl, ctx); };
 
 async function renderAdmin(){
   var w = qs('#vgCatWrap');
@@ -20560,12 +20566,12 @@ async function renderAdmin(){
   Array.prototype.forEach.call(w.querySelectorAll('[data-del]'),  function(b){ b.onclick=function(){ deleteProduct(b.getAttribute('data-del')); }; });
 }
 
-function editProduct(id){
+function editProduct(id, targetEl, ctx){
   var p = id ? _dbRows.find(function(x){return String(x.id)===String(id);}) : null;
   var isNew = !p;
   p = p || {title:'',description:'',category:'gaming',category_name:'',image:'',price_label:'',badge:'',stock:'',options:[{name:'',price:0}],active:true,sort_order:_dbRows.length};
   var opts = Array.isArray(p.options)&&p.options.length?p.options:[{name:'',price:0}];
-  var w = qs('#vgCatWrap');
+  var w = targetEl || qs('#vgCatWrap');
   w.innerHTML = '<div class="vgcat-head"><h2>'+(isNew?'Nuevo producto':'Editar producto')+'</h2>'+
     '<button class="vgcat-btn" id="vgCatBack">← Volver</button></div>'+
     '<div class="vgcat-msg" id="vgCatFormMsg"></div>'+
@@ -20592,7 +20598,7 @@ function editProduct(id){
         (isNew?'':'<button class="vgcat-btn danger" id="fDel">Borrar producto</button>')+
       '</div>'+
     '</div>';
-  qs('#vgCatBack').onclick = renderAdmin;
+  qs('#vgCatBack').onclick = (ctx && ctx.volver) ? ctx.volver : renderAdmin;
   var optsWrap = qs('#fOpts');
   function renderOpts(list){
     optsWrap.innerHTML = list.map(function(o,i){
@@ -20640,24 +20646,30 @@ function editProduct(id){
       if(res.error){ formMsg('Error: '+res.error.message); return; }
       await renderAdmin();
       await loadCatalog();
+      formMsg('Guardado.', true);
     }catch(e){ formMsg('Error: '+(e.message||e)); }
   };
-  var delBtn = qs('#fDel'); if(delBtn) delBtn.onclick = function(){ deleteProduct(p.id); };
+  var delBtn = qs('#fDel'); if(delBtn) delBtn.onclick = function(){ deleteProduct(p.id, ctx && ctx.volver); };
   /* v8 (2026-12-07): al abrir el editor desde una sección, el formulario
      quedaba fuera de la vista (al final del panel) y parecía que «no abría
      nada». Reiniciar el scroll del overlay y del contenedor y llevar el
-     formulario a la vista. */
-  try { var _ov2 = qs('#vgCatAdmin'); if (_ov2) _ov2.scrollTop = 0; var _w2 = qs('#vgCatWrap'); if (_w2) { _w2.scrollTop = 0; if (_w2.scrollIntoView) _w2.scrollIntoView({behavior:'smooth', block:'start'}); } } catch (e) {}
+     formulario a la vista. v10: si el editor es en línea (targetEl), la
+     vista es el propio contenedor de la sección. */
+  try {
+    if (targetEl) { if (targetEl.scrollIntoView) targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+    else { var _ov2 = qs('#vgCatAdmin'); if (_ov2) _ov2.scrollTop = 0; var _w2 = qs('#vgCatWrap'); if (_w2) { _w2.scrollTop = 0; if (_w2.scrollIntoView) _w2.scrollIntoView({behavior:'smooth', block:'start'}); } }
+  } catch (e) {}
   function formMsg(t, ok){ var m=qs('#vgCatFormMsg'); if(m){ m.textContent=t; m.style.color=ok?'#34d399':'#fb7185'; } }
 }
 
-async function deleteProduct(id){
+async function deleteProduct(id, despues){
   if(!confirm('¿Borrar este producto? No se puede deshacer.')) return;
   var c = SB(); if(!c){ alert('Sin conexión.'); return; }
   var r = await c.from('products').delete().eq('id', id);
   if(r.error){ alert('Error: '+r.error.message); return; }
   await renderAdmin();
   await loadCatalog();
+  if (despues) { try { despues(); } catch (e) {} }
 }
 
 /* ── Botón "📦 Catálogo" dentro del panel admin (clásico y/o v10) ── */
@@ -44099,6 +44111,20 @@ button.vg119-incompleto{
   'use strict';
 
   var TOPE = 80;            // filas por tanda en el panel
+  /* v11: candado Auto/Manual — los 8 slugs excluidos del repaso diario
+     (cron 05:30, ?excluir=…). Su precio es manual: el repaso no lo toca.
+     El candado es solo lectura: fijar un precio nuevo exige agregar su
+     slug a la lista de exclusiones (pendiente, ver reporte v11). */
+  var VG11_EXCLUIDOS = {
+    'wwe-2k24-deluxe-edition-deluxe': 1,
+    'the-golf-club-2019-featuring-pga-tour-standard': 1,
+    'wwe-2k18-standard': 1,
+    'final-fantasy-xiv-online-complete-collector-s-edition-complete-collector-s': 1,
+    'wwe-2k23-deluxe-edition-deluxe': 1,
+    'star-wars-episode-i-racer-standard': 1,
+    'spintires-mudrunner-standard': 1,
+    'tom-clancy-s-the-division-season-pass-standard': 1
+  };
   var mostrados = TOPE;
   var costos = null;        // slug -> {costo, region, url_proveedor}
   var pidiendoCostos = false;
@@ -44378,6 +44404,7 @@ button.vg119-incompleto{
       '<div><b>' + esc(g.title) + '</b><small>' + esc(g.platform) +
         (g.edicion ? ' · ' + esc(g.edicion) : '') +
         ' · ' + esc(g.status||'active') +
+        (g.slug && VG11_EXCLUIDOS[g.slug] ? ' · <span class="vg11-lock vg11-lock-manual">🔒 Manual</span>' : (g.slug ? ' · <span class="vg11-lock vg11-lock-auto">🔓 Auto</span>' : '')) +
         (Number(g.precio_lista)>0 ? ' · Xbox ' + pesos(g.precio_lista) : '') + '</small>' +
         /* FASE 95 · El aviso que faltaba: si tu precio le empata o le gana al
            de la tienda de Xbox, el cliente se va a comprarlo con Microsoft. */
@@ -59756,18 +59783,29 @@ var VG7_ETIQUETAS = {
   retro: 'Xbox Retro', inicio: 'Inicio', actas: 'Actas Gob', imagenes: 'Imágenes', tokens: 'Tokens',
   setup: 'Supabase', export: 'Exportar', debug: 'Diagnóstico',
   settings: 'Ajustes rápidos', analytics: 'Analítica', reviews: 'Recomendaciones',
-  bitacora: 'Bitácora', buscado: 'Lo que buscan', enlaces: 'Fotos rotas'
+  bitacora: 'Bitácora', buscado: 'Lo que buscan', enlaces: 'Fotos rotas',
+  pagos: 'Métodos de pago', coins: 'COINS',
+  secTodos: 'Todos', secGaming: 'COINS', secFortnite: 'Fortnite', secXbox: 'Xbox One / Series',
+  secRetro: 'Xbox Retro', secStreaming: 'Streaming', secSoftware: 'Software',
+  secActas: 'Actas Gob', secRedes: 'Redes'
 };
 var VG7_MONOGRAMA = {
   pedidos: 'PE', soporte: 'SO', hoy: 'HO', usuarios: 'US', dashboard: 'DA',
   xboxcurrent: 'X1', cuentas: 'XC', retro: 'XR', inicio: 'IN', actas: 'AG', imagenes: 'IM',
   tokens: 'TO', setup: 'SU', export: 'EX', debug: 'DI', settings: 'AJ',
-  analytics: 'AN', reviews: 'RE', bitacora: 'BI', buscado: 'BU', enlaces: 'FO'
+  analytics: 'AN', reviews: 'RE', bitacora: 'BI', buscado: 'BU', enlaces: 'FO',
+  pagos: 'MP', coins: 'CO',
+  secTodos: 'TD', secGaming: 'CG', secFortnite: 'FN', secXbox: 'SX', secRetro: 'SR',
+  secStreaming: 'ST', secSoftware: 'SW', secActas: 'SA', secRedes: 'RD'
 };
 var VG7_GRUPOS = [
-  { nombre: 'Operación', tabs: ['pedidos', 'soporte', 'hoy', 'usuarios', 'dashboard'] },
-  { nombre: 'Catálogo', tabs: ['xboxcurrent', 'cuentas', 'retro', 'inicio', 'actas', 'imagenes'] },
-  { nombre: 'Sistema', tabs: ['tokens', 'setup', 'export', 'debug', 'settings', 'analytics', 'reviews', 'bitacora', 'buscado', 'enlaces'] }
+  /* v11: los 4 bloques del mockup, con TODOS los módulos (antes faltaban
+     pagos, coins y las 9 secciones, así que el grupo activo no se
+     marcaba al entrar en ellas). */
+  { nombre: '1. Centro de Control', tabs: ['pedidos', 'hoy', 'dashboard', 'soporte'] },
+  { nombre: '2. Catálogo y Stock', tabs: ['xboxcurrent', 'cuentas', 'retro', 'coins', 'actas', 'pagos', 'imagenes'] },
+  { nombre: '3. Tienda y Banners', tabs: ['inicio', 'secTodos', 'secGaming', 'secFortnite', 'secXbox', 'secRetro', 'secStreaming', 'secSoftware', 'secActas', 'secRedes', 'settings'] },
+  { nombre: '4. Sistema y Cuenta', tabs: ['usuarios', 'tokens', 'setup', 'export', 'debug', 'analytics', 'reviews', 'bitacora', 'buscado', 'enlaces'] }
 ];
 var VG7_GRUPO_DE = {};
 VG7_GRUPOS.forEach(function(g){ g.tabs.forEach(function(t){ VG7_GRUPO_DE[t] = g.nombre; }); });
@@ -60250,7 +60288,7 @@ var VG6_QUICK_REPLIES = [
 ];
 
 /* Estado local de cada pestaña (vive dentro del IIFE de v6). */
-var vg6Pedidos = { lista: [], sel: null, msgs: [], adjunto: null };
+var vg6Pedidos = { lista: [], sel: null, msgs: [], adjunto: null, filtro: 'todos', q: '' };
 var vg6Soporte = { tickets: [], solicitudes: [] };
 var vg6Tokens = { canjes: [], reglas: [], resultados: [] };
 
@@ -60379,33 +60417,39 @@ function vg6ActualizarDotPedidos() {
 
 function vg6PintarPedidos(sec) {
   var lista = vg6Pedidos.lista;
-  var total = lista.length;
-  var sinLeer = lista.filter(function (o) { return o.unread_admin === true; }).length;
-  var entregados = lista.filter(function (o) { return String(o.status || '').toLowerCase() === 'entregado'; }).length;
-  var conCupon = lista.filter(function (o) { return !!o.cupon; }).length;
-  var filas = lista.map(function (o) {
-    var cl = vg6ClientePedido(o);
-    return '<button type="button" class="vg6-pedido-fila' + (String(o.id) === String(vg6Pedidos.sel) ? ' vg6-activo' : '') + '"' +
-      ' data-accion="ver-pedido" data-id="' + esc(o.id) + '">' +
-      '<span class="vg6-pedido-titulo">' + esc(vg6TituloPedido(o)) + '</span>' +
-      '<span class="vg6-pedido-meta">' + esc(cl.nombre) + (cl.telefono ? ' · ' + esc(cl.telefono) : '') + '</span>' +
-      '<span class="vg6-pedido-meta">' + esc(fechaCorta(o.created_at)) + ' · <b>' + esc(dinero(o.total)) + '</b></span>' +
-      '<span class="vg6-pedido-chips">' + vg6ChipEstado(o.status) +
-      (o.cupon ? ' <span class="vg6-chip cupon">🎟 ' + esc(o.cupon) + (o.cupon_pct ? ' −' + esc(o.cupon_pct) + '%' : '') + '</span>' : '') +
-      (o.unread_admin ? ' <span class="vg6-chip nuevo">Nuevo</span>' : '') + '</span>' +
-      '</button>';
-  }).join('');
+  var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  var semana = new Date(hoy.getTime() - 6 * 24 * 60 * 60 * 1000);
+  var vendidoHoy = 0, vendidoSemana = 0, pendientes = 0, entregados = 0, sinLeer = 0, conCupon = 0;
+  lista.forEach(function (o) {
+    var st = String(o.status || '').toLowerCase();
+    var creado = o.created_at ? new Date(o.created_at) : null;
+    if (o.unread_admin === true) sinLeer++;
+    if (o.cupon) conCupon++;
+    if (st === 'pendiente') pendientes++;
+    if (st === 'entregado') {
+      entregados++;
+      if (creado && creado.getTime() >= hoy.getTime()) vendidoHoy += Number(o.total) || 0;
+      if (creado && creado.getTime() >= semana.getTime()) vendidoSemana += Number(o.total) || 0;
+    }
+  });
   sec.innerHTML =
     '<div class="vg6-stats">' +
-      '<div class="vg6-card vg6-stat"><span>Pedidos total</span><b>' + total + '</b></div>' +
-      '<div class="vg6-card vg6-stat"><span>Sin leer</span><b>' + sinLeer + '</b></div>' +
+      '<div class="vg6-card vg6-stat"><span>Vendido hoy</span><b>' + esc(dinero(vendidoHoy)) + '</b></div>' +
+      '<div class="vg6-card vg6-stat vg11-kpi-pendiente"><span>Pendientes por entregar</span><b>' + pendientes + '</b></div>' +
       '<div class="vg6-card vg6-stat"><span>Entregados</span><b>' + entregados + '</b></div>' +
-      '<div class="vg6-card vg6-stat"><span>Con cupón</span><b>' + conCupon + '</b></div>' +
+      '<div class="vg6-card vg6-stat"><span>Esta semana</span><b>' + esc(dinero(vendidoSemana)) + '</b></div>' +
+    '</div>' +
+    '<div class="vg11-filtros">' +
+      '<div class="vg11-chips">' +
+        '<button type="button" class="vg11-chip" data-accion="filtro-pedidos" data-filtro="todos">Todos</button>' +
+        '<button type="button" class="vg11-chip" data-accion="filtro-pedidos" data-filtro="pendiente">Pendientes</button>' +
+        '<button type="button" class="vg11-chip" data-accion="filtro-pedidos" data-filtro="entregado">Entregados</button>' +
+        '<button type="button" class="vg11-chip" data-accion="filtro-pedidos" data-filtro="sinleer">Sin leer</button>' +
+      '</div>' +
+      '<input type="search" id="vg11BuscarPedido" placeholder="Buscar por producto, cliente o folio…" value="' + esc(vg6Pedidos.q || '') + '">' +
     '</div>' +
     '<div class="vg6-pedidos-grid">' +
-      '<div class="vg6-card vg6-pedidos-lista">' +
-        (filas || '<p class="vg6-vacio">No hay pedidos todavía.</p>') +
-      '</div>' +
+      '<div class="vg6-card vg6-pedidos-lista"></div>' +
       '<div class="vg6-card vg6-pedidos-detalle" data-vg6="detalle"></div>' +
       '<div class="vg6-card vg6-pedidos-chat" data-vg6="chat"></div>' +
     '</div>' +
@@ -60413,13 +60457,66 @@ function vg6PintarPedidos(sec) {
       '<div class="vg6-pedido-vista-barra">' +
         '<button type="button" class="vg6-btn vg6-btn-ghost" data-accion="cerrar-vista">← Pedidos</button>' +
         '<b class="vg6-pedido-vista-titulo" data-vg6="vista-titulo"></b>' +
+        '<button type="button" class="vg6-btn vg6-btn-primary" data-accion="estado" data-estado="entregado">Marcar Entregado ✓</button>' +
         '<button type="button" class="vg6-btn vg6-btn-ghost" data-accion="cerrar-vista" aria-label="Cerrar">✕</button>' +
       '</div>' +
       '<div class="vg6-pedido-vista-cuerpo" data-vg6="vista-cuerpo"></div>' +
     '</div>';
   sec.onclick = function (ev) { vg6PedidosClick(sec, ev); };
+  var busc = sec.querySelector('#vg11BuscarPedido');
+  if (busc) busc.oninput = function () { vg6Pedidos.q = busc.value; vg6PintarListaPedidos(sec); };
+  vg6PintarListaPedidos(sec);
   /* v7: la tira de resumen usa estos mismos datos. */
   try{ vg7PintarResumen(); }catch(e){}
+}
+
+/* v11: solo la lista de pedidos (filtro/búsqueda), sin tocar el detalle
+   ni el chat que ya estén abiertos. Los contadores de los chips se
+   actualizan aquí mismo. */
+function vg6PintarListaPedidos(sec) {
+  var lista = vg6Pedidos.lista || [];
+  var filtro = vg6Pedidos.filtro || 'todos';
+  var q = String(vg6Pedidos.q || '').toLowerCase();
+  var filtrada = lista.filter(function (o) {
+    var st = String(o.status || '').toLowerCase();
+    if (filtro === 'pendiente' && st !== 'pendiente') return false;
+    if (filtro === 'entregado' && st !== 'entregado') return false;
+    if (filtro === 'sinleer' && o.unread_admin !== true) return false;
+    if (q) {
+      var hay = ((o.product_title || '') + ' ' + (o.product_option || '') + ' ' + (o.id || '') +
+        ' ' + (o.customer_name || o.client_name || '') + ' ' +
+        (o.customer_phone || o.client_phone || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  var cont = sec.querySelector('.vg6-pedidos-lista');
+  if (cont) {
+    cont.innerHTML = filtrada.map(function (o) {
+      var cl = vg6ClientePedido(o);
+      return '<button type="button" class="vg6-pedido-fila' + (String(o.id) === String(vg6Pedidos.sel) ? ' vg6-activo' : '') + '"' +
+        ' data-accion="ver-pedido" data-id="' + esc(o.id) + '">' +
+        '<span class="vg6-pedido-titulo">' + esc(vg6TituloPedido(o)) + '</span>' +
+        '<span class="vg6-pedido-meta">' + esc(cl.nombre) + (cl.telefono ? ' · ' + esc(cl.telefono) : '') + '</span>' +
+        '<span class="vg6-pedido-meta">' + esc(fechaCorta(o.created_at)) + ' · <b>' + esc(dinero(o.total)) + '</b></span>' +
+        '<span class="vg6-pedido-chips">' + vg6ChipEstado(o.status) +
+        (o.cupon ? ' <span class="vg6-chip cupon">🎟 ' + esc(o.cupon) + (o.cupon_pct ? ' −' + esc(o.cupon_pct) + '%' : '') + '</span>' : '') +
+        (o.unread_admin ? ' <span class="vg6-chip nuevo">Nuevo</span>' : '') + '</span>' +
+        '</button>';
+    }).join('') || '<p class="vg6-vacio">No hay pedidos con este filtro.</p>';
+  }
+  var cuentas = {
+    todos: lista.length,
+    pendiente: lista.filter(function (o) { return String(o.status || '').toLowerCase() === 'pendiente'; }).length,
+    entregado: lista.filter(function (o) { return String(o.status || '').toLowerCase() === 'entregado'; }).length,
+    sinleer: lista.filter(function (o) { return o.unread_admin === true; }).length
+  };
+  qsa('.vg11-chip', sec).forEach(function (b) {
+    var f = b.getAttribute('data-filtro') || 'todos';
+    var base = b.textContent.replace(/\s*\(\d+\)\s*$/, '');
+    b.textContent = base + ' (' + (cuentas[f] || 0) + ')';
+    b.classList.toggle('vg11-activo', f === filtro);
+  });
 }
 
 async function vg6PedidosClick(sec, ev) {
@@ -60430,6 +60527,9 @@ async function vg6PedidosClick(sec, ev) {
   try {
     if (accion === 'ver-pedido') {
       await vg6AbrirPedido(sec, id, true);
+    } else if (accion === 'filtro-pedidos') {
+      vg6Pedidos.filtro = t.getAttribute('data-filtro') || 'todos';
+      vg6PintarListaPedidos(sec);
     } else if (accion === 'cerrar-vista') {
       vg6CerrarVistaPedido(sec);
     } else if (accion === 'estado') {
@@ -67981,6 +68081,73 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
       if (img.getAttribute('src') !== url) img.setAttribute('src', url);
     } catch (e) {}
   };
+  /* v11: vista previa en vivo del banner de cada moneda, dentro de su
+     tarjeta (como el mockup). Lee los valores actuales de los campos, así
+     que cambia al escribir. El titular/beneficio/entrega son fijos del
+     código (EVENTO_MONEDA); lo editable es título, etiqueta, imagen y
+     precios de los paquetes. */
+  var VG11_JUEGO_DE_ID = { 1: 'free_fire', 2: 'warzone', 9500001: 'fortnite', 3: 'halo', 4: 'robux' };
+  function vg11PreviewHTML(s, etiqueta, imagen) {
+    var ev = eventoDe(s) || {};
+    var opts = (s.options || []).map(function (o) {
+      return '<span>' + esc(o.name || '') + ' <b>$' + Number(o.price || 0).toLocaleString('es-MX') + '</b></span>';
+    }).join('');
+    var min = null;
+    (s.options || []).forEach(function (o) { if (o.price > 0 && (min === null || o.price < min)) min = o.price; });
+    var img = imagen || imagenRespaldoDe(VG11_JUEGO_DE_ID[Number(s.id)]) || '';
+    return '<div class="vg11-coins-preview-etiqueta">Vista previa en vivo · así se ve el banner en la tienda</div>' +
+      '<div class="vg11-coins-preview" data-vg11-preview="' + Number(s.id) + '">' +
+      '<div class="vg11-coins-preview-bg"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : '') + '></div>' +
+      '<div class="vg11-coins-preview-ov"></div>' +
+      '<div class="vg11-coins-preview-cuerpo">' +
+      '<span class="vg11-coins-preview-badge">' + esc(etiqueta || ev.entrega || '') + '</span>' +
+      '<div class="vg11-coins-preview-titulo">' + esc(ev.titulo || s.title || '') + '</div>' +
+      '<div class="vg11-coins-preview-sub">' + esc(ev.beneficio || '') + (min !== null ? ' · Desde $' + Number(min).toLocaleString('es-MX') + ' MXN' : '') + '</div>' +
+      '<div class="vg11-coins-preview-paq">' + opts + '</div>' +
+      '</div></div>';
+  }
+  function vg11PreviewActualizar(cardEl) {
+    if (!cardEl) return;
+    var id = Number(cardEl.getAttribute('data-vg11-coin') || 0);
+    var prev = cardEl.querySelector('[data-vg11-preview]');
+    if (!prev || !id) return;
+    var s = servicioMoneda(id);
+    if (!s) return;
+    var imInp = cardEl.querySelector('[data-vgcoins-imagen]');
+    var etInp = cardEl.querySelector('[data-vgcoins-etiqueta]');
+    var imagen = imInp ? String(imInp.value || '').trim() : '';
+    var etiqueta = etInp ? String(etInp.value || '').trim() : '';
+    var opts = (s.options || []).map(function (o, i) {
+      var inp = cardEl.querySelector('[data-vgcoins-id="' + id + '"][data-vgcoins-op="' + i + '"]');
+      var precio = inp ? Number(inp.value) : Number(o.price || 0);
+      if (!isFinite(precio) || precio < 0) precio = 0;
+      return '<span>' + esc(o.name || '') + ' <b>$' + precio.toLocaleString('es-MX') + '</b></span>';
+    }).join('');
+    var min = null;
+    (s.options || []).forEach(function (o, i) {
+      var inp = cardEl.querySelector('[data-vgcoins-id="' + id + '"][data-vgcoins-op="' + i + '"]');
+      var precio = inp ? Number(inp.value) : Number(o.price || 0);
+      if (precio > 0 && (min === null || precio < min)) min = precio;
+    });
+    var bg = prev.querySelector('.vg11-coins-preview-bg');
+    var img = imagen || imagenRespaldoDe(VG11_JUEGO_DE_ID[id]) || '';
+    if (bg) bg.style.backgroundImage = img ? ("url('" + img + "')") : '';
+    var badge = prev.querySelector('.vg11-coins-preview-badge');
+    if (badge) badge.textContent = etiqueta || cardEl.getAttribute('data-vg11-entrega') || '';
+    var sub = prev.querySelector('.vg11-coins-preview-sub');
+    if (sub) sub.textContent = (cardEl.getAttribute('data-vg11-beneficio') || '') + (min !== null ? ' · Desde $' + min.toLocaleString('es-MX') + ' MXN' : '');
+    var paq = prev.querySelector('.vg11-coins-preview-paq');
+    if (paq) paq.innerHTML = opts;
+  }
+  function vg11PreviewEscuchar() {
+    var lista = document.getElementById('vgCoinsAdminLista');
+    if (!lista || lista.__vg11prev) return;
+    lista.__vg11prev = true;
+    lista.addEventListener('input', function (ev) {
+      var card = ev.target && ev.target.closest ? ev.target.closest('.vg-coins-admin-card') : null;
+      if (card) { try { vg11PreviewActualizar(card); } catch (e) {} }
+    });
+  }
   window.vgCoinsAdminRender = function () {
     var lista = document.getElementById('vgCoinsAdminLista');
     if (!lista) return;
@@ -68017,11 +68184,12 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
           (tempImagen ? '<img class="vg-coins-admin-thumb" src="' + esc(tempImagen) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
           '</div><div class="vg-coins-admin-nota">Sin fila activa en vg_coins_temporadas (se usa el respaldo del código): etiqueta e imagen no editables.</div></div>';
       }
-      html += '<div class="vg-coins-admin-card"><h4>' + esc(s.title) + ' <small>ID ' + Number(s.id) +
+      html += '<div class="vg-coins-admin-card" data-vg11-coin="' + Number(s.id) + '" data-vg11-titulo-ev="' + esc(((eventoDe(s) || {}).titulo) || '') + '" data-vg11-beneficio="' + esc(((eventoDe(s) || {}).beneficio) || '') + '" data-vg11-entrega="' + esc(((eventoDe(s) || {}).entrega) || '') + '"><h4>' + esc(s.title) + ' <small>ID ' + Number(s.id) +
         (s._dbId ? ' · fila real en products' : ' · virtual (aún no existe en products)') + '</small></h4>' +
-        '<div class="vg-coins-admin-temp">Temporada: ' + esc(tempEtiqueta || '—') + '</div>' + campos + opts + '</div>';
+        '<div class="vg-coins-admin-temp">Temporada: ' + esc(tempEtiqueta || '—') + '</div>' + campos + opts + vg11PreviewHTML(s, tempEtiqueta, tempImagen) + '</div>';
     });
     lista.innerHTML = html || '<div class="vg-admin-note">Sin monedas en el catálogo.</div>';
+    try { vg11PreviewEscuchar(); } catch (e) {}
   };
   /* Solo llena la lista si está vacía: el re-afirmado corre cada segundo
      y no debe borrar los precios que el admin esté escribiendo. */
@@ -68253,6 +68421,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-seccion-card .vg-admin-input,.vg-seccion-card .vg-admin-textarea{width:100%}
 .vg-seccion-nota{color:#9aa0b5;font-size:.85rem;margin:10px 0 0}
 .vg-sec-serv{border-top:1px solid rgba(255,255,255,.10);margin-top:14px;padding-top:12px}
+.vg-sec-editor{background:#0b1424;border:1px solid rgba(148,163,184,.2);border-radius:22px;padding:20px;margin-top:12px;scroll-margin-top:90px}
 .vg-sec-serv-titulo{margin:0 0 6px;color:#fff;font-size:1rem}
 .vg-sec-serv-buscar{display:flex;gap:8px;margin:8px 0}
 .vg-sec-serv-buscar .vg-admin-input{flex:1}
@@ -68269,6 +68438,268 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-sec-serv-nota{color:#9aa0b5;font-size:.85rem;margin:10px 0 0}
 .vg-sec-serv-flash{outline:2px solid #a78bfa !important;outline-offset:2px;border-radius:8px}
 </style>
+<style id="vg-panel-rediseno-v11">
+/* ════════════════════════════════════════════════════════════════════
+   v11 — Rediseño del panel admin (2026-12-07)
+   Sistema de diseño del mockup (mockup-panel-vg.html) aplicado COMO ESTÁ:
+   fondo void #09090F, superficie #11111B, tarjetas #161624, borde #232336,
+   morado #7C3AED, cian #06B6D4, ámbar #F59E0B, fuente Inter.
+   SOLO presentación: no toca ninguna ruta de guardado ni ningún cargador.
+   Los selectores usan el patrón v6 (2 IDs) para ganar al CSS anterior;
+   los temas claro (.vg7-claro) y angosto (.vg7-angosto) tienen más
+   especificidad y siguen mandando donde ya mandaban.
+   ════════════════════════════════════════════════════════════════════ */
+html body #vgAdminModal#vgAdminModal.vg6{--vg11-void:#09090F;--vg11-surface:#11111B;--vg11-card:#161624;--vg11-border:#232336;--vg11-purple:#7C3AED;--vg11-purple2:#8B5CF6;--vg11-cyan:#06B6D4;--vg11-gold:#F59E0B;--vg11-text:#F8FAFC;--vg11-muted:#94A3B8}
+
+/* ── Base del panel ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-panel{background:#09090F!important;background-image:none!important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;color:#F8FAFC!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-panel::-webkit-scrollbar,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra::-webkit-scrollbar,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content::-webkit-scrollbar{width:6px!important;height:6px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-panel::-webkit-scrollbar-thumb,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra::-webkit-scrollbar-thumb,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content::-webkit-scrollbar-thumb{background:#27273F!important;border-radius:9999px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-panel::-webkit-scrollbar-thumb:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra::-webkit-scrollbar-thumb:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content::-webkit-scrollbar-thumb:hover{background:#7C3AED!important}
+
+/* ── Cabecera (mockup: marca + estado + controles) ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:64px!important;height:64px!important;padding:0 16px!important;background:rgba(17,17,27,.92)!important;backdrop-filter:blur(8px)!important;border-bottom:1px solid #232336!important;position:sticky!important;top:0!important;z-index:30!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-brand{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;order:1!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-logo{width:36px!important;height:36px!important;flex:none!important;border-radius:12px!important;background:linear-gradient(135deg,#06B6D4,#7C3AED,#EC4899)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:900!important;font-size:12px!important;letter-spacing:-.5px!important;color:#fff!important;box-shadow:0 8px 20px rgba(124,58,237,.25)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-titulo{font-weight:800!important;font-size:15px!important;letter-spacing:-.02em!important;color:#fff!important;white-space:nowrap!important;line-height:1.2!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-grad{background:linear-gradient(90deg,#06B6D4,#7C3AED)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-badge{display:inline-flex!important;align-items:center!important;padding:2px 8px!important;border-radius:9999px!important;font-size:10px!important;font-weight:600!important;background:rgba(124,58,237,.2)!important;color:#C4B5FD!important;border:1px solid rgba(124,58,237,.3)!important;vertical-align:2px!important;margin-left:4px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-sub{font-size:11px!important;color:#94A3B8!important;margin:0!important;line-height:1.3!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-controls{display:flex!important;align-items:center!important;gap:8px!important;order:3!important;flex:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-online{display:flex!important;align-items:center!important;gap:8px!important;padding:6px 12px!important;border-radius:12px!important;background:rgba(16,185,129,.1)!important;border:1px solid rgba(16,185,129,.2)!important;color:#34D399!important;font-size:12px!important;font-weight:500!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-dot{width:8px!important;height:8px!important;border-radius:9999px!important;background:#34D399!important;animation:vg11-pulso 2s infinite!important}
+@keyframes vg11-pulso{0%,100%{opacity:1}50%{opacity:.35}}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vg6SonidoBtn,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vg7TemaBtn,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head #vgAdminLogoutBtn{order:2!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg-admin-x{order:4!important;width:36px!important;height:36px!important;flex:none!important;border-radius:12px!important;background:#161624!important;border:1px solid #232336!important;color:#CBD5E1!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg-admin-x:hover{color:#fff!important;border-color:#475569!important}
+
+/* ── Estructura: lateral 256px + columna (escritorio) ── */
+@media(min-width:901px){
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-main{flex-direction:row!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra{width:256px!important;min-width:256px!important;max-width:256px!important;background:#11111B!important;border-right:1px solid #232336!important;overflow-y:auto!important;padding:12px!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-col{flex:1 1 auto!important;min-width:0!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content{padding:16px 24px 96px!important}
+}
+@media(max-width:900px){
+  html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-online,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-head .vg11-head-sub{display:none!important}
+}
+
+/* ── Lateral: buscador, grupos, pestañas ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-buscador-input{background:#09090F!important;border:1px solid #232336!important;border-radius:12px!important;color:#E2E8F0!important;font-size:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg5-grupo-titulo,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-grupo-titulo{font-size:10px!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.08em!important;color:#64748B!important;padding:0 10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab-x,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-fav-tab{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;padding:8px 12px!important;border-radius:12px!important;font-size:12px!important;font-weight:500!important;color:#94A3B8!important;background:transparent!important;border:1px solid transparent!important;text-align:left!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab-x:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-fav-tab:hover{color:#fff!important;background:#161624!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab.active,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg-admin-tab-x.active,html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-fav-tab.active{background:#7C3AED!important;color:#fff!important;font-weight:600!important;border-color:#7C3AED!important;box-shadow:0 8px 20px rgba(124,58,237,.25)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-mono{font-size:10px!important;font-weight:800!important;flex:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-etiqueta{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg5-grupo.vg7-grupo-favs{margin-bottom:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-barra .vg7-pie{margin-top:8px!important}
+
+/* Tarjeta de sincro al pie del lateral (la pone el JS v11) */
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-sync{margin-top:12px!important;padding:12px!important;border-radius:12px!important;background:#09090F!important;border:1px solid #232336!important;font-size:11px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-sync-fila{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#94A3B8!important;font-weight:500!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-sync-ok{color:#34D399!important;font-weight:600!important;display:flex!important;align-items:center!important;gap:6px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-sync-dot{width:6px!important;height:6px!important;border-radius:9999px!important;background:#34D399!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-sync p{color:#64748B!important;font-size:10px!important;margin:4px 0 0!important}
+
+/* ── Tira de resumen (4 KPIs del mockup) ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:16px 24px 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen-item{background:#11111B!important;border:1px solid #232336!important;border-radius:16px!important;padding:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen-item:nth-child(3){border-color:rgba(245,158,11,.4)!important;box-shadow:0 8px 24px rgba(245,158,11,.05)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen-num{font-size:24px!important;font-weight:900!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen-item:nth-child(3) .vg7-resumen-num{color:#FBBF24!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-resumen-etiqueta{font-size:11px!important;font-weight:600!important;text-transform:uppercase!important;letter-spacing:.05em!important;color:#94A3B8!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg7-aviso-pend{margin:12px 24px 0!important;border-radius:12px!important}
+
+/* ── Contenido: tarjetas, notas, botones, campos ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content{background:#09090F!important;color:#F8FAFC!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6 .vg6-card,html body #vgAdminModal#vgAdminModal.vg6 .vg17-box,html body #vgAdminModal#vgAdminModal.vg6 .vg17-card{background:#11111B!important;border:1px solid #232336!important;border-radius:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;height:auto!important;min-height:36px!important;padding:8px 14px!important;border-radius:12px!important;font-size:12px!important;font-weight:600!important;background:#161624!important;border:1px solid #232336!important;color:#E2E8F0!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn:hover{border-color:#475569!important;color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn.primary,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn-primary{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important;box-shadow:0 8px 20px rgba(124,58,237,.3)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn.primary:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn-primary:hover{background:#8B5CF6!important;border-color:#8B5CF6!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn.danger,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn.danger{background:rgba(244,63,94,.12)!important;border-color:rgba(244,63,94,.4)!important;color:#FDA4AF!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn.danger:hover,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn.danger:hover{background:rgba(244,63,94,.2)!important;color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn-ghost{background:transparent!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-input,html body #vgAdminModal#vgAdminModal.vg6 .vg6-input,html body #vgAdminModal#vgAdminModal.vg6 input[type="text"],html body #vgAdminModal#vgAdminModal.vg6 input[type="number"],html body #vgAdminModal#vgAdminModal.vg6 input[type="url"],html body #vgAdminModal#vgAdminModal.vg6 input[type="search"],html body #vgAdminModal#vgAdminModal.vg6 input[type="email"],html body #vgAdminModal#vgAdminModal.vg6 select,html body #vgAdminModal#vgAdminModal.vg6 textarea{background:#09090F!important;border:1px solid #232336!important;border-radius:12px!important;color:#F8FAFC!important;font-size:12px!important;padding:8px 12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-input:focus,html body #vgAdminModal#vgAdminModal.vg6 .vg6-input:focus,html body #vgAdminModal#vgAdminModal.vg6 input:focus,html body #vgAdminModal#vgAdminModal.vg6 select:focus,html body #vgAdminModal#vgAdminModal.vg6 textarea:focus{border-color:#7C3AED!important;outline:none!important;box-shadow:0 0 0 2px rgba(124,58,237,.25)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-input:disabled,html body #vgAdminModal#vgAdminModal.vg6 input:disabled,html body #vgAdminModal#vgAdminModal.vg6 select:disabled{opacity:.55!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-tools{display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin:12px 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section h3{color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-analytics-muted{color:#94A3B8!important}
+
+/* ── Pedidos: KPIs, filtros, filas, drawer ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin-bottom:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat{padding:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat span{font-size:11px!important;font-weight:600!important;text-transform:uppercase!important;letter-spacing:.05em!important;color:#94A3B8!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat b{font-size:24px!important;font-weight:900!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat.vg11-kpi-pendiente{border-color:rgba(245,158,11,.4)!important;box-shadow:0 8px 24px rgba(245,158,11,.05)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat.vg11-kpi-pendiente b{color:#FBBF24!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-filtros{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:#11111B!important;border:1px solid #232336!important;border-radius:16px!important;padding:12px!important;margin-bottom:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-chips{display:flex!important;gap:6px!important;flex-wrap:wrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-chip{padding:6px 12px!important;border-radius:12px!important;font-size:12px!important;font-weight:600!important;color:#94A3B8!important;background:#09090F!important;border:1px solid #232336!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-chip:hover{color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-chip.vg11-activo{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important;font-weight:700!important}
+html body #vgAdminModal#vgAdminModal.vg6 #vg11BuscarPedido{width:100%!important;max-width:260px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-fila{display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important;text-align:left!important;padding:16px!important;border-radius:16px!important;background:#11111B!important;border:1px solid #232336!important;color:#E2E8F0!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-fila:hover{background:#161624!important;border-color:#475569!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-fila.vg6-activo{border-color:#7C3AED!important;box-shadow:0 0 0 1px #7C3AED!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedidos-grid{gap:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(560px,100%)!important;max-width:560px!important;z-index:100!important;background:#11111B!important;border-left:1px solid #232336!important;box-shadow:-24px 0 60px rgba(0,0,0,.5)!important;display:flex!important;flex-direction:column!important;transform:translateX(0)!important;transition:transform .2s ease-out!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista[hidden]{display:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista-barra{display:flex!important;align-items:center!important;gap:8px!important;padding:14px 16px!important;border-bottom:1px solid #232336!important;flex:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista-titulo{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista-cuerpo{flex:1 1 auto!important;overflow-y:auto!important;padding:16px!important}
+
+/* ── Candado Auto/Manual (Xbox) ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-lock{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:2px 8px!important;border-radius:8px!important;font-size:11px!important;font-weight:700!important;border:1px solid!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-lock-auto{background:rgba(16,185,129,.15)!important;border-color:rgba(16,185,129,.4)!important;color:#34D399!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-lock-manual{background:rgba(245,158,11,.15)!important;border-color:rgba(245,158,11,.4)!important;color:#FBBF24!important}
+
+/* ── Vista previa en vivo del banner COINS ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-etiqueta{font-size:11px!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.05em!important;color:#94A3B8!important;margin:16px 0 8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview{position:relative!important;border-radius:16px!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.15)!important;min-height:180px!important;background:#0B0B13!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-bg{position:absolute!important;inset:0!important;background-size:cover!important;background-position:center!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-ov{position:absolute!important;inset:0!important;background:linear-gradient(90deg,rgba(9,9,15,.88) 0%,rgba(9,9,15,.65) 55%,rgba(9,9,15,.3) 100%)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-cuerpo{position:relative!important;z-index:1!important;padding:16px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-badge{display:inline-flex!important;padding:4px 10px!important;border-radius:9999px!important;font-size:10px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.05em!important;background:rgba(124,58,237,.25)!important;color:#DDD6FE!important;border:1px solid rgba(124,58,237,.4)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-titulo{font-size:18px!important;font-weight:900!important;color:#fff!important;margin-top:8px!important;line-height:1.2!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-sub{font-size:12px!important;color:rgba(226,232,240,.9)!important;margin-top:2px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-paq{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-paq span{background:rgba(0,0,0,.65)!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important;padding:6px 10px!important;font-size:11px!important;font-weight:700!important;color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview-paq b{color:#34D399!important}
+
+/* ── Tarjetas de COINS y de servicios de sección ── */
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card{background:#11111B!important;border:1px solid #232336!important;border-radius:16px!important;padding:16px!important;margin-bottom:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card h4{color:#fff!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-sec-editor{background:#0b1424!important;border:1px solid rgba(148,163,184,.2)!important}
+
+/* ── Barra flotante de cambios sin guardar ── */
+#vg11Barra{position:fixed!important;bottom:16px!important;left:50%!important;transform:translate(-50%,96px)!important;z-index:120!important;width:min(92%,600px)!important;background:rgba(22,22,36,.97)!important;border:1px solid rgba(124,58,237,.5)!important;border-radius:16px!important;padding:12px 16px!important;box-shadow:0 24px 60px rgba(0,0,0,.8)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;opacity:0!important;pointer-events:none!important;transition:transform .3s ease,opacity .3s ease!important;font-family:'Inter',system-ui,sans-serif!important}
+#vg11Barra.vg11-visible{transform:translate(-50%,0)!important;opacity:1!important;pointer-events:auto!important}
+#vg11Barra .vg11-barra-texto{display:flex!important;align-items:center!important;gap:10px!important;font-size:12px!important;font-weight:700!important;color:#fff!important}
+#vg11Barra .vg11-barra-punto{width:10px!important;height:10px!important;border-radius:9999px!important;background:#F59E0B!important;animation:vg11-pulso 2s infinite!important;flex:none!important}
+#vg11Barra .vg11-barra-btns{display:flex!important;align-items:center!important;gap:8px!important;flex:none!important}
+#vg11Barra .vg11-barra-descartar{padding:6px 12px!important;border-radius:12px!important;background:#09090F!important;border:1px solid #232336!important;font-size:12px!important;font-weight:600!important;color:#CBD5E1!important;cursor:pointer!important}
+#vg11Barra .vg11-barra-guardar{padding:6px 16px!important;border-radius:12px!important;background:#7C3AED!important;border:0!important;font-size:12px!important;font-weight:700!important;color:#fff!important;cursor:pointer!important;box-shadow:0 8px 20px rgba(124,58,237,.3)!important}
+
+@media (prefers-reduced-motion:reduce){
+  html body #vgAdminModal#vgAdminModal.vg6 .vg11-head-dot,#vg11Barra .vg11-barra-punto{animation:none!important}
+  html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedido-vista,#vg11Barra{transition:none!important}
+}
+
+</style>
+<script id="vg-panel-rediseno-v11-js">
+/* v11 (2026-12-07): barra flotante de cambios sin guardar + tarjeta de
+   sincro en el lateral del panel. SOLO presentación: no cambia ninguna
+   ruta de guardado. La barra aparece al editar un campo del panel;
+   «Guardar y publicar» pulsa el botón Guardar de la sección activa;
+   «Descartar» pulsa su botón Recargar si lo tiene. */
+(function () {
+  'use strict';
+  var sucio = false;
+  function modal() { return document.getElementById('vgAdminModal'); }
+  function seccionActiva() {
+    var m = modal(); if (!m) return null;
+    return m.querySelector('.vg-admin-section.active') || null;
+  }
+  function barra() { return document.getElementById('vg11Barra'); }
+  function mostrarBarra() { var b = barra(); if (b) b.classList.add('vg11-visible'); }
+  function ocultarBarra() { var b = barra(); if (b) b.classList.remove('vg11-visible'); }
+  function marcarSucio() { if (sucio) return; sucio = true; mostrarBarra(); }
+  function limpiarSucio() { sucio = false; ocultarBarra(); }
+  /* Buscadores y filtros no son cambios: escribir en ellos no debe
+     levantar la barra (Xbox, Retro, Usuarios, servicios de sección…). */
+  function esFiltro(el) {
+    if (!el) return true;
+    if (el.type === 'search') return true;
+    var ph = '';
+    try { ph = String((el.getAttribute && el.getAttribute('placeholder')) || '').toLowerCase(); } catch (e) {}
+    if (ph.indexOf('buscar') !== -1) return true;
+    var id = el.id || '';
+    if (id === 'vg11BuscarPedido' || id === 'vgUsersSearch' || id === 'vgTrAdminSearch' ||
+        id === 'vgRetroAdminSearch' || id === 'vgX92Buscar' ||
+        id === 'vgTrAdminFilter' || id === 'vgRetroAdminFilter') return true;
+    var cls = (typeof el.className === 'string') ? el.className : '';
+    if (cls.indexOf('vg-users-search') !== -1 || cls.indexOf('vg7-buscador-input') !== -1) return true;
+    if (el.closest && el.closest('.vg7-buscador')) return true;
+    return false;
+  }
+  function botonVisible(sec, re) {
+    if (!sec) return null;
+    var btns = sec.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b.offsetParent || b.disabled) continue;
+      if (re.test(String(b.textContent || ''))) return b;
+    }
+    return null;
+  }
+  function avisar(msg, titulo) {
+    try { if (typeof window.toast === 'function') window.toast(msg, titulo); } catch (e) {}
+  }
+  function guardarActivo() {
+    var sec = seccionActiva();
+    var b = botonVisible(sec, /guardar/i);
+    if (b) { try { b.click(); } catch (e) {} limpiarSucio(); return; }
+    avisar('Esta sección no tiene botón Guardar.', 'Sin guardar');
+  }
+  function descartar() {
+    var sec = seccionActiva();
+    var b = botonVisible(sec, /recargar|actualizar/i);
+    if (b) { try { b.click(); } catch (e) {} }
+    limpiarSucio();
+    avisar('Cambios descartados.', 'Descartado');
+  }
+  function insertarSync() {
+    var m = modal(); if (!m) return;
+    if (m.querySelector('.vg11-sync')) return;
+    var pie = m.querySelector('.vg7-pie');
+    if (!pie || !pie.parentNode) return;
+    var d = document.createElement('div');
+    d.className = 'vg11-sync';
+    d.innerHTML = '<div class="vg11-sync-fila"><span>Supabase</span><span class="vg11-sync-ok"><span class="vg11-sync-dot"></span>Conectado</span></div><p>Repaso Kinguin · diario 05:30</p>';
+    pie.parentNode.insertBefore(d, pie.nextSibling);
+  }
+  function instalar() {
+    var m = modal(); if (!m) return;
+    if (!document.getElementById('vg11Barra')) {
+      var b = document.createElement('div');
+      b.id = 'vg11Barra';
+      b.className = 'vg11-barra';
+      b.innerHTML = '<div class="vg11-barra-texto"><span class="vg11-barra-punto"></span><span>Tienes cambios sin guardar</span></div>' +
+        '<div class="vg11-barra-btns"><button type="button" class="vg11-barra-descartar">Descartar</button>' +
+        '<button type="button" class="vg11-barra-guardar">Guardar y publicar</button></div>';
+      m.appendChild(b);
+      b.querySelector('.vg11-barra-descartar').addEventListener('click', descartar);
+      b.querySelector('.vg11-barra-guardar').addEventListener('click', guardarActivo);
+    }
+    if (!m.__vg11barra) {
+      m.__vg11barra = true;
+      m.addEventListener('input', function (ev) { if (!esFiltro(ev.target)) marcarSucio(); });
+      m.addEventListener('change', function (ev) { if (!esFiltro(ev.target)) marcarSucio(); });
+      /* Al pulsar cualquier Guardar del panel, la barra se quita sola. */
+      m.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (b && /guardar/i.test(String(b.textContent || ''))) { setTimeout(limpiarSucio, 900); }
+      });
+    }
+    insertarSync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
+  else instalar();
+  try {
+    var m0 = modal();
+    if (m0 && typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function () { try { instalar(); } catch (e) {} });
+      obs.observe(m0, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+  } catch (e) {}
+})();
+
+</script>
 <script id="vg-secciones-admin-v2">
 /* Panel admin: Secciones separadas (vg-secciones-admin-v2).
  *
@@ -68418,25 +68849,30 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   function ensureSeccionesAdmin() {
     var tabs = qs('#vgAdminModal .vg-admin-tabs'), content = qs('#vgAdminModal .vg-admin-content');
     if (!tabs || !content) return;
-    /* Grupo "Encabezados" después del grupo Catálogo (si falta, se crea). */
+    /* Grupo "Encabezados" después del grupo Catálogo (si falta, se crea).
+       v11: el lateral ya trae las 9 secciones en «3. Tienda y Banners»;
+       el grupo solo se crea si falta algún botón, para no dejarlo vacío. */
     var grupo = null;
     qsa('.vg5-grupo', tabs).forEach(function (g) {
       var tit = qs('.vg5-grupo-titulo', g);
       if (tit && (tit.textContent || '').trim() === 'Encabezados') grupo = g;
     });
     if (!grupo) {
-      var grupoCat = null;
-      qsa('.vg5-grupo', tabs).forEach(function (g) {
-        var tit = qs('.vg5-grupo-titulo', g);
-        if (tit && (tit.textContent || '').trim() === 'Catálogo') grupoCat = g;
-      });
-      grupo = document.createElement('div');
-      grupo.className = 'vg5-grupo';
-      grupo.innerHTML = '<span class="vg5-grupo-titulo">Encabezados</span><div class="vg5-grupo-tabs"></div>';
-      if (grupoCat && grupoCat.parentNode) grupoCat.parentNode.insertBefore(grupo, grupoCat.nextSibling);
-      else tabs.appendChild(grupo);
+      var faltan = SECCIONES.some(function (d) { return !qs('.vg-admin-tab[data-tab="' + d.tab + '"]', tabs); });
+      if (faltan) {
+        var grupoCat = null;
+        qsa('.vg5-grupo', tabs).forEach(function (g) {
+          var tit = qs('.vg5-grupo-titulo', g);
+          if (tit && (tit.textContent || '').trim() === 'Catálogo') grupoCat = g;
+        });
+        grupo = document.createElement('div');
+        grupo.className = 'vg5-grupo';
+        grupo.innerHTML = '<span class="vg5-grupo-titulo">Encabezados</span><div class="vg5-grupo-tabs"></div>';
+        if (grupoCat && grupoCat.parentNode) grupoCat.parentNode.insertBefore(grupo, grupoCat.nextSibling);
+        else tabs.appendChild(grupo);
+      }
     }
-    var cont = qs('.vg5-grupo-tabs', grupo) || grupo;
+    var cont = grupo ? (qs('.vg5-grupo-tabs', grupo) || grupo) : null;
     SECCIONES.forEach(function (def) {
       var tab = qs('.vg-admin-tab[data-tab="' + def.tab + '"]', tabs);
       if (!tab) {
@@ -68719,15 +69155,18 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     if (def.seccion === 'todos') {
       h += '<div class="vg-sec-serv-buscar"><input class="vg-admin-input" id="vgSecServQ_todos" placeholder="Filtrar por nombre…" value="' + attr(servState.q.todos || '') + '" oninput="vgSecServFiltro(\'todos\')"></div>';
     }
+    h += '<div id="vgSecLista_' + def.seccion + '">';
     h += vista.map(function (p) {
       var leg = (p.legacy_id != null && String(p.legacy_id) !== '') ? String(p.legacy_id) : String(p.id);
       return servFilaHTML(p.title || '(sin título)',
         (p.category_name || p.category || '') + (Array.isArray(p.options) ? ' · ' + p.options.length + ' opción(es)' : ''),
         servEtiquetaPrecio(p), servInsignia(p.active !== false),
-        '<button class="vg-admin-btn" onclick="vgSecEditarProducto(\'' + attr(leg) + '\')">Editar</button>');
+        '<button class="vg-admin-btn" onclick="vgSecEditarProducto(\'' + attr(leg) + '\',\'' + attr(def.seccion) + '\')">Editar</button>');
     }).join('') || '<div class="vg-analytics-muted">Sin servicios en esta sección.</div>';
     h += servPagHTML(def.seccion, pag, paginas);
-    h += '<p class="vg-sec-serv-nota">Editar abre el editor de Catálogo en ese producto (título, descripción, opciones y precios). Los cambios se guardan ahí.</p></div>';
+    h += '</div>';
+    h += '<div id="vgSecEditor_' + def.seccion + '" class="vg-sec-editor" style="display:none"></div>';
+    h += '<p class="vg-sec-serv-nota">Editar abre el editor aquí mismo en la sección (título, descripción, opciones y precios). «← Volver» regresa a la lista para editar otro servicio.</p></div>';
     box.innerHTML = h;
     if (teniaFoco) {
       var ni = qs('#' + filtroId);
@@ -68929,9 +69368,58 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     var def = defDeSeccion(seccion);
     if (def) pintarServicios(def);
   };
-  window.vgSecEditarProducto = function (legacyId) {
+  window.vgSecEditarProducto = function (legacyId, seccion) {
+    /* v10 (2026-12-07): el editor se abre AHÍ MISMO en la sección, no en
+       el overlay del Catálogo (que se abría debajo del panel y no se veía).
+       Sin sección (llamadas viejas), se usa el camino del overlay. */
+    if (seccion) { window.vgSecEditarInline(legacyId, seccion); return; }
     if (typeof window.vgCatAdminEditar === 'function') { window.vgCatAdminEditar(legacyId); return; }
     if (typeof window.openCatAdmin === 'function') window.openCatAdmin();
+  };
+  window.vgSecVolverLista = function (seccion) {
+    var listaEl = document.getElementById('vgSecLista_' + seccion);
+    var edEl = document.getElementById('vgSecEditor_' + seccion);
+    if (edEl) { edEl.innerHTML = ''; edEl.style.display = 'none'; }
+    if (listaEl) listaEl.style.display = '';
+    var def = defDeSeccion(seccion);
+    if (def) pintarServicios(def);
+  };
+  window.vgSecEditarInline = async function (legacyId, seccion) {
+    var listaEl = document.getElementById('vgSecLista_' + seccion);
+    var edEl = document.getElementById('vgSecEditor_' + seccion);
+    if (!listaEl || !edEl) {
+      if (typeof window.vgCatAdminEditar === 'function') window.vgCatAdminEditar(legacyId);
+      return;
+    }
+    /* Un solo formulario en la página: cerrar el overlay del Catálogo y
+       cualquier otro editor en línea, y mostrar las demás listas. */
+    try {
+      var ov = document.getElementById('vgCatAdmin');
+      if (ov) ov.classList.remove('active');
+      var eds = document.querySelectorAll('[id^="vgSecEditor_"]');
+      for (var i = 0; i < eds.length; i++) { if (eds[i] !== edEl) { eds[i].innerHTML = ''; eds[i].style.display = 'none'; } }
+      var ls = document.querySelectorAll('[id^="vgSecLista_"]');
+      for (var j = 0; j < ls.length; j++) { ls[j].style.display = ''; }
+    } catch (e) {}
+    listaEl.style.display = 'none';
+    edEl.style.display = '';
+    edEl.innerHTML = '<div class="vg-analytics-muted">Cargando editor…</div>';
+    var filas = [];
+    try { if (typeof window.vgCatAdminCargar === 'function') filas = await window.vgCatAdminCargar() || []; } catch (e2) {}
+    var row = null;
+    for (var k = 0; k < filas.length; k++) {
+      if (String(filas[k].legacy_id) === String(legacyId) || String(filas[k].id) === String(legacyId)) { row = filas[k]; break; }
+    }
+    if (!row) {
+      window.vgSecVolverLista(seccion);
+      if (typeof window.vgCatAdminEditar === 'function') window.vgCatAdminEditar(legacyId);
+      return;
+    }
+    try {
+      if (typeof window.vgCatAdminEditarEn === 'function') {
+        window.vgCatAdminEditarEn(row.id, edEl, { volver: function () { window.vgSecVolverLista(seccion); } });
+      }
+    } catch (e3) {}
   };
   window.vgSecIrACoins = function (legacyId) {
     window.vgSeccionIrA('coins');
