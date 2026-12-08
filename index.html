@@ -12480,7 +12480,7 @@ window.sendPaymentWhatsApp=async function(){
   const d=typeof window.cartData==='function'?window.cartData():{items:[],total:0};
   const order=await window.vgCreateSupabaseOrder('whatsapp-checkout');
   if(!order) return;
-  const lines=(d.items||[]).map((it,i)=>`${i+1}. ${it.title} - ${it.option||'Opción'} - ${money(parseMoney(it.price))}`).join('\n');
+  const lines=(d.items||[]).map((it,i)=>`${i+1}. ${it.title} - ${it.option||'Opción'} - ${money(parseMoney(it.price))}` + (it.ff_id != null && String(it.ff_id) !== '' ? ' · ID: ' + String(it.ff_id) : '')).join('\n');
   const text=`Hola, envío mi comprobante de pago.\n\nPedido #${order.id}\n\n${lines}\n\nTotal: ${money(parseMoney(d.total))}\n\nAdjunto comprobante en este chat.`;
   window.open(`https://wa.me/${window.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,'_blank');
 };
@@ -13005,6 +13005,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       if(it.xbox_game_id != null) x.xbox_game_id = it.xbox_game_id;
       if(it.fortnite_id != null)  x.fortnite_id = it.fortnite_id;
       if(it.ff_pack != null)      x.ff_pack = it.ff_pack;
+      if(it.ff_id != null)        x.ff_id = it.ff_id;
       if(it.retro_ids != null)    x.retro_ids = it.retro_ids;
       if(it.slug != null)         x.slug = it.slug;
       return x;
@@ -13035,7 +13036,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       else modal.insertBefore(box, modal.children[2] || null);
     }
     const o = normalizeOrder(order);
-    const lines = o.items.map((it,i)=>`${i+1}. ${esc(it.title)} — ${esc(it.option)} — <strong>${money(it.price)}</strong>`).join('<br>');
+    const lines = o.items.map((it,i)=>`${i+1}. ${esc(it.title)} — ${esc(it.option)} — <strong>${money(it.price)}</strong>` + (it.ff_id != null && String(it.ff_id) !== '' ? `<br>🆔 ID Free Fire: ${esc(String(it.ff_id))}` : '')).join('<br>');
     box.innerHTML = `<b>Resumen del pedido</b><p>${lines || 'Pedido sin artículos.'}<br><br><strong>Total: ${money(o.total)}</strong></p>`;
   }
 
@@ -13181,7 +13182,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       return;
     }
 
-    const lines = data.items.map((it,i)=>`${i+1}. ${it.title} - ${it.option || 'Opción'} - ${money(it.price)}`).join('\n');
+    const lines = data.items.map((it,i)=>`${i+1}. ${it.title} - ${it.option || 'Opción'} - ${money(it.price)}` + (it.ff_id != null && String(it.ff_id) !== '' ? ' · ID: ' + String(it.ff_id) : '')).join('\n');
     const proofText = 'Comprobante cargado en la web y registrado en el panel administrador.';
     const text = `Hola, envío mi comprobante de pago.\n\nPedido #${saved.id}\n\n${lines}\n\nTotal: ${money(data.total)}\n\n${proofText}`;
     window.open(`https://wa.me/${window.WHATSAPP_NUMBER || '526611078412'}?text=${encodeURIComponent(text)}`, '_blank');
@@ -16042,6 +16043,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       if(it.xbox_game_id != null) x.xbox_game_id = it.xbox_game_id;
       if(it.fortnite_id != null)  x.fortnite_id = it.fortnite_id;
       if(it.ff_pack != null)      x.ff_pack = it.ff_pack;
+      if(it.ff_id != null)        x.ff_id = it.ff_id;
       if(it.retro_ids != null)    x.retro_ids = it.retro_ids;
       if(it.slug != null)         x.slug = it.slug;
       return x;
@@ -16182,7 +16184,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   }
   function buildWhatsAppText(order, saved){
     var lines = order.items.map(function(it, i){
-      return (i + 1) + '. ' + it.title + ' - ' + (it.option || 'Opción') + ' - ' + money(it.price);
+      return (i + 1) + '. ' + it.title + ' - ' + (it.option || 'Opción') + ' - ' + money(it.price) + (it.ff_id != null && String(it.ff_id) !== '' ? ' · ID: ' + String(it.ff_id) : '');
     }).join('\n');
     return 'Hola, envío mi comprobante de pago.\n\nPedido #' + saved.id + '\n\n' + lines + '\n\nTotal: ' + money(order.total) + '\n\nEl comprobante fue cargado desde la web.';
   }
@@ -24494,6 +24496,7 @@ window.sendPaymentWhatsApp = async function(){
     if(it.xbox_game_id != null) o.xbox_game_id = it.xbox_game_id;
     if(it.fortnite_id != null)  o.fortnite_id = it.fortnite_id;
     if(it.ff_pack != null)      o.ff_pack = it.ff_pack;
+    if(it.ff_id != null)        o.ff_id = it.ff_id;
     if(it.retro_ids != null)    o.retro_ids = it.retro_ids;
     if(it.slug != null)         o.slug = it.slug;
     return o;
@@ -67457,6 +67460,18 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-gp-img{width:84px;height:84px}
 .vg-gp-cta{width:100%}
 }
+/* ── Modal ID Free Fire (pago directo COINS, 7 dic) ── */
+.vg-coins-ffid-card{position:relative;width:min(430px,calc(100vw - 32px));background:linear-gradient(180deg,#14161f,#0b0d14);border:1.5px solid rgba(249,115,22,.65);border-radius:20px;padding:22px 20px 18px;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 32px rgba(249,115,22,.18)}
+.vg-coins-ffid-card h3{margin:6px 0 8px;font-size:20px;font-weight:900;color:#fff}
+.vg-coins-ffid-card p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:#c6cbd8}
+.vg-coins-ffid-card p b{color:#fb923c}
+.vg-coins-ffid-input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;font-size:18px;font-weight:800;letter-spacing:.04em;padding:12px 14px;outline:none;font-family:inherit}
+.vg-coins-ffid-input:focus{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.25)}
+.vg-coins-ffid-error{display:none;margin-top:8px;font-size:13px;font-weight:700;color:#fb7185}
+.vg-coins-ffid-error.activo{display:block}
+.vg-coins-ffid-actions{display:flex;gap:10px;margin-top:16px}
+.vg-coins-ffid-go{flex:1;background:linear-gradient(180deg,#f97316,#dc2626);color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.vg-coins-ffid-cancel{background:rgba(255,255,255,.07);color:#e5e7eb;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 <script id="vg-coins-v6">
 /* ── COINS v6 (2026-12-06) ─────────────────────────────────────────────
@@ -68125,13 +68140,92 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }
   function quitarBannerGP() { var ex = document.getElementById('vgGpBanner'); if (ex) ex.remove(); }
 
-  /* ── API pública (flujo de compra estándar, sin checkout nuevo) ── */
+  /* ── Pago directo COINS (7 dic): al pulsar un paquete se va DIRECTO ── */
+  /* Orden en espera mientras se pide el ID de Free Fire. */
+  var ffidPendiente = null;
+  function ffidModal() { return document.getElementById('vgCoinsFFIDModal'); }
+  function crearModalFFID() {
+    if (ffidModal()) return ffidModal();
+    var m = document.createElement('div');
+    m.className = 'modal';
+    m.id = 'vgCoinsFFIDModal';
+    m.innerHTML =
+      '<div class="vg-coins-ffid-card">' +
+      '<button class="x" type="button" id="vgCoinsFFIDX" aria-label="Cerrar">\u00d7</button>' +
+      '<h3>\uD83C\uDD94 ID de Free Fire</h3>' +
+      '<p>Para recargar tus diamantes necesitamos tu <b>ID de jugador</b> de Free Fire: el n\u00famero que aparece en tu perfil del juego, debajo de tu nombre.</p>' +
+      '<input id="vgCoinsFFIDInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 123456789" maxlength="20">' +
+      '<div class="vg-coins-ffid-error" id="vgCoinsFFIDError"></div>' +
+      '<div class="vg-coins-ffid-actions">' +
+      '<button type="button" class="vg-coins-ffid-cancel" id="vgCoinsFFIDCancel">Cancelar</button>' +
+      '<button type="button" class="vg-coins-ffid-go" id="vgCoinsFFIDGo">Continuar al pago \u2192</button>' +
+      '</div></div>';
+    document.body.appendChild(m);
+    var inp = document.getElementById('vgCoinsFFIDInput');
+    if (inp) inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 20); });
+    if (inp) inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); confirmarFFID(); } });
+    var x = document.getElementById('vgCoinsFFIDX');
+    if (x) x.addEventListener('click', cerrarModalFFID);
+    var c = document.getElementById('vgCoinsFFIDCancel');
+    if (c) c.addEventListener('click', cerrarModalFFID);
+    var g = document.getElementById('vgCoinsFFIDGo');
+    if (g) g.addEventListener('click', confirmarFFID);
+    m.addEventListener('click', function (ev) { if (ev.target === m) cerrarModalFFID(); });
+    return m;
+  }
+  function abrirModalFFID(order) {
+    ffidPendiente = order || null;
+    var m = crearModalFFID();
+    var err = document.getElementById('vgCoinsFFIDError');
+    if (err) { err.textContent = ''; err.classList.remove('activo'); }
+    var inp = document.getElementById('vgCoinsFFIDInput');
+    if (inp) inp.value = '';
+    m.classList.add('active');
+    if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+  }
+  function cerrarModalFFID() {
+    ffidPendiente = null;
+    var m = ffidModal();
+    if (m) m.classList.remove('active');
+  }
+  function confirmarFFID() {
+    var inp = document.getElementById('vgCoinsFFIDInput');
+    var err = document.getElementById('vgCoinsFFIDError');
+    var v = inp ? String(inp.value || '').trim() : '';
+    function falla(msg) { if (err) { err.textContent = msg; err.classList.add('activo'); } if (inp) inp.focus(); }
+    if (!v) { falla('Escribe tu ID de Free Fire para continuar.'); return; }
+    if (!/^[0-9]+$/.test(v)) { falla('El ID solo lleva n\u00fameros, sin letras ni s\u00edmbolos.'); return; }
+    if (v.length < 5) { falla('El ID debe tener al menos 5 d\u00edgitos. Rev\u00edsalo en tu perfil del juego.'); return; }
+    var order = ffidPendiente;
+    ffidPendiente = null;
+    var m = ffidModal();
+    if (m) m.classList.remove('active');
+    if (!order || !order.items || !order.items.length) return;
+    order.items[0].ff_id = v;
+    if (typeof window.openPaymentModal === 'function') window.openPaymentModal(order);
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { var m = ffidModal(); if (m && m.classList.contains('active')) cerrarModalFFID(); }
+  });
   window.vgCoinsComprar = function (id, idx) {
     try {
-      if (typeof openProduct !== 'function') return;
-      openProduct(Number(id));
-      try { selectedOptionIndex = Number(idx) || 0; } catch (e) {}
-      try { if (typeof renderOptions === 'function') renderOptions(); } catch (e) {}
+      var s = null, lista = (typeof monedas === 'function') ? monedas() : [], i;
+      for (i = 0; i < lista.length; i++) { if (Number(lista[i].id) === Number(id)) { s = lista[i]; break; } }
+      if (!s && typeof servicioMoneda === 'function') s = servicioMoneda(id);
+      var ops = (s && s.options) || [];
+      var o = ops[Number(idx) || 0];
+      if (!s || !o) {
+        if (typeof openProduct === 'function') {
+          openProduct(Number(id));
+          try { selectedOptionIndex = Number(idx) || 0; } catch (e) {}
+          try { if (typeof renderOptions === 'function') renderOptions(); } catch (e) {}
+        }
+        return;
+      }
+      var item = { title: s.title, option: o.name, price: Number(o.price || 0), product_id: s.id, option_index: Number(idx) || 0 };
+      var order = { items: [item], total: Number(o.price || 0), source: 'coins' };
+      if (Number(s.id) === 1) { abrirModalFFID(order); return; }
+      if (typeof window.openPaymentModal === 'function') window.openPaymentModal(order);
     } catch (e) {}
   };
   window.vgCoinsComprarGP = function () { try { if (typeof openProduct === 'function') openProduct(ID_GP); } catch (e) {} };
