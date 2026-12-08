@@ -20469,7 +20469,32 @@ async function seedCatalog(){
 }
 
 /* ── UI del panel de catálogo ── */
-function openCatAdmin(){ qs('#vgCatAdmin').classList.add('active'); renderAdmin(); }
+/* v9 (2026-12-07): el panel admin lleva z-index inline 2147483000
+   (forceAdminFullscreen); sin bajarlo, el overlay del Catálogo (1000002)
+   se abre DEBAJO del panel y no se ve nada (ni abajo). Mismo truco que
+   abrirOverlayPorEncima(): bajar el modal y restaurarlo al cerrar el
+   overlay. */
+function vgCatAdminBajarPanel(){
+  var m = document.getElementById('vgAdminModal');
+  if (!m) return;
+  try { m.style.setProperty('z-index', '999990', 'important'); } catch (e) {}
+  try {
+    if (typeof MutationObserver !== 'undefined') {
+      var ov = document.getElementById('vgCatAdmin');
+      if (!ov) return;
+      var obs = new MutationObserver(function(){
+        try {
+          if (!ov.classList.contains('active')) {
+            try { m.style.removeProperty('z-index'); } catch (e2) {}
+            try { obs.disconnect(); } catch (e3) {}
+          }
+        } catch (e4) {}
+      });
+      obs.observe(ov, { attributes: true, attributeFilter: ['class'] });
+    }
+  } catch (e5) {}
+}
+function openCatAdmin(){ vgCatAdminBajarPanel(); qs('#vgCatAdmin').classList.add('active'); renderAdmin(); }
 function closeCatAdmin(){ qs('#vgCatAdmin').classList.remove('active'); }
 window.vgCatalogAdmin = openCatAdmin;
 window.openCatAdmin = openCatAdmin; /* v6 abrirOverlayPorEncima() y vgAdminIrA() buscan window.openCatAdmin: sin esto el Catálogo no abre ("No se encontró el editor de Catálogo."). La función vive dentro del IIFE de este bloque, así que hay que exponerla. */
@@ -20481,7 +20506,10 @@ window.vgCatAdminEditar = async function(legacyId){
   /* v8 (2026-12-07): antes se llamaba openCatAdmin() (que dispara un
      renderAdmin sin esperar) y luego otro renderAdmin con await: dos
      renders en paralelo podían pisar el formulario con la lista. Un solo
-     render: abrir el overlay sin renderizar y esperar al render único. */
+     render: abrir el overlay sin renderizar y esperar al render único.
+     v9: bajar el panel (vgCatAdminBajarPanel) antes de abrir, si no el
+     overlay queda debajo del panel y no se ve nada. */
+  vgCatAdminBajarPanel();
   qs('#vgCatAdmin').classList.add('active');
   await renderAdmin();
   var row = null;
