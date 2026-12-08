@@ -70178,7 +70178,12 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 .vg-a200-grupo-nom{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vg-a200-grupo-num{ opacity:.55; font-weight:700; flex:0 0 auto; }
 /* En Actas Gob el filtro de precios del lateral no se ocupa: se esconde
-   (el botón Limpiar filtros se queda). */
+   el grupo Precio de A2 (sus filas llevan data-vg-lat="precio") y el
+   Rango (Desde/Hasta, que vive dentro de un <details>). El CSS sobrevive
+   a los repintados de A2, que reconstruyen sus grupos. El botón Limpiar
+   filtros y el grupo Orden se quedan. */
+.sidebar.vg-a200-sin-precio #vgLatA2Grupos details.vg-lat-grupo:has([data-vg-lat="precio"]){ display:none !important; }
+.sidebar.vg-a200-sin-precio #vgLatA2 details.vg-lat-rango{ display:none !important; }
 .sidebar.vg-a200-sin-precio .vg-paso2-filtros .side-title,
 .sidebar.vg-a200-sin-precio .vg-paso2-filtros .vg-paso2-rango,
 .sidebar.vg-a200-sin-precio .vg-paso2-filtros .vg-paso2-chips{ display:none !important; }
@@ -70463,28 +70468,42 @@ var VG_ACTAS_IMG = {
      Gob no se ocupa). La lista es plegable y con desplazamiento propio
      para no alargar el lateral más que la pantalla. */
   function asegurarGruposLateral(){
-    var barra = document.querySelector('.vg-side-col .sidebar') || document.querySelector('.sidebar');
-    if(!barra) return null;
-    barra.classList.add('vg-a200-sin-precio');
-    var caja = document.getElementById('vgA200Grupos');
-    if(!caja){
-      caja = document.createElement('div');
-      caja.id = 'vgA200Grupos';
-      caja.className = 'vg-a200-grupos';
-      var tit = document.createElement('button');
-      tit.setAttribute('type', 'button');
-      tit.className = 'side-title vg-a200-grupos-tit';
-      tit.innerHTML = 'Grupo <span class="vg-a200-grupos-cuenta"></span>';
-      tit.onclick = function(){ caja.classList.toggle('vg-a200-cerrado'); };
-      caja.appendChild(tit);
-      var lista = document.createElement('div');
-      lista.className = 'vg-a200-grupos-lista';
-      caja.appendChild(lista);
-      var filtros = barra.querySelector('.vg-paso2-filtros');
-      if(filtros) barra.insertBefore(caja, filtros);
-      else barra.appendChild(caja);
-    }
-    return caja;
+    /* v19: la inserción de v18 lanzó NotFoundError y tumbó pintar()
+       entero (la rejilla quedó con las 31 tarjetas viejas y el buscador
+       sin filtrar). Causa: A2 mete .vg-paso2-filtros dentro de un
+       <details> Rango, así que ya NO es hijo directo del lateral y
+       barra.insertBefore(caja, filtros) no existe como operación.
+       Ahora el bloque va PRIMERO en el lateral, antes de los filtros
+       A2 (#vgLatA2), insertado en el padre real del nodo de referencia,
+       y todo va con red: si el lateral falla, la rejilla igual se pinta. */
+    try{
+      var barra = document.querySelector('#marketView .sidebar') || document.querySelector('.vg-side-col .sidebar') || document.querySelector('.sidebar');
+      if(!barra) return null;
+      barra.classList.add('vg-a200-sin-precio');
+      var caja = document.getElementById('vgA200Grupos');
+      if(!caja){
+        caja = document.createElement('div');
+        caja.id = 'vgA200Grupos';
+        caja.className = 'vg-a200-grupos';
+        /* En móvil nace plegado, como los grupos de A2: si no, son
+           ~600 px de filtros antes del primer trámite. */
+        try{ if(typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < 981) caja.classList.add('vg-a200-cerrado'); }catch(e){}
+        var tit = document.createElement('button');
+        tit.setAttribute('type', 'button');
+        tit.className = 'side-title vg-a200-grupos-tit';
+        tit.innerHTML = 'Grupo <span class="vg-a200-grupos-cuenta"></span>';
+        tit.onclick = function(){ caja.classList.toggle('vg-a200-cerrado'); };
+        caja.appendChild(tit);
+        var lista = document.createElement('div');
+        lista.className = 'vg-a200-grupos-lista';
+        caja.appendChild(lista);
+        var ref = document.getElementById('vgLatA2');
+        if(ref && ref.parentNode) ref.parentNode.insertBefore(caja, ref);
+        else if(barra.firstChild) barra.insertBefore(caja, barra.firstChild);
+        else barra.appendChild(caja);
+      }
+      return caja;
+    }catch(e){ return null; }
   }
   function pintarGruposLateral(){
     var caja = document.getElementById('vgA200Grupos');
@@ -70524,9 +70543,10 @@ var VG_ACTAS_IMG = {
     grid.classList.add('vg-a200-grid');
     pintando = true;
     try{
-      /* Grupos en el lateral: Todos + 22 grupos con su contador. */
-      asegurarGruposLateral();
-      pintarGruposLateral();
+      /* Grupos en el lateral: Todos + 22 grupos con su contador.
+         Con red: si el lateral falla por lo que sea, la rejilla igual
+         se pinta (v18 se cayó aquí y dejó las 31 tarjetas viejas). */
+      try{ asegurarGruposLateral(); pintarGruposLateral(); }catch(e){}
 
       var lista = filtrar();
       var vacio = document.getElementById('emptyState');
@@ -70758,6 +70778,7 @@ var VG_ACTAS_IMG = {
   else arrancar();
 })();
 </script>
+
 
 </body>
 </html>
