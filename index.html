@@ -13024,16 +13024,24 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
     return JSON.stringify({source:o.source,total:o.total,items:o.items.map(i=>[i.title,i.option,i.price])});
   }
   function upsertPaymentSummary(order){
-    const modal = $('#paymentModal .cart-panel');
+    /* El modal de pago usa .vg-pay-modal-new (no .cart-panel, que es del
+       carrito). Con .cart-panel el resumen nunca se creaba y el cliente
+       no veía qué estaba pagando ni el ID de Free Fire. */
+    const modal = document.getElementById('paymentModal');
     if(!modal) return;
-    let box = $('#vgPaySummary');
+    const cont = modal.querySelector('.vg-pay-modal-new') || modal.querySelector('.cart-panel') || modal;
+    let box = document.getElementById('vgPaySummary');
     if(!box){
       box = document.createElement('div');
       box.id = 'vgPaySummary';
       box.className = 'vg-pay-summary';
-      const grid = $('#paymentModal .payment-grid');
-      if(grid) grid.parentNode.insertBefore(box, grid);
-      else modal.insertBefore(box, modal.children[2] || null);
+      const methods = cont.querySelector('#vgPayMethods') || cont.querySelector('.payment-grid');
+      if(methods) cont.insertBefore(box, methods);
+      else {
+        const head = cont.querySelector('.vg-pay-header');
+        if(head && head.nextSibling) cont.insertBefore(box, head.nextSibling);
+        else cont.appendChild(box);
+      }
     }
     const o = normalizeOrder(order);
     const lines = o.items.map((it,i)=>`${i+1}. ${esc(it.title)} — ${esc(it.option)} — <strong>${money(it.price)}</strong>` + (it.ff_id != null && String(it.ff_id) !== '' ? `<br>🆔 ID Free Fire: ${esc(String(it.ff_id))}` : '')).join('<br>');
