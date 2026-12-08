@@ -70148,14 +70148,40 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 #vgA200Buscar::placeholder{ color:#8b93b0; font-weight:600; }
 #vgA200Buscar:focus{ border-color:rgba(25,230,193,.55); background:rgba(25,230,193,.06); }
 
-/* Riel de pestañas: una fila que se desplaza horizontalmente en móvil */
-.vg-a200-tabs{
-  display:flex; flex-wrap:nowrap; gap:8px; margin:0 0 14px;
-  overflow-x:auto; -webkit-overflow-scrolling:touch;
-  scrollbar-width:none; padding-bottom:4px;
+/* Riel de pestañas de arriba: ya no existe (v18, los grupos viven en el
+   lateral). Si quedara uno viejo, se esconde. */
+#vgA200Tabs{ display:none !important; }
+
+/* ── Grupos en el lateral (v18) ───────────────────────────────────────
+   Lista acoplada a los filtros del lateral: filas de ancho completo,
+   nombre a la izquierda y contador a la derecha, activo en menta como
+   los filtros de la tienda. Plegable desde su título; con desplazamiento
+   propio para no alargar el lateral más que la pantalla. */
+#vgA200Grupos{ margin:0 0 4px; }
+#vgA200Grupos .vg-a200-grupos-tit{
+  display:flex !important; width:100%; justify-content:space-between; align-items:center;
+  background:none; border:0; padding:0; cursor:pointer; font-family:inherit; text-align:left;
 }
-.vg-a200-tabs::-webkit-scrollbar{ display:none; }
-.vg-a200-tabs .vg-a138-chip{ flex:0 0 auto; white-space:nowrap; }
+#vgA200Grupos .vg-a200-grupos-tit::after{ content:'▾'; font-size:.8rem; color:#8b93a7; }
+#vgA200Grupos.vg-a200-cerrado .vg-a200-grupos-tit::after{ content:'▸'; }
+#vgA200Grupos .vg-a200-grupos-cuenta{ opacity:.55; font-weight:700; letter-spacing:0; text-transform:none; }
+#vgA200Grupos.vg-a200-cerrado .vg-a200-grupos-lista{ display:none; }
+.vg-a200-grupos-lista{ display:grid; gap:2px; max-height:380px; overflow-y:auto; padding-right:2px; }
+.vg-a200-grupo{
+  display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px;
+  padding:9px 12px; border:1px solid transparent; border-radius:12px;
+  background:transparent; color:#cbd5e1; font:inherit; font-size:.85rem; font-weight:700;
+  text-align:left; cursor:pointer;
+}
+.vg-a200-grupo:hover{ border-color:rgba(25,230,193,.34); color:#e8f6f2; }
+.vg-a200-grupo.vg-a138-on{ background:rgba(25,230,193,.10); border-color:rgba(25,230,193,.45); color:#fff; }
+.vg-a200-grupo-nom{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vg-a200-grupo-num{ opacity:.55; font-weight:700; flex:0 0 auto; }
+/* En Actas Gob el filtro de precios del lateral no se ocupa: se esconde
+   (el botón Limpiar filtros se queda). */
+.sidebar.vg-a200-sin-precio .vg-paso2-filtros .side-title,
+.sidebar.vg-a200-sin-precio .vg-paso2-filtros .vg-paso2-rango,
+.sidebar.vg-a200-sin-precio .vg-paso2-filtros .vg-paso2-chips{ display:none !important; }
 
 /* Rejilla del catálogo nuevo (misma base que la v138 en escritorio).
    ARREGLO 7 dic 21:49: la 5.ª tarjeta se cortaba a la derecha. Causa: el
@@ -70178,16 +70204,20 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 .layout:has(#productsGrid.vg-a200-grid) > div{ min-width:0; }
 /* La tarjeta y todo su contenido pueden encogerse por debajo de su ancho mínimo natural */
 #productsGrid.vg-a200-grid .vg-a138-card{ min-width:0 !important; overflow:hidden; }
-#productsGrid.vg-a200-grid .vg-a138-media{ min-width:0; overflow:hidden; }
-#productsGrid.vg-a200-grid .vg-a138-foto{ width:100% !important; max-width:100% !important; height:auto !important; display:block; }
-#productsGrid.vg-a200-grid .vg-a138-top{ min-width:0; }
-/* ARREGLO 8 dic 05:35: el precio se veía cortado («$38» en vez de «$385 MXN»).
-   Causa: el min-width:0 en los dos hijos de la fila dejaba que el flex
-   encogiera TAMBIÉN el precio (que no se puede partir por ser nowrap) y la
-   tarjeta lo recortaba con overflow:hidden. El precio nunca se encoge; el
-   que cede es el nombre, que parte palabras largas. */
-#productsGrid.vg-a200-grid .vg-a138-nombre{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+/* Imagen más grande (v18, 8 dic): la zona pasa a 4:3 y la ilustración la
+   llena recortando los costados (anclada a la izquierda para que el
+   documento, que vive a la izquierda del SVG, nunca se corte). Antes era
+   16:9 y el documento se veía pequeño. */
+#productsGrid.vg-a200-grid .vg-a138-media{ min-width:0; overflow:hidden; aspect-ratio:4 / 3; }
+#productsGrid.vg-a200-grid .vg-a138-foto{ width:100% !important; height:100% !important; object-fit:cover !important; object-position:left center !important; display:block; }
+#productsGrid.vg-a200-grid .vg-a138-top{ min-width:0; flex-wrap:wrap !important; }
+/* ARREGLO 8 dic 05:35 + v18: el precio nunca se encoge; el nombre cede
+   pero SOLO en los espacios entre palabras (nunca letra por letra: el
+   v17 lo apilaba en vertical). Si nombre + precio no caben en una línea,
+   el precio baja a su propia línea completo. */
+#productsGrid.vg-a200-grid .vg-a138-nombre{ flex:1 1 140px; min-width:0; }
 #productsGrid.vg-a200-grid .vg-a138-precio{ flex:0 0 auto !important; }
+
 /* Precio por confirmar: texto más corto para que quepa */
 .vg-a200-sinprecio{ font-size:0.95rem !important; }
 
@@ -70412,13 +70442,11 @@ var VG_ACTAS_IMG = {
       wrap.appendChild(input);
       grid.parentNode.insertBefore(wrap, grid);
     }
-    var tabs = document.getElementById('vgA200Tabs');
-    if(!tabs){
-      tabs = document.createElement('div');
-      tabs.id = 'vgA200Tabs';
-      tabs.className = 'vg-a200-tabs';
-      grid.parentNode.insertBefore(tabs, grid);
-    }
+    /* El riel de pestañas de arriba ya no existe (v18, 8 dic): los grupos
+       viven en el lateral. Si quedara uno viejo, se quita. */
+    var railViejo = document.getElementById('vgA200Tabs');
+    if(railViejo && railViejo.parentNode) railViejo.parentNode.removeChild(railViejo);
+    asegurarGruposLateral();
     var cuenta = document.getElementById('vgA200Cuenta');
     if(!cuenta){
       cuenta = document.createElement('p');
@@ -70426,7 +70454,66 @@ var VG_ACTAS_IMG = {
       cuenta.className = 'vg-a138-cuenta';
       grid.parentNode.insertBefore(cuenta, grid.nextSibling);
     }
-    return { grid: grid, tabs: tabs, cuenta: cuenta };
+    return { grid: grid, cuenta: cuenta };
+  }
+
+  /* ── Grupos en el lateral (v18) ─────────────────────────────────────
+     Los 22 grupos + Todos se muestran en el lateral, acoplados a los
+     filtros que ya hay ahí, y el filtro de precios se esconde (en Actas
+     Gob no se ocupa). La lista es plegable y con desplazamiento propio
+     para no alargar el lateral más que la pantalla. */
+  function asegurarGruposLateral(){
+    var barra = document.querySelector('.vg-side-col .sidebar') || document.querySelector('.sidebar');
+    if(!barra) return null;
+    barra.classList.add('vg-a200-sin-precio');
+    var caja = document.getElementById('vgA200Grupos');
+    if(!caja){
+      caja = document.createElement('div');
+      caja.id = 'vgA200Grupos';
+      caja.className = 'vg-a200-grupos';
+      var tit = document.createElement('button');
+      tit.setAttribute('type', 'button');
+      tit.className = 'side-title vg-a200-grupos-tit';
+      tit.innerHTML = 'Grupo <span class="vg-a200-grupos-cuenta"></span>';
+      tit.onclick = function(){ caja.classList.toggle('vg-a200-cerrado'); };
+      caja.appendChild(tit);
+      var lista = document.createElement('div');
+      lista.className = 'vg-a200-grupos-lista';
+      caja.appendChild(lista);
+      var filtros = barra.querySelector('.vg-paso2-filtros');
+      if(filtros) barra.insertBefore(caja, filtros);
+      else barra.appendChild(caja);
+    }
+    return caja;
+  }
+  function pintarGruposLateral(){
+    var caja = document.getElementById('vgA200Grupos');
+    if(!caja) return;
+    var lista = caja.querySelector('.vg-a200-grupos-lista');
+    if(!lista) return;
+    lista.innerHTML = '';
+    var nActivo = TODOS.length;
+    if(grupoActivo !== 'todos'){
+      for(var k = 0; k < DATOS.grupos.length; k++){
+        if(DATOS.grupos[k].id === grupoActivo){ nActivo = DATOS.grupos[k].items.length; break; }
+      }
+    }
+    var cuenta = caja.querySelector('.vg-a200-grupos-cuenta');
+    if(cuenta) cuenta.textContent = '(' + nActivo + ')';
+    function boton(id, nombre, n){
+      var b = document.createElement('button');
+      b.setAttribute('type', 'button');
+      b.className = 'vg-a200-grupo';
+      b.setAttribute('data-g', id);
+      b.innerHTML = '<span class="vg-a200-grupo-nom">' + esc(nombre) + '</span><span class="vg-a200-grupo-num">' + n + '</span>';
+      b.onclick = (function(gid){ return function(){ grupoActivo = gid; pintar(); }; })(id);
+      if(id === grupoActivo) b.classList.add('vg-a138-on');
+      lista.appendChild(b);
+    }
+    boton('todos', 'Todos', TODOS.length);
+    DATOS.grupos.forEach(function(g){ boton(g.id, g.tab, g.items.length); });
+    var activo = lista.querySelector('.vg-a138-on');
+    if(activo && activo.scrollIntoView) activo.scrollIntoView({block:'nearest'});
   }
 
   var pintando = false;
@@ -70437,27 +70524,9 @@ var VG_ACTAS_IMG = {
     grid.classList.add('vg-a200-grid');
     pintando = true;
     try{
-      /* Pestañas: Todos + 22 grupos con su contador. */
-      st.tabs.innerHTML = '';
-      var chipTodos = document.createElement('button');
-      chipTodos.setAttribute('type', 'button');
-      chipTodos.className = 'vg-a138-chip';
-      chipTodos.setAttribute('data-g', 'todos');
-      chipTodos.innerHTML = 'Todos <span>' + TODOS.length + '</span>';
-      chipTodos.onclick = function(){ grupoActivo = 'todos'; pintar(); };
-      st.tabs.appendChild(chipTodos);
-      DATOS.grupos.forEach(function(g){
-        var b = document.createElement('button');
-        b.setAttribute('type', 'button');
-        b.className = 'vg-a138-chip';
-        b.setAttribute('data-g', g.id);
-        b.innerHTML = esc(g.tab) + ' <span>' + g.items.length + '</span>';
-        b.onclick = (function(gid){ return function(){ grupoActivo = gid; pintar(); }; })(g.id);
-        st.tabs.appendChild(b);
-      });
-      Array.prototype.forEach.call(st.tabs.children, function(b){
-        if(b.classList) b.classList.toggle('vg-a138-on', b.getAttribute('data-g') === grupoActivo);
-      });
+      /* Grupos en el lateral: Todos + 22 grupos con su contador. */
+      asegurarGruposLateral();
+      pintarGruposLateral();
 
       var lista = filtrar();
       var vacio = document.getElementById('emptyState');
@@ -70484,7 +70553,7 @@ var VG_ACTAS_IMG = {
     var grid = document.getElementById('productsGrid'); if(!grid) return false;
     var html = String(grid.innerHTML || '');
     if(html.indexOf('vg-a138-card') >= 0 && html.indexOf('vg-a200-card') < 0) return true;
-    if(!document.getElementById('vgA200Tabs') || !document.getElementById('vgA200Buscar')) return true;
+    if(!document.getElementById('vgA200Grupos') || !document.getElementById('vgA200Buscar')) return true;
     return false;
   }
   function vigilar(){
@@ -70524,10 +70593,13 @@ var VG_ACTAS_IMG = {
   }
   function salir(){
     tokenEntrada++;
-    ['vgA200Nota','vgA200BuscarWrap','vgA200Tabs','vgA200Cuenta'].forEach(function(id){
+    ['vgA200Nota','vgA200BuscarWrap','vgA200Tabs','vgA200Cuenta','vgA200Grupos'].forEach(function(id){
       var el = document.getElementById(id);
       if(el && el.parentNode) el.parentNode.removeChild(el);
     });
+    /* El filtro de precios del lateral vuelve al salir de Actas Gob. */
+    var barra = document.querySelector('.vg-side-col .sidebar') || document.querySelector('.sidebar');
+    if(barra) barra.classList.remove('vg-a200-sin-precio');
     var grid = document.getElementById('productsGrid');
     if(grid) grid.classList.remove('vg-a200-grid');
     var vacio = document.getElementById('emptyState');
@@ -70686,5 +70758,6 @@ var VG_ACTAS_IMG = {
   else arrancar();
 })();
 </script>
+
 </body>
 </html>
