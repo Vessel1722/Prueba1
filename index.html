@@ -70157,7 +70157,6 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 .vg-a200-tabs::-webkit-scrollbar{ display:none; }
 .vg-a200-tabs .vg-a138-chip{ flex:0 0 auto; white-space:nowrap; }
 
-/* Rejilla del catálogo nuevo (misma base que la v138 en escritorio) */
 /* Rejilla del catálogo nuevo (misma base que la v138 en escritorio).
    ARREGLO 7 dic 21:49: la 5.ª tarjeta se cortaba a la derecha. Causa: el
    contenido de la tarjeta (nombre largo + precio sin corte) forzaba el
@@ -70182,11 +70181,13 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 #productsGrid.vg-a200-grid .vg-a138-media{ min-width:0; overflow:hidden; }
 #productsGrid.vg-a200-grid .vg-a138-foto{ width:100% !important; max-width:100% !important; height:auto !important; display:block; }
 #productsGrid.vg-a200-grid .vg-a138-top{ min-width:0; }
-#productsGrid.vg-a200-grid .vg-a138-top > *{ min-width:0; }
-#productsGrid.vg-a200-grid .vg-a138-nombre{ overflow-wrap:anywhere; word-break:break-word; }
-#productsGrid.vg-a200-grid .vg-a138-precio{ overflow-wrap:anywhere; }
-
-
+/* ARREGLO 8 dic 05:35: el precio se veía cortado («$38» en vez de «$385 MXN»).
+   Causa: el min-width:0 en los dos hijos de la fila dejaba que el flex
+   encogiera TAMBIÉN el precio (que no se puede partir por ser nowrap) y la
+   tarjeta lo recortaba con overflow:hidden. El precio nunca se encoge; el
+   que cede es el nombre, que parte palabras largas. */
+#productsGrid.vg-a200-grid .vg-a138-nombre{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+#productsGrid.vg-a200-grid .vg-a138-precio{ flex:0 0 auto !important; }
 /* Precio por confirmar: texto más corto para que quepa */
 .vg-a200-sinprecio{ font-size:0.95rem !important; }
 
