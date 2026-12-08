@@ -70051,5 +70051,540 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
   }, 500);
 })();
 </script>
+
+<!-- VG ACTAS v200 · Catálogo nuevo Actas Gob (opción A + buscador) — vista previa local con dataset embebido; NO toca vg_actas_precios ni el panel. -->
+<style id="vg-actas-catalogo-css-v200">
+/* ── Actas Gob · catálogo nuevo v200 (opción A + buscador) ──────────
+   Reutiliza las clases .vg-a138-* de la v138 (tarjeta, chips, nota,
+   contador) para que el catálogo se vea igual que la sección actual.
+   Solo se añade lo nuevo: buscador grande, riel de pestañas con scroll
+   horizontal y rejilla de 2 columnas en móvil. */
+
+/* Buscador grande, arriba del listado */
+.vg-a200-buscar-wrap{ position:relative; margin:0 0 12px; }
+.vg-a200-buscar-wrap::before{
+  content:'\1F50E'; position:absolute; left:14px; top:50%;
+  transform:translateY(-50%); font-size:1rem; pointer-events:none;
+}
+#vgA200Buscar{
+  width:100%; height:50px; padding:0 16px 0 44px;
+  border-radius:14px; border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05); color:#fff;
+  font-family:inherit; font-size:0.95rem; font-weight:700; outline:none;
+}
+#vgA200Buscar::placeholder{ color:#8b93b0; font-weight:600; }
+#vgA200Buscar:focus{ border-color:rgba(25,230,193,.55); background:rgba(25,230,193,.06); }
+
+/* Riel de pestañas: una fila que se desplaza horizontalmente en móvil */
+.vg-a200-tabs{
+  display:flex; flex-wrap:nowrap; gap:8px; margin:0 0 14px;
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; padding-bottom:4px;
+}
+.vg-a200-tabs::-webkit-scrollbar{ display:none; }
+.vg-a200-tabs .vg-a138-chip{ flex:0 0 auto; white-space:nowrap; }
+
+/* Rejilla del catálogo nuevo (misma base que la v138 en escritorio) */
+#productsGrid.vg-a200-grid{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(288px,1fr)) !important;
+  gap:14px !important;
+  align-items:stretch !important;
+}
+
+/* Precio por confirmar: texto más corto para que quepa */
+.vg-a200-sinprecio{ font-size:0.95rem !important; }
+
+/* Móvil: 2 columnas, tarjetas compactas */
+@media(max-width:560px){
+  #productsGrid.vg-a200-grid{
+    grid-template-columns:repeat(2,1fr) !important;
+    gap:10px !important;
+  }
+  #productsGrid.vg-a200-grid .vg-a138-card{ padding:10px 11px; border-radius:14px; gap:8px; }
+  #productsGrid.vg-a200-grid .vg-a138-media{ margin:-10px -11px 0; border-radius:14px 14px 0 0; }
+  #productsGrid.vg-a200-grid .vg-a138-nombre{ font-size:0.78rem; }
+  #productsGrid.vg-a200-grid .vg-a138-precio{ font-size:0.95rem; }
+  #productsGrid.vg-a200-grid .vg-a138-acciones button{ height:36px; font-size:0.75rem; }
+  #productsGrid.vg-a200-grid .vg-a138-tag{ font-size:0.6rem; padding:2px 7px; }
+  #productsGrid.vg-a200-grid .vg-a138-ref{ font-size:0.58rem; padding:2px 6px; }
+  .vg-a200-sinprecio{ font-size:0.72rem !important; }
+  #vgA200Buscar{ height:46px; font-size:0.875rem; }
+}
+
+/* Tema claro */
+body.vg-light #vgA200Buscar{
+  background:#fff !important; border-color:rgba(0,0,0,.14) !important; color:#111827 !important;
+}
+body.vg-light #vgA200Buscar::placeholder{ color:#6b7280 !important; }
+</style>
+<script id="vg-actas-datos-v200">
+var VG_ACTAS_NUEVO = {"grupos": [{"id": "actas", "label": "ACTAS (TRAMITE LEGAL)", "tab": "Actas", "items": [{"n": "ACTA DE NACIMIENTO", "p": 100, "t": "acta"}, {"n": "ACTA DE MATRIMONIO", "p": 100, "t": "acta"}, {"n": "ACTA DE DIVORCIO", "p": 100, "t": "acta"}, {"n": "ACTA DE DEFUNCION", "p": 100, "t": "acta"}]}, {"id": "certificados", "label": "CERTIFICADOS (GENERICO)", "tab": "Certificados", "items": [{"n": "CERTIFICADO DE PRIMARIA (QR VERIFICABLE SEP)", "p": 385, "t": "certificado"}, {"n": "CERTIFICADO DE SECUNDARIA (QR VERIFICABLE SEP)", "p": 385, "t": "certificado"}, {"n": "CERTIFICADO DE PREPARATORIA (QR VERIFICABLE SEP)", "p": 385, "t": "certificado"}, {"n": "CERTIFICADO SECUNDARIA CON FOTO Y SELLO", "p": 850, "t": "certificado"}, {"n": "CERTIFICADO PREPARATORIA CON FOTO Y SELLO", "p": 850, "t": "certificado"}, {"n": "CERTIFICADO COVID", "p": 50, "t": "certificado"}]}, {"id": "titulo", "label": "TITULO + CEDULA PROFESIONAL (GENERICO)", "tab": "Título + Cédula", "items": [{"n": "TÍTULO PROFESIONAL MÁS CÉDULA PROFESIONAL GENERICO", "p": 450, "t": "titulo"}]}, {"id": "edomex", "label": "TRAMITES ESTATALES - EDOMEX", "tab": "Edomex", "items": [{"n": "ANTECEDENTES NO PENALES CON CUTS", "p": 120, "t": "estatal"}, {"n": "BORRADO DE CUENTAS CUTS", "p": 100, "t": "estatal"}, {"n": "CARTA DE ANTECEDENTES NO PENALES EMISION EDOMEX", "p": 300, "t": "estatal"}, {"n": "CERTIFICADO DE NO DEUDOR ALIMENTARIO EDOMEX", "p": 385, "t": "no-deudor"}, {"n": "CONSULTA Y COBRO DE INFRACCIONES", "p": null, "t": "estatal"}, {"n": "CREACION DE CUENTA CUTS", "p": 120, "t": "estatal"}, {"n": "RESULTADOS SAID", "p": 60, "t": "estatal"}, {"n": "TENENCIA EDOMEX", "p": 60, "t": "tenencia"}, {"n": "CONSTANCIA NO DEUDOR ALIMENTICIO EDOMEX", "p": 50, "t": "no-deudor"}]}, {"id": "coahuila", "label": "TRAMITES ESTATALES - COAHUILA", "tab": "Coahuila", "items": [{"n": "ACTA MATRIMONIO / DIVORCIO / DEFUNCION", "p": 490, "t": "acta"}, {"n": "CARTA DE ANTECEDENTES NO PENALES", "p": 690, "t": "estatal"}, {"n": "CONTROL VEHICULAR", "p": 200, "t": "estatal"}, {"n": "RECIBO DE AGUAS DE SALTILLO", "p": 100, "t": "estatal"}]}, {"id": "michoacan", "label": "TRAMITES ESTATALES - MICHOACAN", "tab": "Michoacán", "items": [{"n": "BUSQUEDA DE REGISTRO/LIBRO DEL ESTADO DE MICHOACAN", "p": 600, "t": "estatal"}, {"n": "CAPTURA DE ACTAS DEL ESTADO DE MICHOACAN", "p": 800, "t": "acta"}, {"n": "MODIFICACION DE ACTAS EN SISTEMA DE MICHOACAN", "p": 4350, "t": "acta"}, {"n": "TENENCIA MICHOACAN", "p": 60, "t": "tenencia"}]}, {"id": "oaxaca", "label": "TRAMITES ESTATALES - OAXACA", "tab": "Oaxaca", "items": [{"n": "ACLARACION DE ACTA DE NACIMIENTO", "p": 9750, "t": "acta"}, {"n": "ACLARACION DE ACTA POR USO", "p": 9750, "t": "acta"}, {"n": "BUSQUEDA DE REGISTRO/LIBRO DE OAXACA", "p": 600, "t": "estatal"}, {"n": "CERTIFICACION DE CURP", "p": 1650, "t": "curp"}]}, {"id": "imss", "label": "IMSS", "tab": "IMSS", "items": [{"n": "ALTA IMSS MENSUAL (SERVICIO MEDICO)", "p": 900, "t": "tarjeta-imss"}, {"n": "ASIGNACION NSS", "p": 75, "t": "tarjeta-imss"}, {"n": "CONSTANCIA DE NO DERECHOHABIENCIA", "p": 65, "t": "tarjeta-imss"}, {"n": "LOCALIZACION DE NUMERO DE SEGURO SOCIAL", "p": 40, "t": "tarjeta-imss"}, {"n": "PANTALLA CFDI IMSS", "p": 115, "t": "pantalla-imss"}, {"n": "PANTALLA DE ASIGNACION IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "PANTALLA DE DETALLE DE PRESTAMO IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "PANTALLA DE DICTAMENTO ST4 O ST3 IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "PANTALLA DE DIRECCION Y TELEFONO IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "PANTALLA DE INFORME IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "PANTALLA DE VIUDEZ COMPLETA IMSS", "p": 120, "t": "pantalla-imss"}, {"n": "SEMANAS COTIZADAS DETALLADAS", "p": 100, "t": "tarjeta-imss"}, {"n": "SINDOS CANASE", "p": 130, "t": "tarjeta-imss"}, {"n": "SINDOS DE ALFA NUMERICO", "p": 160, "t": "tarjeta-imss"}, {"n": "SINDOS PANTALLA F3", "p": 130, "t": "tarjeta-imss"}, {"n": "SINDOS ULTIMO RETIRO", "p": 100, "t": "tarjeta-imss"}, {"n": "TARJETA DE IMSS", "p": 60, "t": "tarjeta-imss"}, {"n": "VIGENCIA IMSS", "p": 50, "t": "tarjeta-imss"}, {"n": "SINDOS VIGENCIA", "p": 70, "t": "tarjeta-imss"}, {"n": "RECETA IMSS", "p": 45, "t": "tarjeta-imss"}, {"n": "SEMANAS COTIZADAS POR CURP", "p": 55, "t": "tarjeta-imss"}, {"n": "SEMANAS COTIZADAS POR CURP Y NSS", "p": 50, "t": "tarjeta-imss"}]}, {"id": "afore", "label": "AFORE", "tab": "Afore", "items": [{"n": "AFORE DETALLADO EN PDF (LOCALIZACION)", "p": 60, "t": "afore"}, {"n": "CONSULTA DE PERFIL Y ESTADO DE CUENTA AFORE", "p": 100, "t": "afore"}, {"n": "ESTADO DE CUENTA AFORE AZTECA", "p": 750, "t": "afore"}, {"n": "ESTADO DE CUENTA DE AFORE SURA", "p": 1000, "t": "afore"}]}, {"id": "aviso", "label": "AVISO DE FUNCIONAMIENTO", "tab": "Aviso Func.", "items": [{"n": "AVISO DE FUNCIONAMIENTO FARMACIAS ORIGINAL", "p": 550, "t": "aviso"}]}, {"id": "cfe", "label": "CFE", "tab": "CFE", "items": [{"n": "RECIBO DE CFE (# DE SERVICIO Y NOMBRE)", "p": 50, "t": "cfe"}, {"n": "RECIBO CFE (SOLO NUMERO DE SERVICIO)", "p": 65, "t": "cfe"}]}, {"id": "curp", "label": "CURP", "tab": "CURP", "items": [{"n": "CURP ACTUALIZADO", "p": 25, "t": "curp"}]}, {"id": "ifetel", "label": "IFETEL", "tab": "Ifetel", "items": [{"n": "REPORTE DE IMEI EN IFETEL", "p": 60, "t": "imei"}]}, {"id": "infonavit", "label": "INFONAVIT", "tab": "Infonavit", "items": [{"n": "AVISO DE RETENCION / AVISO DE SUPENSION / MODIFICACION DE DESCUENTOS", "p": 135, "t": "infonavit"}, {"n": "CONSTANCIA DE INTERESES INFONAVIT PARA DECLARACION ANUAL", "p": 145, "t": "infonavit"}, {"n": "CONSULTA DE DATOS", "p": 130, "t": "infonavit"}, {"n": "CONSULTA DE RELACIONES LABORALES", "p": 135, "t": "infonavit"}, {"n": "CORRECCION RFC INFONAVIT", "p": 395, "t": "infonavit"}, {"n": "DESBLOQUEO/CONTRASEÑA", "p": 140, "t": "infonavit"}, {"n": "ESTADO DE CUENTA HISTORICO", "p": 150, "t": "infonavit"}, {"n": "ESTADO DE CUENTA MENSUAL", "p": 140, "t": "infonavit"}, {"n": "PRECALIFICACION BANSEFI CON NSS", "p": 155, "t": "infonavit"}, {"n": "REGISTRO DE USUARIO / CUENTA DE INFONAVIT", "p": 140, "t": "infonavit"}, {"n": "RESET/CONTRASEÑA", "p": 145, "t": "infonavit"}, {"n": "RESETEOS DE MI CUENTA INFONAVIT", "p": 395, "t": "infonavit"}, {"n": "RESUMEN DE MOVIMIENTOS", "p": 145, "t": "infonavit"}, {"n": "SALDO (SAR)", "p": 150, "t": "infonavit"}, {"n": "SALDO DETALLADO", "p": 150, "t": "infonavit"}, {"n": "RECUPERAR CLAVE CUENTA INFONAVIT", "p": 130, "t": "infonavit"}, {"n": "RESUMEN CRÉDITO INFONAVIT", "p": 120, "t": "infonavit"}]}, {"id": "issemym", "label": "ISSEMYM", "tab": "Issemym", "items": [{"n": "VIGENCIA O NO VIGENCIA DE DERECHOS ISSEMYM", "p": 65, "t": "tarjeta-medica"}]}, {"id": "issste", "label": "ISSSTE", "tab": "ISSSTE", "items": [{"n": "CONSTANCIA DE ACREDITACION DE NO AFILIACION DEL ISSSTE", "p": 160, "t": "tarjeta-medica"}, {"n": "CONSTANCIA DE NO DERECHOHABIENCIA ISSSTE", "p": 70, "t": "tarjeta-medica"}, {"n": "SINAVID", "p": 160, "t": "tarjeta-medica"}]}, {"id": "migracion", "label": "MIGRACION", "tab": "Migración", "items": [{"n": "CITAS DE RENOVACION DE PASAPORTE MX", "p": 785, "t": "pasaporte"}, {"n": "CITAS PARA PASAPORTE MX", "p": 785, "t": "pasaporte"}]}, {"id": "no-deudor", "label": "NO DEUDOR ALIMENTARIO", "tab": "No Deudor", "items": [{"n": "NO DEUDOR ALIMENTARIO DIF RNOA", "p": 80, "t": "no-deudor"}, {"n": "CONSTANCIA NO DEUDOR ALIMENTICIO", "p": 50, "t": "no-deudor"}]}, {"id": "sat", "label": "SAT", "tab": "SAT", "items": [{"n": "BURO DE CREDITO", "p": 550, "t": "sat"}, {"n": "CEDULA DE DATOS FISCALES", "p": 120, "t": "sat"}, {"n": "CONSTANCIA DE SITUACION FISCAL EXPRESS", "p": 365, "t": "sat"}, {"n": "CONSTANCIA DE SITUACION FISCAL PARA EL DIA SIGUIENTE", "p": 380, "t": "sat"}, {"n": "CONSTANCIA DE SITUACION FISCAL PERSONA MORAL", "p": 465, "t": "sat"}, {"n": "CSF CON RFC E IDCIF", "p": 65, "t": "sat"}, {"n": "CSF VERIFICABLE 2QR", "p": 180, "t": "sat"}, {"n": "EXPEDIENTE FISCAL UNICO", "p": 8710, "t": "sat"}, {"n": "FACTURAS EMITIDAS Y RECIBIDAS", "p": 1860, "t": "sat"}, {"n": "LOCALIZACION DE IDCIF", "p": 145, "t": "sat"}, {"n": "OPINION DE CUMPLIMIENTO (32D) EXPRESS", "p": 400, "t": "sat"}, {"n": "RFC HOMOCLAVE CON CURP", "p": 60, "t": "sat"}, {"n": "SABANA SAT", "p": 14480, "t": "sat"}, {"n": "SELLO FISCAL", "p": 1300, "t": "sat"}, {"n": "TARJETA DE CONTROL DE ORDENES", "p": 22685, "t": "sat"}, {"n": "VISORES DE NOMINA", "p": 1850, "t": "sat"}, {"n": "CONVERTIR CURP A RFC", "p": 27, "t": "sat"}, {"n": "CSF CLON CON CURP", "p": 70, "t": "sat"}, {"n": "OPINIÓN DE CUMPLIMIENTO", "p": 65, "t": "sat"}]}, {"id": "sicad", "label": "SICAD ORIGINAL", "tab": "SICAD", "items": [{"n": "CONSTANCIA SICAD PARA FARMACIA ORIGINAL", "p": 400, "t": "sicad"}]}, {"id": "autos", "label": "AUTOS/MOTOS", "tab": "Autos/Motos", "items": [{"n": "PERMISO PARA CIRCULAR SIN PLACAS DE GUERRERO MUNICIPIO DE TLAPA", "p": 180, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR SIN PLACAS DEL ESTADO DE GUERRERO HUITZUCO CON CODIGO DE VERIFICACION 30 DIAS", "p": 400, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR SIN PLACAS DEL ESTADO DE JALISCO CON RECIBO DE PAGO POR 30 DIAS", "p": 465, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR SIN PLACAS GUERRERO", "p": 120, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR SIN PLACAS PUEBLA 15 DIAS", "p": 235, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR SIN PLACAS PUEBLA 30 DIAS", "p": 445, "t": "permiso"}, {"n": "PERMISO PROVISIONAL DE CARGA DE 1 AÑO GUERRERO", "p": 1850, "t": "permiso"}, {"n": "PERMISO PARA CIRCULAR DE CDMX", "p": 400, "t": "permiso"}, {"n": "REFACTURAS", "p": 850, "t": "otros"}, {"n": "REFACTURAS FISICA PARA MOTO Y AUTOS", "p": 850, "t": "otros"}, {"n": "REPORTE REPUVE", "p": 65, "t": "otros"}, {"n": "TENENCIA CDMX", "p": 60, "t": "tenencia"}, {"n": "TENENCIA COLIMA", "p": 60, "t": "tenencia"}, {"n": "TENENCIA GUERRERO", "p": 60, "t": "tenencia"}, {"n": "TENENCIA HIDALGO", "p": 60, "t": "tenencia"}, {"n": "TENENCIA PUEBLA", "p": 60, "t": "tenencia"}, {"n": "TENENCIA TLAXCALA", "p": 60, "t": "tenencia"}, {"n": "TENENCIA VERACRUZ", "p": 60, "t": "tenencia"}]}, {"id": "otros", "label": "OTROS TRAMITES", "tab": "Otros", "items": [{"n": "ANTECEDENTES NO PENALES", "p": 55, "t": "estatal"}]}]};
+</script>
+<script id="vg-actas-img-v200">
+// Mapa tipo -> data URI SVG (ilustraciones de referencia, estilo Actas Gob v200)
+var VG_ACTAS_IMG = {
+  "acta": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-acta%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-acta%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-acta)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-acta)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3EACTA%3C%2Ftext%3E%3Crect%20x%3D%22130%22%20y%3D%22225%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22270%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22315%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22360%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22478%22%20r%3D%2252%22%20fill%3D%22%238b5cf6%22%2F%3E%3Cpath%20d%3D%22M255.16%20478l13.52%2014.560000000000002%2029.120000000000005%20-32.24%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EACTA%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EREGISTRO%20CIVIL%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "certificado": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-certificado%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-certificado%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-certificado)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-certificado)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3ECERTIFICADO%3C%2Ftext%3E%3Crect%20x%3D%22130%22%20y%3D%22215%22%20width%3D%22110%22%20height%3D%22130%22%20rx%3D%2212%22%20fill%3D%22%23c7cede%22%2F%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22262%22%20r%3D%2226%22%20fill%3D%22%238b93a8%22%2F%3E%3Cpath%20d%3D%22M145%20345c8-26%2028-40%2040-40s32%2014%2040%2040z%22%20fill%3D%22%238b93a8%22%2F%3E%3Crect%20x%3D%22292%22%20y%3D%22214%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%231c2440%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20222h16v16h-16zM316%20222h16v16h-16zM332%20222h16v16h-16zM364%20222h16v16h-16zM300%20238h16v16h-16zM332%20238h16v16h-16zM348%20238h16v16h-16zM364%20238h16v16h-16zM300%20254h16v16h-16zM316%20254h16v16h-16zM348%20254h16v16h-16zM316%20270h16v16h-16zM332%20270h16v16h-16zM364%20270h16v16h-16zM300%20286h16v16h-16zM332%20286h16v16h-16zM348%20286h16v16h-16z%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22380%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22425%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22470%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ECERTIFICADO%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EESCOLAR%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "titulo": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-titulo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-titulo%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-titulo)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-titulo)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%22130%22%20width%3D%22370%22%20height%3D%22330%22%20rx%3D%2224%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22148%22%20width%3D%22334%22%20height%3D%22294%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23d9a441%22%20stroke-width%3D%224%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22900%22%20fill%3D%22%231c2440%22%3EDIPLOMA%3C%2Ftext%3E%3Crect%20x%3D%22177%22%20y%3D%22245%22%20width%3D%22200%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22197%22%20y%3D%22280%22%20width%3D%22160%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22217%22%20y%3D%22315%22%20width%3D%22120%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%239aa5bd%22%2F%3E%3Cpath%20d%3D%22M262%20460l-14%2052%2029-12%2029%2012-14-52z%22%20fill%3D%22%23b45309%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22452%22%20r%3D%2234%22%20fill%3D%22%23f5b942%22%20stroke%3D%22%23d9a441%22%20stroke-width%3D%224%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22463%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22900%22%20fill%3D%22%237c2d12%22%3E%E2%98%85%3C%2Ftext%3E%3Cg%20transform%3D%22rotate(-8%20462%20445)%22%3E%3Crect%20x%3D%22392%22%20y%3D%22400%22%20width%3D%22140%22%20height%3D%2290%22%20rx%3D%2212%22%20fill%3D%22%23dbeafe%22%20stroke%3D%22%238b5cf6%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22406%22%20y%3D%22418%22%20width%3D%2270%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22406%22%20y%3D%22440%22%20width%3D%22112%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22406%22%20y%3D%22458%22%20width%3D%2290%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%239aa5bd%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ET%C3%8DTULO%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EY%20C%C3%89DULA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "estatal": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-estatal%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-estatal%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-estatal)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-estatal)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETR%C3%81MITE%3C%2Ftext%3E%3Crect%20x%3D%22130%22%20y%3D%22196%22%20width%3D%22294%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22240%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22285%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22330%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22375%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22480%22%20r%3D%2248%22%20fill%3D%22none%22%20stroke%3D%22%2319e6c1%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2210%208%22%2F%3E%3Cpath%20d%3D%22M256%20480l15%2016%2032-38%22%20fill%3D%22none%22%20stroke%3D%22%2319e6c1%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETR%C3%81MITE%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EESTATAL%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "tarjeta-imss": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-tarjeta-imss%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-tarjeta-imss%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-tarjeta-imss)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-tarjeta-imss)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22112%22%20y%3D%22170%22%20width%3D%22420%22%20height%3D%22240%22%20rx%3D%2228%22%20fill%3D%22%230b7a55%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22200%22%20width%3D%22420%22%20height%3D%22240%22%20rx%3D%2228%22%20fill%3D%22%2316a34a%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22246%22%20width%3D%22420%22%20height%3D%2234%22%20fill%3D%22%23fff%22%20opacity%3D%22.92%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22352%22%20r%3D%2234%22%20fill%3D%22%23fff%22%20opacity%3D%22.25%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22340%22%20r%3D%2212%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M128%20384c6-20%2014-28%2022-28s16%208%2022%2028z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22330%22%20width%3D%22180%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22360%22%20width%3D%22130%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22390%22%20width%3D%22160%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Cg%20transform%3D%22translate(440%20316)%22%3E%3Crect%20x%3D%22-14%22%20y%3D%22-14%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-3-10h6v7h7v6h-7v7h-6v-7h-7v-6h7z%22%20fill%3D%22%2316a34a%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETARJETA%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ESALUD%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "pantalla-imss": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-pantalla-imss%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-pantalla-imss%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-pantalla-imss)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-pantalla-imss)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%22150%22%20width%3D%22430%22%20height%3D%22360%22%20rx%3D%2224%22%20fill%3D%22%23fff%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22150%22%20width%3D%22430%22%20height%3D%2252%22%20rx%3D%2224%22%20fill%3D%22%23dbe2f0%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22180%22%20width%3D%22430%22%20height%3D%2222%22%20fill%3D%22%23dbe2f0%22%2F%3E%3Ccircle%20cx%3D%22122%22%20cy%3D%22176%22%20r%3D%229%22%20fill%3D%22%23f87171%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22176%22%20r%3D%229%22%20fill%3D%22%23fbbf24%22%2F%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%22176%22%20r%3D%229%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22164%22%20width%3D%22280%22%20height%3D%2224%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22230%22%20width%3D%22180%22%20height%3D%2220%22%20rx%3D%2210%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22272%22%20width%3D%22370%22%20height%3D%2234%22%20rx%3D%228%22%20fill%3D%22%23eef1f8%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22318%22%20width%3D%22370%22%20height%3D%2234%22%20rx%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22364%22%20width%3D%22370%22%20height%3D%2234%22%20rx%3D%228%22%20fill%3D%22%23eef1f8%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%22282%22%20width%3D%22120%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%22328%22%20width%3D%2290%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%22374%22%20width%3D%22140%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22424%22%20width%3D%22150%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22300%22%20y%3D%22424%22%20width%3D%22150%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EPORTAL%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EEN%20L%C3%8DNEA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "afore": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-afore%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-afore%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-afore)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-afore)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3EESTADO%20DE%20CUENTA%3C%2Ftext%3E%3Crect%20x%3D%22130%22%20y%3D%22215%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22250%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22470%22%20width%3D%22294%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22400%22%20width%3D%2240%22%20height%3D%2270%22%20rx%3D%228%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22350%22%20width%3D%2240%22%20height%3D%22120%22%20rx%3D%228%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22280%22%20y%3D%22380%22%20width%3D%2240%22%20height%3D%2290%22%20rx%3D%228%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22320%22%20width%3D%2240%22%20height%3D%22150%22%20rx%3D%228%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22290%22%20width%3D%22294%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EAFORE%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EESTADO%20DE%20CUENTA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "aviso": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-aviso%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-aviso%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-aviso)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-aviso)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22215%22%20r%3D%2252%22%20fill%3D%22%2322c55e%22%2F%3E%3Crect%20x%3D%22267%22%20y%3D%22180%22%20width%3D%2220%22%20height%3D%2270%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22242%22%20y%3D%22205%22%20width%3D%2270%22%20height%3D%2220%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22300%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22345%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22390%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22435%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22480%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EAVISO%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EFARMACIA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "cfe": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-cfe%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-cfe%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-cfe)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-cfe)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22150%22%20y%3D%22110%22%20width%3D%22260%22%20height%3D%22440%22%20rx%3D%2220%22%20fill%3D%22%23fff%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22110%22%20width%3D%22260%22%20height%3D%2264%22%20rx%3D%2220%22%20fill%3D%22%2316a34a%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22150%22%20width%3D%22260%22%20height%3D%2224%22%20fill%3D%22%2316a34a%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%22152%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ELUZ%3C%2Ftext%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%22270%22%20r%3D%2242%22%20fill%3D%22%23fde68a%22%20stroke%3D%22%23d9a441%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22266%22%20y%3D%22312%22%20width%3D%2228%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22270%22%20y%3D%22328%22%20width%3D%2220%22%20height%3D%2210%22%20rx%3D%224%22%20fill%3D%22%239aa5bd%22%2F%3E%3Cpath%20d%3D%22M280%20210v-14M232%20232l-10-10M328%20232l10-10M222%20270h-14M338%20270h14%22%20stroke%3D%22%23d9a441%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22370%22%20width%3D%22200%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22405%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22440%22%20width%3D%22200%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22475%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ERECIBO%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EDE%20LUZ%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "curp": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-curp%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-curp%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-curp)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-curp)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ECURP%3C%2Ftext%3E%3Crect%20x%3D%22140%22%20y%3D%22215%22%20width%3D%22216%22%20height%3D%2290%22%20rx%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M150%20225h6v70h-6zM160%20225h3v70h-3zM167%20225h9v70h-9zM180%20225h3v70h-3zM187%20225h6v70h-6zM197%20225h12v70h-12zM213%20225h3v70h-3zM220%20225h6v70h-6zM230%20225h3v70h-3zM237%20225h9v70h-9zM250%20225h6v70h-6zM260%20225h3v70h-3zM267%20225h12v70h-12zM283%20225h6v70h-6zM293%20225h3v70h-3zM300%20225h9v70h-9zM313%20225h6v70h-6zM323%20225h3v70h-3zM330%20225h6v70h-6zM340%20225h12v70h-12z%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22340%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22385%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22430%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22475%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ECURP%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ECLAVE%20%C3%9ANICA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "imei": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-imei%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-imei%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-imei)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-imei)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22180%22%20y%3D%22110%22%20width%3D%22200%22%20height%3D%22460%22%20rx%3D%2236%22%20fill%3D%22%23101b39%22%20stroke%3D%22%2319e6c1%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22245%22%20y%3D%22132%22%20width%3D%2270%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22160%22%20width%3D%22160%22%20height%3D%22290%22%20rx%3D%2216%22%20fill%3D%22%23f7f3ea%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22185%22%20width%3D%22120%22%20height%3D%2216%22%20rx%3D%228%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22225%22%20width%3D%22120%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22250%22%20width%3D%2290%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22275%22%20width%3D%22120%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22300%22%20width%3D%2270%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22340%22%20width%3D%22120%22%20height%3D%2240%22%20rx%3D%2220%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%22367%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EIMEI%3C%2Ftext%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%22505%22%20r%3D%2228%22%20fill%3D%22%2319e6c1%22%2F%3E%3Cpath%20d%3D%22M268.24%20505l7.28%207.840000000000001%2015.680000000000001%20-17.36%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EIMEI%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ETEL%C3%89FONO%20M%C3%93VIL%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "infonavit": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-infonavit%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-infonavit%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-infonavit)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-infonavit)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3EVIVIENDA%3C%2Ftext%3E%3Cpath%20d%3D%22M277%20205l95%2075H182z%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22205%22%20y%3D%22280%22%20width%3D%22144%22%20height%3D%22105%22%20rx%3D%228%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22325%22%20width%3D%2230%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%2307152a%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%22300%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%224%22%20fill%3D%22%23dce4f8%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22300%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%224%22%20fill%3D%22%23dce4f8%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22420%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22455%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22490%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EVIVIENDA%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ECR%C3%89DITO%20DE%20CASA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "tarjeta-medica": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-tarjeta-medica%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-tarjeta-medica%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-tarjeta-medica)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-tarjeta-medica)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22112%22%20y%3D%22170%22%20width%3D%22420%22%20height%3D%22240%22%20rx%3D%2228%22%20fill%3D%22%231d4ed8%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22200%22%20width%3D%22420%22%20height%3D%22240%22%20rx%3D%2228%22%20fill%3D%22%232563eb%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22246%22%20width%3D%22420%22%20height%3D%2234%22%20fill%3D%22%23fff%22%20opacity%3D%22.92%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22352%22%20r%3D%2234%22%20fill%3D%22%23fff%22%20opacity%3D%22.25%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22340%22%20r%3D%2212%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M128%20384c6-20%2014-28%2022-28s16%208%2022%2028z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22330%22%20width%3D%22180%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22360%22%20width%3D%22130%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22390%22%20width%3D%22160%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Cg%20transform%3D%22translate(440%20316)%22%3E%3Crect%20x%3D%22-14%22%20y%3D%22-14%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M-3-10h6v7h7v6h-7v7h-6v-7h-7v-6h7z%22%20fill%3D%22%232563eb%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETARJETA%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EM%C3%89DICA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "pasaporte": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-pasaporte%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-pasaporte%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-pasaporte)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-pasaporte)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22170%22%20y%3D%22110%22%20width%3D%22220%22%20height%3D%22460%22%20rx%3D%2220%22%20fill%3D%22%231e3a8a%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22126%22%20width%3D%22188%22%20height%3D%22428%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%2393c5fd%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M280%20178l12%2026-12-6-12%206z%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%22300%22%20r%3D%2258%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22280%22%20cy%3D%22300%22%20rx%3D%2258%22%20ry%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M280%20242v116M232%20278q48%2022%2096%200M232%20322q48-22%2096%200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%22440%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2225%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EPASAPORTE%3C%2Ftext%3E%3Crect%20x%3D%22230%22%20y%3D%22460%22%20width%3D%22100%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EPASAPORTE%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EVIAJES%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "no-deudor": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-no-deudor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-no-deudor%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-no-deudor)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-no-deudor)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3ECONSTANCIA%3C%2Ftext%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22290%22%20r%3D%2258%22%20fill%3D%22%238b5cf6%22%2F%3E%3Cpath%20d%3D%22M252.64%20290l15.08%2016.240000000000002%2032.480000000000004%20-35.96%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22380%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22425%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22470%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22515%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ENO%20DEUDOR%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ECONSTANCIA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "sat": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-sat%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-sat%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-sat)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-sat)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22140%22%20width%3D%22294%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22277%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ECSF%3C%2Ftext%3E%3Crect%20x%3D%22292%22%20y%3D%22214%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%231c2440%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20222h16v16h-16zM332%20222h16v16h-16zM348%20222h16v16h-16zM364%20222h16v16h-16zM300%20238h16v16h-16zM316%20238h16v16h-16zM364%20238h16v16h-16zM316%20254h16v16h-16zM332%20254h16v16h-16zM348%20254h16v16h-16zM300%20270h16v16h-16zM332%20270h16v16h-16zM364%20270h16v16h-16zM300%20286h16v16h-16zM316%20286h16v16h-16zM348%20286h16v16h-16zM364%20286h16v16h-16z%22%20fill%3D%22%231c2440%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22225%22%20width%3D%22140%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22260%22%20width%3D%22100%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22295%22%20width%3D%22140%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22380%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22425%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22470%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22515%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ECSF%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3ECONSTANCIA%20FISCAL%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "sicad": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-sicad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-sicad%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-sicad)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-sicad)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%2296%22%20width%3D%22370%22%20height%3D%22485%22%20rx%3D%2234%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22215%22%20r%3D%2252%22%20fill%3D%22%2322c55e%22%2F%3E%3Crect%20x%3D%22267%22%20y%3D%22180%22%20width%3D%2220%22%20height%3D%2270%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22242%22%20y%3D%22205%22%20width%3D%2270%22%20height%3D%2220%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22300%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22345%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22390%22%20width%3D%22294%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22480%22%20r%3D%2246%22%20fill%3D%22%238b5cf6%22%2F%3E%3Cpath%20d%3D%22M257.68%20480l11.96%2012.88%2025.76%20-28.52%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ESICAD%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EFARMACIA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "permiso": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-permiso%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-permiso%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-permiso)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-permiso)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2292%22%20y%3D%22180%22%20width%3D%22430%22%20height%3D%22300%22%20rx%3D%2224%22%20fill%3D%22%23f7f3ea%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22180%22%20width%3D%22430%22%20height%3D%2256%22%20rx%3D%2224%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22212%22%20width%3D%22430%22%20height%3D%2224%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22307%22%20y%3D%22218%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3EPERMISO%3C%2Ftext%3E%3Crect%20x%3D%22125%22%20y%3D%22340%22%20width%3D%22300%22%20height%3D%2252%22%20rx%3D%2216%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22187%22%20y%3D%22302%22%20width%3D%22176%22%20height%3D%2244%22%20rx%3D%2212%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22203%22%20y%3D%22312%22%20width%3D%2260%22%20height%3D%2226%22%20rx%3D%226%22%20fill%3D%22%23dce4f8%22%2F%3E%3Crect%20x%3D%22283%22%20y%3D%22312%22%20width%3D%2260%22%20height%3D%2226%22%20rx%3D%226%22%20fill%3D%22%23dce4f8%22%2F%3E%3Ccircle%20cx%3D%22195%22%20cy%3D%22392%22%20r%3D%2220%22%20fill%3D%22%23101b39%22%2F%3E%3Ccircle%20cx%3D%22195%22%20cy%3D%22392%22%20r%3D%228%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22392%22%20r%3D%2220%22%20fill%3D%22%23101b39%22%2F%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22392%22%20r%3D%228%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22445%22%20width%3D%22370%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3EPERMISO%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EPARA%20CIRCULAR%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "tenencia": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-tenencia%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-tenencia%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-tenencia)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-tenencia)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22120%22%20y%3D%22110%22%20width%3D%22320%22%20height%3D%22440%22%20rx%3D%2220%22%20fill%3D%22%23fff%22%20opacity%3D%22.96%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22110%22%20width%3D%22320%22%20height%3D%2256%22%20rx%3D%2220%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22142%22%20width%3D%22320%22%20height%3D%2224%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%22148%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETENENCIA%3C%2Ftext%3E%3Crect%20x%3D%22150%22%20y%3D%22260%22%20width%3D%22234%22%20height%3D%2241%22%20rx%3D%2212%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22198%22%20y%3D%22230%22%20width%3D%22137%22%20height%3D%2234%22%20rx%3D%229%22%20fill%3D%22%2319e6c1%22%2F%3E%3Crect%20x%3D%22211%22%20y%3D%22238%22%20width%3D%2247%22%20height%3D%2220%22%20rx%3D%226%22%20fill%3D%22%23dce4f8%22%2F%3E%3Crect%20x%3D%22273%22%20y%3D%22238%22%20width%3D%2247%22%20height%3D%2220%22%20rx%3D%226%22%20fill%3D%22%23dce4f8%22%2F%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22301%22%20r%3D%2216%22%20fill%3D%22%23101b39%22%2F%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22301%22%20r%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Ccircle%20cx%3D%22329%22%20cy%3D%22301%22%20r%3D%2216%22%20fill%3D%22%23101b39%22%2F%3E%3Ccircle%20cx%3D%22329%22%20cy%3D%22301%22%20r%3D%226%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22360%22%20width%3D%22260%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22395%22%20width%3D%22220%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22430%22%20width%3D%22260%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%239aa5bd%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22465%22%20width%3D%22260%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%22494%22%20text-anchor%3D%22middle%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22900%22%20fill%3D%22%2305110e%22%3EPAGADO%3C%2Ftext%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETENENCIA%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EPAGO%20DE%20AUTO%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "otros": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22675%22%20viewBox%3D%220%200%201200%20675%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg-otros%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2307152a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%230b1020%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101b39%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g-otros%22%20cx%3D%2280%25%22%20cy%3D%2218%25%22%20r%3D%2254%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%22.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319e6c1%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23bg-otros)%22%2F%3E%3Crect%20width%3D%221200%22%20height%3D%22675%22%20fill%3D%22url(%23g-otros)%22%2F%3E%3Cg%20opacity%3D%22.22%22%20stroke%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%2092H1200M0%20184H1200M0%20276H1200M0%20368H1200M0%20460H1200M0%20552H1200%22%2F%3E%3Cpath%20d%3D%22M120%200V675M240%200V675M360%200V675M480%200V675M600%200V675M720%200V675M840%200V675M960%200V675M1080%200V675%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22150%22%20y%3D%22140%22%20width%3D%22120%22%20height%3D%22170%22%20rx%3D%2210%22%20fill%3D%22%23f7f3ea%22%20transform%3D%22rotate(-6%20210%20225)%22%2F%3E%3Crect%20x%3D%22280%22%20y%3D%22130%22%20width%3D%22120%22%20height%3D%22180%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%20transform%3D%22rotate(5%20340%20220)%22%2F%3E%3Cpath%20d%3D%22M110%20200h120l24%2028h238v252a20%2020%200%200%201-20%2020H130a20%2020%200%200%201-20-20z%22%20fill%3D%22%238b5cf6%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22240%22%20width%3D%22400%22%20height%3D%22260%22%20rx%3D%2220%22%20fill%3D%22%236d28d9%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22270%22%20width%3D%22220%22%20height%3D%2216%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22302%22%20width%3D%22170%22%20height%3D%2216%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22334%22%20width%3D%22200%22%20height%3D%2216%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%2F%3E%3Ccircle%20cx%3D%22430%22%20cy%3D%22470%22%20r%3D%2238%22%20fill%3D%22%2319e6c1%22%2F%3E%3Cpath%20d%3D%22M414.04%20470l9.88%2010.64%2021.28%20-23.56%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22290%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2258%22%20font-weight%3D%22900%22%20fill%3D%22%23fff%22%3ETR%C3%81MITE%3C%2Ftext%3E%3Crect%20x%3D%22540%22%20y%3D%22318%22%20width%3D%2290%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%2319e6c1%22%2F%3E%3Ctext%20x%3D%22540%22%20y%3D%22372%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%20fill%3D%22%2319e6c1%22%3EGEN%C3%89RICO%3C%2Ftext%3E%3C%2Fsvg%3E"
+};
+
+</script>
+<script id="vg-actas-catalogo-js-v200">
+/* ── Actas Gob · catálogo nuevo v200 (opción A + buscador) ────────────
+   Vista previa en Prueba1 con el dataset local embebido (127 trámites,
+   22 grupos). NO lee ni escribe vg_actas_precios: la tabla y el panel
+   admin quedan intactos (la v138 sigue mandando ahí).
+
+   Cómo convive con la v138 (que ya pinta esta sección con sus 31):
+   - Este módulo envuelve showSection/renderProducts/renderNav DESPUÉS
+     de la v138, así que su pintar() corre al final y gana en la cadena
+     síncrona. Además re-envuelve con temporizador (la v138 también lo
+     hace) y un MutationObserver repone el catálogo nuevo si la v138
+     repinta después (su fetch de precios o un refresco del admin).
+   - Las funciones del panel (vgActasTramites, vgActasRefrescarPrecios)
+     NO se sustituyen: vgActasRefrescarPrecios solo se envuelve para
+     repintar el catálogo nuevo después de que la v138 actualice precios.
+   - La ficha vieja (id 54) sigue existiendo en SERVICES, pero su modal
+     ya no se abre en ningún lado: la v138 redirige openProduct(54) a
+     esta sección, así que la lista vieja de 31 opciones no se muestra. */
+(function(){
+  'use strict';
+  if(window.__VG_ACTAS_200__) return; window.__VG_ACTAS_200__ = true;
+
+  /* Datos embebidos por el build: VG_ACTAS_NUEVO = {grupos:[{id, label,
+     tab, items:[{n: nombre, p: precio|null, t: tipo}]}]} y VG_ACTAS_IMG
+     (tipo -> data URI SVG de referencia). */
+  var DATOS = (typeof VG_ACTAS_NUEVO !== 'undefined') ? VG_ACTAS_NUEVO : {grupos:[]};
+  var IMGS = (typeof VG_ACTAS_IMG !== 'undefined') ? VG_ACTAS_IMG : {};
+
+  var TITULO = 'Trámites legales de actas y servicios GOB';
+  var BASE_BUSCADOR = 9510000; /* ids del índice de búsqueda, lejos de v138 (94xxxxx), TR (90xxxxx), Retro (91xxxxx) y Fortnite (92xxxxx) */
+  var OPCION_BASE = 9000;      /* option_index de los pedidos nuevos: 9000+idx, lejos de los 0-30 viejos */
+
+  /* Lista plana con índice global estable (0..126). */
+  var TODOS = [];
+  DATOS.grupos.forEach(function(g){
+    (g.items || []).forEach(function(it){
+      TODOS.push({ idx: TODOS.length, g: g.id, gl: g.tab, n: it.n, p: (it.p == null ? null : Number(it.p)), t: it.t });
+    });
+  });
+
+  var grupoActivo = 'actas'; /* pestaña por defecto: ACTAS */
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function norm(s){
+    return String(s || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function fmtPrecio(p){
+    p = Number(p || 0);
+    if(p <= 0) return 'Cotizar';
+    return (typeof fmt === 'function') ? fmt(p) : ('$' + p.toLocaleString('es-MX') + ' MXN');
+  }
+  function imgDe(t){ return IMGS[t] || IMGS.otros || 'portada.png'; }
+
+  /* ── Consulta: mi buscador manda; si está vacío, vale #globalSearch ── */
+  function consulta(){
+    var caja = document.getElementById('vgA200Buscar');
+    var q = caja ? String(caja.value || '') : '';
+    if(!q.trim()){
+      var g = document.getElementById('globalSearch');
+      q = g ? String(g.value || '') : '';
+    }
+    return norm(q.trim());
+  }
+  /* El buscador y la pestaña activa se combinan (decisión de Miguel). */
+  function filtrar(){
+    var q = consulta();
+    return TODOS.filter(function(it){
+      if(grupoActivo !== 'todos' && it.g !== grupoActivo) return false;
+      if(q && norm(it.n).indexOf(q) < 0 && norm(it.gl).indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  /* ── Tarjeta: misma pinta que la v138, un solo botón ─────────────── */
+  function tarjeta(it){
+    var img = imgDe(it.t);
+    var sinPrecio = (it.p == null);
+    var precioTxt = sinPrecio ? 'Precio por confirmar' : fmtPrecio(it.p);
+    return '<article class="vg-a138-card vg-a200-card">' +
+      '<div class="vg-a138-media">' +
+        '<div class="vg-a138-blur" style="background-image:url(\'' + esc(img) + '\')"></div>' +
+        '<img class="vg-a138-foto" src="' + esc(img) + '" alt="Imagen de referencia: ' + esc(it.n) + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+        '<span class="vg-a138-ref">Imagen de referencia</span>' +
+      '</div>' +
+      '<div class="vg-a138-top">' +
+        '<h3 class="vg-a138-nombre">' + esc(it.n) + '</h3>' +
+        '<span class="vg-a138-precio' + (sinPrecio ? ' vg-a200-sinprecio' : '') + '">' + esc(precioTxt) + '</span>' +
+      '</div>' +
+      '<div class="vg-a138-tags">' +
+        '<span class="vg-a138-tag">' + esc(it.gl) + '</span>' +
+        (/\bCLON\b/i.test(it.n) ? '<span class="vg-a138-tag vg-a138-clon">No oficial</span>' : '') +
+      '</div>' +
+      '<div class="vg-a138-acciones">' +
+        (sinPrecio
+          ? '<button class="vg-a138-buy" type="button" onclick="vgActasNuevoCotizar(' + it.idx + ')">Cotizar</button>'
+          : '<button class="vg-a138-buy" type="button" onclick="vgActasNuevoComprar(' + it.idx + ')">Elegir</button>') +
+      '</div>' +
+    '</article>';
+  }
+
+  /* ── Comprar / cotizar: el MISMO flujo que la v138 ─────────────────
+     Elegir abre el modal de pago de la tienda (openPaymentModal) con el
+     mismo objeto de pedido que usan los demás servicios. Cotizar abre
+     WhatsApp como los servicios «Cotizar» de la tienda. */
+  window.vgActasNuevoComprar = function(idx){
+    var it = TODOS[idx]; if(!it || it.p == null) return;
+    if(typeof window.openPaymentModal !== 'function') return;
+    window.openPaymentModal({
+      items: [{
+        title: TITULO, option: it.n, price: Number(it.p),
+        image: imgDe(it.t), product_id: 54, option_index: OPCION_BASE + idx
+      }],
+      total: Number(it.p),
+      source: 'producto'
+    });
+  };
+  window.vgActasNuevoCotizar = function(idx){
+    var it = TODOS[idx]; if(!it) return;
+    var num = (typeof window.WHATSAPP_NUMBER !== 'undefined' && window.WHATSAPP_NUMBER)
+      ? window.WHATSAPP_NUMBER : '526611078412';
+    var msg = 'Hola, quiero cotizar el trámite: ' + it.n + ' (' + it.gl + '). ¿Cuál es el precio?';
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  /* ── Estructura (nota + buscador + pestañas + contador) ──────────── */
+  function limpiarExtrasV138(){
+    ['vgA138Nota','vgA138Filtros','vgA138Cuenta'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    var grid = document.getElementById('productsGrid');
+    if(grid) grid.classList.remove('vg-a138-grid');
+  }
+  function asegurarEstructura(){
+    var grid = document.getElementById('productsGrid');
+    if(!grid || !grid.parentNode) return null;
+    var nota = document.getElementById('vgA200Nota');
+    if(!nota){
+      nota = document.createElement('div');
+      nota.id = 'vgA200Nota';
+      nota.className = 'vg-a138-nota';
+      nota.innerHTML = '<b>Entrega estimada: 3 a 8 horas.</b> Trámites sujetos a validación · sin reembolso una vez iniciado.' +
+        '<span>Los trámites marcados como <b>No oficial</b> (CLON) no sirven como documento oficial.</span>';
+      grid.parentNode.insertBefore(nota, grid);
+    }
+    var wrap = document.getElementById('vgA200BuscarWrap');
+    if(!wrap){
+      wrap = document.createElement('div');
+      wrap.id = 'vgA200BuscarWrap';
+      wrap.className = 'vg-a200-buscar-wrap';
+      var input = document.createElement('input');
+      input.id = 'vgA200Buscar';
+      input.setAttribute('type', 'search');
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('placeholder', 'Buscar trámite… (ej. tenencia, CSF, acta)');
+      input.setAttribute('aria-label', 'Buscar trámite');
+      input.addEventListener('input', function(){ pintar(); });
+      wrap.appendChild(input);
+      grid.parentNode.insertBefore(wrap, grid);
+    }
+    var tabs = document.getElementById('vgA200Tabs');
+    if(!tabs){
+      tabs = document.createElement('div');
+      tabs.id = 'vgA200Tabs';
+      tabs.className = 'vg-a200-tabs';
+      grid.parentNode.insertBefore(tabs, grid);
+    }
+    var cuenta = document.getElementById('vgA200Cuenta');
+    if(!cuenta){
+      cuenta = document.createElement('p');
+      cuenta.id = 'vgA200Cuenta';
+      cuenta.className = 'vg-a138-cuenta';
+      grid.parentNode.insertBefore(cuenta, grid.nextSibling);
+    }
+    return { grid: grid, tabs: tabs, cuenta: cuenta };
+  }
+
+  var pintando = false;
+  function pintar(){
+    var grid = document.getElementById('productsGrid'); if(!grid) return;
+    limpiarExtrasV138();
+    var st = asegurarEstructura(); if(!st) return;
+    grid.classList.add('vg-a200-grid');
+    pintando = true;
+    try{
+      /* Pestañas: Todos + 22 grupos con su contador. */
+      st.tabs.innerHTML = '';
+      var chipTodos = document.createElement('button');
+      chipTodos.setAttribute('type', 'button');
+      chipTodos.className = 'vg-a138-chip';
+      chipTodos.setAttribute('data-g', 'todos');
+      chipTodos.innerHTML = 'Todos <span>' + TODOS.length + '</span>';
+      chipTodos.onclick = function(){ grupoActivo = 'todos'; pintar(); };
+      st.tabs.appendChild(chipTodos);
+      DATOS.grupos.forEach(function(g){
+        var b = document.createElement('button');
+        b.setAttribute('type', 'button');
+        b.className = 'vg-a138-chip';
+        b.setAttribute('data-g', g.id);
+        b.innerHTML = esc(g.tab) + ' <span>' + g.items.length + '</span>';
+        b.onclick = (function(gid){ return function(){ grupoActivo = gid; pintar(); }; })(g.id);
+        st.tabs.appendChild(b);
+      });
+      Array.prototype.forEach.call(st.tabs.children, function(b){
+        if(b.classList) b.classList.toggle('vg-a138-on', b.getAttribute('data-g') === grupoActivo);
+      });
+
+      var lista = filtrar();
+      var vacio = document.getElementById('emptyState');
+      if(!lista.length){
+        grid.innerHTML = '';
+        if(vacio) vacio.style.display = 'block';
+      }else{
+        if(vacio) vacio.style.display = 'none';
+        grid.innerHTML = lista.map(tarjeta).join('');
+      }
+      st.cuenta.textContent = lista.length === TODOS.length
+        ? ('Mostrando los ' + TODOS.length + ' trámites disponibles')
+        : ('Mostrando ' + lista.length + ' de ' + TODOS.length + ' trámites');
+      st.cuenta.style.display = TODOS.length ? '' : 'none';
+    }finally{ pintando = false; }
+  }
+
+  /* Si la v138 repinta después que nosotros (su fetch de precios o un
+     refresco del admin), el observador nos devuelve el catálogo nuevo.
+     Se detecta por contenido: tarjetas v138 sin marca v200, o faltan
+     buscador/pestañas. Nuestros propios repintados no disparan nada
+     (nuestras tarjetas llevan la marca vg-a200-card). */
+  function necesitaRepintado(){
+    var grid = document.getElementById('productsGrid'); if(!grid) return false;
+    var html = String(grid.innerHTML || '');
+    if(html.indexOf('vg-a138-card') >= 0 && html.indexOf('vg-a200-card') < 0) return true;
+    if(!document.getElementById('vgA200Tabs') || !document.getElementById('vgA200Buscar')) return true;
+    return false;
+  }
+  function vigilar(){
+    var grid = document.getElementById('productsGrid');
+    if(!grid || !grid.parentNode || typeof MutationObserver !== 'function') return;
+    if(window.__VG_ACTAS_200_OBS__) return; window.__VG_ACTAS_200_OBS__ = true;
+    var pendiente = false;
+    var obs = new MutationObserver(function(){
+      if(pintando || pendiente) return;
+      if(typeof activeCategory === 'undefined' || activeCategory !== 'actas') return;
+      if(!necesitaRepintado()) return;
+      pendiente = true;
+      setTimeout(function(){
+        pendiente = false;
+        if(typeof activeCategory !== 'undefined' && activeCategory === 'actas' && necesitaRepintado()) pintar();
+      }, 40);
+    });
+    obs.observe(grid.parentNode, {childList:true, subtree:true});
+  }
+
+  var tokenEntrada = 0;
+  function programarRepintado(){
+    var tk = ++tokenEntrada;
+    [900, 2600].forEach(function(ms){
+      setTimeout(function(){
+        if(tk !== tokenEntrada) return;
+        if(typeof activeCategory !== 'undefined' && activeCategory === 'actas') pintar();
+      }, ms);
+    });
+  }
+
+  function entrar(){
+    var titulo = document.getElementById('productsTitle');
+    if(titulo) titulo.textContent = 'Trámites de actas y servicios GOB';
+    pintar();
+    programarRepintado();
+  }
+  function salir(){
+    tokenEntrada++;
+    ['vgA200Nota','vgA200BuscarWrap','vgA200Tabs','vgA200Cuenta'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    var grid = document.getElementById('productsGrid');
+    if(grid) grid.classList.remove('vg-a200-grid');
+    var vacio = document.getElementById('emptyState');
+    if(vacio) vacio.style.display = 'none';
+  }
+  function reset(){
+    grupoActivo = 'actas';
+    var b = document.getElementById('vgA200Buscar');
+    if(b) b.value = '';
+  }
+  window.vgActasNuevoLimpiar = reset;
+  (window.vgLimpiadoresDeSeccion = window.vgLimpiadoresDeSeccion || []).push(reset);
+
+  /* ── Entradas del buscador rápido ───────────────────────────────────
+     Se quitan las 32 de la v138 (ids 94xxxxx) y se ponen las 128 nuevas
+     (sección + 127 trámites). Al pulsar una, se entra a la sección con
+     su grupo activo y el nombre escrito en el buscador. */
+  function entradasBuscador(){
+    var salida = [{
+      id: BASE_BUSCADOR,
+      title: TITULO,
+      displayTitle: TITULO,
+      description: 'Actas de nacimiento, CURP, SAT, IMSS, Infonavit, tenencia y más. ' + TODOS.length + ' trámites.',
+      categoryName: 'Actas Gob',
+      category: 'actas',
+      image: 'portada.png',
+      alt: TITULO,
+      options: [{ name: 'Ver los ' + TODOS.length + ' trámites', price: 0 }],
+      _vgBuscador: true
+    }];
+    for(var i = 0; i < TODOS.length; i++){
+      var t = TODOS[i];
+      salida.push({
+        id: BASE_BUSCADOR + 1 + i,
+        title: t.n,
+        displayTitle: t.n,
+        description: t.gl + ' · trámite GOB',
+        categoryName: 'Actas Gob',
+        category: 'actas',
+        image: 'portada.png',
+        alt: t.n,
+        options: [{ name: t.p == null ? 'Precio por confirmar' : fmtPrecio(t.p), price: Number(t.p || 0) }],
+        _vgBuscador: true
+      });
+    }
+    return salida;
+  }
+
+  /* ── Enganches (por encima de la v138) ───────────────────────────── */
+  function envolver(){
+    if(typeof window.showSection === 'function' && !window.showSection.__vg200){
+      var origS = window.showSection;
+      var nuevaS = function(cat){
+        var r = origS.apply(this, arguments);
+        if(cat === 'actas') entrar(); else salir();
+        return r;
+      };
+      nuevaS.__vg200 = true;
+      window.showSection = nuevaS;
+    }
+    if(typeof window.renderProducts === 'function' && !window.renderProducts.__vg200){
+      var origR = window.renderProducts;
+      var nuevaR = function(){
+        if(typeof activeCategory !== 'undefined' && activeCategory === 'actas'){ pintar(); return; }
+        salir();
+        return origR.apply(this, arguments);
+      };
+      nuevaR.__vg200 = true;
+      window.renderProducts = nuevaR;
+    }
+    if(typeof window.renderNav === 'function' && !window.renderNav.__vg200){
+      var origN = window.renderNav;
+      var nuevaN = function(){
+        var r = origN.apply(this, arguments);
+        try{
+          document.querySelectorAll('.side-item').forEach(function(b){
+            if(!/actas gob/i.test(b.textContent)) return;
+            var s = b.querySelector('span');
+            if(s) s.textContent = TODOS.length;
+          });
+        }catch(e){}
+        return r;
+      };
+      nuevaN.__vg200 = true;
+      window.renderNav = nuevaN;
+    }
+    if(typeof window.vgExtraSearchIndex === 'function' && !window.vgExtraSearchIndex.__vg200){
+      var origI = window.vgExtraSearchIndex;
+      var nuevoI = function(){
+        var base = [];
+        try{ base = origI() || []; }catch(e){}
+        base = base.filter(function(e){ var n = Number(e && e.id); return !(n >= 9400000 && n < 9500000); });
+        return base.concat(entradasBuscador());
+      };
+      nuevoI.__vg200 = true;
+      window.vgExtraSearchIndex = nuevoI;
+    }
+    if(typeof window.openSearchResultProduct === 'function' && !window.openSearchResultProduct.__vg200){
+      var origA = window.openSearchResultProduct;
+      var nuevoA = function(id){
+        var n = Number(id);
+        if(n >= BASE_BUSCADOR && n < BASE_BUSCADOR + 1000){
+          if(typeof window.showSection === 'function') window.showSection('actas');
+          if(n === BASE_BUSCADOR){
+            grupoActivo = 'actas';
+            var b = document.getElementById('vgA200Buscar'); if(b) b.value = '';
+          }else{
+            var it = TODOS[n - BASE_BUSCADOR - 1];
+            if(it){
+              grupoActivo = it.g;
+              var b2 = document.getElementById('vgA200Buscar'); if(b2) b2.value = it.n;
+            }
+          }
+          pintar();
+          return;
+        }
+        return origA.apply(this, arguments);
+      };
+      nuevoA.__vg200 = true;
+      window.openSearchResultProduct = nuevoA;
+    }
+    /* El refresco de precios del admin sigue funcionando (lee la tabla
+       para el panel); solo se repinta el catálogo nuevo después, por si
+       la v138 pintó el viejo encima mientras se estaba viendo. */
+    if(typeof window.vgActasRefrescarPrecios === 'function' && !window.vgActasRefrescarPrecios.__vg200){
+      var origF = window.vgActasRefrescarPrecios;
+      var nuevoF = function(){
+        var r;
+        try{ r = origF.apply(this, arguments); }catch(e){}
+        var repintar = function(){ setTimeout(function(){
+          if(typeof activeCategory !== 'undefined' && activeCategory === 'actas') pintar();
+        }, 150); };
+        if(r && typeof r.then === 'function') r.then(repintar, repintar);
+        else repintar();
+        return r;
+      };
+      nuevoF.__vg200 = true;
+      window.vgActasRefrescarPrecios = nuevoF;
+    }
+  }
+
+  envolver();
+  vigilar();
+
+  function arrancar(){
+    envolver();
+    vigilar();
+    setTimeout(envolver, 1200);
+    setTimeout(envolver, 3000);
+    setTimeout(envolver, 6000);
+    setTimeout(function(){
+      if(typeof activeCategory !== 'undefined' && activeCategory === 'actas') entrar();
+    }, 300);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar, {once:true});
+  else arrancar();
+})();
+</script>
 </body>
 </html>
