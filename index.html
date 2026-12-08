@@ -70216,11 +70216,13 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
 #productsGrid.vg-a200-grid .vg-a138-media{ min-width:0; overflow:hidden; aspect-ratio:4 / 3; }
 #productsGrid.vg-a200-grid .vg-a138-foto{ width:100% !important; height:100% !important; object-fit:cover !important; object-position:left center !important; display:block; }
 #productsGrid.vg-a200-grid .vg-a138-top{ min-width:0; flex-wrap:wrap !important; }
-/* ARREGLO 8 dic 05:35 + v18: el precio nunca se encoge; el nombre cede
-   pero SOLO en los espacios entre palabras (nunca letra por letra: el
-   v17 lo apilaba en vertical). Si nombre + precio no caben en una línea,
-   el precio baja a su propia línea completo. */
-#productsGrid.vg-a200-grid .vg-a138-nombre{ flex:1 1 140px; min-width:0; }
+/* ARREGLO 8 dic 05:35 + v18/v20: el precio nunca se encoge; el nombre
+   cede pero SOLO en los espacios entre palabras (nunca letra por letra:
+   el v17 lo apilaba en vertical). Si nombre + precio no caben en una
+   línea, el precio baja a su propia línea completo. break-word solo
+   parte una palabra cuando ella sola no cabe en la línea (v19 recortó
+   «DERECHOHABIENCIA»); no encoge el nombre como lo hacía anywhere. */
+#productsGrid.vg-a200-grid .vg-a138-nombre{ flex:1 1 140px; min-width:0; overflow-wrap:break-word !important; }
 #productsGrid.vg-a200-grid .vg-a138-precio{ flex:0 0 auto !important; }
 
 /* Precio por confirmar: texto más corto para que quepa */
@@ -70778,6 +70780,7 @@ var VG_ACTAS_IMG = {
   else arrancar();
 })();
 </script>
+
 
 
 </body>
