@@ -12105,7 +12105,7 @@ window.vgProofPick=function(fuente){
 <section class="vg-admin-section" id="vgAdminSecActas"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Actas Gob:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Actas Gob de la tienda. Los productos de esta sección se editan en: <b>Actas Gob</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secActas')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('actas')">Guardar esta sección</button></div><div id="vgSecLista_actas"></div><div id="vgSecServicios_actas"></div><div id="vgSecMsg_actas" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminSecRedes"><div class="vg-admin-note vg-admin-ok"><b>Encabezado — Redes:</b> el título, la descripción, la imagen y el fondo que se muestran arriba de la sección Redes de la tienda. Los productos de esta sección se editan en: <b>Catálogo</b>. <b>Nota:</b> estos cambios se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadSeccionesAdmin('secRedes')">Recargar</button><button class="vg-admin-btn primary" onclick="vgSeccionGuardar('redes')">Guardar esta sección</button></div><div id="vgSecLista_redes"></div><div id="vgSecServicios_redes"></div><div id="vgSecMsg_redes" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminEncabezados"><div class="vg12-vista-head"><div><h2 class="vg12-vista-titulo">Encabezados de sección</h2><p class="vg12-vista-sub">Las 9 secciones de la tienda. «Editar» abre la sección, donde se edita en línea con «← Volver».</p></div><span class="vg12-pill">9 SECCIONES</span></div><div class="vg-admin-note">Estos títulos se guardan en la tabla vg_secciones; hasta que la tienda lea esa tabla, el encabezado visible sigue siendo el del código. La vista previa fiel del encabezado en la tienda depende de ese render (fase 2 pendiente).</div><div id="vg12EncabezadosLista"><p class="vg6-vacio">Cargando…</p></div></section>
-<section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
+<section class="vg-admin-section" id="vgAdminActas"><div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los 127 trámites de la lista + los anteriores que siguen en la tienda viva. Los cambios se ven en la sección al recargar. Los trámites nuevos no aparecen en la tienda viva (sigue mostrando los 31 de siempre). «Guardar todos los cambios» guarda solo los campos con precio escrito; para quitar un precio guardado, vacía su campo y dale a «Guardar» en esa fila.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button><button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div><div id="vgActasLista"></div><div id="vgActasAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminPagos"><div class="vg-admin-note vg-admin-ok"><b>Métodos de pago:</b> las cuentas donde depositan tus clientes. Se muestran en el modal de pago de la tienda (solo las activas, en el orden que pongas). Los cambios se ven en la tienda sin republicar.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadPagosAdmin()">Recargar métodos</button><button class="vg-admin-btn primary" onclick="vgPagosGuardarTodo()">Guardar todos los cambios</button></div><div class="vg-pagos-card"><h3 class="vg-inicio-titulo">Agregar método nuevo</h3><div class="vg-pagos-grid"><label>Clave*<input id="vgPagosNuevoClave" placeholder="ej. bbva" autocomplete="off"></label><label>Etiqueta*<input id="vgPagosNuevoEtiqueta" placeholder="ej. BBVA"></label><label>Banco<input id="vgPagosNuevoBanco" placeholder="ej. BBVA México"></label><label>Número<input id="vgPagosNuevoNumero" placeholder="CLABE / tarjeta / cuenta" inputmode="numeric"></label><label>Titular<input id="vgPagosNuevoTitular" placeholder="Nombre del titular"></label><label>Nota (etiqueta del número)<input id="vgPagosNuevoNota" placeholder="ej. CLABE"></label><label>Orden<input id="vgPagosNuevoOrden" type="number" min="0" step="1" value="10"></label><label class="vg-pagos-check"><input id="vgPagosNuevoActivo" type="checkbox" checked> Activo (se muestra en la tienda)</label></div><div class="vg-pagos-acciones"><button class="vg-admin-btn primary" onclick="vgPagosAgregar()">Agregar método</button></div></div><div id="vgPagosLista"></div><div id="vgPagosAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section" id="vgAdminCoins"><div class="vg12-vista-head"><div><h2 class="vg12-vista-titulo">COINS · Monedas y Recargas</h2><p class="vg12-vista-sub">Las 5 monedas con su vista previa en vivo. Edita título, etiqueta, imagen y precios en cada tarjeta; el titular y el beneficio del banner son fijos del código.</p></div><span class="vg12-pill" id="vg12CoinsCount">…</span></div><div class="vg-admin-note vg-admin-ok"><b>Precios COINS:</b> los paquetes de las 5 monedas (Diamantes Free Fire, CODPoints, Pavos Fortnite, Créditos Halo Infinite, Robux). Los precios se guardan en la tabla <b>products</b> de Supabase (la misma que lee la tienda al cargar) y se ven en los banners al guardar. Si Pavos aún es virtual, al guardar se crea su fila real en products.</div><div class="vg-admin-tools"><button class="vg-admin-btn" onclick="window.vgCoinsAdminRender()">Recargar precios</button><button class="vg-admin-btn primary" onclick="window.vgCoinsAdminGuardar()">Guardar todos los cambios</button></div><div id="vgCoinsAdminLista"></div><div id="vgCoinsAdminMsg" class="vg-analytics-muted"></div></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminImagenes"></section>
@@ -46242,6 +46242,10 @@ button.vg119-incompleto{
     });
   };
   window.vgActasRefrescarPrecios = function(){ return cargarPrecios(); };
+  /* Precios vigentes de la tabla, para que el catálogo nuevo (v200)
+     pinte el precio editado sin reconstruir el dataset. Solo lectura:
+     no cambia nada de la v138 (la tienda viva sigue igual). */
+  window.vgActasPreciosMapa = function(){ return PRECIOS; };
 
   /* Cada opción del producto, con su índice original: es el que hay que
      guardar en el pedido, así que no se puede perder al ordenar ni al
@@ -48864,33 +48868,51 @@ button.vg119-incompleto{
 </script>
 
 <script id="vg-actas-admin-js-v1">
-/* Panel admin: Actas Gob (vg-actas-admin-v1).
+/* Panel admin: Actas Gob (vg-actas-admin-v1) — editor ampliado (127).
  *
- * Pestaña "Actas Gob" en el panel admin: los precios de los trámites
- * de la sección Actas Gob, que Miguel edita sin tocar código.
+ * Pestaña "Actas Gob" en el panel admin: los precios de TODOS los
+ * trámites de la sección (127 de la lista de Miguel + los anteriores
+ * que siguen en la tienda viva), que Miguel edita sin tocar código.
  *
- * Los datos viven en la tabla vg_actas_precios (clave = nombre exacto
- * del trámite, valor = precio en MXN). La lectura va directo a
- * Supabase con el cliente del panel (sesión del administrador); el
- * guardado hace upsert por trámite con esa misma sesión. Si la tabla
- * no existe todavía es que falta correr
- * ~/workspace/retro-tr/crear-tabla-actas-precios.sql en el editor SQL
- * de Supabase (una sola vez: crea la tabla y las políticas de lectura
- * pública y escritura del admin). Mientras tanto la tienda sigue
- * mostrando los precios fijos del código (servicio 54) y este panel
- * lo avisa: nada se rompe.
+ * LA LISTA vive en el dataset embebido VG_ACTAS_NUEVO — LA MISMA
+ * FUENTE QUE MUESTRA LA SECCIÓN (módulo v200). Lo que se agregue al
+ * dataset aparece solo en este editor, sin tocar el panel. Si el
+ * dataset no existe (página vieja), respaldo a los 31 de siempre
+ * (vgActasTramites). Los nombres NO se editan aquí: viven en el
+ * dataset; cambiar un nombre exige reconstruir el dataset (pendiente).
  *
- * La tienda lee los precios con /rest/v1/vg_actas_precios (lectura
- * pública por RLS, clave anónima) desde el módulo de la sección
- * (vg-actas-seccion-v138), con respaldo a los precios del código. */
+ * LOS PRECIOS viven en la tabla vg_actas_precios (clave = nombre
+ * exacto del trámite, valor = precio en MXN), como siempre: la
+ * lectura va directo a Supabase con el cliente del panel (sesión del
+ * administrador); el guardado hace upsert por trámite con esa misma
+ * sesión. Precio vigente = fila de la tabla si existe, si no el
+ * precio de la lista (o del código para los anteriores). Un trámite
+ * sin precio en la lista y sin fila (CONSULTA Y COBRO DE
+ * INFRACCIONES) muestra el campo vacío para que Miguel lo ponga.
+ *
+ * ¿POR QUÉ NO SE PUBLICA NADA NUEVO EN LA TIENDA VIVA?
+ * La tienda viva pinta Actas con la v138, que itera SOLO las 31
+ * opciones del servicio 54 y busca su precio en la tabla por nombre
+ * exacto (sin quitar acentos). Las 111 filas nuevas no coinciden
+ * con ninguna opción, así que la v138 nunca las mira; las 16 que
+ * sí coinciden tienen el MISMO precio que la tabla actual (upsert
+ * sin cambio). Verificado 2026-12-08 contra la tabla en vivo (31
+ * filas) y el dataset (127): 16 exactas sin cambio de precio, 111
+ * nuevas invisibles en vivo, 15 viejas sin tocar. La sección nueva
+ * (v200, solo Prueba1) pinta el precio editado gracias a la capa
+ * de precios vigentes (vgActasPreciosMapa de la v138).
+ *
+ * Guardar todos los cambios guarda solo los campos con precio
+ * escrito. Para QUITAR un precio guardado (volver al precio de la
+ * lista / sin precio), vacía su campo y dale a «Guardar» en esa
+ * fila (pide confirmación y borra la fila de la tabla). */
 (function () {
   'use strict';
   if (window.__vgActasAdminV1) return;
   window.__vgActasAdminV1 = true;
 
   var TABLA = 'vg_actas_precios';
-  var ORDEN_GRUPOS = ['actas', 'constancias', 'sat', 'imss', 'infonavit', 'vehicular', 'otros'];
-  var state = { tramites: [], overrides: {}, tablaExiste: null };
+  var state = { tramites: [], overrides: {}, tablaExiste: null, busqueda: '' };
 
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function qsa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
@@ -48902,6 +48924,9 @@ button.vg119-incompleto{
   function money(v) {
     if (typeof window.money === 'function') return window.money(v);
     return '$' + Number(v || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 }) + ' MXN';
+  }
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
   var sbClient = null, sbSig = '';
@@ -48927,7 +48952,7 @@ button.vg119-incompleto{
 
   /* ── Pestaña y sección ── */
   var SECCION_HTML =
-    '<div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los precios que se muestran en la sección Actas Gob de la tienda. Los cambios se ven en la tienda al recargar (la sección lee la tabla al abrirse). Si la tabla aún no existe, la tienda sigue mostrando los precios del código.</div>' +
+    '<div class="vg-admin-note vg-admin-ok"><b>Precios de Actas Gob:</b> los 127 trámites de la lista + los anteriores que siguen en la tienda viva. Los cambios se ven en la sección al recargar. Los trámites nuevos no aparecen en la tienda viva (sigue mostrando los 31 de siempre). «Guardar todos los cambios» guarda solo los campos con precio escrito; para quitar un precio guardado, vacía su campo y dale a «Guardar» en esa fila.</div>' +
     '<div class="vg-admin-tools"><button class="vg-admin-btn" onclick="loadActasAdmin()">Recargar precios</button>' +
     '<button class="vg-admin-btn primary" onclick="vgActasGuardarTodo()">Guardar todos los cambios</button></div>' +
     '<div id="vgActasLista"></div>' +
@@ -48957,45 +48982,123 @@ button.vg119-incompleto{
     if (!sec.innerHTML.trim()) sec.innerHTML = SECCION_HTML;
   }
 
+  /* ── Lista completa: misma fuente que la sección ───────────────
+     127 del dataset embebido VG_ACTAS_NUEVO (grupos en su orden) +
+     los viejos que no están en la lista (siguen en la tienda viva,
+     grupo «Anteriores»). Sin dataset, respaldo a los 31 de siempre. */
+  function listaBase() {
+    var lista = [];
+    try {
+      var D = (typeof VG_ACTAS_NUEVO !== 'undefined') ? VG_ACTAS_NUEVO : null;
+      if (D && Array.isArray(D.grupos)) {
+        D.grupos.forEach(function (g) {
+          (g.items || []).forEach(function (it) {
+            lista.push({
+              nombre: it.n, grupo: g.id, grupoLabel: g.tab,
+              precioBase: (it.p == null ? null : Number(it.p)),
+              clon: /\bCLON\b/i.test(String(it.n || '')), fuente: 'lista'
+            });
+          });
+        });
+      }
+    } catch (e) {}
+    if (!lista.length) {
+      try { if (typeof window.vgActasTramites === 'function') return window.vgActasTramites() || []; } catch (e) {}
+      return [];
+    }
+    try {
+      var viejos = (typeof window.vgActasTramites === 'function') ? window.vgActasTramites() || [] : [];
+      var enLista = {};
+      lista.forEach(function (t) { enLista[String(t.nombre).toUpperCase()] = true; });
+      viejos.forEach(function (t) {
+        if (!enLista[String(t.nombre).toUpperCase()]) {
+          lista.push({
+            nombre: t.nombre, grupo: 'anteriores', grupoLabel: 'Anteriores (tienda viva)',
+            precioBase: Number(t.precioBase || 0), clon: !!t.clon, fuente: 'anterior'
+          });
+        }
+      });
+    } catch (e) {}
+    return lista;
+  }
+
+  /* Misma lista, para el bloque «Servicios de esta sección»
+     (Encabezados): el bloque mezcla los precios vigentes de la tabla
+     por su cuenta, como hacía con los 31. */
+  window.vgActasListaCompleta = function () {
+    return listaBase().map(function (t, i) {
+      return {
+        nombre: t.nombre, grupo: t.grupo, grupoLabel: t.grupoLabel,
+        precio: t.precioBase, precioBase: t.precioBase,
+        clon: t.clon, indice: i, fuente: t.fuente
+      };
+    });
+  };
+
   function precioVigente(t) {
     var v = state.overrides[String(t.nombre).toUpperCase()];
-    return (v != null && !isNaN(v)) ? Number(v) : Number(t.precioBase || 0);
+    if (v != null && !isNaN(v)) return Number(v);
+    return (t.precioBase == null ? null : Number(t.precioBase));
+  }
+
+  function asegurarBuscador() {
+    var box = qs('#vgActasLista');
+    if (!box || !box.parentNode) return;
+    if (qs('#vgActasBuscar')) return;
+    var w = document.createElement('div');
+    w.className = 'vg-admin-tools';
+    w.innerHTML = '<input id="vgActasBuscar" class="vg-admin-input" type="search" autocomplete="off" placeholder="Buscar trámite… (ej. tenencia, CSF, acta)" aria-label="Buscar trámite" style="flex:1">';
+    box.parentNode.insertBefore(w, box);
+    var inp = qs('#vgActasBuscar');
+    if (inp) {
+      inp.value = state.busqueda || '';
+      inp.addEventListener('input', function () { state.busqueda = inp.value || ''; pintarLista(); });
+    }
   }
 
   function filaHTML(t, i) {
     var vig = precioVigente(t);
-    var editado = state.tablaExiste && String(vig) !== String(Number(t.precioBase || 0));
+    var base = t.precioBase;
+    var editado = state.tablaExiste && vig != null && (base == null || String(vig) !== String(Number(base)));
+    var sinPrecio = (vig == null);
     var det = esc(t.grupoLabel) +
-      ' · precio del código ' + money(t.precioBase) +
+      ' · ' + (t.fuente === 'anterior' ? 'precio del código ' + money(base)
+              : (base == null ? 'sin precio en la lista' : 'precio de la lista ' + money(base))) +
       (editado ? ' · <b>editado en Supabase</b>' : '') +
       (t.clon ? ' · <b>No oficial (CLON)</b>' : '');
-    return '<div class="vg-xbox-admin-row">' +
+    return '<div class="vg-xbox-admin-row" data-nombre="' + attr(String(t.nombre).toUpperCase()) + '">' +
       '<div><b>' + esc(t.nombre) + '</b><small>' + det + '</small></div>' +
       '<div class="vg-xbox-admin-actions">' +
-      '<input class="vg-admin-input vg-actas-precio" id="vgActasPrecio' + i + '" type="number" min="0" step="1" value="' + vig + '" data-i="' + i + '">' +
+      '<input class="vg-admin-input vg-actas-precio" id="vgActasPrecio' + i + '" type="number" min="0" step="1" value="' + (sinPrecio ? '' : vig) + '" placeholder="Sin precio" data-i="' + i + '" data-nombre="' + attr(String(t.nombre).toUpperCase()) + '">' +
       '<button class="vg-admin-btn primary" onclick="vgSaveActasPrecio(' + i + ')">Guardar</button></div></div>';
   }
 
   function pintarLista() {
     var box = qs('#vgActasLista');
     if (!box) return;
+    asegurarBuscador();
     if (!state.tramites.length) {
       box.innerHTML = '<div class="vg-admin-note">No se encontró la lista de trámites (falta el módulo de la sección Actas Gob).</div>';
       return;
     }
+    var q = norm(state.busqueda);
+    var lista = state.tramites.map(function (t, i) { return { t: t, i: i }; })
+      .filter(function (x) { return !q || norm(x.t.nombre).indexOf(q) >= 0 || norm(x.t.grupoLabel).indexOf(q) >= 0; });
+    var orden = [];
+    lista.forEach(function (x) { if (orden.indexOf(x.t.grupo) < 0) orden.push(x.t.grupo); });
     var html = '';
-    ORDEN_GRUPOS.forEach(function (g) {
-      var list = state.tramites.map(function (t, i) { return { t: t, i: i }; })
-        .filter(function (x) { return x.t.grupo === g; });
-      if (!list.length) return;
-      html += '<h3 class="vg-actas-grupo-titulo">' + esc(list[0].t.grupoLabel) + ' (' + list.length + ')</h3>' +
-        '<div class="vg-xbox-admin-list">' + list.map(function (x) { return filaHTML(x.t, x.i); }).join('') + '</div>';
+    orden.forEach(function (g) {
+      var l = lista.filter(function (x) { return x.t.grupo === g; });
+      if (!l.length) return;
+      html += '<h3 class="vg-actas-grupo-titulo">' + esc(l[0].t.grupoLabel) + ' (' + l.length + ')</h3>' +
+        '<div class="vg-xbox-admin-list">' + l.map(function (x) { return filaHTML(x.t, x.i); }).join('') + '</div>';
     });
+    if (!html) html = '<div class="vg-admin-note">Sin resultados para «' + esc(state.busqueda) + '».</div>';
     box.innerHTML = html;
     var m = qs('#vgActasAdminMsg');
     if (m) {
       m.textContent = state.tablaExiste === false
-        ? 'Tabla vg_actas_precios aún no existe: se muestran los precios del código. Corre crear-tabla-actas-precios.sql en el editor SQL de Supabase para poder editarlos.'
+        ? 'Tabla vg_actas_precios aún no existe: se muestran los precios de la lista. Corre crear-tabla-actas-precios.sql en el editor SQL de Supabase para poder editarlos.'
         : 'Precios cargados: ' + state.tramites.length + ' trámites' +
           (state.tablaExiste ? ' (tabla vg_actas_precios)' : '') + '.';
     }
@@ -49003,11 +49106,7 @@ button.vg119-incompleto{
 
   window.loadActasAdmin = async function () {
     ensureActasAdmin();
-    var base = [];
-    try {
-      if (typeof window.vgActasTramites === 'function') base = window.vgActasTramites() || [];
-    } catch (e) { base = []; }
-    state.tramites = base;
+    state.tramites = listaBase();
     state.overrides = {};
     state.tablaExiste = null;
     var client = clienteSB();
@@ -49023,18 +49122,57 @@ button.vg119-incompleto{
     pintarLista();
   };
 
+  /* Enfoca el campo de un trámite por nombre (salto desde
+     Encabezados → Servicios de esta sección). Limpia el buscador
+     para que la fila esté visible. Devuelve el input o null. */
+  window.vgActasEnfocar = function (nombre) {
+    ensureActasAdmin();
+    state.busqueda = '';
+    var inp = qs('#vgActasBuscar');
+    if (inp) inp.value = '';
+    pintarLista();
+    var key = String(nombre || '').toUpperCase().replace(/"/g, '');
+    var el = null;
+    try { el = document.querySelector('#vgActasLista input[data-nombre="' + key + '"]'); } catch (e) {}
+    if (!el) {
+      var n = Number(nombre);
+      if (!isNaN(n)) el = qs('#vgActasPrecio' + n);
+    }
+    if (el) {
+      try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { el.focus(); el.select(); } catch (e) {}
+    }
+    return el;
+  };
+
   function valorInput(i) {
     var el = qs('#vgActasPrecio' + i);
-    return el ? Number(el.value || 0) : null;
+    if (!el) return null;
+    var v = String(el.value || '').trim();
+    if (v === '') return null;
+    var n = Number(v);
+    return isNaN(n) ? null : n;
   }
 
   async function guardarUno(i) {
     var t = state.tramites[i];
     if (!t) return false;
     var precio = valorInput(i);
-    if (precio == null || isNaN(precio) || precio < 0) { alert('Escribe un precio válido para ' + t.nombre + '.'); return false; }
     var client = clienteSB();
     if (!client) { alert('No hay cliente de Supabase en esta página.'); return false; }
+    if (precio == null) {
+      /* Campo vacío: si había precio guardado, se quita (vuelve al
+         precio de la lista / sin precio). Si no había nada, falta
+         escribir un precio. */
+      var tenia = state.overrides[String(t.nombre).toUpperCase()] != null;
+      if (!tenia) { alert('Escribe un precio para ' + t.nombre + '.'); return false; }
+      if (!window.confirm('¿Quitar el precio guardado de ' + t.nombre + ' y volver al precio de la lista?')) return false;
+      var del = await client.from(TABLA).delete().eq('tramite', t.nombre);
+      if (del.error) { alert('No se pudo quitar: ' + del.error.message); return false; }
+      delete state.overrides[String(t.nombre).toUpperCase()];
+      return true;
+    }
+    if (isNaN(precio) || precio < 0) { alert('Escribe un precio válido para ' + t.nombre + '.'); return false; }
     var res = await client.from(TABLA).upsert(
       { tramite: t.nombre, precio: precio, updated_at: new Date().toISOString() },
       { onConflict: 'tramite' });
@@ -49063,7 +49201,9 @@ button.vg119-incompleto{
     var cambiados = [];
     state.tramites.forEach(function (t, i) {
       var v = valorInput(i);
-      if (v != null && !isNaN(v) && v >= 0 && String(v) !== String(precioVigente(t))) cambiados.push(i);
+      if (v == null) return; /* vacío: en masa no se toca; quitar un precio se hace con Guardar de la fila */
+      var vig = precioVigente(t);
+      if (vig == null || String(v) !== String(vig)) cambiados.push(i);
     });
     if (!cambiados.length) { alert('No hay cambios por guardar.'); return; }
     var ok = 0;
@@ -69617,10 +69757,13 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
    *                     (la lista fusionada base + overrides).
    *                     Editar abre el formulario con
    *                     vgEditRetroAdminGame, tras loadRetroAdmin().
-   *   Actas Gob      -> 31 trámites: base window.vgActasTramites() +
-   *                     precios vigentes de vg_actas_precios. Editar
-   *                     salta a la pestaña Actas Gob y enfoca el campo
-   *                     de ese trámite (#vgActasPrecio<indice>).
+   *   Actas Gob      -> 127 trámites de la lista + anteriores: base
+   *                     window.vgActasListaCompleta() (misma fuente
+   *                     que la sección) con respaldo a
+   *                     window.vgActasTramites() + precios vigentes
+   *                     de vg_actas_precios. Editar salta a la
+   *                     pestaña Actas Gob y enfoca el campo de ese
+   *                     trámite por nombre (vgActasEnfocar).
    * Por eso este bloque no necesita rpc('is_admin'): no hay ninguna
    * escritura nueva que proteger. Los guardados siguen ocurriendo en
    * los editores existentes (ver editores-secciones-servicios.md). */
@@ -69885,7 +70028,7 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
     var box = qs('#vgSecServicios_' + def.seccion);
     if (!box) return;
     var base = [];
-    try { if (typeof window.vgActasTramites === 'function') base = window.vgActasTramites() || []; } catch (e) { base = []; }
+    try { if (typeof window.vgActasListaCompleta === 'function') base = window.vgActasListaCompleta() || []; else if (typeof window.vgActasTramites === 'function') base = window.vgActasTramites() || []; } catch (e) { base = []; }
     var overrides = {};
     var client = clienteSB();
     if (client) {
@@ -69908,9 +70051,9 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
     h += vista.map(function (t) {
       var vig = overrides[String(t.nombre).toUpperCase()];
       var precioTxt = servPesos(vig != null ? vig : t.precioBase);
-      var det = (t.grupoLabel || t.grupo || '') + (vig != null ? ' · editado en Supabase' : ' · precio del código') + (t.clon ? ' · No oficial (CLON)' : '');
+      var det = (t.grupoLabel || t.grupo || '') + (vig != null ? ' · editado en Supabase' : (t.fuente === 'lista' ? ' · precio de la lista' : ' · precio del código')) + (t.clon ? ' · No oficial (CLON)' : '');
       return servFilaHTML(t.nombre, det, precioTxt, '<span class="vg-sec-serv-badge ok">' + esc(t.grupoLabel || '') + '</span>',
-        '<button class="vg-admin-btn" onclick="vgSecIrAActas(' + Number(t.indice) + ')">Editar</button>');
+        '<button class="vg-admin-btn" onclick="vgSecIrAActas(\'' + String(t.nombre).replace(/'/g, "\\'") + '\')">Editar</button>');
     }).join('') || '<div class="vg-analytics-muted">Sin trámites (falta el módulo de la sección Actas Gob).</div>';
     h += servPagHTML('actas', pag, paginas);
     h += '<p class="vg-sec-serv-nota">Editar abre la pestaña Actas Gob en ese trámite (su campo de precio). Se guarda con «Guardar» de esa fila o «Guardar todos los cambios».</p></div>';
@@ -70083,13 +70226,19 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg-admin-note,html body #vgA
       if (f) servFlash(f);
     }
   };
-  window.vgSecIrAActas = async function (indice) {
+  window.vgSecIrAActas = async function (nombreOIndice) {
     window.vgSeccionIrA('actas');
     if (typeof window.loadActasAdmin === 'function') { try { await window.loadActasAdmin(); } catch (e) {} }
-    var el = document.getElementById('vgActasPrecio' + indice);
+    var el = null;
+    if (typeof nombreOIndice === 'string' && typeof window.vgActasEnfocar === 'function') {
+      try { el = window.vgActasEnfocar(nombreOIndice); } catch (e) {}
+    }
+    if (!el) {
+      el = document.getElementById('vgActasPrecio' + nombreOIndice);
+      if (el) { try { el.focus(); el.select(); } catch (e) {} }
+    }
     if (el) {
       servFlash(el);
-      try { el.focus(); el.select(); } catch (e) {}
       var row = null;
       try { row = el.closest('.vg-xbox-admin-row'); } catch (e) {}
       if (row) servFlash(row);
@@ -70335,6 +70484,21 @@ var VG_ACTAS_IMG = {
     if(p <= 0) return 'Cotizar';
     return (typeof fmt === 'function') ? fmt(p) : ('$' + p.toLocaleString('es-MX') + ' MXN');
   }
+  /* Precio vigente: lo que Miguel editó en el panel (tabla
+     vg_actas_precios, vía la v138) manda sobre el precio
+     embebido del dataset. Sin fila en la tabla, vale el
+     dataset. La clave es el nombre en mayúsculas, igual que
+     en la v138 (sin quitar acentos). */
+  function precioVigente(it){
+    try{
+      var mapa = (typeof window.vgActasPreciosMapa === 'function') ? window.vgActasPreciosMapa() : null;
+      if(mapa){
+        var v = mapa[String(it.n || '').toUpperCase()];
+        if(v != null && !isNaN(v)) return Number(v);
+      }
+    }catch(e){}
+    return (it.p == null ? null : Number(it.p));
+  }
   function imgDe(t){ return IMGS[t] || IMGS.otros || 'portada.png'; }
 
   /* ── Consulta: mi buscador manda; si está vacío, vale #globalSearch ── */
@@ -70364,8 +70528,9 @@ var VG_ACTAS_IMG = {
   /* ── Tarjeta: misma pinta que la v138, un solo botón ─────────────── */
   function tarjeta(it){
     var img = imgDe(it.t);
-    var sinPrecio = (it.p == null);
-    var precioTxt = sinPrecio ? 'Precio por confirmar' : fmtPrecio(it.p);
+    var pv = precioVigente(it);
+    var sinPrecio = (pv == null);
+    var precioTxt = sinPrecio ? 'Precio por confirmar' : fmtPrecio(pv);
     return '<article class="vg-a138-card vg-a200-card">' +
       '<div class="vg-a138-media">' +
         '<div class="vg-a138-blur" style="background-image:url(\'' + esc(img) + '\')"></div>' +
@@ -70392,14 +70557,15 @@ var VG_ACTAS_IMG = {
      mismo objeto de pedido que usan los demás servicios. Cotizar abre
      WhatsApp como los servicios «Cotizar» de la tienda. */
   window.vgActasNuevoComprar = function(idx){
-    var it = TODOS[idx]; if(!it || it.p == null) return;
+    var it = TODOS[idx]; if(!it) return;
+    var pv = precioVigente(it); if(pv == null) return;
     if(typeof window.openPaymentModal !== 'function') return;
     window.openPaymentModal({
       items: [{
-        title: TITULO, option: it.n, price: Number(it.p),
+        title: TITULO, option: it.n, price: Number(pv),
         image: imgDe(it.t), product_id: 54, option_index: OPCION_BASE + idx
       }],
-      total: Number(it.p),
+      total: Number(pv),
       source: 'producto'
     });
   };
@@ -70652,6 +70818,7 @@ var VG_ACTAS_IMG = {
     }];
     for(var i = 0; i < TODOS.length; i++){
       var t = TODOS[i];
+      var pv = precioVigente(t);
       salida.push({
         id: BASE_BUSCADOR + 1 + i,
         title: t.n,
@@ -70661,7 +70828,7 @@ var VG_ACTAS_IMG = {
         category: 'actas',
         image: 'portada.png',
         alt: t.n,
-        options: [{ name: t.p == null ? 'Precio por confirmar' : fmtPrecio(t.p), price: Number(t.p || 0) }],
+        options: [{ name: pv == null ? 'Precio por confirmar' : fmtPrecio(pv), price: Number(pv || 0) }],
         _vgBuscador: true
       });
     }
