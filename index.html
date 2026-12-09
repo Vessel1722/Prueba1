@@ -71081,7 +71081,14 @@ body[data-vg-sec="redes"] #productsGrid .card .quick-add-btn{
    Cuentas y Actas se limitan por su propia clase de tarjeta, así que no
    dependen de este marcador. Se envuelve window.showSection (definida por
    el script base, antes de este bloque) para actualizarlo en cada cambio
-   de sección; si showSection no existe aún, solo se marca la inicial. */
+   de sección; si showSection no existe aún, solo se marca la inicial.
+   v24: además se repone la etiqueta de la insignia en esas 3 secciones.
+   El módulo v119 envuelve getCardBadge y vacía+esconde las insignias
+   «Disponible» y «Premium» (SIN_VALOR); por eso en Redes no se veía
+   ninguna insignia (todas son «Premium»). Aquí se envuelve de nuevo:
+   solo cuando la sección activa es streaming/software/redes se devuelve
+   la etiqueta original (misma lógica base del archivo); en el resto
+   (inicio, Todos, búsqueda global) se respeta lo de v119. */
 (function(){
   function aplicar(){
     try{ document.body.dataset.vgSec = window.activeCategory || 'all'; }catch(e){}
@@ -71095,8 +71102,34 @@ body[data-vg-sec="redes"] #productsGrid .card .quick-add-btn{
       window.showSection = env;
     }
   }catch(e){}
+  try{
+    if(typeof window.getCardBadge === 'function' && !window.getCardBadge.__vgUni){
+      var badgeV119 = window.getCardBadge;
+      var CLAVES = ['free fire','codpoints','halo','game pass','juegos retro','netflix','spotify','canva'];
+      var SECCIONES = ['streaming','software','redes'];
+      var envBadge = function(p){
+        var b = badgeV119.apply(this, arguments) || {label:'', cls:''};
+        var sec = '';
+        try{ sec = String(window.activeCategory || ''); }catch(e){}
+        if(SECCIONES.indexOf(sec) === -1) return b;
+        var cls = String(b.cls || '');
+        if(cls.indexOf('vg119-oculto') === -1) return b;
+        /* La etiqueta se vació en v119: se recalcula con la lógica base. */
+        var title = String((p && p.title) || '').toLowerCase();
+        var cat = String((p && p.category) || '').toLowerCase();
+        var masVendido = false;
+        for(var k = 0; k < CLAVES.length; k++){ if(title.indexOf(CLAVES[k]) !== -1){ masVendido = true; break; } }
+        if(masVendido) return {label:'Más vendido', cls:'hot'};
+        if(cat === 'gaming' || cat === 'streaming') return {label:'Disponible', cls:'ready'};
+        return {label:'Premium', cls:'premium'};
+      };
+      envBadge.__vgUni = true;
+      window.getCardBadge = envBadge;
+    }
+  }catch(e){}
 })();
 </script>
+
 
 </body>
 </html>
