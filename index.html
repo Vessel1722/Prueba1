@@ -70782,5 +70782,124 @@ var VG_ACTAS_IMG = {
 
 
 
+<style id="vg-uni-css">
+/* ── Tarjetas unificadas v1 (2026-12-08) ─────────────────────────────────
+   Miguel: que las tarjetas de Xbox Cuentas, Streaming, Actas Gob, Software
+   y Redes se vean como las de Xbox One/Series (captura 8 dic): insignia
+   verde de descuento arriba a la derecha, letrero teal de entrega,
+   precio blanco grande con el anterior tachado, botón verde Comprar
+   (degradado #21c66b→#19e6c1) + botón secundario gris translúcido.
+   Referencia exacta (módulo Xbox, tarjetaXbox): .vg-x90-off #1f9d55,
+   .vg-xbox-entrega teal, .vg-xbox-price blanco, .vg-x90-lista tachado,
+   button.primary.whatsapp degradado verde→menta, .vg-x113-enlace gris.
+   Las imágenes de producto NO se tocan; solo insignias, botones y colores.
+   Alcance: solo esas 5 secciones. El inicio, Todos, COINS y la búsqueda
+   global quedan como están: la tarjeta genérica se limita con
+   body[data-vg-sec="streaming"|"software"|"redes"] (lo pone vg-uni-js),
+   y Cuentas/Actas se limitan por su propia clase de tarjeta. */
+
+/* ── 1. Tarjeta genérica (Streaming / Software / Redes) ── */
+/* Insignia: verde sólido arriba a la derecha, como el -79% de códigos */
+body[data-vg-sec="streaming"] #productsGrid .card .card-badge,
+body[data-vg-sec="software"] #productsGrid .card .card-badge,
+body[data-vg-sec="redes"] #productsGrid .card .card-badge{
+  background:#1f9d55 !important; color:#fff !important; border-color:transparent !important;
+  top:8px !important; right:8px !important; left:auto !important;
+  font-size:11px !important; font-weight:800 !important; letter-spacing:.3px !important;
+  padding:3px 7px !important; border-radius:8px !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.35) !important;
+}
+/* El corazón baja para no chocar con la insignia (solo en esas secciones) */
+body[data-vg-sec="streaming"] #productsGrid .card .vg-fav-btn,
+body[data-vg-sec="software"] #productsGrid .card .vg-fav-btn,
+body[data-vg-sec="redes"] #productsGrid .card .vg-fav-btn{
+  top:40px !important;
+}
+/* Etiqueta de categoría: mismo letrero teal, esquinas 7px */
+body[data-vg-sec="streaming"] #productsGrid .card .tag,
+body[data-vg-sec="software"] #productsGrid .card .tag,
+body[data-vg-sec="redes"] #productsGrid .card .tag{
+  color:#19e6c1 !important; border-color:rgba(25,230,193,.45) !important;
+  background:rgba(25,230,193,.10) !important; border-radius:7px !important;
+}
+/* Caja de precio: azul oscuro sólido con borde, como la de códigos */
+body[data-vg-sec="streaming"] #productsGrid .card .price-line,
+body[data-vg-sec="software"] #productsGrid .card .price-line,
+body[data-vg-sec="redes"] #productsGrid .card .price-line{
+  background:#0b1220 !important; border:1px solid #22304a !important;
+  border-radius:14px !important; padding:10px 14px !important;
+}
+/* Botón principal: verde→menta, texto oscuro */
+body[data-vg-sec="streaming"] #productsGrid .card .detail-btn,
+body[data-vg-sec="software"] #productsGrid .card .detail-btn,
+body[data-vg-sec="redes"] #productsGrid .card .detail-btn{
+  background:linear-gradient(135deg,#21c66b,#19e6c1) !important;
+  color:#04120d !important; border-color:transparent !important;
+}
+/* Botón secundario: gris translúcido, como el de enlace de códigos */
+body[data-vg-sec="streaming"] #productsGrid .card .quick-add-btn,
+body[data-vg-sec="software"] #productsGrid .card .quick-add-btn,
+body[data-vg-sec="redes"] #productsGrid .card .quick-add-btn{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(255,255,255,.16) !important; color:#c9cfdd !important;
+}
+
+/* ── 2. Xbox Cuentas (.vg-tr-card) ── */
+/* Insignia de plataforma: verde sólido arriba a la derecha */
+#productsGrid .vg-tr-card .card-badge{
+  background:#1f9d55 !important; color:#fff !important; border-color:transparent !important;
+  top:8px !important; right:8px !important; left:auto !important;
+  font-size:11px !important; font-weight:800 !important; letter-spacing:.3px !important;
+  padding:3px 7px !important; border-radius:8px !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.35) !important;
+}
+/* Letrero de entrega: ya es teal; solo se igualan las esquinas a 7px */
+#productsGrid .vg-tr-card .vg-entrega{
+  border-radius:7px !important;
+}
+/* Botones: principal verde→menta, secundario gris translúcido */
+#productsGrid .vg-tr-card .detail-btn{
+  background:linear-gradient(135deg,#21c66b,#19e6c1) !important;
+  color:#04120d !important; border-color:transparent !important;
+}
+#productsGrid .vg-tr-card .quick-add-btn{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(255,255,255,.16) !important; color:#c9cfdd !important;
+}
+
+/* ── 3. Actas Gob (.vg-a138-card) ── */
+/* Botón Elegir/Cotizar: verde→menta, texto oscuro (antes morado→menta) */
+#productsGrid .vg-a138-card .vg-a138-buy{
+  background:linear-gradient(135deg,#21c66b,#19e6c1) !important;
+  color:#04120d !important;
+}
+/* Etiqueta de grupo: mismo letrero teal (la de «No oficial» no se toca) */
+#productsGrid .vg-a138-card .vg-a138-tag:not(.vg-a138-clon){
+  color:#19e6c1 !important; border-color:rgba(25,230,193,.45) !important;
+  background:rgba(25,230,193,.10) !important; border-radius:7px !important;
+}
+</style>
+<script id="vg-uni-js">
+/* Tarjetas unificadas v1 (2026-12-08): marca en <body> la sección activa
+   para que el CSS limite la tarjeta genérica a Streaming/Software/Redes.
+   Cuentas y Actas se limitan por su propia clase de tarjeta, así que no
+   dependen de este marcador. Se envuelve window.showSection (definida por
+   el script base, antes de este bloque) para actualizarlo en cada cambio
+   de sección; si showSection no existe aún, solo se marca la inicial. */
+(function(){
+  function aplicar(){
+    try{ document.body.dataset.vgSec = window.activeCategory || 'all'; }catch(e){}
+  }
+  aplicar();
+  try{
+    if(typeof window.showSection === 'function' && !window.showSection.__vgUni){
+      var orig = window.showSection;
+      var env = function(){ var r = orig.apply(this, arguments); aplicar(); return r; };
+      env.__vgUni = true;
+      window.showSection = env;
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
