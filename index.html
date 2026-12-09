@@ -70966,10 +70966,13 @@ var VG_ACTAS_IMG = {
    y Cuentas/Actas se limitan por su propia clase de tarjeta. */
 
 /* ── 1. Tarjeta genérica (Streaming / Software / Redes) ── */
-/* Insignia: verde sólido arriba a la derecha, como el -79% de códigos */
-body[data-vg-sec="streaming"] #productsGrid .card .card-badge,
-body[data-vg-sec="software"] #productsGrid .card .card-badge,
-body[data-vg-sec="redes"] #productsGrid .card .card-badge{
+/* Insignia: verde sólido arriba a la derecha, como el -79% de códigos.
+   v23: el selector lleva `html` y `.imgbox` porque en v22 la posición no
+   se movió en vivo (el color sí): la regla base `html body .imgbox
+   .vg-fav-btn` y los `!important` de posición pedían más especificidad. */
+html body[data-vg-sec="streaming"] #productsGrid .card .imgbox .card-badge,
+html body[data-vg-sec="software"] #productsGrid .card .imgbox .card-badge,
+html body[data-vg-sec="redes"] #productsGrid .card .imgbox .card-badge{
   background:#1f9d55 !important; color:#fff !important; border-color:transparent !important;
   top:8px !important; right:8px !important; left:auto !important;
   font-size:11px !important; font-weight:800 !important; letter-spacing:.3px !important;
@@ -70977,9 +70980,9 @@ body[data-vg-sec="redes"] #productsGrid .card .card-badge{
   box-shadow:0 2px 8px rgba(0,0,0,.35) !important;
 }
 /* El corazón baja para no chocar con la insignia (solo en esas secciones) */
-body[data-vg-sec="streaming"] #productsGrid .card .vg-fav-btn,
-body[data-vg-sec="software"] #productsGrid .card .vg-fav-btn,
-body[data-vg-sec="redes"] #productsGrid .card .vg-fav-btn{
+html body[data-vg-sec="streaming"] #productsGrid .card .imgbox .vg-fav-btn,
+html body[data-vg-sec="software"] #productsGrid .card .imgbox .vg-fav-btn,
+html body[data-vg-sec="redes"] #productsGrid .card .imgbox .vg-fav-btn{
   top:40px !important;
 }
 /* Etiqueta de categoría: mismo letrero teal, esquinas 7px */
@@ -71068,5 +71071,6 @@ body[data-vg-sec="redes"] #productsGrid .card .quick-add-btn{
   }catch(e){}
 })();
 </script>
+
 </body>
 </html>
