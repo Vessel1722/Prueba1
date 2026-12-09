@@ -258,7 +258,7 @@ if (typeof window.escapeHtml !== 'function') window.escapeHtml = window.VG.esc;
     .hero{position:relative;min-height:680px;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
     .hero video,.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82) contrast(1.12) saturate(1.1)}
     .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,18,.94),rgba(8,10,18,.64) 44%,rgba(8,10,18,.15)),linear-gradient(0deg,rgba(8,10,18,.98),transparent 35%)}
-    .hero-inner{position:relative;z-index:1;max-width:1480px;margin:auto;width:100%;padding:110px 22px 80px;display:grid;grid-template-columns:minmax(340px,760px);gap:40px;align-items:end}
+    .hero-inner{position:relative;z-index:1;max-width:1480px;margin:auto;width:100%;padding:110px 22px 80px;display:grid;grid-template-columns:minmax(0,760px);gap:40px;align-items:end}
     .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(25,230,193,.38);background:rgba(25,230,193,.08);color:#bcfff3;border-radius:999px;padding:9px 13px;font-size:.75rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
     h1{font-size:clamp(2.45rem,6vw,5.6rem);line-height:.92;margin:18px 0;text-transform:uppercase;letter-spacing:-.055em} h1 span{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent}
     .lead{font-size:1.125rem;color:#dce4f8;line-height:1.7;max-width:650px;text-shadow:0 4px 22px rgba(0,0,0,.55)}
@@ -67623,6 +67623,32 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
 .vg-coins-packs--halo{grid-template-columns:1fr 1fr}
 .vg-coins-banner--robux .vg-coins-inner h3{font-size:30px}
 .vg-coins-packs--robux{grid-template-columns:1fr 1fr}
+}
+/* ── Auditoría móvil 8 dic: que nada se corte en teléfono ── */
+@media(max-width:760px){
+  /* P0-1 FF: tarjeta apilada en vertical, todo visible y centrado. */
+  .vg-coins-pack{flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 8px}
+  .vg-coins-pack .vg-coins-pl{white-space:normal;text-align:center;width:100%}
+  .vg-coins-pack .vg-coins-p{display:block;margin-top:2px}
+  .vg-coins-buy{width:100%;padding:8px 6px;font-size:11.5px}
+  /* P0-2 COD: etiqueta con wrap, precio en su propia línea. */
+  .vg-coins-plx{white-space:normal;text-align:center}
+  .vg-coins-packx .vg-coins-px{display:block;margin-top:2px}
+  /* P0-3 Fortnite: fila apilada, botón a lo ancho. */
+  .vg-coins-pf-row{flex-direction:column;align-items:stretch;gap:6px}
+  .vg-coins-plf{white-space:normal;text-align:center}
+  .vg-coins-buyf{width:100%;justify-content:center}
+  /* P1-1 Halo: etiqueta con wrap. */
+  .vg-coins-plh{white-space:normal}
+  .vg-coins-packh .vg-coins-ph{white-space:normal}
+  /* P1-2 Insignias RECOMENDADO: más chicas y sin solapar la fila de arriba. */
+  .vg-coins-reco-badge,.vg-coins-reco-badgex,.vg-coins-reco-badgef,.vg-coins-reco-badgeh,.vg-coins-reco-badger{font-size:9.5px;padding:3px 8px;top:-11px}
+  .vg-coins-packs,.vg-coins-packs--xbox,.vg-coins-packs--fortnite,.vg-coins-packs--halo,.vg-coins-packs--robux{gap:14px}
+  /* P1-3 Tarjeta genérica: que la línea de precio haga wrap. */
+  .price-line{flex-wrap:wrap}
+  .price-line>*{min-width:0}
+  /* P1-5 Insignia de plataforma más chica en móvil. */
+  .card-badge{font-size:0.6875rem;letter-spacing:.04em}
 }
 @media(max-width:640px){
 .vg-gp-banner{flex-wrap:wrap}
