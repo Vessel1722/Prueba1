@@ -12664,6 +12664,8 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   }
 
   function mountOffersSection(){
+    /* 2026-12-10: Miguel pidió quitar las dos ofertas (Free Fire y Xbox Retro); la sección queda oculta hasta elegir reemplazo. */
+    return;
     const homeTiles=document.getElementById('homeTiles');
     if(!homeTiles || document.getElementById('offersShowcase')) return;
     let ffImage='https://i.imgur.com/8zUIcAFh.jpg';
