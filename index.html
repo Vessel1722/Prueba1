@@ -12664,163 +12664,75 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   }
 
   function mountOffersSection(){
-    /* 2026-12-10: Miguel pidió quitar las dos ofertas (Free Fire y Xbox Retro); la sección queda oculta hasta elegir reemplazo. */
-    return;
+    /* 2026-12-10 v2 (Game Pass): las dos ofertas anteriores (Free Fire y
+       Xbox Retro) se quitaron; la sección ahora muestra los dos códigos
+       de Game Pass Ultimate de Kinguin: Trial solo cuentas nuevas $185 y
+       Personal no acumulable $265. Precios desde /api/gamepass-precios
+       (tabla vg_gamepass_precios, la actualiza el repaso diario); si la
+       API no contesta, se usan los precios semilla. Una tarjeta en estado
+       'oculto' (sin ganancia ni al tope de Xbox) no se pinta. */
     const homeTiles=document.getElementById('homeTiles');
     if(!homeTiles || document.getElementById('offersShowcase')) return;
-    let ffImage='https://i.imgur.com/8zUIcAFh.jpg';
-    try{
-      if(typeof SERVICES!=='undefined'){
-        const ff=SERVICES.find(s => /free fire/i.test(s.title||''));
-        if(ff && ff.image) ffImage=ff.image;
-      }
-    }catch(e){}
-
-    const html=`
-      <section class="offers-showcase" id="offersShowcase">
-        <div class="offers-head">
-          <div>
-            <span class="badge">Ofertas</span>
-            <h2>Ofertas especiales de la semana</h2>
-            <p>Precios visibles, compra rápida y promociones destacadas sin tocar el resto del catálogo.</p>
-          </div>
-          <div class="offer-chip">Promos destacadas y visibles</div>
-        </div>
-        <div class="offers-grid">
-          <article class="offer-card offer-freefire">
-            <div class="offer-media"><img src="${window.VG.esc(window.vgUrlSegura(ffImage))}" alt="Diamantes Free Fire" referrerpolicy="no-referrer"></div>
-            <div class="offer-body">
-              <div class="offer-title-row">
-                <div>
-                  <h3>OFERTAS · Diamantes Free Fire</h3>
-                  <p>Recargas directas vía <b>ID de Garena</b>. Elige tu paquete y compra al instante. También manejamos <b>cantidades mayores por privado</b>.</p>
-                </div>
-                <div class="offer-chip">Vía ID directos de Garena</div>
-              </div>
-              <div class="ff-packages" id="ffOfferPackages"></div>
-              <div class="offer-summary">
-                <div>
-                  <span>Paquete seleccionado</span>
-                  <b id="ffOfferSelected">1,166 diamantes</b>
-                </div>
-                <div>
-                  <span>Total</span>
-                  <b class="price" id="ffOfferPrice">$161 MXN</b>
-                </div>
-              </div>
-              <div class="offer-inline-note">Si necesitas un paquete mayor, te lo cotizamos por privado. Atención directa y rápida.</div>
-              <div class="offer-actions">
-                <button class="offer-btn" id="ffOfferBuyBtn">Comprar esta oferta</button>
-                <button class="offer-btn alt" onclick="showSection && showSection('gaming')">Ver más juegos</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="offer-card offer-retro">
-            <div class="offer-body">
-              <div class="offer-title-row">
-                <div>
-                  <h3>Oferta Xbox Retro</h3>
-                  <p>Promoción especial para la colección de Xbox Retro. <b>Solo válida hasta el lunes</b>; después del contador, la colección vuelve a su precio normal.</p>
-                </div>
-                <div class="offer-chip">Hasta el lunes</div>
-              </div>
-              <div class="retro-offer-badges">
-                <span>Cuenta nueva completa</span>
-                <span>3+ juegos = mejor paquete</span>
-                <span>Contraseña y recuperación editables</span>
-              </div>
-              <div class="retro-countdown" id="retroOfferCountdown">
-                <div class="count-box"><b id="retroDays">00</b><span>Días</span></div>
-                <div class="count-box"><b id="retroHours">00</b><span>Horas</span></div>
-                <div class="count-box"><b id="retroMinutes">00</b><span>Min</span></div>
-                <div class="count-box"><b id="retroSeconds">00</b><span>Seg</span></div>
-              </div>
-              <div class="retro-offer-note" id="retroOfferNote">Abre la colección, arma tu paquete y aprovecha la promo antes de que termine el contador.</div>
-              <div class="offer-actions">
-                <button class="offer-btn" id="retroOfferOpenBtn">Ver oferta Xbox Retro</button>
-                <button class="offer-btn alt" id="retroOfferWaBtn">Pedir por WhatsApp</button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>`;
-
-    /* El bloque de ofertas se monta DESPUÉS del catálogo, no antes.
-       Medido en 375x812: con las ofertas arriba, el primer producto
-       quedaba a 3.128px (3,9 pantallas) porque la oferta sola ocupa
-       1.010px. Poniéndola debajo de #featuredGrid, quien entra ve
-       producto de inmediato y la promoción sigue estando, solo que
-       después. Si por lo que sea no existe la cuadrícula, se cae al
-       comportamiento anterior. */
-    const anclaCatalogo = document.getElementById('featuredGrid');
-    if (anclaCatalogo) anclaCatalogo.insertAdjacentHTML('afterend', html);
-    else homeTiles.insertAdjacentHTML('afterend', html);
-
-    const packWrap=document.getElementById('ffOfferPackages');
-    let selected=0;
-    function renderPackages(){
-      if(!packWrap) return;
-      packWrap.innerHTML=FF_PACKAGES.map((row,idx)=>`
-        <button type="button" class="ff-package ${idx===selected?'active':''}" data-idx="${idx}">
-          <b>${row[0]} diamantes</b>
-          <span>Recarga directa a tu cuenta</span>
-          <em>${fmtMXN(row[1])}</em>
-        </button>
-      `).join('');
-      const selectedText=document.getElementById('ffOfferSelected');
-      const selectedPrice=document.getElementById('ffOfferPrice');
-      if(selectedText) selectedText.textContent=FF_PACKAGES[selected][0] + ' diamantes';
-      if(selectedPrice) selectedPrice.textContent=fmtMXN(FF_PACKAGES[selected][1]);
-      packWrap.querySelectorAll('.ff-package').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.idx||0); renderPackages();}));
+    const GP_IMG='https://qlczzaajxvvkyuqqdjmu.supabase.co/storage/v1/object/public/catalogo/productos/9.webp?v=1787285961473';
+    const XBOX=339;
+    const SEMILLA={trial:185,personal:265};
+    const FICHAS={
+      trial:{titulo:'Game Pass Ultimate · Trial',chip:'SOLO CUENTAS NUEVAS',desc:'1 mes de Ultimate en código US. Solo funciona en cuentas que <b>nunca han tenido suscripción</b>.',btn:'Comprar Trial',pedido:'Xbox Game Pass Ultimate · Trial (solo cuentas nuevas)',opcion:'Código 1 mes · US · solo cuentas nuevas'},
+      personal:{titulo:'Game Pass Ultimate · 1 mes',chip:'CUENTA PERSONAL',desc:'1 mes de Ultimate en código US para tu cuenta <b>sin suscripción activa</b>. No acumulable: no extiende una suscripción vigente.',btn:'Comprar',pedido:'Xbox Game Pass Ultimate · 1 mes (cuenta personal, no acumulable)',opcion:'Código 1 mes · US · cuenta personal'}
+    };
+    const fmtP=(n)=>'$'+Number(n||0).toLocaleString('es-MX')+' MXN';
+    function tarjeta(tipo,precio){
+      const f=FICHAS[tipo];
+      return '<article class="offer-card offer-gamepass">'
+        + '<div class="offer-media"><img src="'+GP_IMG+'" alt="Xbox Game Pass Ultimate" referrerpolicy="no-referrer"></div>'
+        + '<div class="offer-body">'
+        + '<div class="offer-title-row"><div><h3>'+f.titulo+'</h3><p>'+f.desc+'</p></div>'
+        + '<div class="offer-chip">'+f.chip+'</div></div>'
+        + '<div class="offer-summary">'
+        + '<div><span>En Xbox</span><b class="price" style="text-decoration:line-through;opacity:.6">'+fmtP(XBOX)+'</b></div>'
+        + '<div><span>Total</span><b class="price">'+fmtP(precio)+'</b></div>'
+        + '</div>'
+        + '<div class="offer-actions">'
+        + '<button class="offer-btn" data-gp-tipo="'+tipo+'">'+f.btn+' — '+fmtP(precio)+'</button>'
+        + '<button class="offer-btn alt" onclick="showSection && showSection('gaming')">Ver más juegos</button>'
+        + '</div></div></article>';
     }
-    renderPackages();
-
-    const ffBuy=document.getElementById('ffOfferBuyBtn');
-    if(ffBuy){
-      ffBuy.addEventListener('click',()=>{
-        const pkg=FF_PACKAGES[selected];
-        const msg=`Hola, quiero comprar la oferta de Free Fire: ${pkg[0]} diamantes por ${fmtMXN(pkg[1])}. Mi recarga sería vía ID de Garena.`;
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+    function pintar(precios){
+      const tarjetas=[];
+      for(const tipo of ['trial','personal']){
+        const p=precios[tipo];
+        if(!p || String(p.estado||'activo')!=='activo') continue;
+        tarjetas.push(tarjeta(tipo,Number(p.precio||SEMILLA[tipo])));
+      }
+      if(!tarjetas.length) return;
+      const html='<section class="offers-showcase" id="offersShowcase">'
+        + '<div class="offers-head"><div><span class="badge">Ofertas</span>'
+        + '<h2>Ofertas especiales de la semana</h2>'
+        + '<p>Precios visibles, compra rápida y promociones destacadas sin tocar el resto del catálogo.</p></div>'
+        + '<div class="offer-chip">Promos destacadas y visibles</div></div>'
+        + '<div class="offers-grid">'+tarjetas.join('')+'</div></section>';
+      const anclaCatalogo=document.getElementById('featuredGrid');
+      if(anclaCatalogo) anclaCatalogo.insertAdjacentHTML('afterend',html);
+      else homeTiles.insertAdjacentHTML('afterend',html);
+      document.querySelectorAll('#offersShowcase [data-gp-tipo]').forEach((btn)=>{
+        btn.addEventListener('click',()=>{
+          const tipo=btn.getAttribute('data-gp-tipo');
+          const f=FICHAS[tipo];
+          const precio=Number((precios[tipo]||{}).precio||SEMILLA[tipo]);
+          const order={items:[{title:f.pedido,option:f.opcion,price:precio,image:GP_IMG,gamepass:tipo}],total:precio,source:'oferta-gamepass'};
+          if(typeof window.openPaymentModal==='function'){ window.openPaymentModal(order); return; }
+          const msg='Hola, quiero comprar: '+f.pedido+' por '+fmtP(precio)+'.';
+          window.open('https://wa.me/'+(window.WHATSAPP_NUMBER||'526611078412')+'?text='+encodeURIComponent(msg),'_blank');
+        });
       });
     }
-
-    const retroOpen=document.getElementById('retroOfferOpenBtn');
-    if(retroOpen){ retroOpen.addEventListener('click',()=>{ if(typeof openRetroModal==='function') openRetroModal(); }); }
-    const retroWa=document.getElementById('retroOfferWaBtn');
-    if(retroWa){ retroWa.addEventListener('click',()=>{
-      const msg='Hola, quiero información de la oferta de Xbox Retro válida hasta el lunes.';
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
-    }); }
-
-    const limit=nextMondayEnd();
-    const note=document.getElementById('retroOfferNote');
-    function tick(){
-      const now=new Date();
-      const diff=limit-now;
-      const ids={
-        d:document.getElementById('retroDays'), h:document.getElementById('retroHours'), m:document.getElementById('retroMinutes'), s:document.getElementById('retroSeconds')
-      };
-      if(diff<=0){
-        if(ids.d) ids.d.textContent='00'; if(ids.h) ids.h.textContent='00'; if(ids.m) ids.m.textContent='00'; if(ids.s) ids.s.textContent='00';
-        if(note){ note.textContent='La oferta terminó. A partir de ahora la colección vuelve a su precio normal.'; note.classList.add('retro-expired'); }
-        return;
-      }
-      const total=Math.floor(diff/1000);
-      const days=Math.floor(total/86400);
-      const hours=Math.floor((total%86400)/3600);
-      const mins=Math.floor((total%3600)/60);
-      const secs=total%60;
-      if(ids.d) ids.d.textContent=String(days).padStart(2,'0');
-      if(ids.h) ids.h.textContent=String(hours).padStart(2,'0');
-      if(ids.m) ids.m.textContent=String(mins).padStart(2,'0');
-      if(ids.s) ids.s.textContent=String(secs).padStart(2,'0');
-    }
-    tick();
-    setInterval(tick,1000);
+    fetch('/api/gamepass-precios',{cache:'no-store'}).then((r)=>r.json()).then((d)=>{
+      const precios={};
+      for(const p of (d&&d.productos)||[]){ precios[p.tipo]={precio:Number(p.precio_venta||0),estado:String(p.estado||'activo')}; }
+      pintar(precios);
+    }).catch(()=>{ pintar({trial:{precio:SEMILLA.trial,estado:'activo'},personal:{precio:SEMILLA.personal,estado:'activo'}}); });
   }
-
-  const originalOpen=window.vgAdminOpen;
+    const originalOpen=window.vgAdminOpen;
   if(typeof originalOpen==='function'){
     window.vgAdminOpen=function(){
       const r=originalOpen.apply(this, arguments);

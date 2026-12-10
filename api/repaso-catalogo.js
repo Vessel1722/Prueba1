@@ -181,6 +181,21 @@ module.exports = async (req, res) => {
     const body = await leerBody(req);
     const catalogo = mapaDesdeBody(body);
     const tipoCambio = catalogo.tipoCambio;
+    /* ── Game Pass (2026-12-10) ──
+       El body puede traer `gamepass: [{kinguin_id, nombre, costoBase}]`
+       con el costo en MXN ya convertido (igual que los juegos). Solo se
+       aceptan los dos códigos que vende Miguel; lo demás se ignora. */
+    const GP_IDS = { 111117: 'trial', 157341: 'personal' };
+    const gpItems = [];
+    for (const g of (Array.isArray(body.gamepass) ? body.gamepass : [])) {
+      const id = Number(g && g.kinguin_id);
+      if (!GP_IDS[id]) continue;
+      const costoBase = Number(g.costoBase);
+      if (!(costoBase > 0)) continue;
+      if (!gpItems.some((x) => x.kinguin_id === id)) {
+        gpItems.push({ kinguin_id: id, tipo: GP_IDS[id], nombre: String(g.nombre || ''), costoBase });
+      }
+    }
     let kinguin = catalogo.mapa;
 
     // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
@@ -420,6 +435,42 @@ module.exports = async (req, res) => {
       if (baratoPorTitulo.get(k) !== f) cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'duplicado de ' + baratoPorTitulo.get(k).slug + ' (una versión por juego)' });
     }
 
+    /* ── Game Pass: precio del día ──
+       Regla 2026-12-10 (Miguel): el precio sigue al costo de Kinguin con
+       la ganancia que él fijó (la guardada en la tabla: ~$112 Trial,
+       ~$48 Personal), redondeado a $5. Tope: 90% de lo que cobra Xbox
+       hoy ($339 -> $310), como los demás códigos. Si ni al tope deja $15,
+       la tarjeta se esconde sola (estado 'oculto') y revive cuando el
+       costo vuelva a dejar ganancia. Sin `gamepass` en el body no se
+       toca nada: los precios quedan como estaban. */
+    const cambiosGP = [];
+    let gpXbox = 0;
+    if (gpItems.length) {
+      try {
+        const filasGP = await P.supa('vg_gamepass_precios?select=kinguin_id,tipo,precio_venta,costo_mxn,margen,estado,xbox_precio');
+        const porId = new Map((filasGP || []).map((f) => [Number(f.kinguin_id), f]));
+        const msGP = await P.preciosDeMicrosoft(['CFQ7TTC0KHS0']);
+        gpXbox = Number(msGP.CFQ7TTC0KHS0 || 0) || Number((porId.get(111117) || {}).xbox_precio || 339);
+        const topeGP = P.redondear(gpXbox * P.CFG.debajoDeStore);
+        for (const it of gpItems) {
+          const fila = porId.get(it.kinguin_id);
+          if (!fila) continue;
+          const costo = Math.round(it.costoBase * (1 + P.CFG.cuota));
+          const margen = Number(fila.margen || 0);
+          let venta = P.redondear(costo + margen);
+          let estado = 'activo';
+          let motivo = null;
+          if (venta > topeGP) {
+            if (topeGP - costo >= 15) { venta = topeGP; motivo = 'tope 90% de Xbox ($' + gpXbox + ')'; }
+            else { venta = Number(fila.precio_venta || 0); estado = 'oculto'; motivo = 'sin ganancia ni al tope de Xbox'; }
+          }
+          cambiosGP.push({ kinguin_id: it.kinguin_id, tipo: it.tipo, antes: Number(fila.precio_venta || 0), ahora: venta, costo, estado, estadoAntes: String(fila.estado || 'activo'), motivo, xbox: gpXbox });
+        }
+      } catch (e) {
+        cambiosGP.push({ error: 'no se pudo calcular Game Pass: ' + String(e.message).slice(0, 120) });
+      }
+    }
+
     const resumen = {
       ensayo,
       revisados: filas.length,
@@ -437,6 +488,8 @@ module.exports = async (req, res) => {
       conPrecioDeXbox: filas.filter((f) => Number(f.precio_lista || 0) > 0).length,
       conFichaDeXbox: filas.filter((f) => f.ms_id).length,
       altasNuevas: cambios.alta.length,
+      gamepass: cambiosGP,
+      gamepassXbox: gpXbox || null,
       excluidos: cambios.excluidos,
       portadasCruzadas: cambios.portada.length,
       ejemplosPortadas: cambios.portada.slice(0, 6).map(function (c) { return c.title; }),
@@ -488,6 +541,22 @@ module.exports = async (req, res) => {
       resumen.segundos = Math.round((Date.now() - t0) / 1000);
       return res.json(resumen);
     }
+
+    /* ── Game Pass: escribir el precio del día ──
+       Solo lo que cambió (precio o estado). En ensayo no se llega aquí.
+       Si la tarjeta se esconde, el margen NO se toca: se guarda el último
+       margen bueno para que mañana, si el costo baja, el precio se
+       recalcule con la ganancia que Miguel fijó. */
+    const gpEscribir = cambiosGP.filter((c) => !c.error && (c.ahora !== c.antes || c.estado !== c.estadoAntes));
+    await P.enTanda(gpEscribir, 2, async (c) => {
+      const cuerpoGP = { precio_venta: c.ahora, costo_mxn: c.costo, estado: c.estado, xbox_precio: c.xbox, updated_at: new Date().toISOString() };
+      if (c.estado === 'activo') cuerpoGP.margen = c.ahora - c.costo;
+      await P.supa('vg_gamepass_precios?kinguin_id=eq.' + c.kinguin_id, {
+        method: 'PATCH',
+        body: JSON.stringify(cuerpoGP),
+      });
+    });
+    resumen.gamepassEscritos = gpEscribir.length;
 
     const aTocar = cambios.sube.concat(cambios.baja, cambios.revive).slice(0, TOPE_ESCRITURAS);
     await P.enTanda(aTocar, 8, async (c) => {
