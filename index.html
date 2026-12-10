@@ -66525,9 +66525,6 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     border-radius:0 !important; box-shadow:none !important;
     min-height:100% !important; background:transparent !important;
   }
-  /* Fondo oscuro detrás del cajón; tocarlo lo cierra. */
-  #vgFiltrosFondo{position:fixed !important; inset:0 !important; z-index:29999 !important; background:rgba(0,0,0,.65) !important; display:none !important;}
-  body.vg-movil-filtros #vgFiltrosFondo{display:block !important;}
   /* Botón Cerrar fijo arriba del cajón. */
   #vgFiltrosCerrar{position:sticky !important; top:0 !important; z-index:2 !important; display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:8px !important; padding:14px 16px !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.10) !important; background:#0b0e1a !important; color:#fff !important; font:inherit !important; font-size:.95rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important;}
   .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
@@ -66548,22 +66545,13 @@ footer{ background:transparent !important; position:relative; z-index:1; }
    v1 (2026-12-04) mostraba el lateral en flujo y hacía scroll hasta
    él; en teléfono daba un salto abajo y no se veía nada (reporte de
    Miguel 10 dic). v2 abre el lateral como cajón fijo encima del
-   contenido, con fondo oscuro y botón Cerrar; sin scroll. Lo cierra
+   contenido, con botón Cerrar; sin scroll. Lo cierra
    al cambiar de sección, para que cada sección arranque con los
    juegos visibles. */
 (function(){
   'use strict';
   function btn(){ return document.getElementById('vgBtnFiltros'); }
   function col(){ return document.querySelector('#marketView .vg-side-col'); }
-  function fondo(){
-    var f = document.getElementById('vgFiltrosFondo');
-    if(!f){
-      f = document.createElement('div'); f.id = 'vgFiltrosFondo';
-      f.addEventListener('click', cerrar);
-      document.body.appendChild(f);
-    }
-    return f;
-  }
   function botonCerrar(){
     var c = col(); if(!c) return;
     if(document.getElementById('vgFiltrosCerrar')) return;
@@ -66576,7 +66564,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   function abrir(){
     document.body.classList.add('vg-movil-filtros');
     var b = btn(); if(b) b.setAttribute('aria-expanded', 'true');
-    fondo(); botonCerrar();
+    botonCerrar();
     /* En Actas el Grupo nace plegado: al abrir el cajón se despliega
        para que la lista se vea de inmediato. */
     var g = document.getElementById('vgA200Grupos');
