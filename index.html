@@ -26948,6 +26948,11 @@ else init();
     if(!cont || !cont.classList.contains('active')) return;
     if(cont.querySelector('.vgres')) return;
     if(!cont.children.length) return;
+    /* La vista de Pedidos (v6) ya trae su propio resumen (Vendido hoy /
+       Pendientes / Entregados / Esta semana): no duplicar la misma fila
+       encima. Solo se inserta si la vista no trae resumen propio. El
+       aviso de vencimientos (porVencer) sigue corriendo. */
+    if(cont.querySelector('.vg6-stats')){ porVencer(cont); return; }
 
     var caja = document.createElement('div');
     caja.innerHTML =
@@ -59869,9 +59874,12 @@ async function vgAdminOpenV6(){
     if(!ok){ mostrarLogin(); return; }
     marcarSesion();
     mostrarPanel();
-    /* "Cargando…" desde ya: si esOperador tarda (tope 5 s), el
-       usuario ve carga, nunca negro. */
-    try{ pintarCargando(secEl('dashboard')); }catch(e){}
+    /* NO pintarCargando() sobre el Dashboard: su esqueleto estático
+       (KPIs + «Lo más vendido») YA muestra «Cargando…» y es lo que
+       cargarDashboard rellena por id. Borrarlo dejaba el Dashboard en
+       «Cargando…» para siempre: cargarDashboard no reconstruye el
+       esqueleto, solo rellena los elementos que ya existen. */
+    /* (antes: try{ pintarCargando(secEl('dashboard')); }catch(e){} — quitado 2026-12-09) */
     try{ asegurarBotonesEncabezado(); }catch(e){}
     try{
       /* esOperador con tope de 5 s: si la consulta se cuelga, el
@@ -60660,18 +60668,26 @@ function vg6PintarListaPedidos(sec) {
   });
   var cont = sec.querySelector('.vg6-pedidos-lista');
   if (cont) {
-    cont.innerHTML = filtrada.map(function (o) {
-      var cl = vg6ClientePedido(o);
-      return '<button type="button" class="vg6-pedido-fila' + (String(o.id) === String(vg6Pedidos.sel) ? ' vg6-activo' : '') + '"' +
-        ' data-accion="ver-pedido" data-id="' + esc(o.id) + '">' +
-        '<span class="vg6-pedido-titulo">' + esc(vg6TituloPedido(o)) + '</span>' +
-        '<span class="vg6-pedido-meta">' + esc(cl.nombre) + (cl.telefono ? ' · ' + esc(cl.telefono) : '') + '</span>' +
-        '<span class="vg6-pedido-meta">' + esc(fechaCorta(o.created_at)) + ' · <b>' + esc(dinero(o.total)) + '</b></span>' +
-        '<span class="vg6-pedido-chips">' + vg6ChipEstado(o.status) +
-        (o.cupon ? ' <span class="vg6-chip cupon">🎟 ' + esc(o.cupon) + (o.cupon_pct ? ' −' + esc(o.cupon_pct) + '%' : '') + '</span>' : '') +
-        (o.unread_admin ? ' <span class="vg6-chip nuevo">Nuevo</span>' : '') + '</span>' +
-        '</button>';
-    }).join('') || '<p class="vg6-vacio">No hay pedidos con este filtro.</p>';
+    /* Tabla densa (v14-denso-fix): el render REAL de Pedidos es v6, no
+       v17. Mismo clic (data-accion/data-id, delegado en sec.onclick),
+       misma clase vg6-pedido-fila (vg6AbrirPedido marca la activa),
+       mismo chip de estado, mismo cupón y «Nuevo». */
+    cont.innerHTML = filtrada.length
+      ? '<div class="vg14-tabla-wrap"><table class="vg14-tabla-pedidos"><thead><tr><th>Pedido</th><th>Total</th><th>Estado</th></tr></thead><tbody>' +
+        filtrada.map(function (o) {
+          var cl = vg6ClientePedido(o);
+          var st = String(o.status || 'pendiente').toLowerCase();
+          return '<tr class="vg6-pedido-fila' + (String(o.id) === String(vg6Pedidos.sel) ? ' vg6-activo' : '') + ' st-' + esc(st) + '"' +
+            ' data-accion="ver-pedido" data-id="' + esc(o.id) + '">' +
+            '<td><b>' + esc(vg6TituloPedido(o)) + '</b>' +
+            '<small>' + esc(cl.nombre) + (cl.telefono ? ' · ' + esc(cl.telefono) : '') + ' · ' + esc(fechaCorta(o.created_at)) + '</small>' +
+            (o.cupon ? ' <span class="vg6-chip cupon">🎟 ' + esc(o.cupon) + (o.cupon_pct ? ' −' + esc(o.cupon_pct) + '%' : '') + '</span>' : '') +
+            (o.unread_admin ? ' <span class="vg6-chip nuevo">Nuevo</span>' : '') + '</td>' +
+            '<td class="vg14-monto">' + esc(dinero(o.total)) + '</td>' +
+            '<td>' + vg6ChipEstado(o.status) + '</td>' +
+            '</tr>';
+        }).join('') + '</tbody></table></div>'
+      : '<p class="vg6-vacio">No hay pedidos con este filtro.</p>';
   }
   var cuentas = {
     todos: lista.length,
@@ -62034,8 +62050,22 @@ function vgCopySQL() {
    #vgSalesChartSvg, #vgChartLabels y los botones: se rellena sin borrarlo.
    Los conteos salen del catálogo en memoria (services()/SERVICES); el gráfico
    sale de pedidos REALES de orders. NUNCA el respaldo inventado [2,5,3,8,4,11,6]. */
+/* Esqueleto del Dashboard guardado al cargar la página: si algo borra
+   #vgAdminDashboard, cargarDashboard lo restaura antes de pintar. Sin
+   esto, todos los getElementById devuelven null y el Dashboard se queda
+   en «Cargando…» para siempre sin error visible (falla 2026-12-09). */
+var VG_DASH_ESQUELETO = (function(){
+  try{ var d = document.getElementById('vgAdminDashboard'); return d ? d.innerHTML : null; }
+  catch(e){ return null; }
+})();
+
 async function cargarDashboard(sec) {
   sec = sec || vg6Sec('dashboard', 'vgAdminDashboard');
+  /* Si el esqueleto no está (lo borró algo), se restaura desde la copia
+     guardada al cargar la página. */
+  if (sec && !document.getElementById('vg12TopServicios') && VG_DASH_ESQUELETO) {
+    try { sec.innerHTML = VG_DASH_ESQUELETO; } catch (e) {}
+  }
   try {
     /* Catálogo (services()): productos / categorías / opciones. */
     var cat = [];
@@ -62060,24 +62090,30 @@ async function cargarDashboard(sec) {
         ? vg6Pedidos.lista : null;
     } catch (e) { lista = null; }
     var sinDatos = false;
+    var errorCarga = null;
     if (!lista) {
       try {
         var c = vg6Cliente();
-        if (!c) { sinDatos = true; }
+        if (!c) { sinDatos = true; errorCarga = 'Sin conexión con Supabase.'; }
         else {
-          var r = await c.from('orders').select(
-            'id,status,total,product_title,product_option,items,created_at,source,' +
-            'cupon,cupon_pct,delivery_data,chat_unlocked,unread_admin,unread_client,' +
-            'customer_name,client_name,customer_phone,client_phone,customer_email'
-          ).order('created_at', { ascending: false }).limit(500);
-          if (r.error) { sinDatos = true; }
+          /* Tope de 10 s: si la consulta se cuelga, la espera no es
+             infinita — se muestra el error en vez de «Cargando…». */
+          var r = await Promise.race([
+            c.from('orders').select(
+              'id,status,total,product_title,product_option,items,created_at,source,' +
+              'cupon,cupon_pct,delivery_data,chat_unlocked,unread_admin,unread_client,' +
+              'customer_name,client_name,customer_phone,client_phone,customer_email'
+            ).order('created_at', { ascending: false }).limit(500),
+            new Promise(function (res) { setTimeout(function () { res({ error: { message: 'Tiempo agotado (10 s) consultando pedidos.' } }); }, 10000); })
+          ]);
+          if (r.error) { sinDatos = true; errorCarga = (r.error && r.error.message) ? r.error.message : String(r.error); }
           else {
             lista = (r.data || []).filter(function (o) { return o.source !== 'recommendation'; });
             try { vg6Pedidos.lista = lista; } catch (e2) {}
             try { vg7PintarResumen(); } catch (e2) {}
           }
         }
-      } catch (e) { sinDatos = true; }
+      } catch (e) { sinDatos = true; errorCarga = (e && e.message) ? e.message : String(e); }
     }
     if (!lista) lista = [];
     /* KPIs (misma matemática que los KPIs de Pedidos v11). */
@@ -62098,10 +62134,11 @@ async function cargarDashboard(sec) {
     });
     function poner(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
     if (sinDatos) {
-      poner('vg12KpiVendidoHoy', '—'); poner('vg12KpiVendidoHoySub', 'Sin datos todavía');
-      poner('vg12KpiPendientes', '—'); poner('vg12KpiPendientesSub', 'Sin datos todavía');
-      poner('vg12KpiEntregados', '—'); poner('vg12KpiEntregadosSub', 'Sin datos todavía');
-      poner('vg12KpiSemana', '—'); poner('vg12KpiSemanaSub', 'Sin datos todavía');
+      var subSin = errorCarga ? 'Error al cargar' : 'Sin datos todavía';
+      poner('vg12KpiVendidoHoy', '—'); poner('vg12KpiVendidoHoySub', subSin);
+      poner('vg12KpiPendientes', '—'); poner('vg12KpiPendientesSub', subSin);
+      poner('vg12KpiEntregados', '—'); poner('vg12KpiEntregadosSub', subSin);
+      poner('vg12KpiSemana', '—'); poner('vg12KpiSemanaSub', subSin);
     } else {
       poner('vg12KpiVendidoHoy', dinero(vendidoHoy));
       poner('vg12KpiVendidoHoySub', pedHoy + (pedHoy === 1 ? ' pedido hoy' : ' pedidos hoy'));
@@ -62115,7 +62152,9 @@ async function cargarDashboard(sec) {
     /* Lo más vendido: conteo real de product_title en los pedidos. */
     var topEl = document.getElementById('vg12TopServicios');
     if (topEl) {
-      if (!lista.length) {
+      if (errorCarga) {
+        topEl.innerHTML = '<p class="vg6-vacio">No se pudo cargar los pedidos: ' + esc(errorCarga) + ' Pulsa 🔄 Actualizar para reintentar.</p>';
+      } else if (!lista.length) {
         topEl.innerHTML = '<p class="vg6-vacio">Sin datos todavía.</p>';
       } else {
         var agg = {};
@@ -71270,6 +71309,28 @@ html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-proceso td:fi
 html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-entregado td:first-child{border-left:3px solid #19E6C1!important}
 html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-cancelado td:first-child{border-left:3px solid #ff4d6d!important}
 @media(max-width:900px){html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos{font-size:12px!important}}
+</style>
+<style id="vg-panel-v14-denso-fix-css">
+/* ── v14-denso-fix · 2 fallas reales en vivo (2026-12-09) ──
+   1. Dashboard en «Cargando…»: la apertura borraba el esqueleto con
+      pintarCargando() y cargarDashboard solo rellena por id (ver Hunk 1
+      y el autorreparo del esqueleto en cargarDashboard).
+   2. Pedidos en tarjetas: el render REAL es v6 (vg6PintarListaPedidos),
+      no v17 (renderAdminOrders, muerto). Esta tabla va en v6.
+   SOLO presentación del panel. NO toca el lateral, el encabezado C,
+   COINS, Actas ni la tienda. */
+
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-pedidos-lista{gap:0!important;margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 tr.vg6-pedido-fila{display:table-row!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 tr.vg6-pedido-fila:hover{background:transparent!important;border-color:transparent!important}
+html body #vgAdminModal#vgAdminModal.vg6 tr.vg6-pedido-fila.vg6-activo{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tbody tr.vg6-activo td{background:rgba(124,58,237,.14)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos td .vg6-chip{white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos td small{margin-top:2px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats{gap:10px!important;margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat,html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats>*{padding:10px 12px!important;border-radius:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat b,html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats .vg6-stat strong,html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats>* b,html body #vgAdminModal#vgAdminModal.vg6 .vg6-stats>* strong{font-size:20px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-filtros{padding:10px 12px!important;margin-bottom:10px!important}
 </style>
 <script id="vg-uni-js">
 /* Tarjetas unificadas v1 (2026-12-08): marca en <body> la sección activa
