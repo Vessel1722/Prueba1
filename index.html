@@ -24030,19 +24030,19 @@ function renderAdminOrders(body){
     '<div class="vgA-grid">'+
       '<div class="vgA-col vgA-list">'+
         '<div class="vgA-colhead">Pedidos <b>'+orders.length+'</b></div>'+
-        '<div class="vgA-scroll">'+orders.map(function(o){
+        '<div class="vgA-scroll"><div class="vg14-tabla-wrap"><table class="vg14-tabla-pedidos"><thead><tr><th>Pedido</th><th>Total</th><th>Estado</th></tr></thead><tbody>'+orders.map(function(o){
           var cup = cuponDe(o);
-          return '<div class="vgA-row '+(oid(o)===A.ref?'active':'')+' st-'+esc(ostatus(o))+'" data-o="'+esc(oid(o))+'">'+
-            (o.unread_admin?'<i class="vgA-new"></i>':'')+
-            '<div class="vgA-rowtop"><b>'+esc(otitle(o))+'</b><span class="vgA-amt">'+money(ototal(o))+'</span></div>'+
-            '<div class="vgA-rowsub">'+esc(o.customer_name||o.client_name||'Cliente')+
-              (o.customer_phone||o.client_phone ? ' · '+esc(o.customer_phone||o.client_phone) : '')+'</div>'+
-            '<div class="vgA-rowfoot">'+chip(ostatus(o))+
-              (cup ? '<span class="vgA-cup" title="Cupón '+esc(cup.codigo)+': '+cup.pct+'% de descuento">🎟 '+
-                     esc(cup.codigo)+' −'+cup.pct+'%</span>' : '')+
-              '<time>'+esc(dateMX(o.created_at))+'</time></div>'+
-          '</div>';
-        }).join('')+'</div>'+
+          return '<tr data-o="'+esc(oid(o))+'" class="'+(oid(o)===A.ref?'active':'')+' st-'+esc(ostatus(o))+'">'+
+            '<td><b>'+(o.unread_admin?'<i class="vgA-new" title="Sin leer"></i>':'')+esc(otitle(o))+'</b>'+
+              '<small>'+esc(o.customer_name||o.client_name||'Cliente')+
+              (o.customer_phone||o.client_phone ? ' · '+esc(o.customer_phone||o.client_phone) : '')+
+              ' · '+esc(dateMX(o.created_at))+'</small>'+
+              (cup ? ' <span class="vgA-cup" title="Cupón '+esc(cup.codigo)+': '+cup.pct+'% de descuento">🎟 '+
+                     esc(cup.codigo)+' −'+cup.pct+'%</span>' : '')+'</td>'+
+            '<td class="vg14-monto">'+money(ototal(o))+'</td>'+
+            '<td>'+chip(ostatus(o))+'</td>'+
+          '</tr>';
+        }).join('')+'</tbody></table></div></div>'+
       '</div>'+
       '<div class="vgA-col vgA-detail"><div class="vgA-colhead">Detalle del pedido</div>'+
         '<div class="vgA-scroll" id="vg17ADetail"></div></div>'+
@@ -71201,6 +71201,76 @@ body[data-vg-sec="redes"] #productsGrid .card .quick-add-btn{
   color:#19e6c1 !important; border-color:rgba(25,230,193,.45) !important;
   background:rgba(25,230,193,.10) !important; border-radius:7px !important;
 }
+</style>
+<style id="vg-panel-v14-denso-css">
+/* ── v14-denso · Variante 3 «Denso profesional» (mockups v14), elegida por Miguel 2026-12-09 ──
+   SOLO presentación del área principal del panel. NO toca el lateral
+   (.vg-admin-tabs, .vg5-grupo, .vg-admin-tab, buscador) ni el encabezado C
+   (.vg-admin-head, .vg12-head-*). No cambia ninguna ruta de guardado ni
+   ningún render de la tienda. Las pastillas de estado de Pedidos usan los
+   estados reales del pedido: pendiente (ámbar), proceso = «En proceso»
+   (morado), entregado (menta), cancelado (rojo). */
+
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-content{padding:14px 14px 120px!important;font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-head{margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-titulo{font-size:18px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-vista-sub{font-size:11px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-card,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6 .vg17-box,html body #vgAdminModal#vgAdminModal.vg6 .vg17-card{padding:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg6-card,html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-note,html body #vgAdminModal#vgAdminModal.vg6 .vg17-box,html body #vgAdminModal#vgAdminModal.vg6 .vg17-card,html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card{border-radius:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-section h3{font-size:15px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-card h3{font-size:15px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpis{gap:10px!important;margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi{padding:10px 12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi b{font-size:20px!important;margin-top:4px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-kpi small{font-size:12px!important;margin-top:4px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-grid-2{gap:10px!important;margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-fila{padding:8px 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-sec-row{padding:10px 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-acciones{gap:8px!important;margin-top:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-cambios-titulo{margin:12px 0 4px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-dash-fila{padding:6px 0!important;font-size:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg12-rango{width:24px!important;height:24px!important;font-size:11px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-btn,html body #vgAdminModal#vgAdminModal.vg6 .vg6-btn{min-height:36px!important;padding:0 12px!important;font-size:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg17-btn{min-height:36px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-tools{gap:8px!important;margin-bottom:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-table td{padding:6px 8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-admin-table th{padding:6px 8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-xbox-admin-row{padding:8px!important;border-radius:10px!important;gap:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-retro-admin-row-v101{padding:8px!important;border-radius:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-xbox-admin-list{gap:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-retro-admin-list-v101{gap:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card{padding:12px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-card h4{font-size:15px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-coins-admin-oprow{margin:4px 0!important;gap:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg11-coins-preview{min-height:160px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-product-admin-card{padding:12px!important;border-radius:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 #vgAdminProductsList{gap:10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg-product-admin-head{gap:8px!important}
+/* Pedidos: 3 paneles más densos */
+html body #vgAdminModal#vgAdminModal.vg6 .vgA-colhead{padding:8px 10px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vgA-scroll{padding:8px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vgA-idcard{padding:10px 12px!important}
+@media(min-width:1301px){html body #vgAdminModal#vgAdminModal.vg6 .vgA-grid{grid-template-columns:520px minmax(340px,1fr) minmax(360px,.95fr)!important;gap:10px!important}}
+@media(max-width:1300px) and (min-width:901px){html body #vgAdminModal#vgAdminModal.vg6 .vgA-grid{grid-template-columns:480px 1fr!important}}
+/* Pedidos: tabla densa con pastillas de estado (estados reales) */
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-wrap{overflow-x:auto!important}
+html body #vgAdminModal#vgAdminModal.vg6 table.vg14-tabla-pedidos{width:100%!important;min-width:480px!important;border-collapse:collapse!important;font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos th{text-align:left!important;color:#A8B3C7!important;font-size:11px!important;text-transform:uppercase!important;letter-spacing:.05em!important;padding:6px 8px!important;border-bottom:1px solid #232336!important;white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos td{padding:6px 8px!important;border-bottom:1px solid #232336!important;vertical-align:middle!important;color:#e8edf8!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tbody tr{cursor:pointer!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tbody tr:hover td{background:rgba(255,255,255,.04)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tbody tr.active td{background:rgba(124,58,237,.14)!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos td b{color:#fff!important;font-size:13px!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos td small{color:#A8B3C7!important;font-size:11px!important;display:block!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos .vg14-monto{font-weight:800!important;color:#fff!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos .vg17-chip{margin-top:0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos .vgA-cup{white-space:nowrap!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos .vgA-new{position:static!important;display:inline-block!important;vertical-align:middle!important;margin:0 6px 0 0!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-pendiente td:first-child{border-left:3px solid #ffb74d!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-proceso td:first-child,.vg14-tabla-pedidos tr.st-en_proceso td:first-child{border-left:3px solid #8B5CF6!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-entregado td:first-child{border-left:3px solid #19E6C1!important}
+html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos tr.st-cancelado td:first-child{border-left:3px solid #ff4d6d!important}
+@media(max-width:900px){html body #vgAdminModal#vgAdminModal.vg6 .vg14-tabla-pedidos{font-size:12px!important}}
 </style>
 <script id="vg-uni-js">
 /* Tarjetas unificadas v1 (2026-12-08): marca en <body> la sección activa
