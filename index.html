@@ -67761,7 +67761,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   var EVENTO_MONEDA = {
     1: { beneficio: 'Consigue tus diamantes al instante y domina el campo de juego', entrega: 'RECARGA AL ID', confianza: 'SIN RIESGO DE BANEO', recoCantidad: 4136, titulo: '¡Sube de Nivel tus Armas Evolutivas!' },
     2: { plantilla: 'xbox', beneficio: 'Asegura el Pase de Batalla, lotes exclusivos y operadores para Xbox', entrega: 'SOLO XBOX', confianza: 'COMPRA SEGURA', recoCantidad: 7200, titulo: '¡DESBLOQUEA TU ARSENAL CON CP!' },
-    9500001: { plantilla: 'fortnite', beneficio: 'Recibe una cuenta nueva cargada para enviar regalos o jugar', entrega: 'CUENTA NUEVA', confianza: 'COMPRA SEGURA', recoCantidad: 2800, titulo: '¡ESTRENA CUENTA CON PAVOS LISTOS!' },
+    9500001: { plantilla: 'fortnite', beneficio: 'Recibe una cuenta nueva cargada para enviar regalos o jugar', entrega: 'CUENTA NUEVA', confianza: 'COMPRA SEGURA', recoCantidad: 2400, titulo: '¡ESTRENA CUENTA CON PAVOS LISTOS!' },
     3: { plantilla: 'halo', beneficio: 'Desbloquea pases de operación, armaduras y recubrimientos', entrega: 'OPERATION: INFINITE • ARMERÍA SPARTAN', confianza: 'COMPRA SEGURA', recoCantidad: 2200, titulo: '¡EQUIPA A TU SPARTAN CON CRÉDITOS!' },
     4: { plantilla: 'robux', beneficio: 'Consigue tus Robux para skins, pases y tus juegos favoritos', entrega: 'RECARGA VÍA GAME PASS', confianza: 'COMPRA SEGURA', recoCantidad: 3000, titulo: '¡POTENCIA TU JUEGO CON ROBUX!' },
     9500022: { beneficio: 'Diamantes de Mobile Legends por ID + servidor, sin contraseña', entrega: 'RECARGA AL ID', confianza: 'COMPRA SEGURA', recoCantidad: 2195, titulo: '¡SUBE DE RANGO CON DIAMANTES MLBB!' },
@@ -67926,15 +67926,14 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
   }
   function pavosAPesos(n) { return Math.round(Number(n || 0) * tarifaPavos() / 100); }
   function crearPavos() {
-    var t = tarifaPavos();
     return {
       id: ID_PAVOS, category: 'gaming', categoryName: 'COINS',
       title: 'Pavos Fortnite', displayTitle: 'Pavos Fortnite',
       image: 'portada.png', alt: 'Pavos Fortnite',
-      priceLabel: '$' + pavosAPesos(1000).toLocaleString('es-MX') + ' MXN',
-      description: 'Pavos de Fortnite a $' + t + ' cada 100. Elige tu paquete; la entrega se coordina por WhatsApp con tu usuario de Epic Games.',
-      options: [1000, 2800, 5000, 13500].map(function (n) {
-        return { name: n.toLocaleString('es-MX') + ' pavos', price: pavosAPesos(n) };
+      priceLabel: '$350 MXN',
+      description: 'Pavos de Fortnite. Elige tu paquete; la entrega se coordina por WhatsApp con tu usuario de Epic Games.',
+      options: [{ n: 2400, price: 350 }, { n: 4500, price: 495 }, { n: 12500, price: 1260 }].map(function (o) {
+        return { name: o.n.toLocaleString('es-MX') + ' pavos', price: o.price };
       }),
       message: 'Hola, quiero pavos de Fortnite'
     };
@@ -68173,7 +68172,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
      Paquetes en UNA fila de 4 tarjetas: pila de monedas V arriba
      centrada, y debajo una fila con "cantidad Pavos · $precio" a la
      izquierda y botón morado OBTENER a la derecha. El destacado
-     (cantidad 2800) lleva "MÁS PEDIDA" y botón dorado ESTRENA HOY. */
+     (cantidad 2400) lleva "MÁS PEDIDA" y botón dorado ESTRENA HOY. */
   function packsHTMLFortnite(s) {
     var ops = (s && s.options) || [], h = '', i, o, ev = eventoDe(s), reco;
     for (i = 0; i < ops.length; i++) {
