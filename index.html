@@ -66596,7 +66596,28 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   #vgBtnFiltros{display:inline-flex !important;align-items:center;gap:6px;border:1px solid var(--line);background:#111522;color:var(--text);border-radius:16px;padding:12px 16px;font-weight:800;cursor:pointer;}
   body.vg-movil-filtros #vgBtnFiltros{border-color:rgba(139,92,246,.7);color:#fff;}
   #marketView .vg-side-col{display:none !important;}
-  body.vg-movil-filtros #marketView .vg-side-col{display:block !important;}
+  /* v2 (10 dic): cajón fijo. El lateral en flujo + scroll al
+     pulsar Filtros no se veía en teléfono (salto abajo, nada
+     visible); el cajón se abre encima, sin depender del scroll. */
+  body.vg-movil-filtros #marketView .vg-side-col{
+    display:block !important; position:fixed !important;
+    top:0 !important; left:0 !important; bottom:0 !important;
+    width:min(340px,88vw) !important; z-index:30000 !important;
+    overflow-y:auto !important; background:#0b0e1a !important;
+    box-shadow:24px 0 60px rgba(0,0,0,.55) !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.vg-movil-filtros #marketView .vg-side-col .sidebar{
+    position:static !important; max-height:none !important;
+    overflow:visible !important; border:0 !important;
+    border-radius:0 !important; box-shadow:none !important;
+    min-height:100% !important; background:transparent !important;
+  }
+  /* Fondo oscuro detrás del cajón; tocarlo lo cierra. */
+  #vgFiltrosFondo{position:fixed !important; inset:0 !important; z-index:29999 !important; background:rgba(0,0,0,.65) !important; display:none !important;}
+  body.vg-movil-filtros #vgFiltrosFondo{display:block !important;}
+  /* Botón Cerrar fijo arriba del cajón. */
+  #vgFiltrosCerrar{position:sticky !important; top:0 !important; z-index:2 !important; display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:8px !important; padding:14px 16px !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.10) !important; background:#0b0e1a !important; color:#fff !important; font:inherit !important; font-size:.95rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important;}
   .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   .vgk-pricebar .vgk-mx{display:none !important;}
   .vgk-pricebar{gap:6px !important;}
@@ -66611,20 +66632,50 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 }
 </style>
 <script id="vg-movil-v1">
-/* Móvil v1 (2026-12-04): botón «Filtros» del catálogo.
-   Muestra/oculta el lateral en móvil y lo cierra al cambiar de
-   sección, para que cada sección arranque con los juegos visibles. */
+/* Móvil v2 (2026-12-10): botón «Filtros» del catálogo.
+   v1 (2026-12-04) mostraba el lateral en flujo y hacía scroll hasta
+   él; en teléfono daba un salto abajo y no se veía nada (reporte de
+   Miguel 10 dic). v2 abre el lateral como cajón fijo encima del
+   contenido, con fondo oscuro y botón Cerrar; sin scroll. Lo cierra
+   al cambiar de sección, para que cada sección arranque con los
+   juegos visibles. */
 (function(){
   'use strict';
   function btn(){ return document.getElementById('vgBtnFiltros'); }
   function col(){ return document.querySelector('#marketView .vg-side-col'); }
-  function irA(el){ if(!el) return; var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({top: y < 0 ? 0 : y, behavior:'smooth'}); }
+  function fondo(){
+    var f = document.getElementById('vgFiltrosFondo');
+    if(!f){
+      f = document.createElement('div'); f.id = 'vgFiltrosFondo';
+      f.addEventListener('click', cerrar);
+      document.body.appendChild(f);
+    }
+    return f;
+  }
+  function botonCerrar(){
+    var c = col(); if(!c) return;
+    if(document.getElementById('vgFiltrosCerrar')) return;
+    var x = document.createElement('button');
+    x.id = 'vgFiltrosCerrar'; x.setAttribute('type', 'button');
+    x.innerHTML = '<span>Filtros</span><span aria-hidden="true">\u2715 Cerrar</span>';
+    x.addEventListener('click', cerrar);
+    c.insertBefore(x, c.firstChild);
+  }
+  function abrir(){
+    document.body.classList.add('vg-movil-filtros');
+    var b = btn(); if(b) b.setAttribute('aria-expanded', 'true');
+    fondo(); botonCerrar();
+    /* En Actas el Grupo nace plegado: al abrir el cajón se despliega
+       para que la lista se vea de inmediato. */
+    var g = document.getElementById('vgA200Grupos');
+    if(g) g.classList.remove('vg-a200-cerrado');
+  }
   function cerrar(){ document.body.classList.remove('vg-movil-filtros'); var b = btn(); if(b) b.setAttribute('aria-expanded', 'false'); }
   function instalar(){
     var b = btn(); if(!b || b.__vgMovilV1) return; b.__vgMovilV1 = true;
     b.addEventListener('click', function(){
-      if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); irA(document.getElementById('productsGrid')); }
-      else{ document.body.classList.add('vg-movil-filtros'); b.setAttribute('aria-expanded', 'true'); irA(col()); }
+      if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); }
+      else{ abrir(); }
     });
     if(typeof window.showSection === 'function' && !window.showSection.__vgMovilV1){
       var orig = window.showSection;
