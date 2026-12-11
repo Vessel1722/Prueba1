@@ -12667,7 +12667,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
     /* 2026-12-10 v2 (Game Pass): las dos ofertas anteriores (Free Fire y
        Xbox Retro) se quitaron; la sección ahora muestra los dos códigos
        de Game Pass Ultimate de Kinguin: Trial solo cuentas nuevas $185 y
-       Personal no acumulable $265. Precios desde /api/gamepass-precios
+       Personal no acumulable $280. Precios desde /api/gamepass-precios
        (tabla vg_gamepass_precios, la actualiza el repaso diario); si la
        API no contesta, se usan los precios semilla. Una tarjeta en estado
        'oculto' (sin ganancia ni al tope de Xbox) no se pinta. */
@@ -12749,115 +12749,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   });
 })();
 </script>
-<script id="vg-offers-freefire-v55-script">
-(function(){
-  const FF_ONLY_PACKAGES=[
-    ['1,166',161],['2,398',325],['2,970',425],['3,564',492],['4,136',569],['4,796',631],['5,302',723],['5,368',733],['12,320',1477]
-  ];
-  function fmtMXN(n){return '$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0})+' MXN';}
-  function extractWaNumber(){
-    const links=[...document.querySelectorAll('a[href], button[data-whatsapp], [onclick]')];
-    for(const el of links){
-      const raw=(el.getAttribute('href')||'')+' '+(el.getAttribute('onclick')||'')+' '+(el.dataset.whatsapp||'');
-      const m=raw.match(/wa\.me\/(\d{7,})|phone=(\d{7,})|send\?phone=(\d{7,})/);
-      if(m) return m[1]||m[2]||m[3];
-    }
-    return '526611078412';
-  }
-  function rebuildOffers(){
-    const root=document.getElementById('offersShowcase');
-    if(!root || root.dataset.ffOnlyReady==='1') return false;
-    let ffImage='https://i.imgur.com/8zUIcAFh.jpg';
-    const existing=root.querySelector('.offer-freefire img');
-    if(existing && existing.src) ffImage=existing.src;
-    if(!existing && typeof SERVICES!=='undefined'){
-      try{
-        const ff=SERVICES.find(s=>/free fire/i.test((s.title||'')));
-        if(ff && ff.image) ffImage=ff.image;
-      }catch(e){}
-    }
-    root.dataset.ffOnlyReady='1';
-    root.innerHTML=`
-      <div class="offers-head">
-        <div>
-          <span class="badge ff-offer-badge-animated">OFERTAS</span>
-          <h2 class="ff-week-title">Ofertas especiales de la semana</h2>
-        </div>
-      </div>
-      <article class="offer-card">
-        <div class="ff-only-wrapper">
-          <div class="ff-only-media">
-            <img src="${window.VG.esc(window.vgUrlSegura(ffImage))}" alt="Oferta Free Fire" referrerpolicy="no-referrer">
-          </div>
-          <div class="ff-only-body">
-            <div class="ff-only-title-row">
-              <div>
-                <!-- El titulo iba aqui repetido: ya sale arriba en el
-                     h2 .ff-week-title, que es el que lleva el degradado
-                     animado. Se queda solo la descripcion. -->
-                <p>Recargas <b>vía ID directos de Garena</b>. Elige el paquete que quieras y recíbelo de forma directa. También manejamos <b>cantidades mayores por privado</b>.</p>
-              </div>
-              <div class="ff-only-callout">VÍA ID DIRECTOS DE GARENA</div>
-            </div>
-            <div class="ff-only-packages" id="ffOnlyPackages"></div>
-            <div class="ff-purchase-box">
-              <div class="ff-purchase-meta">
-                <div><span>Paquete</span><b id="ffOnlySelected">1,166 diamantes</b></div>
-                <div><span>Tipo</span><b>Recarga directa por ID</b></div>
-                <div class="ff-total"><span>Total</span><b id="ffOnlyPrice">$161 MXN</b></div>
-              </div>
-              <div class="ff-only-actions">
-                <button class="ff-offer-btn" id="ffOnlyBuyBtn">Comprar esta oferta</button>
-                <button class="ff-offer-btn alt" id="ffOnlyAskBtn">Pedir cantidad mayor</button>
-              </div>
-            </div>
-            <div class="ff-info-note">Si buscas una cantidad mayor de diamantes, te la cotizamos por privado. Servicio directo, visible y fácil de comprar.</div>
-          </div>
-        </div>
-      </article>`;
 
-    const wa=extractWaNumber();
-    let selected=0;
-    const wrap=root.querySelector('#ffOnlyPackages');
-    const sel=root.querySelector('#ffOnlySelected');
-    const price=root.querySelector('#ffOnlyPrice');
-    function render(){
-      if(!wrap) return;
-      wrap.innerHTML=FF_ONLY_PACKAGES.map((r,i)=>`
-        <button type="button" class="ff-only-package ${i===selected?'active':''}" data-i="${i}">
-          <strong>${r[0]} diamantes</strong>
-          <small>Recarga directa a tu cuenta</small>
-          <em>${fmtMXN(r[1])}</em>
-        </button>`).join('');
-      if(sel) sel.textContent=FF_ONLY_PACKAGES[selected][0] + ' diamantes';
-      if(price) price.textContent=fmtMXN(FF_ONLY_PACKAGES[selected][1]);
-      wrap.querySelectorAll('.ff-only-package').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.i||0); render();}));
-    }
-    render();
-    const buy=root.querySelector('#ffOnlyBuyBtn');
-    if(buy) buy.addEventListener('click',()=>{
-      const p=FF_ONLY_PACKAGES[selected];
-      const msg=`Hola, quiero comprar la oferta de Free Fire: ${p[0]} diamantes por ${fmtMXN(p[1])}. La recarga sería vía ID directos de Garena.`;
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,'_blank');
-    });
-    const ask=root.querySelector('#ffOnlyAskBtn');
-    if(ask) ask.addEventListener('click',()=>{
-      const msg='Hola, quiero cotizar una cantidad mayor de diamantes Free Fire por privado.';
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,'_blank');
-    });
-    return true;
-  }
-  function boot(){
-    let tries=0;
-    const timer=setInterval(()=>{
-      tries++;
-      if(rebuildOffers() || tries>40) clearInterval(timer);
-    },200);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
-  else boot();
-})();
-</script>
 <!-- =========================================================
      V56 FINAL: Free Fire usa métodos de pago + registro Supabase
      + panel administrador más amplio y ordenado
