@@ -66517,6 +66517,9 @@ footer{ background:transparent !important; position:relative; z-index:1; }
      pudo reproducir. En flujo no depende de fixed ni de apilamiento:
      el panel aparece en la página, alto y con todo desplegado. */
   body.vg-movil-filtros #marketView .vg-side-col{display:block !important;}
+  body.vg-movil-filtros #marketView .vg-side-col .sidebar{display:block !important; visibility:visible !important; opacity:1 !important;}
+  body.vg-movil-filtros #marketView .vg-side-col #vgLatA2,
+  body.vg-movil-filtros #marketView .vg-side-col #vgA200Grupos{display:block !important; visibility:visible !important;}
   /* Botón Cerrar fijo arriba del cajón. */
   #vgFiltrosCerrar{display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:8px !important; padding:14px 16px !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.10) !important; background:#0b0e1a !important; color:#fff !important; font:inherit !important; font-size:.95rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important;}
   .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
@@ -66533,13 +66536,15 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 }
 </style>
 <script id="vg-movil-v1">
-/* Móvil v3 (2026-12-10): botón «Filtros» del catálogo.
+/* Móvil v4 (2026-12-10): botón «Filtros» del catálogo.
    v1 (2026-12-04) mostraba el lateral en flujo y hacía scroll hasta
    él; en teléfono daba un salto abajo y no se veía nada (reporte de
    Miguel 10 dic). v2 lo abrió como cajón fijo, pero en el teléfono
    real salía como cuadro negro vacío (sin opciones) y sin el fondo
-   oscuro seguía igual. v3 vuelve al lateral en flujo, con todos los
-   grupos desplegados al abrir y scroll instantáneo. Lo cierra
+   oscuro seguía igual. v3 volvió al lateral en flujo con todo
+   desplegado, pero el video de Miguel mostró que el botón Cerrar
+   quedaba al fondo de la pantalla y los grupos fuera de vista: el
+   scroll manual aterrizaba mal. v4 usa scrollIntoView al Cerrar. Lo cierra
    al cambiar de sección, para que cada sección arranque con los
    juegos visibles. */
 (function(){
@@ -66547,13 +66552,15 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   function btn(){ return document.getElementById('vgBtnFiltros'); }
   function col(){ return document.querySelector('#marketView .vg-side-col'); }
   function botonCerrar(){
-    var c = col(); if(!c) return;
-    if(document.getElementById('vgFiltrosCerrar')) return;
+    var c = col(); if(!c) return null;
+    var ex = document.getElementById('vgFiltrosCerrar');
+    if(ex) return ex;
     var x = document.createElement('button');
     x.id = 'vgFiltrosCerrar'; x.setAttribute('type', 'button');
     x.innerHTML = '<span>Filtros</span><span aria-hidden="true">\u2715 Cerrar</span>';
     x.addEventListener('click', cerrar);
     c.insertBefore(x, c.firstChild);
+    return x;
   }
   function desplegarTodo(){
     /* Actas: el Grupo nace plegado. */
@@ -66570,9 +66577,14 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   function abrir(){
     document.body.classList.add('vg-movil-filtros');
     var b = btn(); if(b) b.setAttribute('aria-expanded', 'true');
-    botonCerrar();
+    var x = botonCerrar();
     desplegarTodo();
-    irA(col());
+    /* scrollIntoView al botón Cerrar: lo deja arriba de la pantalla
+       y el lateral desplegado queda visible debajo. El irA manual
+       aterrizaba mal en el teléfono real (el Cerrar quedaba al
+       fondo y los grupos fuera de vista). */
+    if(x && x.scrollIntoView) x.scrollIntoView({block:'start', behavior:'auto'});
+    else irA(col());
   }
   function cerrar(){ document.body.classList.remove('vg-movil-filtros'); var b = btn(); if(b) b.setAttribute('aria-expanded', 'false'); }
   function instalar(){
