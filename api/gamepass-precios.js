@@ -15,7 +15,7 @@ const P = require('./_precios');
 
 const SEMILLA = [
   { kinguin_id: 111117, tipo: 'trial', precio_venta: 185, estado: 'activo' },
-  { kinguin_id: 157341, tipo: 'personal', precio_venta: 265, estado: 'activo' },
+  { kinguin_id: 157341, tipo: 'personal', precio_venta: 280, estado: 'activo' },
 ];
 
 module.exports = async (req, res) => {

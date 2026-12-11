@@ -12675,7 +12675,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
     if(!homeTiles || document.getElementById('offersShowcase')) return;
     const GP_IMG='https://qlczzaajxvvkyuqqdjmu.supabase.co/storage/v1/object/public/catalogo/productos/9.webp?v=1787285961473';
     const XBOX=339;
-    const SEMILLA={trial:185,personal:265};
+    const SEMILLA={trial:185,personal:280};
     const FICHAS={
       trial:{titulo:'Game Pass Ultimate · Trial',chip:'SOLO CUENTAS NUEVAS',desc:'1 mes de Ultimate en código US. Solo funciona en cuentas que <b>nunca han tenido suscripción</b>.',btn:'Comprar Trial',pedido:'Xbox Game Pass Ultimate · Trial (solo cuentas nuevas)',opcion:'Código 1 mes · US · solo cuentas nuevas'},
       personal:{titulo:'Game Pass Ultimate · 1 mes',chip:'CUENTA PERSONAL',desc:'1 mes de Ultimate en código US para tu cuenta <b>sin suscripción activa</b>. No acumulable: no extiende una suscripción vigente.',btn:'Comprar',pedido:'Xbox Game Pass Ultimate · 1 mes (cuenta personal, no acumulable)',opcion:'Código 1 mes · US · cuenta personal'}
@@ -12694,7 +12694,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
         + '</div>'
         + '<div class="offer-actions">'
         + '<button class="offer-btn" data-gp-tipo="'+tipo+'">'+f.btn+' — '+fmtP(precio)+'</button>'
-        + '<button class="offer-btn alt" onclick="showSection && showSection('gaming')">Ver más juegos</button>'
+        + '<button class="offer-btn alt" data-gp-ver-mas="1">Ver más juegos</button>'
         + '</div></div></article>';
     }
     function pintar(precios){
@@ -12714,6 +12714,9 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
       const anclaCatalogo=document.getElementById('featuredGrid');
       if(anclaCatalogo) anclaCatalogo.insertAdjacentHTML('afterend',html);
       else homeTiles.insertAdjacentHTML('afterend',html);
+      document.querySelectorAll('#offersShowcase [data-gp-ver-mas]').forEach((btn)=>{
+        btn.addEventListener('click',()=>{ if(typeof window.showSection==='function') window.showSection('gaming'); });
+      });
       document.querySelectorAll('#offersShowcase [data-gp-tipo]').forEach((btn)=>{
         btn.addEventListener('click',()=>{
           const tipo=btn.getAttribute('data-gp-tipo');
@@ -71341,5 +71344,93 @@ html body #vgAdminModal#vgAdminModal.vg6 .vg11-filtros{padding:10px 12px!importa
 </script>
 
 
+<script id="vg-gp-xbox-js">
+/* Game Pass en Xbox One / Series (2026-12-10, Miguel): las dos tarjetas
+   de Game Pass Ultimate (Trial $185 solo cuentas nuevas, Personal $280
+   no acumulable) también aparecen arriba de la rejilla de códigos, con
+   el precio en vivo de /api/gamepass-precios. Se envuelve
+   window.renderXboxCurrentGames una vez: tras cada repintado se
+   anteponen las tarjetas (mismo aspecto que tarjetaXbox) cuando no hay
+   búsqueda ni filtro de plataforma específico; con búsqueda, solo si el
+   texto coincide con la tarjeta. Comprar abre el pago directo con el
+   pedido marcado gamepass: 'trial' | 'personal'. Sin estado 'activo'
+   (sin ganancia ni al tope de Xbox) la tarjeta no se pinta. */
+(function(){
+  if(window.__vgGpXbox) return; window.__vgGpXbox = true;
+  var GP_IMG='https://qlczzaajxvvkyuqqdjmu.supabase.co/storage/v1/object/public/catalogo/productos/9.webp?v=1787285961473';
+  var XBOX=339;
+  var SEMILLA={trial:{precio:185,estado:'activo'},personal:{precio:280,estado:'activo'}};
+  var FICHAS={
+    trial:{titulo:'Game Pass Ultimate · Trial',edicion:'SOLO CUENTAS NUEVAS',desc:'1 mes de Ultimate en código US. Solo cuentas que nunca han tenido suscripción.',pedido:'Xbox Game Pass Ultimate · Trial (solo cuentas nuevas)',opcion:'Código 1 mes · US · solo cuentas nuevas'},
+    personal:{titulo:'Game Pass Ultimate · 1 mes',edicion:'CUENTA PERSONAL',desc:'1 mes de Ultimate en código US para tu cuenta sin suscripción activa. No acumulable.',pedido:'Xbox Game Pass Ultimate · 1 mes (cuenta personal, no acumulable)',opcion:'Código 1 mes · US · cuenta personal'}
+  };
+  var precios={trial:SEMILLA.trial,personal:SEMILLA.personal};
+  function esc(s){return String(s==null?'':s).replace(/[&<>'"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c];});}
+  function fmtP(n){return '$'+Number(n||0).toLocaleString('es-MX')+' MXN';}
+  function tarjetaGP(tipo,precio){
+    var f=FICHAS[tipo];
+    var off=Math.round((1-precio/XBOX)*100);
+    return '<article class="vg-xbox-game-card vg-gp-xbox-card">'
+      + '<div class="vg-xbox-game-cover"><div class="vg-blur-bg" style="background-image:url(\''+esc(GP_IMG)+'\')"></div>'
+      + '<img loading="lazy" decoding="async" src="'+esc(GP_IMG)+'" alt="'+esc(f.titulo)+'" onerror="this.src=\'portada.png\'">'
+      + (off>=15?'<span class="vg-x90-off">-'+off+'%</span>':'')+'</div>'
+      + '<div class="vg-xbox-game-info"><h4>'+esc(f.titulo)+'</h4>'
+      + '<div class="vg-xbox-game-meta"><span class="vg-xbox-entrega">SE ENTREGA EN CÓDIGO</span>'
+      + '<span class="vg-x90-edicion">'+esc(f.edicion)+'</span></div>'
+      + '<div class="vg-x90-precios"><span class="vg-xbox-price">'+fmtP(precio)+'</span>'
+      + '<s class="vg-x90-lista">'+fmtP(XBOX)+'</s></div>'
+      + '<div class="vg-x113-acciones">'
+      + '<button class="primary whatsapp" type="button" data-gp-tipo="'+tipo+'">Comprar</button>'
+      + '</div></div></article>';
+  }
+  function inyectar(){
+    var grid=document.getElementById('vgXboxCurrentGrid'); if(!grid) return;
+    grid.querySelectorAll('.vg-gp-xbox-card').forEach(function(n){n.remove();});
+    var q=String((document.getElementById('vgXboxCurrentSearch')||{}).value||'').toLowerCase().trim();
+    var pf=String((document.getElementById('vgXboxCurrentPlatform')||{}).value||'all');
+    if(pf!=='all' && pf!=='Xbox One / Series') return;
+    var html='';
+    for(var i=0;i<2;i++){
+      var tipo=(i===0?'trial':'personal');
+      var p=precios[tipo]||SEMILLA[tipo];
+      if(String(p.estado||'activo')!=='activo') continue;
+      var f=FICHAS[tipo];
+      var texto=(f.titulo+' '+f.edicion+' '+f.desc+' '+f.pedido).toLowerCase();
+      if(q && texto.indexOf(q)<0) continue;
+      html+=tarjetaGP(tipo,Number(p.precio||SEMILLA[tipo].precio));
+    }
+    if(!html) return;
+    grid.insertAdjacentHTML('afterbegin',html);
+    grid.querySelectorAll('.vg-gp-xbox-card [data-gp-tipo]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var tipo=btn.getAttribute('data-gp-tipo');
+        var f=FICHAS[tipo];
+        var precio=Number((precios[tipo]||{}).precio||SEMILLA[tipo].precio);
+        var order={items:[{title:f.pedido,option:f.opcion,price:precio,image:GP_IMG,gamepass:tipo}],total:precio,source:'xbox-one-series-gamepass'};
+        if(typeof window.openPaymentModal==='function'){ window.openPaymentModal(order); return; }
+        var msg='Hola, quiero comprar: '+f.pedido+' por '+fmtP(precio)+'.';
+        window.open('https://wa.me/'+(window.WHATSAPP_NUMBER||'526611078412')+'?text='+encodeURIComponent(msg),'_blank');
+      });
+    });
+  }
+  function envolver(){
+    if(typeof window.renderXboxCurrentGames!=='function') return false;
+    if(window.renderXboxCurrentGames.__vgGp) return true;
+    var orig=window.renderXboxCurrentGames;
+    window.renderXboxCurrentGames=function(mantener){ var r=orig.apply(this,arguments); try{inyectar();}catch(e){} return r; };
+    window.renderXboxCurrentGames.__vgGp=true;
+    return true;
+  }
+  fetch('/api/gamepass-precios',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    var pr={};
+    for(var i=0;i<((d&&d.productos)||[]).length;i++){ var p=d.productos[i]; pr[p.tipo]={precio:Number(p.precio_venta||0),estado:String(p.estado||'activo')}; }
+    precios=pr;
+    envolver(); inyectar();
+  }).catch(function(){ envolver(); inyectar(); });
+  var tries=0;
+  var t=setInterval(function(){ if(envolver()||++tries>40) clearInterval(t); },150);
+  envolver(); inyectar();
+})();
+</script>
 </body>
 </html>
