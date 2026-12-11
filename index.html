@@ -72165,5 +72165,245 @@ try{
 
 </script>
 
+<style id="vg-cliente-b-e">
+/* ══════════════════════════════════════════════════════════════════
+   PANEL DEL CLIENTE — B (PC: lateral fijo) + E (móvil: barra inferior)
+   Miguel 2026-12-10. Solo presentación: mismos IDs, handlers y datos.
+   ══════════════════════════════════════════════════════════════════ */
+#vgUserDashModal .vg-cbe-ic{display:inline-flex;flex:none}
+#vgUserDashModal .vg-cbe-ic svg{width:20px;height:20px}
+#vgUserDashModal .vg-cliente-bnav{display:none}
+
+/* ── PC (B): lateral fijo ─────────────────────────────────────── */
+@media (min-width:769px){
+  #vgUserDashModal .vg-dash-card{
+    width:min(1020px,calc(100vw - 32px)) !important;
+    display:grid !important;
+    grid-template-columns:232px minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    grid-template-areas:"head head" "tabs content" !important;
+    height:min(92dvh,860px) !important;
+  }
+  #vgUserDashModal .vg-dh{grid-area:head;}
+  #vgUserDashModal .vg-dash-tabs{
+    grid-area:tabs;
+    display:flex !important;flex-direction:column !important;gap:2px !important;
+    border-bottom:0 !important;border-right:1px solid rgba(255,255,255,.07) !important;
+    padding:14px 12px !important;overflow-y:auto !important;align-self:stretch !important;
+    min-height:0 !important;
+  }
+  #vgUserDashModal .vg-dt, #vgUserDashModal .vg-cbe-tab{
+    flex:none !important;height:auto !important;width:100% !important;
+    display:flex !important;align-items:center !important;gap:11px !important;
+    padding:12px 13px !important;border-radius:11px !important;text-align:left !important;
+    font-size:.9rem !important;
+  }
+  #vgUserDashModal .vg-dt[data-dt="orders"]{order:1}
+  #vgUserDashModal .vg-dt[data-dt="wallet"]{order:2}
+  #vgUserDashModal .vg-dt[data-dt="referral"]{order:3}
+  #vgUserDashModal .vg-cbe-tab[data-dt="favoritos"]{order:4}
+  #vgUserDashModal .vg-dt[data-dt="redeem"]{order:5}
+  #vgUserDashModal .vg-dt:hover, #vgUserDashModal .vg-cbe-tab:hover{background:rgba(255,255,255,.05) !important;color:#f4f4f8 !important;}
+  #vgUserDashModal .vg-cbe-tab{
+    border:0;background:transparent;color:#8b93b0;font-weight:700;cursor:pointer;
+    letter-spacing:.04em;position:relative;
+  }
+  #vgUserDashModal .vg-dt.active{
+    background:rgba(139,92,246,.16) !important;color:#fff !important;
+    box-shadow:inset 3px 0 0 #8b5cf6 !important;
+  }
+  #vgUserDashModal .vg-dt.active::after{display:none !important;}
+  #vgUserDashModal .vg-dash-section{
+    grid-area:content !important;max-height:none !important;min-height:0 !important;
+    padding:26px 28px !important;overflow-y:auto !important;
+  }
+  #vgUserDashModal .vg-cliente-bnav{display:none !important;}
+}
+
+/* ── Móvil (E): barra inferior ─────────────────────────────────── */
+@media (max-width:768px){
+  #vgUserDashModal .vg-dash-tabs{display:none !important;}
+  #vgUserDashModal .vg-dash-card{
+    display:flex !important;flex-direction:column !important;overflow:hidden !important;
+  }
+  #vgUserDashModal .vg-dh{padding:18px 16px 14px !important;}
+  #vgUserDashModal .vg-dash-section{
+    flex:1 1 auto !important;min-height:0 !important;max-height:none !important;
+    padding:18px 16px 16px !important;overflow-y:auto !important;
+  }
+  #vgUserDashModal .vg-cliente-bnav{
+    display:flex !important;flex:none !important;
+    background:#10131f;border-top:1px solid rgba(255,255,255,.08);
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+  }
+  #vgUserDashModal .vg-cbe-nav{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-size:10.5px;font-weight:800;color:#9aa0b5;padding:6px 0;
+    border:0;background:none;cursor:pointer;font-family:inherit;
+  }
+  #vgUserDashModal .vg-cbe-nav.on{color:#19e6c1;}
+  #vgUserDashModal .vg-cbe-nav .vg-cbe-ic svg{width:20px;height:20px;}
+}
+</style>
+
+<script id="vg-cliente-b-e-js">
+/* ══════════════════════════════════════════════════════════════════
+   PANEL DEL CLIENTE — B (PC) + E (móvil). Miguel 2026-12-10.
+   Solo presentación: construye la barra inferior móvil espejando las
+   pestañas REALES (.vg-dt) y agrega el botón "Favoritos" que llama al
+   handler existente window.vgOpenFavorites. No toca datos ni lógica.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  if (window.__vgClienteBE) return;
+  window.__vgClienteBE = true;
+
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var ICONS = {
+    orders: SVG_OPEN + '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    wallet: SVG_OPEN + '<circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5c0-1.5-1.5-2-3-2s-3 .8-3 2 1 1.8 3 2 3 .8 3 2-1.5 2-3 2-3-.5-3-2"/></svg>',
+    referral: SVG_OPEN + '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    redeem: SVG_OPEN + '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v9h14v-9"/><path d="M12 8s-1.5-4-4.5-4S5 8 5 8"/><path d="M12 8s1.5-4 4.5-4S19 8 19 8"/></svg>',
+    favoritos: SVG_OPEN + '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>'
+  };
+  var ORDER = {orders:1, wallet:2, referral:3, favoritos:4, redeem:5};
+
+  function modal(){ return document.getElementById('vgUserDashModal'); }
+  function tabsEl(){ var m = modal(); return m ? m.querySelector('.vg-dash-tabs') : null; }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* Botón "Favoritos" en las pestañas reales: abre el modal de favoritos
+     con el handler que ya existe (mismo que el botón del header).
+     OJO: NO lleva la clase .vg-dt a propósito — un listener de captura en
+     document intercepta todo click en .vg-dt dentro del modal
+     (stopPropagation + activateDashTab), así que con .vg-dt este botón
+     jamás llegaría a vgOpenFavorites y mostraría Pedidos. Con la clase
+     propia .vg-cbe-tab (mismo aspecto por CSS) el click llega a su
+     listener y abre favoritos. */
+  function ensureFavButton(){
+    var tabs = tabsEl();
+    if (!tabs || tabs.querySelector('[data-dt="favoritos"]')) return;
+    var b = document.createElement('button');
+    b.className = 'vg-cbe-tab'; b.type = 'button';
+    b.setAttribute('data-dt', 'favoritos');
+    b.textContent = 'Favoritos';
+    var ref = tabs.querySelector('[data-dt="referral"]');
+    if (ref && ref.nextSibling) tabs.insertBefore(b, ref.nextSibling);
+    else tabs.appendChild(b);
+    b.addEventListener('click', function(){
+      if (typeof window.vgOpenFavorites === 'function') {
+        try { window.vgOpenFavorites(); } catch (e) {}
+      }
+    });
+  }
+
+  /* Iconos SVG en las pestañas reales (se ven en el lateral de PC). */
+  function decorateIcons(){
+    var tabs = tabsEl();
+    if (!tabs) return;
+    var btns = tabs.querySelectorAll('.vg-dt, .vg-cbe-tab');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var dt = b.getAttribute('data-dt');
+      if (!ICONS[dt] || b.querySelector('.vg-cbe-ic')) continue;
+      var sp = document.createElement('span');
+      sp.className = 'vg-cbe-ic';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = ICONS[dt];
+      b.insertBefore(sp, b.firstChild);
+    }
+  }
+
+  /* Barra inferior móvil: espejo de las pestañas reales, en el orden del
+     mockup E. Cada botón hace .click() en la pestaña real, así corren los
+     handlers que ya existen (vgDashTab, activateRedeemTab, favoritos). */
+  function buildNav(){
+    var m = modal();
+    if (!m) return;
+    var card = m.querySelector('.vg-dash-card');
+    if (!card) return;
+    var nav = card.querySelector('.vg-cliente-bnav');
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'vg-cliente-bnav';
+      nav.setAttribute('aria-label', 'Secciones de Mi cuenta');
+      card.appendChild(nav);
+    }
+    var tabs = tabsEl();
+    if (!tabs) return;
+    var btns = [];
+    var all = tabs.querySelectorAll('.vg-dt, .vg-cbe-tab');
+    for (var i = 0; i < all.length; i++) btns.push(all[i]);
+    btns.sort(function(a, b){
+      var oa = ORDER[a.getAttribute('data-dt')] || 9;
+      var ob = ORDER[b.getAttribute('data-dt')] || 9;
+      return oa - ob;
+    });
+    nav.innerHTML = '';
+    btns.forEach(function(b){
+      var dt = b.getAttribute('data-dt');
+      var label = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'vg-cbe-nav' + (b.classList.contains('active') ? ' on' : '');
+      item.setAttribute('data-nav-dt', dt);
+      item.innerHTML = '<span class="vg-cbe-ic" aria-hidden="true">' + (ICONS[dt] || ICONS.orders) + '</span><span>' + esc(label) + '</span>';
+      item.addEventListener('click', function(){
+        var tabs2 = tabsEl();
+        var real = tabs2 && tabs2.querySelector('[data-dt="' + dt + '"]');
+        if (real) real.click();
+      });
+      nav.appendChild(item);
+    });
+  }
+
+  /* Sincroniza el estado activo de la barra inferior con la pestaña real. */
+  function syncActive(){
+    var m = modal();
+    if (!m) return;
+    var nav = m.querySelector('.vg-cliente-bnav');
+    if (!nav) return;
+    var tabs = tabsEl();
+    if (!tabs) return;
+    var items = nav.querySelectorAll('.vg-cbe-nav');
+    for (var i = 0; i < items.length; i++) {
+      var dt = items[i].getAttribute('data-nav-dt');
+      var real = tabs.querySelector('[data-dt="' + dt + '"]');
+      items[i].classList.toggle('on', !!(real && real.classList.contains('active')));
+    }
+  }
+
+  function refresh(){
+    ensureFavButton();
+    decorateIcons();
+    buildNav();
+    syncActive();
+  }
+
+  function init(){
+    var tabs = tabsEl();
+    if (!tabs) return;
+    refresh();
+    if (typeof MutationObserver === 'function') {
+      var obs = new MutationObserver(function(muts){
+        var rebuild = false;
+        for (var i = 0; i < muts.length; i++) {
+          if (muts[i].type === 'childList') { rebuild = true; break; }
+        }
+        if (rebuild) refresh();
+        else syncActive();
+      });
+      obs.observe(tabs, {childList: true, attributes: true, attributeFilter: ['class'], subtree: true});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
 </body>
 </html>
