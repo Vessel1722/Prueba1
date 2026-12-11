@@ -66428,7 +66428,7 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 }
 </style>
 <script id="vg-movil-v1">
-/* Móvil v4 (2026-12-10): botón «Filtros» del catálogo.
+/* Móvil v5 (2026-12-10): botón «Filtros» del catálogo.
    v1 (2026-12-04) mostraba el lateral en flujo y hacía scroll hasta
    él; en teléfono daba un salto abajo y no se veía nada (reporte de
    Miguel 10 dic). v2 lo abrió como cajón fijo, pero en el teléfono
@@ -66436,7 +66436,9 @@ footer{ background:transparent !important; position:relative; z-index:1; }
    oscuro seguía igual. v3 volvió al lateral en flujo con todo
    desplegado, pero el video de Miguel mostró que el botón Cerrar
    quedaba al fondo de la pantalla y los grupos fuera de vista: el
-   scroll manual aterrizaba mal. v4 usa scrollIntoView al Cerrar. Lo cierra
+   scroll manual aterrizaba mal. v4 usa scrollIntoView al Cerrar.
+   v5 (pedido de Miguel): al elegir una opción el panel se cierra
+   solo, como en Fortnite. Lo cierra
    al cambiar de sección, para que cada sección arranque con los
    juegos visibles. */
 (function(){
@@ -66484,6 +66486,18 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     b.addEventListener('click', function(){
       if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); irA(document.getElementById('productsGrid')); }
       else{ abrir(); }
+    });
+    /* v5 (10 dic): al elegir una opción de filtro el panel se cierra
+       solo, como en Fortnite. Solo las opciones que aplican un
+       filtro (grupo de Actas, fila A2, chip de precio, Limpiar);
+       no el summary/título (desplegar) ni los campos de precio. */
+    document.addEventListener('click', function(ev){
+      if(!document.body.classList.contains('vg-movil-filtros')) return;
+      var t = ev.target && ev.target.closest ? ev.target.closest('.vg-a200-grupo, .vg-lat-fila, .vg-paso2-chip, #vgLimpiarFiltros, #vgLatA2Limpiar') : null;
+      if(!t) return;
+      var c = col(); if(!c || !c.contains(t)) return;
+      cerrar();
+      irA(document.getElementById('productsGrid'));
     });
     if(typeof window.showSection === 'function' && !window.showSection.__vgMovilV1){
       var orig = window.showSection;
