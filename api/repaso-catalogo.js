@@ -72,6 +72,525 @@ const TOPE_ALTAS = 200;        // altas por corrida; el resto entra al día sigu
    nada y caben todas de una: hoy hay 538 por arreglar. */
 const TOPE_PORTADAS = 250;
 const TOPE_PORTADAS_SOLAS = 800;
+/* La migración al Poster no compite con los precios: en una corrida caben
+   los 1.633 que cambian (medido en la simulación del 2026-12-11). */
+const TOPE_POSTERS = 2000;
+
+    /* GUARDA ANTI-REVERSIÓN DE PORTADAS — auditoría de imágenes 2026-12-10:
+   71 portadas verificadas con el Poster oficial de xbox.com (UPDATE de
+   `image` en Supabase vg_xbox_games). Varias comparten su portada
+   correcta con un juego hermano, así que la regla de "carátulas
+   cruzadas" de abajo las revertiría a la portada Kinguin en el repaso
+   siguiente. Estos slugs NUNCA entran a cambios.portada: el repaso no
+   toca su `image`. Solo protege la portada; precios, status, altas y
+   RLS no se tocan. NO usar ?excluir= para esto: eso congelaría también sus precios. */
+const PORTADAS_PROTEGIDAS = new Set([
+'age-of-empires-ii-definitive-edition-definitive',
+'arcade-game-series-dig-dug-standard',
+'asterix-obelix-xxl-3-the-crystal-menhir-standard',
+'baldur-s-gate-and-baldur-s-gate-ii-enhanced-editions-enhanced',
+'borderlands-game-of-the-year-edition-goty',
+'crash-team-racing-nitro-fueled-nitros-oxide-edition-nitros-oxide',
+'crash-team-racing-nitro-fueled-standard',
+'dead-island-retro-revenge-standard',
+'dead-island-retro-revenge-xbox-standard',
+'diablo-3-eternal-collection-standard',
+'diablo-iii-eternal-collection-eternal-collection',
+'dragon-ball-xenoverse-2-row-standard',
+'dragon-ball-xenoverse-2-standard',
+'dragon-ball-xenoverse-season-pass-standard',
+'dying-light-the-following-enhanced-edition-enhanced',
+'dying-light-the-following-enhanced-edition-uncut-enhanced',
+'ethan-meteor-hunter-standard',
+'fallout-4-goty-edition-goty',
+'fallout-76-standard',
+'for-honor-gold-edition-gold',
+'for-honor-year-8-gold-edition-gold',
+'gear-club-unlimited-2-ultimate-edition-ultimate',
+'ghostwire-tokyo-deluxe-deluxe',
+'ghostwire-tokyo-deluxe-edition-deluxe',
+'hasbro-family-fun-pack-conquest-edition-standard',
+'hasbro-family-fun-pack-super-edition-super',
+'hell-let-loose-pl-standard',
+'how-to-survive-2-standard',
+'just-dance-2024-edition-2024',
+'lego-batman-3-beyond-gotham-standard',
+'marvel-vs-capcom-infinite-standard-edition-standard',
+'metal-hellsinger-standard',
+'microsoft-flight-simulator-40th-anniversary-standard',
+'minecraft-deluxe-collection-2-deluxe',
+'minecraft-legends-deluxe-edition-standard',
+'minecraft-standard',
+'motogp-18-standard',
+'motogp-21-standard',
+'moving-out-deluxe-edition-deluxe',
+'mxgp-pro-standard',
+'nba-live-19-the-one-edition-the-one',
+'necromunda-underhive-wars-standard',
+'need-for-speed-deluxe-edition-deluxe',
+'need-for-speed-standard',
+'planet-zoo-console-edition-console',
+'plants-vs-zombies-garden-warfare-2-standard',
+'prison-architect-standard',
+'resident-evil-7-biohazard-gold-edition-gold',
+'risk-of-rain-standard',
+'romancing-saga-3-standard',
+'screamer-uk-standard',
+'sea-of-stars-standard',
+'spintires-mudrunner-standard',
+'star-wars-battlefront-ultimate-edition-ultimate',
+'star-wars-squadrons-standard',
+'super-retro-charge-bundle-standard',
+'surviving-mars-digital-deluxe-edition-deluxe',
+'sword-art-online-fatal-bullet-standard',
+'tales-of-arise-cross-gen-bundle-standard',
+'the-crew-2-special-edition-special',
+'the-king-of-fighters-xv-standard',
+'tiny-tina-s-assault-on-dragon-keep-a-wonderlands-one-shot-adventure-assault-on-dragon-keep',
+'tiny-tina-s-wonderlands-next-level-edition-next-level',
+'tom-clancy-s-the-division-definitive-edition-definitive',
+'tom-clancy-s-the-division-definitive-edition-uk-definitive',
+'tony-hawk-s-pro-skater-1-2-cross-gen-deluxe-bundle-cross-gen-deluxe',
+'twin-mirror-standard',
+'valkyria-chronicles-4-xbox-standard',
+'warface-breakout-standard',
+'warhammer-40-000-space-marine-2-gold-edition-gold',
+'werewolf-the-apocalypse-earthblood-champion-of-gaia-edition-champion-of-gaia'
+]);
+
+    /* POSTERS_REVISION_121 — PASO 2 (2026-12-11): 121 slugs que NUNCA
+       entran a la migración en masa al Poster (ni a la protección de
+       reparación de abajo): 84 con ms_id erróneo (apunta a otro producto)
+       + 37 mismo juego, otra edición/colección/año (decide Miguel).
+       Fuente: mapa-msid-poster.json (estados ms_id_erroneo y
+       revision_edicion); lista legible en lista-121-revision.md.
+       Sin estos, el Poster sería el de otro juego o de otra edición. */
+const POSTERS_REVISION_121 = new Set([
+'assassin-s-creed-3-remastered-standard',
+'assassin-s-creed-antiquity-pack-standard',
+'assassin-s-creed-iii-remastered-standard',
+'assassin-s-creed-legendary-collection-standard',
+'assassin-s-creed-mirage-standard',
+'assassin-s-creed-mythology-pack-standard',
+'assassin-s-creed-rogue-remastered-standard',
+'assassin-s-creed-the-ezio-collection-standard',
+'assassin-s-creed-triple-pack-standard',
+'asterix-obelix-xxl-2-standard',
+'asterix-obelix-xxl-romastered-standard',
+'baldur-s-gate-enhanced-edition-bundle-enhanced',
+'black-desert-explorer-edition-standard',
+'black-desert-standard',
+'black-desert-traveler-edition-standard',
+'borderlands-3-super-deluxe-edition-super-deluxe',
+'borderlands-standard',
+'call-of-duty-advanced-warfare-digital-pro-edition-digital-pro',
+'call-of-duty-advanced-warfare-gold-edition-gold',
+'call-of-duty-black-ops-6-cross-gen-bundle-cross-gen',
+'call-of-duty-black-ops-7-cross-gen-bundle-standard',
+'call-of-duty-black-ops-cold-war-standard',
+'call-of-duty-ghosts-gold-edition-gold',
+'call-of-duty-infinite-warfare-digital-legacy-edition-standard',
+'call-of-duty-infinite-warfare-launch-edition-standard',
+'call-of-duty-modern-warfare-digital-standard-edition-digital-standard',
+'call-of-duty-vanguard-cross-gen-edition-standard',
+'cities-skylines-surviving-mars-standard',
+'crash-team-racing-nitro-fueled-spyro-game-bundle-standard',
+'darkest-dungeon-ancestral-edition-2018-ancestral',
+'dead-alliance-standard',
+'doom-1993-standard',
+'doom-2-standard',
+'dragon-ball-xenoverse-1-and-2-bundle-standard',
+'dragon-ball-xenoverse-season-pass-standard',
+'dying-light-the-following-enhanced-edition-uncut-enhanced',
+'ea-sports-college-football-25-deluxe-edition-deluxe',
+'ea-sports-college-football-25-standard',
+'ea-sports-madden-nfl-25-deluxe-edition-deluxe',
+'ea-sports-madden-nfl-25-standard',
+'evil-dead-the-game-deluxe-edition-deluxe',
+'far-cry-5-gold-edition-gold',
+'far-cry-6-deluxe-edition-deluxe',
+'far-cry-6-standard',
+'far-cry-new-dawn-deluxe-edition-deluxe',
+'for-honor-year-8-gold-edition-gold',
+'for-honor-year-8-ultimate-edition-ultimate',
+'forza-horizon-4-standard-edition-standard',
+'forza-horizon-5-standard-edition-standard',
+'g-i-joe-operation-blackout-standard',
+'hell-let-loose-pl-standard',
+'hitman-game-of-the-year-edition-goty',
+'hogwarts-legacy-harry-potter-quidditch-champions-deluxe-editions-bundle-standard',
+'hotel-a-resort-simulator-lake',
+'isonzo-deluxe-edition-deluxe',
+'lego-batman-3-beyond-gotham-standard',
+'lego-dc-super-villains-standard',
+'lego-marvel-collection-standard',
+'lego-star-wars-the-force-awakens-standard',
+'lords-of-the-fallen-digital-complete-edition-complete',
+'mafia-trilogy-standard',
+'mass-effect-andromeda-standard-recruit-edition-standard',
+'microsoft-flight-simulator-40th-anniversary-standard',
+'minecraft-deluxe-collection-2-deluxe',
+'minecraft-dungeons-ultimate-edition-ultimate',
+'mlb-the-show-22-digital-deluxe-edition-deluxe',
+'my-universe-interior-designer-standard',
+'nba-live-19-the-one-edition-the-one',
+'one-piece-pirate-warriors-4-deluxe-edition-deluxe',
+'one-piece-pirate-warriors-4-legendary-edition-legendary',
+'outbreak-diamond-collection-diamond-collection',
+'outbreak-silver-collection-standard',
+'paw-patrol-world-standard',
+'planet-zoo-console-edition-console',
+'prison-architect-standard',
+'ride-standard',
+'risk-of-rain-1-2-bundle-xbox-standard',
+'rush-a-disney-pixar-adventure-standard',
+'screamer-uk-standard',
+'sea-of-stars-standard',
+'sea-of-thieves-2024-deluxe-edition-deluxe',
+'sea-of-thieves-2024-premium-edition-premium',
+'sea-of-thieves-2025-deluxe-edition-2025-deluxe',
+'sea-of-thieves-2025-premium-edition-2025-premium',
+'sea-of-thieves-deluxe-edition-deluxe',
+'shadow-warrior-3-standard',
+'sniper-elite-iii-standard',
+'south-park-the-fractured-but-whole-season-pass-standard',
+'south-park-the-stick-of-truth-the-fractured-but-whole-bundle-standard',
+'star-trek-prodigy-supernova-standard',
+'star-trek-resurgence-standard',
+'star-wars-battlefront-ultimate-edition-ultimate',
+'star-wars-squadrons-standard',
+'street-fighter-6-deluxe-edition-deluxe',
+'surviving-mars-digital-deluxe-edition-deluxe',
+'tales-of-arise-cross-gen-bundle-standard',
+'teenage-mutant-ninja-turtles-splintered-fate-standard',
+'test-drive-unlimited-solar-crown-silver-sharps-edition-silver-sharps',
+'the-elder-scrolls-online-collection-blackwood-collector-s-edition-standard',
+'the-elder-scrolls-online-collection-blackwood-standard',
+'the-elder-scrolls-online-collection-high-isle-collector-s-edition-collector-s',
+'the-elder-scrolls-online-collection-high-isle-standard',
+'the-elder-scrolls-online-collection-necrom-collection-necrom',
+'the-elder-scrolls-online-deluxe-collection-necrom-deluxe-collection-necrom',
+'the-elder-scrolls-online-greymoor-digital-collector-s-edition-standard',
+'the-good-life-2021-standard',
+'the-jackbox-party-trilogy-standard',
+'the-king-of-fighters-xv-standard',
+'the-lego-movie-videogame-standard',
+'tom-clancy-s-the-division-definitive-edition-uk-definitive',
+'tom-clancy-s-the-division-gold-edition-gold',
+'tom-clancy-s-the-division-season-pass-standard',
+'train-sim-world-3-deluxe-edition-deluxe',
+'ufc-3-standard',
+'valkyria-chronicles-4-xbox-standard',
+'virtua-fighter-5-r-e-v-o-world-stage-30th-anniversary-edition-30th-anniversary',
+'virtua-fighter-5-r-e-v-o-world-stage-standard',
+'volgarr-the-viking-standard',
+'warface-breakout-standard',
+'watch-dogs-xbox-standard',
+'world-war-z-aftermath-standard',
+]);
+
+    /* POSTERS_MSID_COMPARTIDO — PASO 2 (2026-12-11, muestra visual):
+       249 slugs cuyo ms_id lo comparten 2+ filas del catálogo. Un solo
+       producto de Xbox no puede ser a la vez dos ediciones: el Poster
+       nombra UNA edición y las hermanas saldrían con la edición equivocada
+       en el texto (5/29 fallaban en la muestra: Generation Zero, Warhammer
+       Chaosbane Slayer, Battlefield 2042 Elite, Rainbow Six Extraction).
+       Quedan fuera de la aplicación en masa, para revisión posterior como
+       los 121. Fuente: msid-compartido-otra-edicion.json (grupo ms_id > 1;
+       el flag de la muestra visual coincide con este conjunto en 97/97). */
+const POSTERS_MSID_COMPARTIDO = new Set([
+'assassin-s-creed-3-remastered-standard',
+'assassin-s-creed-antiquity-pack-standard',
+'assassin-s-creed-iii-remastered-standard',
+'assassin-s-creed-legendary-collection-standard',
+'assassin-s-creed-mirage-standard',
+'assassin-s-creed-rogue-remastered-standard',
+'assassin-s-creed-shadows-standard',
+'assassin-s-creed-triple-pack-standard',
+'asterix-obelix-xxl-2-standard',
+'asterix-obelix-xxl-collection-standard',
+'asterix-obelix-xxl-romastered-standard',
+'baldur-s-gate-and-baldur-s-gate-ii-enhanced-editions-enhanced',
+'baldur-s-gate-enhanced-edition-bundle-enhanced',
+'bassmaster-fishing-2022-deluxe-edition-deluxe',
+'bassmaster-fishing-2022-super-deluxe-edition-super-deluxe',
+'batman-arkham-knight-premium-edition-premium',
+'batman-arkham-knight-season-pass-standard',
+'battlefield-2042-cross-gen-bundle-standard',
+'battlefield-2042-elite-edition-elite',
+'black-desert-explorer-edition-standard',
+'black-desert-standard',
+'black-desert-traveler-edition-standard',
+'borderlands-3-standard',
+'borderlands-3-ultimate-edition-ultimate',
+'borderlands-standard',
+'call-of-duty-advanced-warfare-digital-pro-edition-digital-pro',
+'call-of-duty-advanced-warfare-gold-edition-gold',
+'call-of-duty-black-ops-4-deluxe-edition-deluxe',
+'call-of-duty-black-ops-4-digital-deluxe-deluxe',
+'call-of-duty-black-ops-4-standard',
+'call-of-duty-black-ops-6-cross-gen-bundle-cross-gen',
+'call-of-duty-black-ops-7-cross-gen-bundle-standard',
+'call-of-duty-black-ops-cold-war-standard',
+'call-of-duty-ghosts-gold-edition-gold',
+'call-of-duty-infinite-warfare-digital-legacy-edition-standard',
+'call-of-duty-infinite-warfare-launch-edition-standard',
+'call-of-duty-modern-warfare-digital-standard-edition-digital-standard',
+'call-of-duty-vanguard-cross-gen-edition-standard',
+'call-of-duty-wwii-gold-edition-gold',
+'catan-console-edition-console',
+'catan-console-edition-deluxe-console',
+'cities-skylines-remastered-standard',
+'cities-skylines-standard',
+'cities-skylines-surviving-mars-standard',
+'code-vein-digital-deluxe-edition-deluxe',
+'code-vein-standard',
+'crash-team-racing-nitro-fueled-spyro-game-bundle-standard',
+'crash-team-racing-nitro-fueled-standard',
+'dark-souls-remastered-jp-standard',
+'dark-souls-remastered-standard',
+'darq-ultimate-edition-european-union-ultimate',
+'darq-ultimate-edition-ultimate',
+'dead-alliance-standard',
+'dead-island-2-gold-edition-gold',
+'dead-island-2-ultimate-edition-ultimate',
+'dead-space-remake-standard',
+'deadlight-director-s-cut-standard',
+'deadlight-director-s-cut-xbox-standard',
+'devil-may-cry-4-special-edition-demon-hunter-bundle-special',
+'devil-may-cry-4-special-edition-special',
+'diablo-3-eternal-collection-standard',
+'diablo-iii-eternal-collection-eternal-collection',
+'doom-1993-standard',
+'doom-2-standard',
+'doom-standard',
+'dragon-age-inquisition-deluxe-edition-deluxe',
+'dragon-age-inquisition-game-of-the-year-edition-goty',
+'dragon-ball-xenoverse-1-and-2-bundle-standard',
+'dragon-ball-xenoverse-2-row-standard',
+'dragon-ball-xenoverse-2-standard',
+'dragon-ball-xenoverse-bundle-standard',
+'dragon-ball-xenoverse-season-pass-standard',
+'dragon-ball-xenoverse-super-bundle-standard',
+'dying-light-definitive-edition-definitive',
+'dying-light-essentials-edition-essentials',
+'dying-light-standard',
+'ea-sports-college-football-25-deluxe-edition-deluxe',
+'ea-sports-college-football-25-standard',
+'ea-sports-madden-nfl-25-deluxe-edition-deluxe',
+'ea-sports-madden-nfl-25-standard',
+'ea-sports-madden-nfl-26-deluxe-edition-standard',
+'ea-sports-madden-nfl-26-standard',
+'elite-dangerous-standard',
+'elite-dangerous-standard-edition-standard',
+'evil-dead-the-game-deluxe-edition-deluxe',
+'evil-genius-2-world-domination-deluxe-edition-deluxe',
+'far-cry-4-gold-edition-gold',
+'far-cry-5-far-cry-new-dawn-deluxe-edition-bundle-deluxe-bundle',
+'far-cry-5-gold-edition-gold',
+'far-cry-5-standard',
+'far-cry-6-deluxe-edition-deluxe',
+'far-cry-6-standard',
+'far-cry-new-dawn-deluxe-edition-deluxe',
+'for-honor-complete-edition-complete',
+'for-honor-gold-edition-gold',
+'for-honor-standard',
+'for-honor-year-8-gold-edition-gold',
+'forza-horizon-4-standard-edition-standard',
+'forza-horizon-5-standard-edition-standard',
+'forza-horizon-6-bonus-dlc-standard',
+'gears-5-game-of-the-year-edition-goty',
+'gears-5-standard',
+'generation-zero-base-warfare-starter-bundle-base-warfare-starter',
+'generation-zero-resistance-bundle-standard',
+'generation-zero-ultimate-bundle-standard',
+'ghostbusters-spirits-unleashed-ecto-edition-ecto',
+'ghostbusters-spirits-unleashed-standard',
+'ghostwire-tokyo-deluxe-deluxe',
+'ghostwire-tokyo-deluxe-edition-deluxe',
+'ghostwire-tokyo-jp-standard',
+'ghostwire-tokyo-standard',
+'hasbro-family-fun-pack-conquest-edition-standard',
+'hasbro-family-fun-pack-super-edition-super',
+'hitman-game-of-the-year-edition-goty',
+'hitman-world-of-assassination-deluxe-edition-deluxe',
+'isonzo-collector-s-edition-collector-s',
+'isonzo-first-wave-edition-first-wave',
+'jurassic-world-evolution-deluxe-bundle-deluxe',
+'jurassic-world-evolution-deluxe-edition-deluxe',
+'just-cause-4-complete-edition-complete',
+'just-cause-4-digital-deluxe-edition-deluxe',
+'just-dance-2024-edition-2024',
+'just-dance-2024-standard',
+'lego-dc-super-villains-standard',
+'lego-marvel-collection-standard',
+'lego-marvel-super-heroes-standard',
+'lost-judgment-deluxe-edition-deluxe',
+'lost-judgment-digital-deluxe-edition-deluxe',
+'mafia-ii-definitive-edition-definitive',
+'mafia-trilogy-standard',
+'marvel-s-midnight-suns-enhanced-edition-enhanced',
+'marvel-s-midnight-suns-legendary-edition-legendary',
+'marvel-vs-capcom-infinite-deluxe-edition-deluxe',
+'marvel-vs-capcom-infinite-standard-edition-standard',
+'mass-effect-andromeda-standard-recruit-edition-standard',
+'mass-effect-legendary-edition-legendary',
+'monster-energy-supercross-4-special-edition-special',
+'monster-energy-supercross-4-standard',
+'monster-energy-supercross-the-official-videogame-3-special-edition-special',
+'monster-energy-supercross-the-official-videogame-3-standard',
+'mortal-kombat-1-definitive-edition-definitive',
+'mortal-kombat-1-standard',
+'my-universe-collection-standard',
+'my-universe-interior-designer-standard',
+'nba-2k26-superstar-edition-pl-superstar',
+'nba-2k26-superstar-edition-superstar',
+'need-for-speed-deluxe-bundle-standard',
+'need-for-speed-standard',
+'outbreak-diamond-collection-diamond-collection',
+'outbreak-epidemic-definitive-collection-epidemic-definitive-collection',
+'outbreak-silver-collection-standard',
+'paw-patrol-bundle-standard',
+'paw-patrol-world-standard',
+'planet-coaster-console-edition-console',
+'planet-coaster-premium-edition-premium',
+'prince-of-persia-the-lost-crown-deluxe-edition-deluxe',
+'prince-of-persia-the-lost-crown-standard',
+'red-dead-redemption-2-en-language-only-standard',
+'red-dead-redemption-2-standard',
+'red-dead-redemption-2-ultimate-edition-ultimate',
+'red-dead-redemption-red-dead-redemption-2-bundle-standard',
+'remnant-ii-standard',
+'remnant-ii-ultimate-edition-ultimate',
+'resident-evil-0-biohazard-0-hd-remaster-standard',
+'resident-evil-0-standard',
+'ride-4-standard',
+'ride-standard',
+'riders-republic-360-edition-360',
+'riders-republic-skate-edition-skate',
+'riders-republic-standard',
+'risk-of-rain-1-2-bundle-xbox-standard',
+'risk-of-rain-2-standard',
+'sea-of-thieves-2024-deluxe-edition-deluxe',
+'sea-of-thieves-2024-premium-edition-premium',
+'sea-of-thieves-2025-deluxe-edition-2025-deluxe',
+'sea-of-thieves-2025-premium-edition-2025-premium',
+'sea-of-thieves-2026-deluxe-edition-2026-deluxe',
+'sea-of-thieves-2026-premium-edition-2026-premium',
+'sea-of-thieves-2026-premium-edition-european-union-2026-premium',
+'sea-of-thieves-deluxe-edition-deluxe',
+'shadow-warrior-2-standard',
+'shadow-warrior-3-standard',
+'sniper-elite-4-deluxe-edition-deluxe',
+'sniper-elite-4-digital-deluxe-edition-deluxe',
+'sniper-elite-5-standard',
+'sniper-elite-iii-standard',
+'sonic-frontiers-digital-deluxe-deluxe',
+'sonic-frontiers-digital-deluxe-edition-deluxe',
+'soul-hackers-2-digital-deluxe-edition-digital-deluxe',
+'soul-hackers-2-digital-deluxe-edition-european-union-digital-deluxe',
+'soulcalibur-vi-deluxe-edition-deluxe',
+'soulcalibur-vi-standard',
+'south-park-the-fractured-but-whole-season-pass-standard',
+'south-park-the-stick-of-truth-the-fractured-but-whole-bundle-standard',
+'star-trek-prodigy-supernova-standard',
+'star-trek-resurgence-standard',
+'star-wars-battlefront-ii-celebration-edition-celebration',
+'star-wars-battlefront-ultimate-edition-ultimate',
+'star-wars-jedi-survivor-standard',
+'star-wars-outlaws-deluxe-edition-deluxe',
+'star-wars-outlaws-ultimate-edition-ultimate',
+'star-wars-squadrons-standard',
+'sword-art-online-fatal-bullet-complete-edition-complete',
+'sword-art-online-fatal-bullet-standard',
+'test-drive-unlimited-solar-crown-silver-sharps-edition-silver-sharps',
+'test-drive-unlimited-solar-crown-silver-streets-edition-european-union-silver-streets',
+'the-elder-scrolls-online-collection-blackwood-collector-s-edition-standard',
+'the-elder-scrolls-online-collection-blackwood-standard',
+'the-elder-scrolls-online-collection-high-isle-collector-s-edition-collector-s',
+'the-elder-scrolls-online-collection-high-isle-standard',
+'the-elder-scrolls-online-collection-necrom-collection-necrom',
+'the-elder-scrolls-online-deluxe-collection-necrom-deluxe-collection-necrom',
+'the-elder-scrolls-online-greymoor-digital-collector-s-edition-standard',
+'the-game-of-life-2-deluxe-life-bundle-deluxe-life',
+'the-game-of-life-2-standard',
+'the-lego-movie-2-videogame-standard',
+'the-lego-movie-videogame-standard',
+'ticket-to-ride-deluxe-edition-deluxe',
+'ticket-to-ride-standard',
+'tom-clancy-s-rainbow-six-extraction-deluxe-edition-deluxe',
+'tom-clancy-s-rainbow-six-extraction-united-bundle-standard',
+'tom-clancy-s-the-division-2-gold-edition-gold',
+'tom-clancy-s-the-division-2-warlords-of-new-york-edition-warlords-of-new-york',
+'tom-clancy-s-the-division-2-warlords-of-new-york-ultimate-edition-ultimate',
+'tom-clancy-s-the-division-gold-edition-gold',
+'tony-hawk-s-pro-skater-3-4-deluxe-edition-upgrade-dlc-deluxe-upgrade',
+'tony-hawk-s-pro-skater-3-4-digital-deluxe-edition-digital-deluxe',
+'train-sim-world-3-deluxe-edition-deluxe',
+'train-sim-world-6-deluxe-edition-deluxe',
+'train-sim-world-6-usa-edition-european-union-usa',
+'train-sim-world-6-usa-edition-usa',
+'ufc-3-standard',
+'ufc-4-standard',
+'virtua-fighter-5-r-e-v-o-world-stage-30th-anniversary-edition-30th-anniversary',
+'virtua-fighter-5-r-e-v-o-world-stage-standard',
+'warhammer-chaosbane-magnus-edition-magnus',
+'warhammer-chaosbane-slayer-edition-slayer',
+'watch-dogs-2-standard',
+'watch-dogs-complete-edition-complete',
+'watch-dogs-complete-edition-en-language-only-complete',
+'watch-dogs-xbox-standard',
+'who-wants-to-be-a-millionaire-complete-edition-complete',
+'who-wants-to-be-a-millionaire-standard',
+'wolfenstein-the-old-blood-row-standard',
+'wolfenstein-the-old-blood-standard',
+'wrc-10-fia-world-rally-championship-deluxe-edition-deluxe',
+'wrc-10-fia-world-rally-championship-standard',
+'wrc-9-fia-world-rally-championship-deluxe-edition-deluxe',
+'wrc-9-fia-world-rally-championship-standard',
+]);
+
+    /* ── Posters oficiales de Xbox (PASO 2) ──
+       La ficha de Microsoft (displaycatalog, la misma que ya usa
+       preciosDeMicrosoft) trae Images[] con ImagePurpose Poster. Regla de
+       la decisión Poster-vs-BoxArt: Poster siempre, nunca BoxArt; con el
+       sufijo ?w=480&h=480&format=jpg el CDN devuelve 320x480 (2:3 intacto,
+       medido). Sin Poster NO se escribe nada: ni Poster vacío ni BoxArt
+       (las 2 filas sin poster_url quedan con su BoxArt actual, correcto). */
+    function posterEsperado(url) {
+      const base = String(url || '').split('?')[0];
+      return base ? base + '?w=480&h=480&format=jpg' : '';
+    }
+    async function postersDeMicrosoft(ids) {
+      const porId = {};
+      let fallidos = 0;
+      const limpios = [...new Set((ids || []).filter(Boolean))];
+      const bloques = [];
+      for (let i = 0; i < limpios.length; i += 20) bloques.push(limpios.slice(i, i + 20));
+      await P.enTanda(bloques, 8, async (bloque) => {
+        let r = null;
+        for (let intento = 0; intento < 3 && !r; intento++) {
+          try {
+            const resp = await fetch('https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=' + bloque.join(',') + '&market=MX&languages=es-MX&MS-CV=DGU1mcuYo0WMMp%2BF.1');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            r = await resp.json();
+          } catch (e) {
+            if (intento === 2) { fallidos++; return; }
+            await new Promise((ok) => setTimeout(ok, 400 * (intento + 1)));
+          }
+        }
+        if (!r) { fallidos++; return; }
+        for (const prod of r.Products || []) {
+          const imgs = Array.isArray(prod.Images) ? prod.Images : [];
+          const poster = imgs.find((im) => im && im.ImagePurpose === 'Poster' && im.Uri);
+          if (!poster) continue;
+          const uri = String(poster.Uri);
+          porId[prod.ProductId] = posterEsperado(uri.startsWith('//') ? 'https:' + uri : uri);
+        }
+      });
+      return { porId, fallidos };
+    }
+
 /* 390 juegos de la tienda no tienen ficha de Microsoft guardada, y sin ella
    no hay contra qué comparar: se publican sin la red que impide venderlos más
    caros que la tienda oficial. Se buscan de poco en poco, que buscar un
@@ -154,6 +673,9 @@ module.exports = async (req, res) => {
      Sirve para arreglar el catálogo hoy sin esperar al repaso de mañana y
      sin mover nada de lo que el cliente ya vio anunciado. */
   const soloPortadas = String(req.query.soloPortadas || '') === '1';
+  /* Con ?soloPosters=1 se migra/verifica solo la imagen (Poster de Xbox):
+     no pide body de Kinguin, no toca precios ni status. */
+  const soloPosters = String(req.query.soloPosters || '') === '1';
 
   /* Vercel manda el CRON_SECRET en la cabecera. A mano, lo puede mandar el
      administrador con su sesión. Cualquier otro se queda fuera. */
@@ -178,6 +700,69 @@ module.exports = async (req, res) => {
        salvaguarda de catálogo incompleto (mismos umbrales del cron) y
        reconstruye el Map. Si algo falla, lanza y el catch de abajo
        responde 502 SIN haber escrito nada en Supabase. */
+        /* ── Modo ?soloPosters=1 (PASO 2: migración en masa + PASO 3: verificación diaria) ──
+       NO necesita el body de Kinguin (no hay precios que repasar: solo lee
+       las filas de la tienda y la ficha de Microsoft por ms_id) y SOLO
+       escribe `image`, nunca precios ni status. Con ?ensayo=1 no escribe
+       nada y el resumen ES la verificación diaria: tras la migración,
+       `postersQueCambiarian` debe ser 0; si sube, algo revirtió una portada.
+       Saltos, en este orden (el primero que aplica):
+         1. PORTADAS_PROTEGIDAS (71): portada verificada a mano; nunca se toca.
+         2. POSTERS_REVISION_121 (121): ms_id erróneo u otra edición.
+         3. POSTERS_MSID_COMPARTIDO (249): ms_id compartido con otra fila.
+         4. Sin ms_id: no hay ficha de Microsoft de la que sacar el Poster.
+         5. Sin Poster en displaycatalog MX: sin Poster NO se escribe nada. */
+    if (soloPosters) {
+      const filasPoster = [];
+      let desdePoster = 0;
+      while (true) {
+        const lotePoster = await P.supa('vg_xbox_games?select=slug,title,ms_id,status,image&slug=not.is.null&order=slug.asc&limit=1000&offset=' + desdePoster);
+        filasPoster.push.apply(filasPoster, lotePoster);
+        if (lotePoster.length < 1000) break;
+        desdePoster += 1000;
+      }
+      const elegibles = filasPoster.filter((f) => f.ms_id && !PORTADAS_PROTEGIDAS.has(f.slug) && !POSTERS_REVISION_121.has(f.slug) && !POSTERS_MSID_COMPARTIDO.has(f.slug));
+      /* Defensa en profundidad: el Set estático es el catálogo del 2026-12-11.
+         Una fila NUEVA que comparta ms_id con otra no está en el Set; el
+         conteo en vivo la caza igual (el Poster nombraría otra edición). */
+      const vecesMsIdPoster = new Map();
+      for (const f of filasPoster) if (f.ms_id) vecesMsIdPoster.set(f.ms_id, (vecesMsIdPoster.get(f.ms_id) || 0) + 1);
+      const posters = await postersDeMicrosoft(elegibles.map((f) => f.ms_id));
+      const cambiosPoster = [];
+      const resumenPoster = {
+        modo: 'soloPosters', ensayo,
+        revisados: filasPoster.length,
+        postersQueCambiarian: 0, postersYaCoinciden: 0,
+        saltadosProtegidos: 0, saltadosRevision121: 0, saltadosMsidCompartido: 0,
+        sinMsId: 0, sinPoster: 0, bloquesDeXboxSinRespuesta: posters.fallidos,
+        ejemplosPosters: [],
+      };
+      for (const f of filasPoster) {
+        if (PORTADAS_PROTEGIDAS.has(f.slug)) { resumenPoster.saltadosProtegidos++; continue; }
+        if (POSTERS_REVISION_121.has(f.slug)) { resumenPoster.saltadosRevision121++; continue; }
+        if (POSTERS_MSID_COMPARTIDO.has(f.slug) || (f.ms_id && (vecesMsIdPoster.get(f.ms_id) || 0) > 1)) { resumenPoster.saltadosMsidCompartido++; continue; }
+        if (!f.ms_id) { resumenPoster.sinMsId++; continue; }
+        const esperado = posters.porId[f.ms_id] || '';
+        if (!esperado) { resumenPoster.sinPoster++; continue; }
+        if (String(f.image || '') === esperado) { resumenPoster.postersYaCoinciden++; continue; }
+        cambiosPoster.push({ slug: f.slug, title: f.title, antes: f.image, ahora: esperado });
+      }
+      resumenPoster.postersQueCambiarian = cambiosPoster.length;
+      resumenPoster.ejemplosPosters = cambiosPoster.slice(0, 6).map(function (c) { return c.title; });
+      if (!ensayo) {
+        const aEscribirPoster = cambiosPoster.slice(0, TOPE_POSTERS);
+        await P.enTanda(aEscribirPoster, 8, async (c) => {
+          await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(c.slug), {
+            method: 'PATCH',
+            body: JSON.stringify({ image: c.ahora, updated_at: new Date().toISOString() }),
+          });
+        });
+        resumenPoster.postersArreglados = aEscribirPoster.length;
+        resumenPoster.postersPendientes = Math.max(0, cambiosPoster.length - aEscribirPoster.length);
+      }
+      resumenPoster.segundos = Math.round((Date.now() - t0) / 1000);
+      return res.json(resumenPoster);
+    }
     const body = await leerBody(req);
     const catalogo = mapaDesdeBody(body);
     const tipoCambio = catalogo.tipoCambio;
@@ -197,6 +782,9 @@ module.exports = async (req, res) => {
       }
     }
     let kinguin = catalogo.mapa;
+
+
+
 
     // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
     const filas = [];
@@ -297,87 +885,7 @@ module.exports = async (req, res) => {
       return !!s && s.size > 1;
     };
 
-    /* GUARDA ANTI-REVERSIÓN DE PORTADAS — auditoría de imágenes 2026-12-10:
-   71 portadas verificadas con el Poster oficial de xbox.com (UPDATE de
-   `image` en Supabase vg_xbox_games). Varias comparten su portada
-   correcta con un juego hermano, así que la regla de "carátulas
-   cruzadas" de abajo las revertiría a la portada Kinguin en el repaso
-   siguiente. Estos slugs NUNCA entran a cambios.portada: el repaso no
-   toca su `image`. Solo protege la portada; precios, status, altas y
-   RLS no se tocan. NO usar ?excluir= para esto: eso congelaría también sus precios. */
-const PORTADAS_PROTEGIDAS = new Set([
-'age-of-empires-ii-definitive-edition-definitive',
-'arcade-game-series-dig-dug-standard',
-'asterix-obelix-xxl-3-the-crystal-menhir-standard',
-'baldur-s-gate-and-baldur-s-gate-ii-enhanced-editions-enhanced',
-'borderlands-game-of-the-year-edition-goty',
-'crash-team-racing-nitro-fueled-nitros-oxide-edition-nitros-oxide',
-'crash-team-racing-nitro-fueled-standard',
-'dead-island-retro-revenge-standard',
-'dead-island-retro-revenge-xbox-standard',
-'diablo-3-eternal-collection-standard',
-'diablo-iii-eternal-collection-eternal-collection',
-'dragon-ball-xenoverse-2-row-standard',
-'dragon-ball-xenoverse-2-standard',
-'dragon-ball-xenoverse-season-pass-standard',
-'dying-light-the-following-enhanced-edition-enhanced',
-'dying-light-the-following-enhanced-edition-uncut-enhanced',
-'ethan-meteor-hunter-standard',
-'fallout-4-goty-edition-goty',
-'fallout-76-standard',
-'for-honor-gold-edition-gold',
-'for-honor-year-8-gold-edition-gold',
-'gear-club-unlimited-2-ultimate-edition-ultimate',
-'ghostwire-tokyo-deluxe-deluxe',
-'ghostwire-tokyo-deluxe-edition-deluxe',
-'hasbro-family-fun-pack-conquest-edition-standard',
-'hasbro-family-fun-pack-super-edition-super',
-'hell-let-loose-pl-standard',
-'how-to-survive-2-standard',
-'just-dance-2024-edition-2024',
-'lego-batman-3-beyond-gotham-standard',
-'marvel-vs-capcom-infinite-standard-edition-standard',
-'metal-hellsinger-standard',
-'microsoft-flight-simulator-40th-anniversary-standard',
-'minecraft-deluxe-collection-2-deluxe',
-'minecraft-legends-deluxe-edition-standard',
-'minecraft-standard',
-'motogp-18-standard',
-'motogp-21-standard',
-'moving-out-deluxe-edition-deluxe',
-'mxgp-pro-standard',
-'nba-live-19-the-one-edition-the-one',
-'necromunda-underhive-wars-standard',
-'need-for-speed-deluxe-edition-deluxe',
-'need-for-speed-standard',
-'planet-zoo-console-edition-console',
-'plants-vs-zombies-garden-warfare-2-standard',
-'prison-architect-standard',
-'resident-evil-7-biohazard-gold-edition-gold',
-'risk-of-rain-standard',
-'romancing-saga-3-standard',
-'screamer-uk-standard',
-'sea-of-stars-standard',
-'spintires-mudrunner-standard',
-'star-wars-battlefront-ultimate-edition-ultimate',
-'star-wars-squadrons-standard',
-'super-retro-charge-bundle-standard',
-'surviving-mars-digital-deluxe-edition-deluxe',
-'sword-art-online-fatal-bullet-standard',
-'tales-of-arise-cross-gen-bundle-standard',
-'the-crew-2-special-edition-special',
-'the-king-of-fighters-xv-standard',
-'tiny-tina-s-assault-on-dragon-keep-a-wonderlands-one-shot-adventure-assault-on-dragon-keep',
-'tiny-tina-s-wonderlands-next-level-edition-next-level',
-'tom-clancy-s-the-division-definitive-edition-definitive',
-'tom-clancy-s-the-division-definitive-edition-uk-definitive',
-'tony-hawk-s-pro-skater-1-2-cross-gen-deluxe-bundle-cross-gen-deluxe',
-'twin-mirror-standard',
-'valkyria-chronicles-4-xbox-standard',
-'warface-breakout-standard',
-'warhammer-40-000-space-marine-2-gold-edition-gold',
-'werewolf-the-apocalypse-earthblood-champion-of-gaia-edition-champion-of-gaia'
-]);
+
 
 const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [], excluidos: [] };
 
@@ -388,6 +896,9 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
        de Microsoft mal emparejada, hasta que se revisen a mano. */
     const excluidos = new Set(String(req.query.excluir || '').split(',').map((s) => s.trim()).filter(Boolean));
 
+    /* Candidatos a reparar portada (se resuelven tras el bucle, con el
+       Poster de su ms_id ya consultado: ver abajo, antes de Altas). */
+    const candidatosPortada = [];
     for (const f of filas) {
       if (excluidos.has(f.slug)) {
         kinguin.delete(f.slug); // que no reentre como alta
@@ -427,7 +938,7 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
       /* La portada se revisa aunque el juego acabe escondido: si mañana
          vuelve, vuelve con la suya. */
       if (o.portada && o.portada !== f.image && portadaCompartida(f.image) && !PORTADAS_PROTEGIDAS.has(f.slug)) {
-        cambios.portada.push({ slug: f.slug, title: f.title, antes: f.image, ahora: o.portada });
+        candidatosPortada.push({ slug: f.slug, title: f.title, antes: f.image, ahora: o.portada, ms_id: fichaDe(f) });
       }
 
       const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
@@ -456,6 +967,27 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
         cambios.igual++;
       }
       kinguin.delete(f.slug);   // lo que sobre al final son juegos nuevos
+    }
+
+    /* ── Resolver los candidatos a reparar portada (PASO 2) ──
+       Sin esto, la migración se revertiría sola a la mañana siguiente:
+       un Poster que comparten 2 ediciones hermanas (mismo ms_id) es una
+       imagen "compartida" para portadaCompartida() y el repaso la devolvería
+       a Kinguin. Si la imagen actual YA es el Poster oficial de su ms_id,
+       no es una carátula cruzada y se deja como está. Sin ms_id fiable, o
+       con ms_id erróneo (lista 121: su Poster sería el de otro juego), se
+       repara como antes. */
+    let portadasProtegidasPorPoster = 0;
+    if (candidatosPortada.length) {
+      const idsCandidatos = [...new Set(candidatosPortada.map((c) => c.ms_id).filter(Boolean))];
+      const postersCandidatos = idsCandidatos.length ? await postersDeMicrosoft(idsCandidatos) : { porId: {}, fallidos: 0 };
+      for (const c of candidatosPortada) {
+        if (c.ms_id && !POSTERS_REVISION_121.has(c.slug) && postersCandidatos.porId[c.ms_id] && postersCandidatos.porId[c.ms_id] === String(c.antes || '')) {
+          portadasProtegidasPorPoster++;
+          continue;
+        }
+        cambios.portada.push({ slug: c.slug, title: c.title, antes: c.antes, ahora: c.ahora });
+      }
     }
 
     /* ── Altas ──
@@ -517,6 +1049,27 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
       if (baratoPorTitulo.get(k) !== f) cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'duplicado de ' + baratoPorTitulo.get(k).slug + ' (una versión por juego)' });
     }
 
+    /* ── Altas: entrar ya con el Poster oficial (PASO 2) ──
+       Un alta nueva con ms_id verificado por validarIngesta entra con el
+       Poster de Xbox desde el primer día, no con la portada Kinguin. Sin
+       ms_id, en la lista 121, en ms_id compartido, o si su ms_id ya lo
+       usan 2+ filas de la tienda (el Poster nombraría otra edición), se
+       queda la portada Kinguin y el modo ?soloPosters=1 la revisará mañana. */
+    let altasConPoster = 0;
+    {
+      const conFicha = cambios.alta.filter((a) => a.ms_id && !POSTERS_REVISION_121.has(a.slug) && !POSTERS_MSID_COMPARTIDO.has(a.slug));
+      const vecesMsId = new Map();
+      for (const f of filas) if (f.ms_id) vecesMsId.set(f.ms_id, (vecesMsId.get(f.ms_id) || 0) + 1);
+      const aPedir = conFicha.filter((a) => (vecesMsId.get(a.ms_id) || 0) < 2);
+      if (aPedir.length) {
+        const postersAlta = await postersDeMicrosoft([...new Set(aPedir.map((a) => a.ms_id))]);
+        for (const a of aPedir) {
+          const p = postersAlta.porId[a.ms_id];
+          if (p) { a.portada = p; altasConPoster++; }
+        }
+      }
+    }
+
     /* ── Game Pass: precio del día ──
        Regla 2026-12-10 (Miguel): el precio sigue al costo de Kinguin con
        la ganancia que él fijó (la guardada en la tabla: ~$112 Trial,
@@ -574,6 +1127,8 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
       gamepassXbox: gpXbox || null,
       excluidos: cambios.excluidos,
       portadasCruzadas: cambios.portada.length,
+      portadasProtegidasPorPoster,
+      altasConPoster,
       ejemplosPortadas: cambios.portada.slice(0, 6).map(function (c) { return c.title; }),
       primerasAltas: cambios.alta.slice(0, 6).map(function (a) { return a.title + ' a ' + a.ahora; }),
       tipoCambio: Number(tipoCambio.toFixed(4)),
