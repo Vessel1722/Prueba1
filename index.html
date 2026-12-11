@@ -71483,5 +71483,20 @@ html body #vgAdminModal#vgAdminModal.vg6 .vg11-filtros{padding:10px 12px!importa
 })();
 </script>
 
+<style id="vg-gp-ofertas-foto-v6">
+/* Game Pass ofertas: fotos mas chicas (2026-12-10, Miguel).
+   La imagen 9.webp (800x500) se veia a todo lo ancho con min-height:280px
+   y recortada (cover). Ahora: 2 columnas en escritorio, media mas baja y
+   la imagen entera (contain) sin recorte. */
+@media (min-width:1201px){
+  #offersShowcase .offers-grid{grid-template-columns:1fr 1fr !important;}
+  #offersShowcase .offer-gamepass .offer-media{min-height:0 !important;height:200px !important;}
+}
+@media (max-width:1200px){
+  #offersShowcase .offer-gamepass .offer-media{min-height:0 !important;height:170px !important;}
+}
+#offersShowcase .offer-gamepass .offer-media img{object-fit:contain !important;object-position:center !important;}
+</style>
+
 </body>
 </html>
