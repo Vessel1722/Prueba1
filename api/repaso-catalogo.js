@@ -297,7 +297,89 @@ module.exports = async (req, res) => {
       return !!s && s.size > 1;
     };
 
-    const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [], excluidos: [] };
+    /* GUARDA ANTI-REVERSIÓN DE PORTADAS — auditoría de imágenes 2026-12-10:
+   71 portadas verificadas con el Poster oficial de xbox.com (UPDATE de
+   `image` en Supabase vg_xbox_games). Varias comparten su portada
+   correcta con un juego hermano, así que la regla de "carátulas
+   cruzadas" de abajo las revertiría a la portada Kinguin en el repaso
+   siguiente. Estos slugs NUNCA entran a cambios.portada: el repaso no
+   toca su `image`. Solo protege la portada; precios, status, altas y
+   RLS no se tocan. NO usar ?excluir= para esto: eso congelaría también sus precios. */
+const PORTADAS_PROTEGIDAS = new Set([
+'age-of-empires-ii-definitive-edition-definitive',
+'arcade-game-series-dig-dug-standard',
+'asterix-obelix-xxl-3-the-crystal-menhir-standard',
+'baldur-s-gate-and-baldur-s-gate-ii-enhanced-editions-enhanced',
+'borderlands-game-of-the-year-edition-goty',
+'crash-team-racing-nitro-fueled-nitros-oxide-edition-nitros-oxide',
+'crash-team-racing-nitro-fueled-standard',
+'dead-island-retro-revenge-standard',
+'dead-island-retro-revenge-xbox-standard',
+'diablo-3-eternal-collection-standard',
+'diablo-iii-eternal-collection-eternal-collection',
+'dragon-ball-xenoverse-2-row-standard',
+'dragon-ball-xenoverse-2-standard',
+'dragon-ball-xenoverse-season-pass-standard',
+'dying-light-the-following-enhanced-edition-enhanced',
+'dying-light-the-following-enhanced-edition-uncut-enhanced',
+'ethan-meteor-hunter-standard',
+'fallout-4-goty-edition-goty',
+'fallout-76-standard',
+'for-honor-gold-edition-gold',
+'for-honor-year-8-gold-edition-gold',
+'gear-club-unlimited-2-ultimate-edition-ultimate',
+'ghostwire-tokyo-deluxe-deluxe',
+'ghostwire-tokyo-deluxe-edition-deluxe',
+'hasbro-family-fun-pack-conquest-edition-standard',
+'hasbro-family-fun-pack-super-edition-super',
+'hell-let-loose-pl-standard',
+'how-to-survive-2-standard',
+'just-dance-2024-edition-2024',
+'lego-batman-3-beyond-gotham-standard',
+'marvel-vs-capcom-infinite-standard-edition-standard',
+'metal-hellsinger-standard',
+'microsoft-flight-simulator-40th-anniversary-standard',
+'minecraft-deluxe-collection-2-deluxe',
+'minecraft-legends-deluxe-edition-standard',
+'minecraft-standard',
+'motogp-18-standard',
+'motogp-21-standard',
+'moving-out-deluxe-edition-deluxe',
+'mxgp-pro-standard',
+'nba-live-19-the-one-edition-the-one',
+'necromunda-underhive-wars-standard',
+'need-for-speed-deluxe-edition-deluxe',
+'need-for-speed-standard',
+'planet-zoo-console-edition-console',
+'plants-vs-zombies-garden-warfare-2-standard',
+'prison-architect-standard',
+'resident-evil-7-biohazard-gold-edition-gold',
+'risk-of-rain-standard',
+'romancing-saga-3-standard',
+'screamer-uk-standard',
+'sea-of-stars-standard',
+'spintires-mudrunner-standard',
+'star-wars-battlefront-ultimate-edition-ultimate',
+'star-wars-squadrons-standard',
+'super-retro-charge-bundle-standard',
+'surviving-mars-digital-deluxe-edition-deluxe',
+'sword-art-online-fatal-bullet-standard',
+'tales-of-arise-cross-gen-bundle-standard',
+'the-crew-2-special-edition-special',
+'the-king-of-fighters-xv-standard',
+"tiny-tina-s-assault-on-dragon-keep-a-wonderlands-one-shot-adventure-assault-on-dragon-keep",
+"tiny-tina-s-wonderlands-next-level-edition-next-level",
+'tom-clancy-s-the-division-definitive-edition-definitive',
+'tom-clancy-s-the-division-definitive-edition-uk-definitive',
+'tony-hawk-s-pro-skater-1-2-cross-gen-deluxe-bundle-cross-gen-deluxe',
+'twin-mirror-standard',
+'valkyria-chronicles-4-xbox-standard',
+'warface-breakout-standard',
+'warhammer-40-000-space-marine-2-gold-edition-gold',
+'werewolf-the-apocalypse-earthblood-champion-of-gaia-edition-champion-of-gaia'
+]);
+
+const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [], excluidos: [] };
 
     /* Exclusiones 2026-12-04 (revisión Play Anywhere): ?excluir=slug1,slug2
        deja esas filas EXACTAMENTE como están: sin cambio de precio, sin
@@ -344,7 +426,7 @@ module.exports = async (req, res) => {
 
       /* La portada se revisa aunque el juego acabe escondido: si mañana
          vuelve, vuelve con la suya. */
-      if (o.portada && o.portada !== f.image && portadaCompartida(f.image)) {
+      if (o.portada && o.portada !== f.image && portadaCompartida(f.image) && !PORTADAS_PROTEGIDAS.has(f.slug)) {
         cambios.portada.push({ slug: f.slug, title: f.title, antes: f.image, ahora: o.portada });
       }
 
