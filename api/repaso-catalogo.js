@@ -704,7 +704,7 @@ module.exports = async (req, res) => {
        NO necesita el body de Kinguin (no hay precios que repasar: solo lee
        las filas de la tienda y la ficha de Microsoft por ms_id) y SOLO
        escribe `image`, nunca precios ni status. Con ?ensayo=1 no escribe
-       nada y el resumen ES la verificación diaria: tras la migración,
+    nada y el resumen ES la verificación diaria: tras la migración,
        `postersQueCambiarian` debe ser 0; si sube, algo revirtió una portada.
        Saltos, en este orden (el primero que aplica):
          1. PORTADAS_PROTEGIDAS (71): portada verificada a mano; nunca se toca.
@@ -782,9 +782,6 @@ module.exports = async (req, res) => {
       }
     }
     let kinguin = catalogo.mapa;
-
-
-
 
     // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
     const filas = [];
