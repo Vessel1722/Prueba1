@@ -66511,25 +66511,14 @@ footer{ background:transparent !important; position:relative; z-index:1; }
   #vgBtnFiltros{display:inline-flex !important;align-items:center;gap:6px;border:1px solid var(--line);background:#111522;color:var(--text);border-radius:16px;padding:12px 16px;font-weight:800;cursor:pointer;}
   body.vg-movil-filtros #vgBtnFiltros{border-color:rgba(139,92,246,.7);color:#fff;}
   #marketView .vg-side-col{display:none !important;}
-  /* v2 (10 dic): cajón fijo. El lateral en flujo + scroll al
-     pulsar Filtros no se veía en teléfono (salto abajo, nada
-     visible); el cajón se abre encima, sin depender del scroll. */
-  body.vg-movil-filtros #marketView .vg-side-col{
-    display:block !important; position:fixed !important;
-    top:0 !important; left:0 !important; bottom:0 !important;
-    width:min(340px,88vw) !important; z-index:30000 !important;
-    overflow-y:auto !important; background:#0b0e1a !important;
-    box-shadow:24px 0 60px rgba(0,0,0,.55) !important;
-    -webkit-overflow-scrolling:touch;
-  }
-  body.vg-movil-filtros #marketView .vg-side-col .sidebar{
-    position:static !important; max-height:none !important;
-    overflow:visible !important; border:0 !important;
-    border-radius:0 !important; box-shadow:none !important;
-    min-height:100% !important; background:transparent !important;
-  }
+  /* v3 (10 dic): lateral en flujo. El cajón fijo v2/v2.1 se veía
+     como cuadro negro vacío en el teléfono real (las opciones no
+     salían) y sin fondo seguía igual; sin móvil ni DevTools no se
+     pudo reproducir. En flujo no depende de fixed ni de apilamiento:
+     el panel aparece en la página, alto y con todo desplegado. */
+  body.vg-movil-filtros #marketView .vg-side-col{display:block !important;}
   /* Botón Cerrar fijo arriba del cajón. */
-  #vgFiltrosCerrar{position:sticky !important; top:0 !important; z-index:2 !important; display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:8px !important; padding:14px 16px !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.10) !important; background:#0b0e1a !important; color:#fff !important; font:inherit !important; font-size:.95rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important;}
+  #vgFiltrosCerrar{display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:8px !important; padding:14px 16px !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.10) !important; background:#0b0e1a !important; color:#fff !important; font:inherit !important; font-size:.95rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important;}
   .vgk-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   .vgk-pricebar .vgk-mx{display:none !important;}
   .vgk-pricebar{gap:6px !important;}
@@ -66544,11 +66533,13 @@ footer{ background:transparent !important; position:relative; z-index:1; }
 }
 </style>
 <script id="vg-movil-v1">
-/* Móvil v2 (2026-12-10): botón «Filtros» del catálogo.
+/* Móvil v3 (2026-12-10): botón «Filtros» del catálogo.
    v1 (2026-12-04) mostraba el lateral en flujo y hacía scroll hasta
    él; en teléfono daba un salto abajo y no se veía nada (reporte de
-   Miguel 10 dic). v2 abre el lateral como cajón fijo encima del
-   contenido, con botón Cerrar; sin scroll. Lo cierra
+   Miguel 10 dic). v2 lo abrió como cajón fijo, pero en el teléfono
+   real salía como cuadro negro vacío (sin opciones) y sin el fondo
+   oscuro seguía igual. v3 vuelve al lateral en flujo, con todos los
+   grupos desplegados al abrir y scroll instantáneo. Lo cierra
    al cambiar de sección, para que cada sección arranque con los
    juegos visibles. */
 (function(){
@@ -66564,20 +66555,30 @@ footer{ background:transparent !important; position:relative; z-index:1; }
     x.addEventListener('click', cerrar);
     c.insertBefore(x, c.firstChild);
   }
+  function desplegarTodo(){
+    /* Actas: el Grupo nace plegado. */
+    var g = document.getElementById('vgA200Grupos');
+    if(g) g.classList.remove('vg-a200-cerrado');
+    /* A2 (las demás secciones): cada grupo es un <details> plegado. */
+    var a2 = document.getElementById('vgLatA2');
+    if(a2){
+      var ds = a2.querySelectorAll('details.vg-lat-grupo');
+      for(var i = 0; i < ds.length; i++){ ds[i].open = true; }
+    }
+  }
+  function irA(el){ if(!el) return; var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({top: y < 0 ? 0 : y, behavior:'auto'}); }
   function abrir(){
     document.body.classList.add('vg-movil-filtros');
     var b = btn(); if(b) b.setAttribute('aria-expanded', 'true');
     botonCerrar();
-    /* En Actas el Grupo nace plegado: al abrir el cajón se despliega
-       para que la lista se vea de inmediato. */
-    var g = document.getElementById('vgA200Grupos');
-    if(g) g.classList.remove('vg-a200-cerrado');
+    desplegarTodo();
+    irA(col());
   }
   function cerrar(){ document.body.classList.remove('vg-movil-filtros'); var b = btn(); if(b) b.setAttribute('aria-expanded', 'false'); }
   function instalar(){
     var b = btn(); if(!b || b.__vgMovilV1) return; b.__vgMovilV1 = true;
     b.addEventListener('click', function(){
-      if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); }
+      if(document.body.classList.contains('vg-movil-filtros')){ cerrar(); irA(document.getElementById('productsGrid')); }
       else{ abrir(); }
     });
     if(typeof window.showSection === 'function' && !window.showSection.__vgMovilV1){
