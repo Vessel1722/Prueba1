@@ -12013,6 +12013,7 @@ window.vgProofPick=function(fuente){
 <button class="vg-admin-tab" data-tab="hoy">⭑ Hoy</button>
 <button class="vg-admin-tab" data-tab="dashboard">📊 Dashboard</button>
 <button class="vg-admin-tab" data-tab="soporte">🛠 Soporte<span class="vg17-dot" id="vg17TDot"></span></button>
+<button class="vg-admin-tab" data-tab="mensajes">💬 Mensajes<span class="vg17-dot" id="vgMsgDot"></span></button>
 </div></div>
 <div class="vg5-grupo"><span class="vg5-grupo-titulo">2. Catálogo y Stock</span><div class="vg5-grupo-tabs">
 <button class="vg-admin-tab" data-tab="xboxcurrent">Xbox One / Series</button>
@@ -12053,6 +12054,7 @@ window.vgProofPick=function(fuente){
 <div class="vg-admin-content">
 <section class="vg-admin-section vg17-scope" id="vgAdminPedidos"></section>
 <section class="vg-admin-section vg17-scope" id="vgAdminSoporte"></section>
+<section class="vg-admin-section" id="vgAdminMensajes"></section>
 <section class="vg-admin-section" id="vgAdminHoy"><div class="vghoy"><div class="vghoy-cargando">Cargando…</div></div></section>
 <section class="vg-admin-section" id="vgAdminUsuarios">
 <div class="vg-users-toolbar">
@@ -19213,11 +19215,116 @@ function showPush(order,msg){var box=qs('#vg10Push'),t=qs('#vg10PushTitle'),x=qs
 async function loadOrders(all){var c=sb(); if(!c)return []; var r=await c.from('orders').select('*').order('created_at',{ascending:false}).limit(600); if(r.error)throw r.error; var arr=r.data||[]; if(all)return arr; var s=session(); if(!s)return []; var p=s.phone; return arr.filter(function(o){return (p&&orderPhone(o)===p)||(s.id&&String(o.user_id||'')===String(s.id))})}
 async function fetchMessages(ref){var c=sb(); if(!c||!ref)return []; try{var d=await rpc('vg_live_chat_fetch_v10fixed',{p_thread_type:'order',p_thread_ref:String(ref)}); if(Array.isArray(d)&&d.length)return d}catch(e){} var r=await c.from('vg_live_chat_messages').select('*').eq('thread_type','order').eq('thread_ref',String(ref)).order('created_at',{ascending:true}).limit(500); if(!r.error&&Array.isArray(r.data))return r.data; try{var r2=await c.from('order_messages').select('*').eq('order_id',String(ref)).order('created_at',{ascending:true}).limit(500); if(!r2.error)return (r2.data||[]).map(function(m){m.thread_ref=ref;return m})}catch(e){} return []}
 async function sendMessage(ref,role,text){text=String(text||'').trim(); if(!ref||!text)throw new Error('Escribe un mensaje.'); var s=session()||{}; try{return await rpc('vg_live_chat_send_v10fixed',{p_thread_type:'order',p_thread_ref:String(ref),p_sender_role:role,p_sender_name:role==='admin'?'Vessel Games':(s.name||'Cliente'),p_sender_phone:role==='client'?(s.phone||''):null,p_message:text,p_attachment_url:null})}catch(e){var c=sb(); if(!c)throw e; var r=await c.from('vg_live_chat_messages').insert({thread_type:'order',thread_ref:String(ref),order_id:String(ref),sender_role:role,sender_name:role==='admin'?'Vessel Games':(s.name||'Cliente'),sender_phone:role==='client'?(s.phone||''):null,message:text,read_by_client:role==='client',read_by_admin:role==='admin'}).select().single(); if(r.error)throw r.error; return r.data}}
+/* ── Mensajes DIRECTOS (vg-mensajes-directos-v1, 2026-12-10) ──
+   Hilos con thread_type='direct', thread_ref = teléfono del cliente.
+   EL CLIENTE NUNCA CREA UN HILO: vg10DirectBlock solo muestra el
+   bloque si el hilo ya existe (el admin escribió primero) y el
+   campo de respuesta solo aparece si el hilo contiene un mensaje
+   del admin. Sin hilo no hay input, ni botón, ni endpoint que lo
+   cree. Si el cliente intenta escribir sin hilo, la RLS lo
+   rechaza y se traduce al mensaje amable de abajo. */
+async function fetchMessagesDirect(){
+  var s=session(); if(!s) return [];
+  var tel=phone(s.phone); if(!tel) return [];
+  var c=sb(); if(!c) return [];
+  try{
+    var d=await rpc('vg_live_chat_fetch_v10fixed',{p_thread_type:'direct',p_thread_ref:tel});
+    if(Array.isArray(d)) return d;
+  }catch(e){}
+  try{
+    var q=await c.from('vg_live_chat_messages').select('id,thread_type,thread_ref,order_id,sender_role,sender_name,sender_phone,message,attachment_url,is_delivery,read_by_client,read_by_admin,created_at').eq('thread_type','direct').eq('thread_ref',tel).order('created_at',{ascending:true}).limit(400);
+    if(!q.error) return q.data||[];
+  }catch(e){}
+  return [];
+}
+async function sendMessageDirect(text,attachment){
+  var s=session(); if(!s) throw new Error('Inicia sesión para responder.');
+  var tel=phone(s.phone); if(!tel) throw new Error('Sin teléfono en la sesión.');
+  text=String(text||'').trim(); if(!text && !attachment) throw new Error('Escribe un mensaje.');
+  var c=sb(); if(!c) throw new Error('Sin conexión.');
+  try{
+    return await rpc('vg_live_chat_send_v10fixed',{p_thread_type:'direct',p_thread_ref:tel,p_sender_role:'client',p_sender_name:s.name||'Cliente',p_sender_phone:tel,p_message:text,p_attachment_url:attachment||null});
+  }catch(e){
+    if(/row-level security|violates/i.test((e&&e.message)||'')) throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+    /* respaldo: inserción directa (misma RLS) */
+    try{
+      var ins=await c.from('vg_live_chat_messages').insert({thread_type:'direct',thread_ref:tel,order_id:null,sender_role:'client',sender_name:s.name||'Cliente',sender_phone:tel,message:text,attachment_url:attachment||null,is_delivery:false,read_by_client:false,read_by_admin:false});
+      if(ins.error) throw ins.error;
+      return ins.data;
+    }catch(e2){
+      if(/row-level security|violates/i.test((e2&&e2.message)||'')) throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+      throw e2;
+    }
+  }
+}
+async function vg10DirectBlock(cont,ref){
+  var s=session(); if(!s||!cont) return;
+  var box=document.createElement('div'); box.className='vg10-directo';
+  box.innerHTML='<h3 style="margin:14px 10px 6px">Mensajes de Vessel Games</h3><div class="vg10-empty">Cargando mensajes…</div>';
+  cont.insertBefore(box, cont.firstChild);
+  var msgs=[];
+  try{ msgs=await fetchMessagesDirect(); }catch(e){ box.innerHTML='<h3 style="margin:14px 10px 6px">Mensajes de Vessel Games</h3><div class="vg10-empty">No se pudieron cargar los mensajes.</div>'; return; }
+  if(!msgs.length){
+    box.innerHTML='<h3 style="margin:14px 10px 6px">Mensajes de Vessel Games</h3><div class="vg10-empty">Aún no tienes mensajes directos. Cuando Vessel Games te escriba, lo verás aquí y podrás responder.</div>';
+    return;
+  }
+  var tieneAdmin=msgs.some(function(m){return m.sender_role==='admin'});
+  var html='<h3 style="margin:14px 10px 6px">Mensajes de Vessel Games</h3>' +
+    '<div class="vg10-directo-sub" style="margin:0 10px 4px;color:#94a3b8;font-size:0.85rem">Te escribió el equipo de Vessel Games. Puedes responder aquí.</div>' +
+    '<div class="vg10-chatbox" id="vg10DirectMsgs" style="margin:10px">' + renderMsgs(msgs) + '</div>';
+  if(tieneAdmin){
+    html += '<div class="vg10-chatbox" style="margin:10px;display:flex;gap:8px"><input id="vg10DirectInput" placeholder="Escribe tu respuesta…" style="flex:1"><button id="vg10DirectSend" class="vg10-btn">Enviar</button></div>';
+  } else {
+    html += '<div class="vg10-empty">Espera a que Vessel Games te escriba para poder responder.</div>';
+  }
+  box.innerHTML=html;
+  var sendBtn=box.querySelector('#vg10DirectSend');
+  var inp=box.querySelector('#vg10DirectInput');
+  if(sendBtn && inp){
+    var enviar=function(){
+      var t=inp.value.trim(); if(!t) return;
+      inp.value='';
+      sendMessageDirect(t).then(function(){ return fetchMessagesDirect(); }).then(function(ms2){
+        var m2=box.querySelector('#vg10DirectMsgs'); if(m2) m2.innerHTML=renderMsgs(ms2);
+      }).catch(function(e){ inp.value=t; alert(e && e.message ? e.message : e); });
+    };
+    sendBtn.onclick=enviar;
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); enviar(); } });
+  }
+}
+async function checkDirectNotifs(silent){
+  try{
+    var s=session(); if(!s) return;
+    var tel=phone(s.phone); if(!tel) return;
+    var msgs=await fetchMessagesDirect();
+    var latest=null;
+    msgs.forEach(function(m){ if(m.sender_role==='admin' && (!latest || String(m.created_at)>String(latest.created_at))) latest=m; });
+    if(!latest) return;
+    var at=Date.parse(latest.created_at)||0;
+    if(at<=Number(state.lastDirectMsgAt||0)) return;
+    state.lastDirectMsgAt=at;
+    try{ localStorage.setItem('vg10_last_direct_msg_at', String(at)); }catch(e){}
+    if(silent) return;
+    if(document.hidden) return;
+    showPushDirect(latest.message);
+  }catch(e){ console.warn('notif-directa',e); }
+}
+function showPushDirect(msg){
+  var box=qs('#vg10Push'),t=qs('#vg10PushTitle'),x=qs('#vg10PushText');
+  if(!box) return;
+  if(t) t.textContent='Vessel Games te escribió';
+  if(x) x.textContent=msg?String(msg).slice(0,90):'Toca para ver el mensaje.';
+  box.onclick=function(){ box.classList.remove('show'); openClientPanel('messages'); };
+  box.classList.add('show');
+  clearTimeout(window.__vg10PushTimer);
+  window.__vg10PushTimer=setTimeout(function(){ box.classList.remove('show'); },10000);
+}
+
 function renderMsgs(list){if(!list||!list.length)return '<div class="vg10-empty">Sin mensajes todavía.</div>'; return list.map(function(m){var role=String(m.sender_role||m.role||'client').toLowerCase(); if(role.indexOf('admin')>-1||role.indexOf('support')>-1||role.indexOf('soporte')>-1)role='admin'; else if(role.indexOf('system')>-1||role.indexOf('sistema')>-1)role='system'; else role='client'; return '<div class="vg10-msg '+role+'"><small>'+esc(role==='admin'?'Vessel Games':role==='system'?'Sistema':'Cliente')+' · '+esc(dateMX(m.created_at))+'</small><div>'+esc(m.message||m.body||m.text||'').replace(/\n/g,'<br>')+'</div>'+(m.attachment_url?'<a href="'+esc(window.vgUrlSegura(m.attachment_url))+'" target="_blank" rel="noopener noreferrer" style="color:#67e8f9;font-weight:900">Ver adjunto</a>':'')+'</div>'}).join('')}
 function clientShell(){var s=session()||{name:'Cliente',phone:''}; return '<div class="vg10-app"><aside class="vg10-sidebar"><div class="vg10-brand"><div class="vg10-logo">VG</div><div><b>Vessel Games</b><span>Panel de comprador</span></div></div><div class="vg10-nav"><button data-view="dashboard">Dashboard</button><button data-view="purchases">Mis compras</button><button data-view="messages">Mensajes <span class="vg10-red-dot"></span></button><button data-view="tickets">Tickets de soporte</button></div><div class="vg10-sidefoot"><button class="vg10-btn" onclick="document.getElementById(\'vg10ClientPanel\').classList.remove(\'active\')">Ir al inicio</button><button class="vg10-btn danger" id="vg10ClientLogout">Cerrar sesión</button></div></aside><main class="vg10-main"><div class="vg10-top"><b>Panel de Comprador</b><div style="display:flex;align-items:center;gap:14px"><div class="vg10-user"><div class="avatar">'+esc((s.name||'V')[0]).toUpperCase()+'</div><div><b>'+esc(s.name||'Cliente')+'</b><span>'+esc(s.phone||'')+'</span></div></div><button class="vg10-close" onclick="document.getElementById(\'vg10ClientPanel\').classList.remove(\'active\')">×</button></div></div><div class="vg10-content" id="vg10ClientContent"></div></main></div>'}
 function openClientPanel(view,ref){var s=session(); if(!s){openAuth();return} var root=qs('#vg10ClientPanel'); root.innerHTML=clientShell(); root.classList.add('active'); state.clientView=view||state.clientView||'dashboard'; bindClientNav(); loadClientView(state.clientView,ref); startClientPolling();}
 function bindClientNav(){qsa('#vg10ClientPanel [data-view]').forEach(function(b){b.classList.toggle('active',b.dataset.view===state.clientView);b.onclick=function(){state.clientView=b.dataset.view;setNotifCount(0);loadClientView(state.clientView)}}); var out=qs('#vg10ClientLogout'); if(out)out.onclick=function(){clearSession();qs('#vg10ClientPanel').classList.remove('active')}}
-async function loadClientView(view,ref){var cont=qs('#vg10ClientContent'); if(!cont)return; cont.innerHTML='<div class="vg10-empty">Cargando...</div>'; try{state.clientOrders=await loadOrders(false)}catch(e){cont.innerHTML='<div class="vg10-empty">No se pudieron cargar tus compras: '+esc(e.message||e)+'</div>';return} bindClientNav(); if(view==='purchases')return renderPurchases(cont); if(view==='messages')return renderClientMessages(cont,ref); if(view==='tickets')return renderTickets(cont); return renderDashboard(cont)}
+async function loadClientView(view,ref){var cont=qs('#vg10ClientContent'); if(!cont)return; cont.innerHTML='<div class="vg10-empty">Cargando...</div>'; try{state.clientOrders=await loadOrders(false)}catch(e){cont.innerHTML='<div class="vg10-empty">No se pudieron cargar tus compras: '+esc(e.message||e)+'</div>';return} bindClientNav(); if(view==='purchases')return renderPurchases(cont); if(view==='messages'){ try{ await renderClientMessages(cont,ref); }catch(e){} await vg10DirectBlock(cont,ref); return; } if(view==='tickets')return renderTickets(cont); return renderDashboard(cont)}
 function renderDashboard(cont){var orders=state.clientOrders, active=orders.filter(function(o){return orderStatus(o)!=='entregado'&&orderStatus(o)!=='cancelado'}); var total=orders.reduce(function(s,o){return s+orderTotal(o)},0); cont.innerHTML='<h2 class="vg10-title">Dashboard</h2><p class="vg10-sub">Resumen de tu actividad.</p><div class="vg10-cards"><div class="vg10-stat"><span>Total compras</span><b>'+orders.length+'</b></div><div class="vg10-stat"><span>Monto total</span><b>'+money(total)+'</b></div><div class="vg10-stat"><span>Pedidos activos</span><b>'+active.length+'</b></div><div class="vg10-stat"><span>Mensajes</span><b>'+state.notifCount+'</b></div></div><div class="vg10-panel"><div class="vg10-panel-head"><h2 style="margin:0">Pedidos recientes</h2><button class="vg10-btn primary" data-view="purchases">Ver todos</button></div><div style="padding:18px" class="vg10-order-list">'+(orders.slice(0,6).map(orderCard).join('')||'<div class="vg10-empty">Aún no tienes compras.</div>')+'</div></div>'; qsa('[data-view="purchases"]',cont).forEach(function(b){b.onclick=function(){state.clientView='purchases';loadClientView('purchases')}}); bindOrderButtons(cont)}
 function orderCard(o){return '<div class="vg10-order-card" data-order-ref="'+esc(orderId(o))+'"><div><h4>'+esc(orderTitle(o))+'</h4><p>Pedido #'+esc(orderId(o))+' · '+esc(dateMX(o.created_at))+'</p>'+statusChip(orderStatus(o))+'</div><div style="text-align:right"><div class="vg10-price">'+money(orderTotal(o))+'</div><button class="vg10-btn primary" data-chat="'+esc(orderId(o))+'" style="margin-top:8px">Chat</button></div></div>'}
 function bindOrderButtons(root){qsa('[data-chat]',root).forEach(function(b){b.onclick=function(ev){ev.stopPropagation(); state.clientView='messages'; loadClientView('messages',b.getAttribute('data-chat'))}}); qsa('[data-order-ref]',root).forEach(function(card){card.onclick=function(){state.clientView='messages'; loadClientView('messages',card.getAttribute('data-order-ref'))}})}
@@ -19230,7 +19337,7 @@ function renderTickets(cont){cont.innerHTML='<h2 class="vg10-title">Tickets de s
    estuviera de fondo desde hacía horas. Ahora se para al esconderla
    y se reanuda al volver, comprobando de inmediato para que el
    cliente no pierda el aviso de que el pedido ya se entregó. */
-function startClientPolling(){clearInterval(state.poll); var s=session(); if(!s)return; state.lastAdminMsgAt=Number(localStorage.getItem('vg10_last_admin_msg_at')||Date.now()); if(document.hidden) return; state.poll=setInterval(checkClientNotifs,8000); checkClientNotifs(true)}
+function startClientPolling(){clearInterval(state.poll); var s=session(); if(!s)return; state.lastAdminMsgAt=Number(localStorage.getItem('vg10_last_admin_msg_at')||Date.now()); if(document.hidden) return; state.poll=setInterval(function(){checkClientNotifs();checkDirectNotifs();},8000); checkClientNotifs(true); checkDirectNotifs(true)}
 if(!window.__VG_POLL_VISIBILIDAD__){
   window.__VG_POLL_VISIBILIDAD__ = true;
   document.addEventListener('visibilitychange', function(){
@@ -22387,6 +22494,113 @@ async function sendMsg(ref, role, text, isDelivery, adjunto){
   }
   return r.data;
 }
+/* ── Mensajes DIRECTOS (vg-mensajes-directos-v1, 2026-12-10) ──
+   Igual que los hilos de pedido, pero thread_type='direct' y
+   thread_ref = teléfono del cliente (solo dígitos).
+   EL CLIENTE NUNCA CREA UN HILO: renderDirectMsgs solo muestra
+   el chat si el hilo ya existe (el admin escribió primero); si
+   no existe, solo se ve el aviso, sin campo ni botón. El campo
+   de respuesta solo aparece si el hilo contiene un mensaje del
+   admin. Si el cliente intenta escribir sin hilo, la RLS lo
+   rechaza y se traduce al mensaje amable de abajo. */
+function vg17SB(){
+  try{ if(typeof SB==='function') return SB(); }catch(e){}
+  try{ if(typeof window.vgGetSB==='function') return window.vgGetSB(); }catch(e){}
+  return null;
+}
+async function vg17MiTelefono(){
+  if(C.miTelefono) return C.miTelefono;
+  var t='';
+  try{ var s=window.vgGetLocalSession && window.vgGetLocalSession(); if(s && s.phone) t=String(s.phone).replace(/\D/g,''); }catch(e){}
+  if(!t){
+    try{
+      var c=vg17SB(); if(c){
+        var u=await c.auth.getUser();
+        var meta=(u && u.data && u.data.user && u.data.user.user_metadata) || {};
+        if(meta.phone) t=String(meta.phone).replace(/\D/g,'');
+        if(!t && u && u.data && u.data.user && u.data.user.id){
+          var r=await c.from('vg_users').select('phone').eq('id', u.data.user.id).maybeSingle();
+          if(r && r.data && r.data.phone) t=String(r.data.phone).replace(/\D/g,'');
+        }
+      }
+    }catch(e){}
+  }
+  C.miTelefono=t||'';
+  return C.miTelefono;
+}
+async function fetchMsgsDirect(){
+  var tel=await vg17MiTelefono(); if(!tel) return [];
+  var c=vg17SB(); if(!c) return [];
+  try{
+    var r=await c.rpc('vg_live_chat_fetch_v10fixed',{p_thread_type:'direct',p_thread_ref:tel});
+    if(!r.error && Array.isArray(r.data)) return r.data;
+  }catch(e){}
+  try{
+    var q=await c.from('vg_live_chat_messages').select('id,thread_type,thread_ref,order_id,sender_role,sender_name,sender_phone,message,attachment_url,is_delivery,read_by_client,read_by_admin,created_at').eq('thread_type','direct').eq('thread_ref',tel).order('created_at',{ascending:true}).limit(400);
+    if(!q.error) return q.data||[];
+  }catch(e){}
+  return [];
+}
+async function sendMsgDirect(text, img){
+  var tel=await vg17MiTelefono(); if(!tel) throw new Error('No encontramos tu teléfono en la sesión.');
+  var c=vg17SB(); if(!c) throw new Error('Sin conexión.');
+  text=String(text||'').trim();
+  if(!text && !img) return;
+  try{
+    var r=await c.rpc('vg_live_chat_send_v10fixed',{p_thread_type:'direct',p_thread_ref:tel,p_sender_role:'client',p_sender_name:'Cliente',p_sender_phone:tel,p_message:text,p_attachment_url:img||null});
+    if(!r.error) return r.data;
+    throw r.error;
+  }catch(e){
+    if(/row-level security|violates/i.test((e&&e.message)||'')) throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+    try{
+      var ins=await c.from('vg_live_chat_messages').insert({thread_type:'direct',thread_ref:tel,order_id:null,sender_role:'client',sender_name:'Cliente',sender_phone:tel,message:text,attachment_url:img||null,is_delivery:false,read_by_client:false,read_by_admin:false});
+      if(ins.error) throw ins.error;
+      return ins.data;
+    }catch(e2){
+      if(/row-level security|violates/i.test((e2&&e2.message)||'')) throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+      throw e2;
+    }
+  }
+}
+async function renderDirectMsgs(body){
+  body.innerHTML='<div class="vg17-empty">Cargando mensajes…</div>';
+  var msgs=[];
+  try{ msgs=await fetchMsgsDirect(); }catch(e){ body.innerHTML='<div class="vg17-empty">No se pudieron cargar los mensajes.</div>'; return; }
+  if(!msgs.length){
+    body.innerHTML='<div class="vg17-empty">Aún no tienes mensajes directos.<br>Cuando Vessel Games te escriba, lo verás aquí y podrás responder.</div>';
+    return;
+  }
+  var tieneAdmin=msgs.some(function(m){ return m.sender_role==='admin'; });
+  body.innerHTML='<div class="vg17-box vg17-chatbox"><span>💬 Mensajes de Vessel Games</span>'+
+    '<div class="vg17-msgs" id="vg17DMsgs">'+renderMsgs(msgs)+'</div>'+
+    (tieneAdmin
+      ? composeHTML('vg17D')+'<div class="vg17-err" id="vg17DErr"></div>'
+      : '<div class="vg17-lock"><b>🔒 Aún no puedes responder</b>Cuando Vessel Games te escriba, podrás responder aquí.</div>')+
+    '</div>';
+  if(tieneAdmin){
+    wireCompose('vg17D');
+    var ta=qs('#vg17DInput'), btn=qs('#vg17DSend'), err=qs('#vg17DErr');
+    async function enviar(){
+      var texto=(ta.value||'').trim(), img=pendiente['vg17D'];
+      if(!texto && !img) return;
+      err.textContent=''; btn.disabled=true; ta.disabled=true;
+      try{
+        await sendMsgDirect(texto, img);
+        ta.value=''; limpiaCompose('vg17D');
+        var l=await fetchMsgsDirect();
+        var b=qs('#vg17DMsgs'); if(b){ b.innerHTML=renderMsgs(l); b.scrollTop=b.scrollHeight; }
+      }catch(e){ err.textContent = e.message||String(e); }
+      finally{ btn.disabled=false; ta.disabled=false; ta.focus(); }
+    }
+    btn.onclick=enviar;
+    ta.onkeydown=function(ev){
+      if(ev.key==='Enter' && !ev.shiftKey && window.innerWidth>900){
+        ev.preventDefault(); enviar();
+      }
+    };
+  }
+}
+
 /* Fecha en lenguaje natural: para un mensaje reciente "hace 5 min"
    dice más que una hora exacta, y evita que el cliente tenga que
    calcular si le respondieron hace rato o apenas. */
@@ -22577,6 +22791,7 @@ function clientShell(){
     '</div></div>'+
     '<div class="vg17-tabs">'+
       '<button class="vg17-tab" data-v="purchases">Mis compras</button>'+
+      '<button class="vg17-tab" data-v="mensajes">Mensajes</button>'+
       '<button class="vg17-tab" data-v="tickets">Reportar falla</button>'+
       '<button class="vg17-tab" data-v="cotizar">Cotizar</button>'+
       '<button class="vg17-tab" data-v="tokens">Mis tokens</button>'+
@@ -22612,6 +22827,7 @@ window.vgOpenClientPanel = async function(view, ref){
     }catch(e){ alert('No se pudo cerrar la sesión: '+(e.message||e)); }
   };
   C.view = view||'purchases'; C.ref = ref||null;
+  try{ await vg17MiTelefono(); }catch(e){ C.miTelefono=''; }
   qsa('#vg17Client .vg17-tab').forEach(function(b){
     b.onclick=function(){ C.view=b.dataset.v; C.ref=null; loadClient(); };
   });
@@ -22635,6 +22851,7 @@ async function loadClient(){
   if(C.view==='cotizar')   return renderCotizar(body);
   if(C.view==='tokens')    return renderTokens(body);
   if(C.view==='mytickets') return renderMyTickets(body);
+  if(C.view==='mensajes') return renderDirectMsgs(body);
   try{ C.orders = await myOrders(); }
   catch(e){ body.innerHTML='<div class="vg17-empty">No se pudieron cargar tus compras: '+esc(e.message||e)+'</div>'; return; }
   return renderPurchases(body);
@@ -22765,9 +22982,18 @@ function startClientRealtime(){
   var c=SB(); if(!c) return;
   if(C.chan){ try{ c.removeChannel(C.chan); }catch(e){} }
   C.chan = c.channel('vg17-client')
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'vg_live_chat_messages'}, function(p){
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'vg_live_chat_messages'}, async function(p){
       var m=p.new||{};
       if(String(m.sender_role)!=='admin') return;
+      if(String(m.thread_type)==='direct'){
+        var telD=''; try{ telD=await vg17MiTelefono(); }catch(e){}
+        if(telD && String(m.thread_ref)===telD){
+          beep();
+          alertNew('Vessel Games te escribió', function(){ C.view='mensajes'; C.ref=null; loadClient(); });
+          if(C.view==='mensajes'){ var taD=qs('#vg17DInput'); if(!taD || !(taD.value||'').trim()) loadClient(); }
+        }
+        return;
+      }
       if(!C.orders.some(function(o){return oid(o)===String(m.thread_ref);})) return;
       clearSeen(m.thread_ref);   /* vuelve a marcarse como no leído */
       beep();
@@ -24226,6 +24452,12 @@ function startAdminRealtime(){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'vg_live_chat_messages'}, function(p){
       var m=p.new||{};
       if(String(m.sender_role)!=='client') return;
+      if(String(m.thread_type)==='direct'){
+        beep();
+        alertNew('💬 El cliente respondió a tu mensaje', function(){ if(typeof window.vgAdminIrA==='function') window.vgAdminIrA('mensajes'); if(typeof window.vgMsgRefrescarHilo==='function') window.vgMsgRefrescarHilo(String(m.thread_ref)); });
+        if(typeof window.vgMsgRefrescarHilo==='function') window.vgMsgRefrescarHilo(String(m.thread_ref));
+        return;
+      }
       beep();
       alertNew('💬 El cliente respondió', function(){ A.ref=String(m.thread_ref); A.view='orders'; loadAdmin(); });
       if(String(m.thread_ref)===String(A.ref)) refreshAdminChat(A.ref);
@@ -56041,7 +56273,7 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
 
   /* Las 20 pestañas reales, en el orden de la barra estática.
      sec = id de la sección (#vgAdmin + nombre capitalizado). */
-  var TABS = ['pedidos','soporte','hoy','usuarios','dashboard',
+  var TABS = ['pedidos','soporte','mensajes','hoy','usuarios','dashboard',
     'xboxcurrent','cuentas','retro','inicio','imagenes',
     'tokens','setup','export','debug','settings','analytics',
     'reviews','bitacora','buscado','enlaces'];
@@ -56055,6 +56287,7 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
   var CARGADORES = {
     pedidos:    function(){ if(typeof window.vgAdminPestana17==='function') window.vgAdminPestana17('pedidos'); },
     soporte:    function(){ if(typeof window.vgAdminPestana17==='function') window.vgAdminPestana17('soporte'); },
+    mensajes:   function(){ if(typeof window.vgMsgCargar==='function') window.vgMsgCargar(); },
     tokens:     function(){ if(typeof window.vgAdminPestana17==='function') window.vgAdminPestana17('tokens'); },
     imagenes:   function(){ if(typeof window.vgAdminPestana17==='function') window.vgAdminPestana17('imagenes'); },
     analytics:  function(){ if(typeof window.loadAnalyticsAdmin==='function') window.loadAnalyticsAdmin(); },
@@ -56070,6 +56303,7 @@ html body #vgAdminModal#vgAdminModal.vg6.vg7-claro .vg6-pedido-vista-titulo{
   var MARCA_CARGADO = {
     pedidos:    function(s){ return s.textContent.trim().length > 40; },
     soporte:    function(s){ return s.textContent.trim().length > 40; },
+    mensajes:   function(s){ return !!s.querySelector('#vgMsgLista'); },
     tokens:     function(s){ return s.textContent.trim().length > 40; },
     imagenes:   function(s){ return s.textContent.trim().length > 40; },
     analytics:  function(s){ var b=s.querySelector('#vgAdminAnalyticsBody'); return !!(b && b.textContent.trim()); },
@@ -59276,7 +59510,7 @@ async function esOperador(){
 }
 
 /* ── Pestañas ── */
-var TABS = ['pedidos','soporte','hoy','usuarios','dashboard',
+var TABS = ['pedidos','soporte','mensajes','hoy','usuarios','dashboard',
   'xboxcurrent','cuentas','retro','inicio','secTodos','secGaming','secFortnite','secXbox','secRetro','secStreaming','secSoftware','secActas','secRedes','actas','pagos','imagenes',
   'tokens','setup','export','debug','settings','analytics',
   'reviews','bitacora','buscado','enlaces'];
@@ -64234,6 +64468,11 @@ CARGADORES.reviews = cargarReviews;
 CARGADORES.bitacora = cargarBitacora;
 CARGADORES.buscado = cargarBuscado;
 CARGADORES.enlaces = cargarEnlaces;
+CARGADORES.mensajes = function(sec){
+  if(typeof window.vgMsgCargar==='function') return window.vgMsgCargar(sec);
+  pintarError(sec, new Error('El módulo de Mensajes directos (vg-mensajes-directos-v1) no se cargó.'), function(){ cargarTab('mensajes'); });
+  return Promise.resolve(false);
+};
 
 
 /* ── Instalación (la ÚLTIMA palabra sobre vgAdminOpen) ── */
@@ -71497,6 +71736,434 @@ html body #vgAdminModal#vgAdminModal.vg6 .vg11-filtros{padding:10px 12px!importa
 }
 #offersShowcase .offer-gamepass .offer-media img{object-fit:contain !important;object-position:center !important;}
 </style>
+
+<style id="vg-msg-directos-css">
+/* vg-mensajes-directos-v1 · estilos de la pestaña Mensajes (2026-12-10) */
+#vgAdminMensajes .vg-msg-wrap{display:flex;gap:14px;align-items:flex-start}
+#vgAdminMensajes .vg-msg-col-lista{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:8px;min-width:0}
+#vgAdminMensajes .vg-msg-col-chat{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#vgAdminMensajes #vgMsgBuscar,#vgAdminMensajes #vgMsgNuevoTel{width:100%;padding:9px 10px;border:1px solid rgba(128,128,128,.4);border-radius:8px;background:transparent;color:inherit;font:inherit}
+#vgAdminMensajes .vg-msg-nuevo{display:flex;gap:6px}
+#vgAdminMensajes .vg-msg-nuevo input{flex:1;min-width:0}
+#vgAdminMensajes .vg-msg-lista{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto;padding-right:2px}
+#vgAdminMensajes .vg-msg-cliente{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid rgba(128,128,128,.35);border-radius:10px;background:transparent;color:inherit;cursor:pointer;width:100%;font:inherit}
+#vgAdminMensajes .vg-msg-cliente:hover{border-color:#22c55e}
+#vgAdminMensajes .vg-msg-activo{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e inset}
+#vgAdminMensajes .vg-msg-cliente-nom{font-weight:700;display:flex;align-items:center;gap:6px}
+#vgAdminMensajes .vg-msg-cliente-tel,#vgAdminMensajes .vg-msg-cliente-fecha{opacity:.75;font-size:.85em}
+#vgAdminMensajes .vg-msg-badge{display:inline-block;min-width:18px;text-align:center;padding:1px 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:.75rem;font-weight:800}
+#vgAdminMensajes .vg-msg-chat-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+#vgAdminMensajes .vg-msg-chat-tel{opacity:.75}
+#vgAdminMensajes .vg-msg-chat-estado{opacity:.75;font-size:.85em}
+#vgAdminMensajes .vg-msg-quick{display:flex;flex-wrap:wrap;gap:6px}
+#vgAdminMensajes .vg-msg-inputbar{display:flex;gap:8px;align-items:flex-end}
+#vgAdminMensajes .vg-msg-inputbar textarea{flex:1;min-width:0;padding:9px 10px;border:1px solid rgba(128,128,128,.4);border-radius:8px;background:transparent;color:inherit;font:inherit;resize:vertical}
+#vgAdminMensajes .vg6-chat-mensajes{min-height:220px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+@media (max-width:760px){
+  #vgAdminMensajes .vg-msg-wrap{flex-direction:column}
+  #vgAdminMensajes .vg-msg-col-lista{width:100%;flex:1 1 auto}
+  #vgAdminMensajes .vg-msg-lista{max-height:38vh}
+}
+
+</style>
+
+<script id="vg-mensajes-directos-v1">
+/* ═══════════════════════════════════════════════════════════════
+   vg-mensajes-directos-v1 · Mensajes DIRECTOS a clientes
+   Pedido de Miguel (2026-12-10): poder escribirle a un cliente
+   sin que tenga que haber una compra. Hoy solo se puede chatear
+   dentro de un pedido.
+   ───────────────────────────────────────────────────────────────
+   REGLA DE MIGUEL — SOLO EL ADMIN INICIA LA CONVERSACIÓN:
+   · El hilo directo NO EXISTE hasta que el admin escribe el
+     primer mensaje (este módulo crea el hilo al enviar).
+   · El cliente NUNCA ve un botón ni un formulario para crear
+     conversación: sus paneles (vg10 y vg17) solo muestran el
+     hilo si ya existe, y el campo de respuesta solo aparece si
+     el hilo contiene un mensaje del admin.
+   · Además, la política RLS que hoy rechaza al cliente si el
+     admin no ha escrito primero (misma que en el chat de pedidos)
+     cubre los hilos directos: un intento de escribir sin hilo se
+     rechaza en el servidor y se traduce al mensaje amable
+     «Todavía no puedes escribir aquí…».
+   ───────────────────────────────────────────────────────────────
+   REUTILIZA (sin DDL): tabla vg_live_chat_messages con
+     thread_type = 'direct'
+     thread_ref  = teléfono del cliente (solo dígitos)
+     order_id    = null
+   El chat de pedidos (thread_type='order') NO se toca.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+var VER = 'vg-mensajes-directos-v1';
+var TIPO = 'direct';
+var CANAL = 'vg6-mensajes-directos';
+var QUICK = ['Hola, soy de Vessel Games 👋','¿En qué puedo ayudarte?','Ya quedó, gracias por tu compra 🙌','Te mando la información por aquí.'];
+
+/* ── Utilidades propias (el módulo v6 es un IIFE: sus helpers
+   esc/toast/sb NO son globales, así que este módulo trae los
+   suyos y solo usa window.vgGetSB como cliente Supabase) ── */
+function esc(s){ return String(s==null?'':s).replace(/[&<>\"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function tel(v){ return String(v||'').replace(/\D/g,''); }
+function toast(msg, titulo){
+  try{ if(typeof window.showToast==='function'){ window.showToast(msg, titulo); return; } }catch(e){}
+  try{ console.log('[Mensajes] ' + (titulo ? titulo+': ' : '') + msg); }catch(e){}
+}
+function fechaCorta(iso){
+  try{
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+function sb(){
+  try{ if(typeof window.vgGetSB==='function'){ var c=window.vgGetSB(); if(c) return c; } }catch(e){}
+  return null;
+}
+function pintarCargando(sec, texto){
+  if(!sec) return;
+  sec.innerHTML = '<div class="vg6-cargando">' + esc(texto||'Cargando…') + '</div>';
+}
+function pintarError(sec, err, reintentar){
+  if(!sec) return;
+  var msg = (err && err.message) ? err.message : String(err||'Error desconocido');
+  sec.innerHTML = '<div class="vg6-error"><b>⚠ No se pudo cargar esta sección.</b><span>' + esc(msg) + '</span>' +
+    '<button type="button" class="vg6-btn vg6-btn-primary">Reintentar</button></div>';
+  var b = sec.querySelector('.vg6-error button');
+  if(b && typeof reintentar==='function') b.onclick = function(){ reintentar(); };
+}
+
+/* ── Estado ── */
+var S = { sec:null, clientes:[], filtro:'', hilo:null, msgs:[], canal:null, dot:0, cargado:false };
+
+/* ── Supabase ── */
+async function esAdmin(){
+  var c = sb(); if(!c) return false;
+  try{ var r = await c.rpc('is_admin'); return !!(r && r.data === true); }catch(e){ return false; }
+}
+
+/* Lee los mensajes de un hilo directo. RPC primero (acepta
+   thread_type='direct', verificado 2026-12-10), lectura directa
+   como respaldo — mismo patrón que vg6FetchMsgs. */
+async function fetchMsgs(ref){
+  var c = sb(); if(!c) throw new Error('Sin conexión a Supabase');
+  try{
+    var r = await c.rpc('vg_live_chat_fetch_v10fixed', { p_thread_type: TIPO, p_thread_ref: ref });
+    if(!r.error && Array.isArray(r.data)) return r.data;
+  }catch(e){ /* respaldo abajo */ }
+  var q = await c.from('vg_live_chat_messages')
+    .select('id,thread_type,thread_ref,order_id,sender_role,sender_name,sender_phone,message,attachment_url,is_delivery,read_by_client,read_by_admin,created_at')
+    .eq('thread_type', TIPO).eq('thread_ref', ref)
+    .order('created_at', { ascending:true }).limit(400);
+  if(q.error) throw q.error;
+  return q.data || [];
+}
+
+/* Envía un mensaje del admin en un hilo directo. El primer envío
+   CREA el hilo: a partir de ahí el cliente puede responder. */
+async function sendMsg(ref, texto, adjunto){
+  var c = sb(); if(!c) throw new Error('Sin conexión a Supabase');
+  if(!(await esAdmin())) throw new Error('Solo el administrador puede iniciar conversaciones.');
+  try{
+    var r = await c.rpc('vg_live_chat_send_v10fixed', { p_thread_type: TIPO, p_thread_ref: ref, p_sender_role:'admin', p_sender_name:'Vessel Games', p_sender_phone:'', p_message: texto, p_attachment_url: adjunto||null });
+    if(!r.error) return r.data;
+  }catch(e){ /* respaldo: inserción directa */ }
+  var ins = await c.from('vg_live_chat_messages').insert({
+    thread_type: TIPO, thread_ref: ref, order_id: null,
+    sender_role:'admin', sender_name:'Vessel Games', sender_phone:'',
+    message: texto, attachment_url: adjunto||null, is_delivery:false,
+    read_by_client:false, read_by_admin:true
+  }).select();
+  if(ins.error) throw ins.error;
+  return ins.data;
+}
+
+/* ── Clientes: usuarios registrados + clientes de pedidos +
+   hilos directos huérfanos (conversación ya iniciada con alguien
+   que no tiene usuario ni pedido). La llave es el teléfono. ── */
+async function cargarClientes(){
+  var c = sb(); if(!c) throw new Error('Sin conexión a Supabase');
+  var porTel = {};
+  function upsert(phone, nombre, email, fuente, ts){
+    phone = tel(phone); if(!phone) return;
+    var ex = porTel[phone];
+    if(!ex){ porTel[phone] = { phone: phone, nombre: nombre||'', email: email||'', fuente: fuente, creado: ts||null, noLeidos: 0, ultimo: null }; return; }
+    if(!ex.nombre && nombre) ex.nombre = nombre;
+    if(!ex.email && email) ex.email = email;
+    if(fuente === 'usuario') ex.fuente = 'usuario';
+    if(ts && (!ex.creado || ts > ex.creado)) ex.creado = ts;
+  }
+  try{
+    var u = await c.from('vg_users').select('id,name,phone,email,created_at').order('created_at',{ascending:false}).limit(200);
+    (u.data||[]).forEach(function(x){ upsert(x.phone, x.name, x.email, 'usuario', x.created_at); });
+  }catch(e){}
+  try{
+    var o = await c.from('orders').select('customer_name,customer_phone,customer_email,created_at').order('created_at',{ascending:false}).limit(400);
+    (o.data||[]).forEach(function(x){ upsert(x.customer_phone, x.customer_name, x.customer_email, 'pedido', x.created_at); });
+  }catch(e){}
+  try{
+    var h = await c.from('vg_live_chat_messages').select('thread_ref,created_at').eq('thread_type', TIPO).order('created_at',{ascending:false}).limit(500);
+    (h.data||[]).forEach(function(x){ upsert(x.thread_ref, '', '', 'hilo', x.created_at); });
+  }catch(e){}
+  try{
+    var m = await c.from('vg_live_chat_messages').select('thread_ref,sender_role,read_by_admin,created_at').eq('thread_type', TIPO).order('created_at',{ascending:false}).limit(500);
+    (m.data||[]).forEach(function(x){
+      var ex = porTel[tel(x.thread_ref)];
+      if(!ex) return;
+      if(!ex.ultimo) ex.ultimo = x.created_at;
+      if(x.sender_role === 'client' && x.read_by_admin === false) ex.noLeidos++;
+    });
+  }catch(e){}
+  var lista = Object.keys(porTel).map(function(k){ return porTel[k]; });
+  lista.sort(function(a,b){ var ta=a.ultimo||a.creado||''; var tb=b.ultimo||b.creado||''; return tb<ta ? -1 : tb>ta ? 1 : 0; });
+  S.clientes = lista;
+  return lista;
+}
+
+/* ── Render ── */
+function pintarLista(){
+  var el = document.getElementById('vgMsgLista'); if(!el) return;
+  var q = (S.filtro||'').toLowerCase();
+  var qTel = q.replace(/\D/g,'');
+  var lista = S.clientes.filter(function(x){
+    if(!q) return true;
+    if((x.nombre||'').toLowerCase().indexOf(q) >= 0) return true;
+    if((x.email||'').toLowerCase().indexOf(q) >= 0) return true;
+    if(qTel && x.phone.indexOf(qTel) >= 0) return true;
+    return false;
+  });
+  if(!lista.length){ el.innerHTML = '<div class="vg6-vacio">Sin clientes para ese filtro.</div>'; return; }
+  el.innerHTML = lista.map(function(x){
+    var sel = S.hilo && S.hilo.phone === x.phone;
+    var nom = esc(x.nombre || ('Cliente ' + x.phone));
+    var fuente = x.fuente === 'usuario' ? ' · cuenta' : x.fuente === 'pedido' ? ' · pedido' : ' · hilo';
+    return '<button type="button" class="vg-msg-cliente' + (sel ? ' vg-msg-activo' : '') + '" data-vgmsg-tel="' + esc(x.phone) + '">' +
+      '<span class="vg-msg-cliente-nom">' + nom + (x.noLeidos > 0 ? ' <span class="vg-msg-badge">' + x.noLeidos + '</span>' : '') + '</span>' +
+      '<span class="vg-msg-cliente-tel">' + esc(x.phone) + fuente + '</span>' +
+      (x.ultimo ? '<span class="vg-msg-cliente-fecha">' + esc(fechaCorta(x.ultimo)) + '</span>' : '') +
+    '</button>';
+  }).join('');
+  var btns = el.querySelectorAll('[data-vgmsg-tel]');
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick = function(){ abrirHilo(this.getAttribute('data-vgmsg-tel')); };
+  }
+}
+
+function renderMsgsHtml(){
+  if(!S.msgs.length) return '<div class="vg6-vacio">Sin mensajes todavía. Escribe el primer mensaje para iniciar la conversación.</div>';
+  return S.msgs.map(function(m){
+    var quien = m.sender_role === 'admin' ? 'admin' : 'cliente';
+    var nombre = m.sender_name || (quien === 'admin' ? 'Vessel Games' : 'Cliente');
+    var adj = m.attachment_url
+      ? '<a href="' + esc(m.attachment_url) + '" target="_blank" rel="noopener"><img class="vg6-chat-img" src="' + esc(m.attachment_url) + '" alt="Imagen adjunta"></a>'
+      : '';
+    return '<div class="vg6-msg vg6-msg-' + quien + '">' +
+      '<span class="vg6-msg-quien">' + esc(nombre) + ' · ' + esc(fechaCorta(m.created_at)) + '</span>' +
+      (m.message ? '<p>' + esc(m.message) + '</p>' : '') + adj + '</div>';
+  }).join('');
+}
+
+function pintarChat(){
+  var el = document.getElementById('vgMsgChat'); if(!el) return;
+  if(!S.hilo){
+    el.innerHTML = '<div class="vg6-vacio">Selecciona un cliente de la lista para ver su conversación o iniciar una nueva.</div>';
+    return;
+  }
+  var h = S.hilo;
+  var tieneAdmin = S.msgs.some(function(m){ return m.sender_role === 'admin'; });
+  el.innerHTML =
+    '<div class="vg-msg-chat-head"><b>' + esc(h.nombre || ('Cliente ' + h.phone)) + '</b>' +
+    '<span class="vg-msg-chat-tel">' + esc(h.phone) + '</span>' +
+    '<span class="vg-msg-chat-estado">' + (tieneAdmin ? 'Conversación activa — el cliente puede responder' : 'Aún sin mensajes: escribe el primero para iniciar la conversación') + '</span></div>' +
+    '<div class="vg6-chat-mensajes" id="vgMsgMsgs">' + renderMsgsHtml() + '</div>' +
+    '<div class="vg-msg-quick">' + QUICK.map(function(q){ return '<button type="button" class="vg6-btn vg6-btn-mini" data-vgmsg-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+    '<div class="vg-msg-inputbar"><textarea id="vgMsgInput" rows="2" placeholder="Escribe tu mensaje…"></textarea>' +
+    '<button type="button" class="vg6-btn" id="vgMsgAdjuntar">📎 Adjuntar imagen</button>' +
+    '<button type="button" class="vg6-btn vg6-btn-primary" id="vgMsgEnviar">Enviar</button></div>' +
+    '<input type="file" id="vgMsgFile" accept="image/*" style="display:none">';
+  var inp = document.getElementById('vgMsgInput');
+  var qbtns = el.querySelectorAll('[data-vgmsg-quick]');
+  for(var i=0;i<qbtns.length;i++){
+    qbtns[i].onclick = function(){ var t=this.getAttribute('data-vgmsg-quick'); if(inp){ inp.value = t; inp.focus(); } };
+  }
+  var enviar = document.getElementById('vgMsgEnviar');
+  if(enviar) enviar.onclick = function(){ enviarMsg(); };
+  if(inp) inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); enviarMsg(); } });
+  var adj = document.getElementById('vgMsgAdjuntar');
+  var file = document.getElementById('vgMsgFile');
+  if(adj && file){
+    adj.onclick = function(){ file.click(); };
+    file.onchange = function(){ if(file.files && file.files[0]) adjuntarImagen(file.files[0]); };
+  }
+  var box = document.getElementById('vgMsgMsgs');
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+/* ── Acciones ── */
+async function abrirHilo(phone, nombreForzado){
+  phone = tel(phone);
+  if(!phone){ toast('Escribe un teléfono válido.'); return; }
+  var c = S.clientes.filter(function(x){ return x.phone === phone; })[0];
+  S.hilo = { phone: phone, nombre: (nombreForzado || (c && c.nombre) || '') };
+  S.msgs = [];
+  pintarLista();
+  pintarChat();
+  try{
+    S.msgs = await fetchMsgs(phone);
+  }catch(e){ pintarError(S.sec, e, function(){ abrirHilo(phone); }); return; }
+  pintarChat();
+  /* Al abrir el hilo, las respuestas del cliente se dan por leídas. */
+  try{
+    var cli = sb();
+    if(cli) await cli.from('vg_live_chat_messages').update({ read_by_admin: true }).eq('thread_type', TIPO).eq('thread_ref', phone).eq('sender_role', 'client').eq('read_by_admin', false);
+    var ex = S.clientes.filter(function(x){ return x.phone === phone; })[0];
+    if(ex) ex.noLeidos = 0;
+    actualizarDot();
+    pintarLista();
+  }catch(e){}
+}
+
+async function enviarMsg(){
+  var inp = document.getElementById('vgMsgInput');
+  if(!inp || !S.hilo) return;
+  var texto = inp.value.trim();
+  if(!texto){ toast('Escribe un mensaje.'); return; }
+  inp.value = '';
+  try{
+    await sendMsg(S.hilo.phone, texto, null);
+    S.msgs = await fetchMsgs(S.hilo.phone);
+    pintarChat();
+    /* El hilo ya existe ahora: refrescar la lista por si el cliente
+       era nuevo (venía del campo «Escribir a este número»). */
+    try{ await cargarClientes(); pintarLista(); }catch(e){}
+  }catch(e){
+    toast('No se pudo enviar: ' + (e && e.message ? e.message : e), 'Error');
+    inp.value = texto;
+  }
+}
+
+function adjuntarImagen(file){
+  if(!file || !S.hilo) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    sendMsg(S.hilo.phone, '', String(rd.result)).then(function(){
+      return fetchMsgs(S.hilo.phone);
+    }).then(function(ms){ S.msgs = ms; pintarChat(); }).catch(function(e){
+      toast('No se pudo enviar la imagen: ' + (e && e.message ? e.message : e), 'Error');
+    });
+  };
+  rd.readAsDataURL(file);
+}
+
+function actualizarDot(){
+  var n = 0;
+  S.clientes.forEach(function(x){ n += x.noLeidos || 0; });
+  S.dot = n;
+  var d = document.getElementById('vgMsgDot');
+  if(d){ d.textContent = n > 0 ? String(n) : ''; d.style.display = n > 0 ? '' : 'none'; }
+}
+
+/* Realtime propio: refresca lista + hilo abierto sin tocar el
+   textarea (el admin puede estar escribiendo). NO se usa el canal
+   v6/v17: esos recargan la pestaña activa entera y borrarían el
+   borrador. */
+function suscribir(){
+  if(S.canal) return;
+  var c = sb(); if(!c || !c.channel) return;
+  try{
+    var ch = c.channel(CANAL);
+    ch.on('postgres_changes', { event:'INSERT', schema:'public', table:'vg_live_chat_messages' }, function(p){
+      var m = (p && p.new) || {};
+      if(String(m.thread_type) !== TIPO) return;
+      var phone = tel(m.thread_ref);
+      var ex = S.clientes.filter(function(x){ return x.phone === phone; })[0];
+      if(!ex){
+        cargarClientes().then(function(){ pintarLista(); actualizarDot(); }).catch(function(){});
+        return;
+      }
+      if(m.sender_role === 'client' && m.read_by_admin === false) ex.noLeidos++;
+      ex.ultimo = m.created_at || ex.ultimo;
+      actualizarDot();
+      pintarLista();
+      if(S.hilo && S.hilo.phone === phone){
+        var ya = S.msgs.some(function(x){ return m.id != null && x.id === m.id; });
+        if(!ya) S.msgs.push(m);
+        var box = document.getElementById('vgMsgMsgs');
+        if(box){ box.innerHTML = renderMsgsHtml(); box.scrollTop = box.scrollHeight; }
+      }
+    });
+    ch.subscribe();
+    S.canal = ch;
+  }catch(e){}
+}
+
+/* Refresco desde el realtime del admin (fase17): si el cliente
+   responde a un hilo directo y la pestaña Mensajes está abierta
+   en ese hilo, se repinta el chat. */
+async function refrescarHilo(phone){
+  phone = tel(phone);
+  if(!S.hilo || S.hilo.phone !== phone) return;
+  try{ S.msgs = await fetchMsgs(phone); pintarChat(); }catch(e){}
+}
+
+/* ── Cargador de la pestaña (lo llama v6 cargarTab) ── */
+async function cargar(sec){
+  S.sec = sec || document.getElementById('vgAdminMensajes');
+  if(!S.sec) return false;
+  if(S.cargado){ actualizarDot(); return true; }
+  pintarCargando(S.sec, 'Cargando clientes…');
+  try{
+    if(!(await esAdmin())){
+      pintarError(S.sec, new Error('Solo el administrador puede usar Mensajes.'), function(){ cargar(S.sec); });
+      return false;
+    }
+  }catch(e){ pintarError(S.sec, e, function(){ cargar(S.sec); }); return false; }
+  S.sec.innerHTML =
+    '<div class="vg6-head"><h2>💬 Mensajes directos</h2>' +
+    '<span class="vg6-sub">Escríbele a un cliente sin necesidad de un pedido. <b>Solo tú puedes iniciar la conversación</b>: el cliente la ve cuando le llega tu primer mensaje y ahí sí puede responder.</span></div>' +
+    '<div class="vg-msg-wrap">' +
+      '<div class="vg-msg-col-lista">' +
+        '<input id="vgMsgBuscar" type="search" placeholder="Buscar cliente o teléfono…" autocomplete="off">' +
+        '<div class="vg-msg-nuevo"><input id="vgMsgNuevoTel" type="tel" placeholder="Teléfono (10 dígitos)" autocomplete="off"><button type="button" class="vg6-btn vg6-btn-primary" id="vgMsgNuevoBtn">Escribir a este número</button></div>' +
+        '<div id="vgMsgLista" class="vg-msg-lista"></div>' +
+      '</div>' +
+      '<div class="vg-msg-col-chat" id="vgMsgChat"><div class="vg6-vacio">Selecciona un cliente de la lista para ver su conversación o iniciar una nueva.</div></div>' +
+    '</div>';
+  var busc = document.getElementById('vgMsgBuscar');
+  if(busc) busc.addEventListener('input', function(){ S.filtro = busc.value; pintarLista(); });
+  var nuevoTel = document.getElementById('vgMsgNuevoTel');
+  var nuevoBtn = document.getElementById('vgMsgNuevoBtn');
+  if(nuevoBtn) nuevoBtn.onclick = function(){
+    var t = tel(nuevoTel ? nuevoTel.value : '');
+    if(t.length < 10){ toast('Escribe un teléfono de 10 dígitos.'); return; }
+    abrirHilo(t);
+  };
+  S.cargado = true;
+  try{
+    await cargarClientes();
+  }catch(e){ pintarError(S.sec, e, function(){ cargar(S.sec); }); return false; }
+  pintarLista();
+  suscribir();
+  actualizarDot();
+  return true;
+}
+
+/* ── Registro ── */
+window.vgMsgCargar = cargar;
+window.vgMsgRefrescarHilo = refrescarHilo;
+window.vgMsgActualizarDot = actualizarDot;
+window.vgMsgVersion = VER;
+/* Respaldo por si la asignación estática en el cuerpo de v6 no
+   estuviera (el mapa v6 es el mismo objeto que
+   window.vgAdminV6.cargadores). */
+try{
+  if(window.vgAdminV6 && window.vgAdminV6.cargadores && typeof window.vgAdminV6.cargadores.mensajes !== 'function'){
+    window.vgAdminV6.cargadores.mensajes = function(sec){ return cargar(sec); };
+  }
+}catch(e){}
+})();
+
+</script>
 
 </body>
 </html>
