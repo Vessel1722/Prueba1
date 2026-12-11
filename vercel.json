@@ -96,6 +96,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/gamepass-precios",
+      "destination": "/api/precio?gamepass=1"
+    },
+    {
       "source": "/juego/:slug",
       "destination": "/api/juego?slug=:slug"
     },
