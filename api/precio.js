@@ -12,12 +12,39 @@
  * Solo contesta al administrador.
  */
 const P = require('./_precios');
+/* Precios semilla de Game Pass (fusión 2026-12-11): si la tabla no
+   contesta, la sección usa éstos y no se rompe. */
+const SEMILLA = [
+  { kinguin_id: 111117, tipo: 'trial', precio_venta: 185, estado: 'activo' },
+  { kinguin_id: 157341, tipo: 'personal', precio_venta: 280, estado: 'activo' },
+];
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
     return res.status(500).json({ error: 'Faltan las variables de entorno de Supabase en Vercel.' });
+  }
+  /* Game Pass (fusión 2026-12-11, límite de 12 funciones de Vercel):
+     /api/precio?gamepass=1 es PÚBLICO y devuelve { productos } con los dos
+     códigos (trial 111117 y personal 157341) desde vg_gamepass_precios.
+     El rewrite de vercel.json mantiene viva la dirección vieja
+     /api/gamepass-precios. Esta rama corre ANTES del control de admin. */
+  if (String(req.query.gamepass || '') === '1') {
+    try {
+      const filas = await P.supa('vg_gamepass_precios?select=kinguin_id,tipo,precio_venta,estado,xbox_precio,updated_at&order=kinguin_id.asc');
+      const productos = (Array.isArray(filas) && filas.length ? filas : SEMILLA).map((f) => ({
+        kinguin_id: Number(f.kinguin_id),
+        tipo: String(f.tipo),
+        precio_venta: Number(f.precio_venta || 0),
+        estado: String(f.estado || 'activo'),
+        xbox_precio: f.xbox_precio != null ? Number(f.xbox_precio) : null,
+        updated_at: f.updated_at || null,
+      }));
+      return res.json({ productos });
+    } catch (e) {
+      return res.json({ productos: SEMILLA, aviso: 'tabla no disponible, precios semilla' });
+    }
   }
   const quien = await P.esAdmin(req);
   if (!quien.ok) {
