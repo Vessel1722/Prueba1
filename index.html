@@ -72549,7 +72549,10 @@ try{
     if (chk) chk.addEventListener('change', function () { state.refillOnly = !!chk.checked; renderRedesList(); });
   }
   function isRedesActive() {
-    try { return (typeof activeCategory !== 'undefined' && activeCategory === 'redes') || window.activeCategory === 'redes'; } catch (e) { return false; }
+    try {
+      if ((typeof activeCategory !== 'undefined' && activeCategory === 'redes') || window.activeCategory === 'redes') return true;
+      return new URLSearchParams(location.search).get('seccion') === 'redes';
+    } catch (e) { return false; }
   }
   function renderRedesList() {
     ensureContainers();
@@ -72666,6 +72669,9 @@ try{
     var prevLink = '';
     var prevInput = document.getElementById('vgRedesLink');
     if (prevInput) prevLink = prevInput.value || '';
+    var prevComments = '';
+    var prevTa = document.getElementById('vgRedesComments');
+    if (prevTa) prevComments = prevTa.value || '';
     var m = current.m;
     var p = PLAT[m.platform] || { bg: '#334155', fg: '#fff', letter: '?' };
     var opt = m.options[current.optIndex];
@@ -72682,6 +72688,11 @@ try{
       '<label class="vg-redes-cfg-label" for="vgRedesLink">@usuario o link (obligatorio)</label>' +
       '<input id="vgRedesLink" type="text" placeholder="@tu_usuario o https://…/tu-perfil" autocomplete="off">' +
       '<div id="vgRedesLinkErr" class="vg-redes-err" hidden>Escribe tu @usuario o el link del perfil/video. Sin eso no se puede entregar.</div>' +
+      (isCustomComments(m) ?
+        '<label class="vg-redes-cfg-label" for="vgRedesComments">Tus comentarios (obligatorio)</label>' +
+        '<textarea id="vgRedesComments" rows="6" placeholder="Escribe un comentario por línea. Ejemplo:&#10;¡Qué buen video!&#10;Me encantó, sigue así&#10;Saludos desde México"></textarea>' +
+        '<div class="vg-redes-comments-hint">Cada línea nueva es <b>un comentario</b>. Escribe exactamente <b>' + Number(opt.qty).toLocaleString('es-MX') + ' líneas</b>, una por cada comentario de tu paquete. <span id="vgRedesCommentsCount"></span></div>' +
+        '<div id="vgRedesCommentsErr" class="vg-redes-err" hidden></div>' : '') +
        '<div class="vg-redes-total">Total: <b id="vgRedesTotal">' + fmt(opt.price) + '</b>' + ((opt.old_price && opt.old_price > opt.price) ? ' <s>' + fmt(opt.old_price) + '</s> <span class="vg-redes-disc">-' + opt.discount_pct + '%</span>' : '') + '</div>' +
        '<p class="vg-redes-note">Se entrega en el @ o link que escribas.' + (hasRefill(m.refill) ? ' Si baja en 10 días, se repone.' : ' Sin refill: puede bajar con el tiempo y no se repone.') + '</p>' +
       '<button type="button" class="vg-redes-pay" id="vgRedesPay">Pagar ' + fmt(opt.price) + '</button>' +
@@ -72691,8 +72702,34 @@ try{
     });
     var linkInput = document.getElementById('vgRedesLink');
     if (linkInput && prevLink) linkInput.value = prevLink;
+    var ta = document.getElementById('vgRedesComments');
+    if (ta) {
+      if (prevComments) ta.value = prevComments;
+      var upd = function () {
+        var n = commentLines(ta.value).length;
+        var c = document.getElementById('vgRedesCommentsCount');
+        if (c) c.textContent = 'Llevas ' + n + ' de ' + Number(opt.qty).toLocaleString('es-MX') + '.';
+      };
+      ta.addEventListener('input', upd); upd();
+    }
     document.getElementById('vgRedesPay').addEventListener('click', function () { submitRedesOrder(false); });
     document.getElementById('vgRedesAddCart').addEventListener('click', function () { submitRedesOrder(true); });
+  }
+  function isCustomComments(m) { return /personalizados/i.test(m.type || ''); }
+  function commentLines(v) { return String(v || '').split(/?
+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function readComments(m, opt) {
+    if (!isCustomComments(m)) return [];
+    var ta = document.getElementById('vgRedesComments');
+    var lines = commentLines(ta ? ta.value : '');
+    var err = document.getElementById('vgRedesCommentsErr');
+    var ok = lines.length === Number(opt.qty);
+    if (err) {
+      err.hidden = ok;
+      err.textContent = 'Escribe exactamente ' + Number(opt.qty).toLocaleString('es-MX') + ' comentarios, uno por línea. Llevas ' + lines.length + '.';
+    }
+    if (ta) ta.classList.toggle('vg-redes-input-err', !ok);
+    return ok ? lines : null;
   }
   function readLink() {
     var input = document.getElementById('vgRedesLink');
@@ -72708,6 +72745,8 @@ try{
     var opt = m.options[current.optIndex];
     var link = readLink();
     if (!link) return null;
+    var comments = readComments(m, opt);
+    if (comments === null) return null;
     var optionText = opt.name + ' — ' + link;
     return {
       title: m.title, option: optionText, price: Number(opt.price || 0),
@@ -72716,7 +72755,8 @@ try{
       smmturk_platform: m.platform, smmturk_type: m.type,
       smmturk_quantity: Number(opt.qty || 0), smmturk_link: link,
       smmturk_rate_usd_per_1000: m.rate_usd_per_1000,
-      smmturk_refill: m.refill, smmturk_status: 'pending'
+      smmturk_refill: m.refill, smmturk_status: 'pending',
+      smmturk_comments: comments
     };
   }
   function deliveryText(item) {
@@ -72724,12 +72764,16 @@ try{
 ' +
       'SMMTURK: service ' + item.smmturk_service_id + ' · qty ' + item.smmturk_quantity +
       ' · rate $' + item.smmturk_rate_usd_per_1000 + '/1k USD · refill ' + (item.smmturk_refill || 'no indicado') +
-      ' · smmturk_status=pending (SIN ENVIAR — falta API key SMMTurk)';
+      ' · smmturk_status=pending (SIN ENVIAR — falta API key SMMTurk)' +
+      ((item.smmturk_comments && item.smmturk_comments.length) ? '
+Comentarios (uno por línea):
+' + item.smmturk_comments.join('
+') : '');
   }
   function submitRedesOrder(toCart) {
     if (!current) return;
     var item = buildItem();
-    if (!item) { var inp = document.getElementById('vgRedesLink'); if (inp) inp.focus(); return; }
+    if (!item) { var inp = document.querySelector('.vg-redes-input-err') || document.getElementById('vgRedesLink'); if (inp) inp.focus(); return; }
     window.__vgRedesDelivery = deliveryText(item);
     closeConfigurator();
     if (toCart) {
@@ -72808,6 +72852,8 @@ try{
       '.vg-redes-qty-btn{padding:11px 10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer;font-size:13px;text-align:center}',
       '.vg-redes-qty-btn small{color:#94a3b8}',
       '.vg-redes-qty-btn.active{background:#7c3aed;border-color:#7c3aed;font-weight:800}',
+      '#vgRedesComments{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;resize:vertical}' +
+      '.vg-redes-comments-hint{font-size:12px;color:#94a3b8;margin-top:6px}' +
       '#vgRedesLink{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px}',
       '#vgRedesLink.vg-redes-input-err{border-color:#ef4444}',
       '.vg-redes-err{color:#fca5a5;font-size:12px;margin-top:6px}',
@@ -72837,9 +72883,23 @@ try{
       window.renderProducts = wrapped;
     }
     wrapPaymentModal();
-    var n = 0;
-    var t = setInterval(function () { if (wrapPaymentModal() || ++n > 40) clearInterval(t); }, 250);
     renderRedesList();
+    /* Base reparada: renderProducts/showSection pueden definirse despues de
+       este modulo o redefinirse; reintentar y repintar si Redes esta activa. */
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      try {
+        pruneOldRedes(); pushServices(); ensureContainers(); wrapPaymentModal();
+        if (typeof window.renderProducts === 'function' && !window.renderProducts.__vgRedesWrapped) {
+          var orig = window.renderProducts;
+          var wrapped = function () { pruneOldRedes(); var r = orig.apply(this, arguments); renderRedesList(); return r; };
+          wrapped.__vgRedesWrapped = true; window.renderProducts = wrapped;
+        }
+        if (isRedesActive()) renderRedesList();
+      } catch (e) {}
+      if (n > 120) clearInterval(t);
+    }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
