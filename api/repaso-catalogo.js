@@ -840,9 +840,12 @@ const t0 = Date.now();
        (el local sí), así que si la función no existe se salta la puerta 2
        y el endpoint se comporta como el cron en vivo. */
     const validar = String(req.query.validar || '') !== '0' && typeof P.validarIngesta === 'function';
+    /* ?solo= se parsea aquí (antes de validar) para que validarIngesta
+       sepa qué slugs vienen verificados a mano; abajo se reusa tal cual. */
+    const soloLote = new Set(String(req.query.solo || '').split(',').map((s) => s.trim()).filter(Boolean));
     let rechazadosIngesta = new Set((kinguin.rechazados || []).map((r) => r.slug));
     if (validar) {
-      const validacion = await P.validarIngesta(kinguin, filas, preciosMS, { limite: 120 });
+      const validacion = await P.validarIngesta(kinguin, filas, preciosMS, { limite: 120, solo: soloLote });
       rechazadosIngesta = new Set(validacion.rechazados.map((r) => r.slug));
       kinguin = validacion.mapa;
     }
@@ -906,7 +909,7 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
     /* ?solo=slug1,slug2: procesa SOLO esos slugs (altas/revividas/precio);
        todo lo demás queda excluido. Para meter un lote verificado sin
        tocar precios de otros juegos. */
-    const solo = new Set(String(req.query.solo || '').split(',').map((s) => s.trim()).filter(Boolean));
+    const solo = soloLote;
     if (solo.size) {
       for (const f of filas) if (!solo.has(f.slug)) excluidos.add(f.slug);
       for (const slug of [...kinguin.keys()]) if (!solo.has(slug)) kinguin.delete(slug);
@@ -924,8 +927,19 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
       }
       const o = kinguin.get(f.slug);
       const guardado = Number(f.precio_lista || 0);
-      const idMS = fichaDe(f);
-      const listaMXN = (idMS && preciosMS[idMS]) ? preciosMS[idMS] : guardado;
+      /* LOTE VERIFICADO (?solo=, 2026-12-12): la ficha y el precio Xbox
+         verificados a mano vienen en el payload y mandan sobre los
+         guardados en la fila. Sin esto, una revivida cuya fila trae
+         ms_id/precio_lista viejo bajo el umbral calculaba venta null
+         («no queda debajo del precio Xbox con ganancia») y nunca
+         revivía, aunque el payload trajera la ficha correcta. Fuera
+         de ?solo= no cambia nada. Si Microsoft devolvió hoy precio
+         para el ms_id verificado, manda el de hoy. */
+      const enLote = solo.size && o && (o.ms_id || o.precio_lista);
+      const idMS = enLote && o.ms_id ? o.ms_id : fichaDe(f);
+      const listaMXN = (idMS && preciosMS[idMS])
+        ? preciosMS[idMS]
+        : (enLote && Number(o.precio_lista || 0) ? Number(o.precio_lista) : guardado);
       if (listaMXN && listaMXN !== guardado) {
         cambios.store.push({ slug: f.slug, title: f.title, antes: guardado, ahora: listaMXN, ficha: fichasNuevas.get(f.slug) || null });
       } else if (fichasNuevas.has(f.slug)) {
