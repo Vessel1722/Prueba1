@@ -656,6 +656,7 @@ function mapaDesdeBody(body) {
       generos: Array.isArray(j.generos) ? j.generos : [],
       region: j.region || 'Otra región', url: j.url || '',
       plataforma: j.plataforma || 'Xbox One / Series', portada: j.portada || '',
+      ms_id: j.ms_id || null, precio_lista: j.precio_lista || null,
     });
   }
   if (mapa.size < 3500) {
@@ -893,6 +894,23 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
        subidas sin red de Xbox (juegos delistados) y para filas con la ficha
        de Microsoft mal emparejada, hasta que se revisen a mano. */
     const excluidos = new Set(String(req.query.excluir || '').split(',').map((s) => s.trim()).filter(Boolean));
+    /* BARATOS DE MIGUEL (2026-12-12): su costo es < €1 y el agrupado de la
+       PC y de ESA los descarta, así que casi nunca vienen en el payload.
+       Sin esta guarda, el repaso los escondería al día siguiente por
+       «ya no está en Kinguin». Ausentes del payload = protegidos (precio
+       congelado); presentes = se les sigue el precio con la regla barata
+       de precioDeVenta(). Protege ambas rutas sin tocar la PC. */
+    for (const slugBarato of P.BARATOS_MIGUEL) {
+      if (!kinguin.has(slugBarato)) excluidos.add(slugBarato);
+    }
+    /* ?solo=slug1,slug2: procesa SOLO esos slugs (altas/revividas/precio);
+       todo lo demás queda excluido. Para meter un lote verificado sin
+       tocar precios de otros juegos. */
+    const solo = new Set(String(req.query.solo || '').split(',').map((s) => s.trim()).filter(Boolean));
+    if (solo.size) {
+      for (const f of filas) if (!solo.has(f.slug)) excluidos.add(f.slug);
+      for (const slug of [...kinguin.keys()]) if (!solo.has(slug)) kinguin.delete(slug);
+    }
 
     /* Candidatos a reparar portada (se resuelven tras el bucle, con el
        Poster de su ms_id ya consultado: ver abajo, antes de Altas). */
@@ -952,7 +970,7 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
       const antes = Number(f.price || 0);
       const store = listaMXN || null;
       if (f.status === 'hidden') {
-        cambios.revive.push({ slug: f.slug, title: f.title, ahora: r.venta, costo, region: o.region, url: o.url, store });
+        cambios.revive.push({ slug: f.slug, title: f.title, ahora: r.venta, costo, region: o.region, url: o.url, store: store || o.precio_lista || null, portada: o.portada || '', ms_id: o.ms_id || null });
       } else if (r.venta !== antes) {
         (r.venta > antes ? cambios.sube : cambios.baja)
           .push({ slug: f.slug, title: f.title, antes, ahora: r.venta, costo, region: o.region, url: o.url, store });
@@ -1197,6 +1215,11 @@ const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada:
     await P.enTanda(aTocar, 8, async (c) => {
       const cuerpo = { price: c.ahora, status: 'active', updated_at: new Date().toISOString() };
       if (c.store) cuerpo.precio_lista = c.store;
+      /* En lote verificado (?solo=) la portada y la ficha vienen verificadas
+         a mano (Poster oficial de esa edición): se guardan. Fuera de lote
+         no se toca la imagen aquí; manda la guarda de portadas. */
+      if (solo.size && c.portada) cuerpo.image = c.portada;
+      if (solo.size && c.ms_id) cuerpo.ms_id = c.ms_id;
       await P.supa('vg_xbox_games?slug=eq.' + encodeURIComponent(c.slug), {
         method: 'PATCH',
         body: JSON.stringify(cuerpo),
