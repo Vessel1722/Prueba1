@@ -72478,10 +72478,12 @@ try{
   function mergedList() {
     return DATA.map(function (d) {
       var s = byLegacy(d.legacy_id);
-      var opts = (s && Array.isArray(s.options) && s.options.length) ? s.options : d.options;
+      /* Sin SQL seed aun, la fusion del catalogo metia opciones de servicios viejos
+         (cantidades corridas). Mandan los datos del modulo hasta que existan las filas 9501xxx. */
+      var opts = d.options;
       return {
         legacy_id: d.legacy_id, platform: d.platform, type: d.type,
-        title: (s && s.title) || d.title,
+        title: d.title,
         description: (s && s.description) || '',
         smmturk_service_id: d.smmturk_service_id,
         rate_usd_per_1000: d.rate_usd_per_1000,
