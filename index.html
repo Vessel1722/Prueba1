@@ -72716,8 +72716,7 @@ try{
     document.getElementById('vgRedesAddCart').addEventListener('click', function () { submitRedesOrder(true); });
   }
   function isCustomComments(m) { return /personalizados/i.test(m.type || ''); }
-  function commentLines(v) { return String(v || '').split(/?
-/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function commentLines(v) { return String(v || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function readComments(m, opt) {
     if (!isCustomComments(m)) return [];
     var ta = document.getElementById('vgRedesComments');
@@ -72760,15 +72759,11 @@ try{
     };
   }
   function deliveryText(item) {
-    return 'Link: ' + item.smmturk_link + '
-' +
+    return 'Link: ' + item.smmturk_link + '\n' +
       'SMMTURK: service ' + item.smmturk_service_id + ' · qty ' + item.smmturk_quantity +
       ' · rate $' + item.smmturk_rate_usd_per_1000 + '/1k USD · refill ' + (item.smmturk_refill || 'no indicado') +
       ' · smmturk_status=pending (SIN ENVIAR — falta API key SMMTurk)' +
-      ((item.smmturk_comments && item.smmturk_comments.length) ? '
-Comentarios (uno por línea):
-' + item.smmturk_comments.join('
-') : '');
+      ((item.smmturk_comments && item.smmturk_comments.length) ? '\nComentarios (uno por línea):\n' + item.smmturk_comments.join('\n') : '');
   }
   function submitRedesOrder(toCart) {
     if (!current) return;
@@ -72862,8 +72857,7 @@ Comentarios (uno por línea):
       '.vg-redes-pay{width:100%;padding:13px;border-radius:11px;border:0;background:#16a34a;color:#fff;font-weight:800;font-size:16px;cursor:pointer}',
       '.vg-redes-cart{width:100%;padding:11px;margin-top:8px;border-radius:11px;border:1px solid #7c3aed;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
-    ].join('
-');
+    ].join('\n');
     document.head.appendChild(st);
   }
   function init() {
