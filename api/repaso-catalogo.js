@@ -692,7 +692,8 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'Faltan las variables de entorno de Supabase en Vercel.' });
   }
 
-  const t0 = Date.now();
+  if (String(req.query.redes||'')==='1') { const {repasarRedes}=require('./_redes-repaso'); return res.status(200).json(await repasarRedes(P, ensayo)); }
+const t0 = Date.now();
   try {
     /* ── Catálogo: viene en el body, NO se baja de Kinguin ──
        Kinguin bloquea el fetch desde Vercel con 403; el navegador ya lo
