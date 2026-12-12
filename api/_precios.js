@@ -48,6 +48,26 @@ const GANANCIA_FIJA_250 = new Set([
   'forza-horizon-4-deluxe-edition-deluxe',
 ]);
 
+/* BARATOS DE MIGUEL (2026-12-12): códigos de costo $10–$40 que Miguel
+   aprobó vender a $85 (margen $45–$75, bajo la ganancia mínima histórica
+   de $100: decisión suya). Lista cerrada por slug a propósito: una banda
+   general por costo repriciaría a $85 los ~101 baratos que ya están
+   activos con la fórmula normal. La venta nunca pasa el precio Xbox:
+   si Xbox cobra $85 o menos, baja al 90% redondeado a $5 (y si eso
+   pasara el precio Xbox, al múltiplo de $5 de abajo); si el margen cae
+   bajo $15, no se publica. */
+const BARATOS_MIGUEL = new Set([
+  'oh-my-eggs-standard', 'chromagun-standard', 'limb-hunter-standard',
+  'space-adventure-mercury-standard', 'space-adventure-venus-standard',
+  'grizzland-standard', 'weakwood-throne-standard', 'yuoni-standard',
+  'whispering-willows-standard', 'cris-tales-standard',
+  'hellbreachers-standard', 'virginia-standard', 'sonic-mania-standard',
+  '1-square-standard', 'blacksad-under-the-skin-standard',
+  'bunny-park-standard', 'ravva-and-the-cyclops-curse-standard',
+  'robozarro-standard', 'battlefield-1-standard', 'legal-dungeon-standard',
+  'xcom-2-standard', 'wingstormx-standard',
+]);
+
 function ganancia(costo, ofertas, listaMXN, slug) {
   if (slug && GANANCIA_FIJA_250.has(slug)) return 250;
   if (CFG.bandaBarata && costo <= CFG.bandaBarata.hasta) return CFG.bandaBarata.ganancia;
@@ -71,6 +91,15 @@ const redondear = (n) => Math.ceil(n / 5) * 5;
    slug (4º, opcional): si está en GANANCIA_FIJA_250, la ganancia es $250
    fija. Sin slug, el comportamiento es el de siempre. */
 function precioDeVenta(costo, ofertas, listaMXN, slug) {
+  if (slug && BARATOS_MIGUEL.has(slug)) {
+    let venta = 85;
+    if (listaMXN > 0 && venta >= listaMXN) {
+      venta = redondear(listaMXN * CFG.debajoDeStore);
+      if (venta > listaMXN) venta = Math.floor(listaMXN / 5) * 5;
+    }
+    if (venta - costo < 15) return { venta: null, motivo: 'barato de Miguel sin margen de $15 contra el precio Xbox' };
+    return { venta, ajustado: venta !== 85 };
+  }
   let venta = redondear(costo + ganancia(costo, ofertas, listaMXN, slug));
   if (venta > CFG.topeVenta) return { venta: null, motivo: 'pasa del tope de $' + CFG.topeVenta };
 
@@ -902,7 +931,7 @@ async function esAdmin(req) {
 }
 
 module.exports = {
-  CFG, GANANCIA_FIJA_250, ganancia, redondear, precioDeVenta, slugDe,
+  CFG, GANANCIA_FIJA_250, BARATOS_MIGUEL, ganancia, redondear, precioDeVenta, slugDe,
   tipoDeCambio, agrupar, bajarCatalogo, buscarUno, enTanda,
   preciosDeMicrosoft, buscarEnMicrosoft, supa, esAdmin,
   tituloRechazado, generacionesDeMicrosoft, plataformaPorGeneracion, validarIngesta,
