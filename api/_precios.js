@@ -769,6 +769,10 @@ async function validarIngesta(mapa, filas, preciosMS, opciones) {
   const opts = opciones || {};
   const limite = Math.max(0, Number(opts.limite || 120));
   const concurrencia = Math.max(1, Number(opts.concurrencia || 8));
+  /* LOTE VERIFICADO (?solo=, 2026-12-12): slugs verificados a mano
+     (ms_id, Poster oficial y precio Xbox directo). Solo afecta a este
+     modo; sin solo, la puerta 2 se comporta como siempre. */
+  const soloLote = new Set(opts.solo || []);
   const precios = preciosMS || {};
   const gens = precios.__gen || {};
   /* Si la lectura de precios de Microsoft ya falló en bloques, la Store
@@ -788,6 +792,21 @@ async function validarIngesta(mapa, filas, preciosMS, opciones) {
   for (const [slug, o] of mapa) {
     const f = porSlug.get(slug);
     if (f && f.status !== 'hidden') { admitidos.set(slug, o); continue; }
+    if (soloLote.size && !soloLote.has(slug)) {
+      /* Fuera del lote: el endpoint lo poda con ?solo=; no gastar
+         búsquedas ni cupo limite en slugs que no se van a procesar. */
+      admitidos.set(slug, o); continue;
+    }
+    if (soloLote.size && o.ms_id) {
+      /* Ficha probada a mano: el ms_id del payload verificado manda,
+         sin búsqueda por título (el autosuggest no empareja indies
+         oscuros y rechazaba altas ya verificadas). El precio de lista
+         del payload se respeta; si Microsoft lo devolvió hoy para ese
+         ms_id, manda el de hoy. */
+      if (precios[o.ms_id]) o.precio_lista = precios[o.ms_id];
+      o.plataforma = plataformaPorGeneracion(gens[o.ms_id], o.plataforma);
+      admitidos.set(slug, o); continue;
+    }
     /* Nuevo o escondido: hay que probar que existe ficha One/Series. */
     const idMS = f && f.ms_id;
     if (idMS && (precios[idMS] || gens[idMS])) {
