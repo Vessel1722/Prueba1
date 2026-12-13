@@ -39668,9 +39668,9 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
      El bloque de la fase 103 vuelve a escribir estas tarjetas cada vez
      que trae los datos, así que esto se repasa cuando cambian. */
   var MARCAS = [
-    {re:/bbva/i,            clase:'bbva',    txt:'BBVA', sub:'Transferencia o depósito en ventanilla'},
-    {re:/oxxo|spin/i,       clase:'oxxo',    txt:'OXXO', sub:'Depósito en tienda o desde la app'},
-    {re:/binance|cripto/i,  clase:'binance', txt:'BNB',  sub:'Cripto, al tipo de cambio del día'}
+    {re:/bbva/i,            clase:'bbva',    txt:'BBVA', sub:'Transferencia SPEI · Inmediata · Recomendado'},
+    {re:/oxxo|spin/i,       clase:'oxxo',    txt:'OXXO', sub:'Depósito en efectivo · Spin by OXXO'},
+    {re:/binance|cripto/i,  clase:'binance', txt:'BINANCE',  sub:'USDT · El monto se muestra en USD'}
   ];
 
   function fichas(){
@@ -78588,7 +78588,9 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
         if(!resumen){
           resumen = document.createElement('div');
           resumen.className = 'vgk-resumen';
-          cuerpo.insertBefore(resumen, cuerpo.firstChild);
+          var _der = card.querySelector('.vgco-resumen-caja');
+          if(_der) _der.appendChild(resumen);
+          else cuerpo.insertBefore(resumen, cuerpo.firstChild);
           firmaResumen = '';
         }
         if(firma !== firmaResumen){
@@ -78605,10 +78607,10 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
         m.querySelectorAll('.vgpay-marca'), function(chip){
           if(chip.dataset.vgk === '1') return;
           if(chip.classList.contains('oxxo')){
-            chip.innerHTML = 'OX<span class="vgk-xo">XO</span>';
+            chip.innerHTML = 'OXXO';
             chip.dataset.vgk = '1';
           }else if(chip.classList.contains('binance')){
-            chip.innerHTML = '◆&nbsp;BNB';
+            chip.innerHTML = 'BINANCE';
             chip.dataset.vgk = '1';
           }
         });
@@ -78645,8 +78647,8 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
       var _acepta = document.getElementById('vgAceptaTerminos');
       var _completo = (!_proof || (_proof.files && _proof.files[0])) &&
                       (!_acepta || _acepta.checked);
-      if(btn && _completo && btn.textContent.trim() !== 'Ya pagué, enviar comprobante')
-        btn.textContent = 'Ya pagué, enviar comprobante';
+      if(btn && _completo && btn.textContent.trim() !== 'Confirmar pago y enviar comprobante')
+        btn.textContent = 'Confirmar pago y enviar comprobante';
 
       /* Fila de confianza y pie, tras la nota de la 115 */
       var acciones = card.querySelector('.vg-pay-actions');
@@ -78679,6 +78681,9 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
      algo si el orden actual no es el buscado, para no entrar en
      bucle con los observadores de las fases 64/103/115. */
   function ordenarCuerpo(cuerpo, m){
+    /* Checkout profesional: el orden lo manda vg-checkout-pro-v1. */
+    var _card = tarjeta();
+    if(_card && _card.classList.contains('vgco')) return;
     var metodos = document.getElementById('vgPayMethods');
     var candado = document.getElementById('vgPagoCandado');
     var hayFichas = metodos && metodos.querySelector('.vg-pay-method');
@@ -78891,7 +78896,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
     if(faltaP && faltaT) texto='Falta tu comprobante y aceptar los Términos';
     else if(faltaP) texto='Falta subir tu comprobante';
     else if(faltaT) texto='Falta aceptar los Términos';
-    else texto='Ya pagué, enviar comprobante';
+    else texto='Confirmar pago y enviar comprobante';
     if(btn.textContent.trim()!==texto) btn.textContent=texto;
     var incompleto=faltaP||faltaT;
     if(btn.disabled!==incompleto) btn.disabled=incompleto;
@@ -79180,9 +79185,9 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
   window.__VG_PAGO_ARREGLO_V4__ = true;
 
   var MARCAS = [
-    {re:/bbva/i,           clase:'bbva',    txt:'BBVA', sub:'Transferencia o depósito en ventanilla'},
-    {re:/oxxo|spin/i,      clase:'oxxo',    txt:'OXXO', sub:'Depósito en tienda o desde la app'},
-    {re:/binance|cripto/i, clase:'binance', txt:'◆ BNB', sub:'Cripto, al tipo de cambio del día'}
+    {re:/bbva/i,           clase:'bbva',    txt:'BBVA', sub:'Transferencia SPEI · Inmediata · Recomendado'},
+    {re:/oxxo|spin/i,      clase:'oxxo',    txt:'OXXO', sub:'Depósito en efectivo · Spin by OXXO'},
+    {re:/binance|cripto/i, clase:'binance', txt:'BINANCE', sub:'USDT · El monto se muestra en USD'}
   ];
   var elegidoNombre = '';
   var reparando = false;
@@ -79301,6 +79306,573 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
   else arrancar();
   window.addEventListener('load', reparar, {once:true});
 })();
+</script>
+
+<style id="vg-checkout-pro-v1-css">
+/* Checkout profesional v1 (13 dic 2026): re-viste el modal de pago
+   existente como seccion de pago completa. Mismos IDs y logica. */
+html body #paymentModal{
+  background:#0a0a12 !important;padding:0 !important;
+}
+html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{
+  width:min(1180px,100%) !important;max-width:1180px !important;
+  height:100dvh !important;max-height:100dvh !important;
+  margin:0 auto !important;border-radius:0 !important;
+  background:#0a0a12 !important;color:#f5f5fa !important;
+  border-left:1px solid #23233a !important;border-right:1px solid #23233a !important;
+  display:flex !important;flex-direction:column !important;
+  overflow-y:auto !important;overflow-x:hidden !important;
+  font-family:inherit !important;
+}
+/* ── Encabezado ── */
+html body #paymentModal .vgco .vgpay-top{
+  display:flex !important;align-items:center !important;gap:14px !important;
+  padding:14px 24px !important;background:#0e0e1a !important;
+  border-bottom:1px solid #1d1d30 !important;flex:0 0 auto !important;
+  position:sticky !important;top:0 !important;z-index:5 !important;
+}
+html body #paymentModal .vgco .vgpay-titulo,
+html body #paymentModal .vgco .vgpay-pasos,
+html body #paymentModal .vgco .vgpay-seguro{display:none !important}
+html body #paymentModal .vgco .x.vgpay-atras{
+  order:3 !important;margin-left:auto !important;width:38px !important;height:38px !important;
+  border:1px solid #262640 !important;background:#141424 !important;color:#f5f5fa !important;
+  border-radius:10px !important;display:grid !important;place-items:center !important;cursor:pointer !important;
+}
+html body #paymentModal .vgco .vgco-marca{display:flex;align-items:center;gap:10px;order:1}
+html body #paymentModal .vgco .vgco-logo{
+  width:32px;height:32px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#7c3aed,#4c1d95);
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;
+}
+html body #paymentModal .vgco .vgco-marca b{letter-spacing:.4px;font-size:15px}
+html body #paymentModal .vgco .vgco-marca small{display:block;color:#8a8aa3;font-size:11px}
+html body #paymentModal .vgco .vgco-titulo-movil{display:none;font-weight:800}
+html body #paymentModal .vgco .vgco-confianza-top{
+  order:2;margin-left:auto;display:flex;gap:22px;font-size:12px;color:#a5a5bf;
+}
+html body #paymentModal .vgco .vgco-confianza-top .vgco-ssl b{color:#34d399}
+html body #paymentModal .vgco .x.vgpay-atras{margin-left:0 !important}
+/* ── Rejilla principal ── */
+html body #paymentModal .vgco .vgco-grid{
+  display:grid !important;grid-template-columns:1.6fr 1fr !important;
+  grid-template-areas:"pasos der" "cuerpo der" !important;
+  grid-template-rows:auto 1fr !important;
+  flex:1 0 auto !important;align-items:stretch !important;
+}
+html body #paymentModal .vgco .vgco-pasos-caja{grid-area:pasos;padding:24px 28px 0}
+html body #paymentModal .vgco .vgpay-cuerpo{
+  grid-area:cuerpo;
+  padding:0 28px 34px !important;overflow:visible !important;
+  max-height:none !important;height:auto !important;flex:none !important;
+}
+html body #paymentModal .vgco .vgco-der{
+  background:#0e0e1a !important;border-left:1px solid #1d1d30 !important;
+  grid-area:der;
+  padding:24px !important;display:flex !important;flex-direction:column !important;gap:0 !important;
+}
+/* ── Pasos ── */
+html body #paymentModal .vgco .vgco-pasos{
+  display:flex;align-items:center;gap:10px;margin-bottom:0;font-size:12px;
+}
+html body #paymentModal .vgco .vgco-pasos .vgco-paso{font-weight:700;color:#8a8aa3;white-space:nowrap}
+html body #paymentModal .vgco .vgco-pasos .vgco-paso.hecho{color:#34d399;font-weight:800}
+html body #paymentModal .vgco .vgco-pasos .vgco-paso.actual{color:#fff;font-weight:800}
+html body #paymentModal .vgco .vgco-pasos .vgco-linea{flex:1;height:1px;background:#2a2a45}
+html body #paymentModal .vgco .vgco-pasos .vgco-seg{display:none}
+html body #paymentModal .vgco .vgco-paso-movil{display:none}
+/* ── Titulos de seccion izquierda ── */
+html body #paymentModal .vgco .vgco-h{font-size:17px;font-weight:800;margin:0 0 4px;color:#f5f5fa}
+html body #paymentModal .vgco .vgco-sub{color:#8a8aa3;font-size:12.5px;margin:0 0 16px}
+html body #paymentModal .vgco .vgco-h-comprobante{margin-top:26px}
+html body #paymentModal .vgco .vgpay-rotulo{
+  font-size:17px !important;font-weight:800 !important;color:#f5f5fa !important;
+  text-transform:none !important;letter-spacing:0 !important;margin:22px 0 10px !important;
+}
+html body #paymentModal .vgco .vgpay-rotulo.vgco-oculto{display:none !important}
+/* ── Metodos ── */
+html body #paymentModal .vgco .vg-pay-methods{display:block !important}
+html body #paymentModal .vgco .vg-pay-method{
+  border:1px solid #262640 !important;background:transparent !important;
+  border-radius:14px !important;padding:16px !important;margin:0 0 10px !important;
+  height:auto !important;flex:none !important;cursor:pointer !important;
+}
+html body #paymentModal .vgco .vg-pay-method.on{
+  border:1.5px solid #7c3aed !important;background:#14101f !important;
+}
+html body #paymentModal .vgco .vgpay-cabecera{
+  display:flex !important;align-items:center !important;gap:12px !important;
+}
+html body #paymentModal .vgco .vgpay-marca{
+  font-weight:900 !important;font-size:12px !important;padding:7px 10px !important;
+  border-radius:7px !important;letter-spacing:.5px !important;flex:0 0 auto !important;
+  width:auto !important;height:auto !important;
+}
+html body #paymentModal .vgco .vgpay-marca.bbva{background:#004481 !important;color:#fff !important}
+html body #paymentModal .vgco .vgpay-marca.oxxo{background:#e30613 !important;color:#fff !important}
+html body #paymentModal .vgco .vgpay-marca.binance{background:#f0b90b !important;color:#111 !important}
+html body #paymentModal .vgco .vgpay-marca.otro{background:#262640 !important;color:#f5f5fa !important}
+html body #paymentModal .vgco .vgpay-txt{flex:1 !important}
+html body #paymentModal .vgco .vgpay-txt b{font-size:15px !important;color:#f5f5fa !important}
+html body #paymentModal .vgco .vgpay-txt span{color:#8a8aa3 !important;font-size:12px !important}
+html body #paymentModal .vgco .vgpay-radio{
+  width:20px !important;height:20px !important;border-radius:50% !important;
+  border:2px solid #3a3a58 !important;flex:0 0 auto !important;position:relative !important;
+  background:transparent !important;
+}
+html body #paymentModal .vgco .vg-pay-method.on .vgpay-radio{
+  background:#7c3aed !important;border-color:#7c3aed !important;
+}
+html body #paymentModal .vgco .vg-pay-method.on .vgpay-radio::after{
+  content:"✓" !important;position:absolute !important;inset:0 !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  color:#fff !important;font-size:11px !important;font-weight:900 !important;
+  width:auto !important;height:auto !important;background:none !important;border-radius:0 !important;
+}
+html body #paymentModal .vgco .vgpay-datos{margin-top:14px !important}
+html body #paymentModal .vgco .vg-pay-methods.vgpay-plegable .vg-pay-method:not(.on) .vgpay-datos{
+  display:none !important;
+}
+html body #paymentModal .vgco .vg-pay-method-row{
+  background:#0a0a12 !important;border:1px solid #262640 !important;border-radius:10px !important;
+  padding:11px 13px !important;margin:0 0 9px !important;display:block !important;
+}
+html body #paymentModal .vgco .vg-pay-method-row span{
+  display:block !important;color:#8a8aa3 !important;font-size:10px !important;
+  letter-spacing:1px !important;text-transform:uppercase !important;margin-bottom:3px !important;
+}
+html body #paymentModal .vgco .vg-pay-method-row code{
+  color:#f5f5fa !important;font-size:14px !important;font-weight:700 !important;
+  font-family:ui-monospace,monospace !important;background:none !important;
+}
+html body #paymentModal .vgco .vg-pay-copy-all{
+  width:100% !important;background:#1d1830 !important;color:#c4b5fd !important;
+  border:1px solid #3d3480 !important;border-radius:9px !important;padding:11px !important;
+  font-weight:800 !important;cursor:pointer !important;margin-top:2px !important;
+}
+html body #paymentModal .vgco .vg-pay-copy-all.vgk-copiado,
+html body #paymentModal .vgco .vgref-copia.vgk-copiado{
+  background:#14532d !important;color:#bbf7d0 !important;border-color:#166534 !important;
+}
+html body #paymentModal .vgco .vgk-usdt{
+  background:#171204 !important;border:1px solid #f0b90b55 !important;color:#fde68a !important;
+  border-radius:10px !important;padding:11px 13px !important;font-size:13px !important;margin-top:9px !important;
+}
+/* ── Monto exacto y referencia ── */
+html body #paymentModal .vgco .vgref{
+  background:transparent !important;border:0 !important;padding:0 !important;margin:16px 0 0 !important;
+  display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;
+}
+html body #paymentModal .vgco .vgref .vgk-aviso,
+html body #paymentModal .vgco .vgref .vgref-nota,
+html body #paymentModal .vgco .vgref .vgref-hora{grid-column:1/-1 !important}
+html body #paymentModal .vgco .vgref .vgk-aviso{
+  color:#a5a5bf !important;font-size:12.5px !important;background:none !important;
+  border:0 !important;padding:0 !important;margin:0 !important;
+}
+html body #paymentModal .vgco .vgref-fila{
+  background:#0a0a12 !important;border:1px solid #262640 !important;border-radius:10px !important;
+  padding:11px 13px !important;display:flex !important;align-items:center !important;
+  justify-content:space-between !important;gap:10px !important;margin:0 !important;
+}
+html body #paymentModal .vgco .vgref.vgk-en-usdt .vgref-fila:first-of-type{
+  border-color:#f0b90b !important;background:#171204 !important;
+}
+html body #paymentModal .vgco .vgref-fila small{
+  display:block !important;color:#8a8aa3 !important;font-size:10px !important;
+  letter-spacing:1px !important;text-transform:uppercase !important;
+}
+html body #paymentModal .vgco .vgref-fila b{
+  color:#f5f5fa !important;font-size:17px !important;font-family:ui-monospace,monospace !important;
+}
+html body #paymentModal .vgco .vgref-fila .vgk-monto-sub{
+  display:block !important;color:#8a8aa3 !important;font-size:11px !important;margin-top:2px !important;
+}
+html body #paymentModal .vgco .vgref-copia{
+  background:#1d1830 !important;color:#c4b5fd !important;border:1px solid #3d3480 !important;
+  border-radius:8px !important;padding:8px 12px !important;font-weight:800 !important;cursor:pointer !important;
+  flex:0 0 auto !important;
+}
+html body #paymentModal .vgco .vgref-nota{color:#8a8aa3 !important;font-size:12px !important;margin:0 !important}
+html body #paymentModal .vgco .vgref-hora{
+  border:1px solid #262640 !important;border-radius:10px !important;padding:11px 13px !important;
+  color:#a5a5bf !important;font-size:12.5px !important;background:#0e0e1a !important;
+}
+/* ── Tus datos ── */
+html body #paymentModal .vgco .vg-payment-contact-grid label{color:#a5a5bf !important;font-size:12.5px !important}
+html body #paymentModal .vgco .vg-payment-contact-grid input,
+html body #paymentModal .vgco .vg-payment-contact-grid textarea{
+  background:#0a0a12 !important;border:1px solid #262640 !important;border-radius:10px !important;
+  color:#f5f5fa !important;padding:11px 13px !important;width:100% !important;box-sizing:border-box !important;
+}
+/* ── Comprobante ── */
+html body #paymentModal .vgco .vg-pay-proof{
+  border:1.5px dashed #3d3480 !important;background:#100e1c !important;
+  border-radius:14px !important;padding:20px !important;margin-top:0 !important;
+}
+html body #paymentModal .vgco .vg-pay-proof > p.vgk-proof-tit{
+  color:#f5f5fa !important;font-weight:800 !important;text-align:center !important;margin:0 0 14px !important;
+}
+html body #paymentModal .vgco .vg-pay-proof > p.vgk-proof-tit span{
+  display:block !important;color:#8a8aa3 !important;font-size:12px !important;font-weight:400 !important;margin-top:3px !important;
+}
+html body #paymentModal .vgco .vgcfuente-btn{
+  border:1px solid #3d3480 !important;background:#1d1830 !important;color:#c4b5fd !important;
+  border-radius:10px !important;font-weight:800 !important;min-height:46px !important;
+}
+html body #paymentModal .vgco .vgcfuente-hint{color:#8a8aa3 !important;text-align:center !important}
+html body #paymentModal .vgco .vg-pay-proof-name{color:#a5a5bf !important;text-align:center !important;margin-top:10px !important}
+html body #paymentModal .vgco .vgacc{
+  display:flex !important;gap:10px !important;align-items:flex-start !important;
+  color:#a5a5bf !important;font-size:12.5px !important;margin:16px 0 0 !important;
+  background:transparent !important;border:0 !important;padding:0 !important;cursor:pointer !important;
+}
+html body #paymentModal .vgco .vgacc a{color:#a78bfa !important}
+/* ── Columna derecha: resumen ── */
+html body #paymentModal .vgco .vgco-resumen-h{font-weight:800;font-size:16px;margin:0 0 18px}
+html body #paymentModal .vgco .vgk-resumen{
+  background:transparent !important;border:0 !important;padding:0 !important;margin:0 !important;
+  display:block !important;
+}
+html body #paymentModal .vgco .vgk-portada{
+  width:58px !important;height:76px !important;border-radius:10px !important;overflow:hidden !important;
+  background:#1d1830 !important;float:left !important;margin-right:13px !important;
+}
+html body #paymentModal .vgco .vgk-portada img{width:100% !important;height:100% !important;object-fit:cover !important}
+html body #paymentModal .vgco .vgk-resumen-info > b{font-size:15px !important;color:#f5f5fa !important}
+html body #paymentModal .vgco .vgk-resumen-info > small{color:#8a8aa3 !important;font-size:12px !important;display:block !important}
+html body #paymentModal .vgco .vgk-filas{clear:both !important;border-top:1px solid #23233a !important;margin-top:20px !important;padding-top:16px !important}
+html body #paymentModal .vgco .vgk-filas > div{
+  display:flex !important;justify-content:space-between !important;gap:12px !important;
+  font-size:13px !important;margin-bottom:9px !important;color:#f5f5fa !important;
+}
+html body #paymentModal .vgco .vgk-filas > div > span:first-child{color:#8a8aa3 !important}
+html body #paymentModal .vgco .vgk-filas .vgk-entrega b{color:#34d399 !important}
+html body #paymentModal .vgco .vgk-filas .vgco-comision b{color:#34d399 !important}
+html body #paymentModal .vgco .vgk-filas .vgk-total{display:none !important}
+html body #paymentModal .vgco .vgk-cupon{
+  background:transparent !important;border:0 !important;padding:0 !important;margin:6px 0 0 !important;
+}
+html body #paymentModal .vgco .vgk-cupon > p{
+  color:#8a8aa3 !important;font-size:12.5px !important;text-transform:none !important;
+  letter-spacing:0 !important;margin:0 0 8px !important;font-weight:700 !important;
+}
+html body #paymentModal .vgco .vg-pay-coupon-row{display:flex !important;gap:8px !important}
+html body #paymentModal .vgco .vg-pay-coupon-row input{
+  flex:1 !important;background:#0a0a12 !important;border:1px solid #262640 !important;
+  border-radius:10px !important;color:#f5f5fa !important;padding:10px 12px !important;min-width:0 !important;
+}
+html body #paymentModal .vgco .vg-pay-coupon-row button{
+  background:#1d1830 !important;color:#c4b5fd !important;border:1px solid #3d3480 !important;
+  border-radius:10px !important;padding:10px 16px !important;font-weight:800 !important;cursor:pointer !important;
+}
+/* ── Total y acciones ── */
+html body #paymentModal .vgco .vgco-pie{margin-top:auto !important;padding-top:20px !important}
+html body #paymentModal .vgco .vg-pay-total-chip{
+  display:flex !important;justify-content:space-between !important;align-items:baseline !important;
+  border-top:1px solid #23233a !important;padding:16px 0 0 !important;margin:0 0 16px !important;
+  background:transparent !important;width:auto !important;
+}
+html body #paymentModal .vgco .vg-pay-total-chip small{color:#a5a5bf !important;font-size:13px !important}
+html body #paymentModal .vgco .vg-pay-total-chip strong{font-size:26px !important;color:#f5f5fa !important}
+html body #paymentModal .vgco .vg-pay-total-chip del{color:#8a8aa3 !important;font-size:14px !important;margin-right:8px !important}
+html body #paymentModal .vgco .vg-pay-actions{
+  display:block !important;padding:0 !important;background:transparent !important;border:0 !important;
+}
+html body #paymentModal .vgco .vg-pay-actions .primary{
+  width:100% !important;background:linear-gradient(135deg,#8b5cf6,#6d28d9) !important;color:#fff !important;
+  border:0 !important;border-radius:12px !important;padding:15px !important;font-weight:900 !important;
+  font-size:14.5px !important;box-shadow:0 8px 24px rgba(124,58,237,.35) !important;cursor:pointer !important;
+}
+html body #paymentModal .vgco .vg-pay-actions .primary:disabled{opacity:.55 !important;box-shadow:none !important}
+html body #paymentModal .vgco .vg-pay-actions .secondary{
+  width:100% !important;background:transparent !important;color:#8a8aa3 !important;border:0 !important;
+  padding:11px !important;font-weight:700 !important;cursor:pointer !important;
+}
+html body #paymentModal .vgco .vgpay-nota,
+html body #paymentModal .vgco .vgk-pie{display:none !important}
+html body #paymentModal .vgco #vg119Falta{color:#fbbf24 !important;font-size:12px !important;text-align:center !important;margin:8px 0 0 !important}
+html body #paymentModal .vgco .vgk-confianza{
+  display:grid !important;grid-template-columns:1fr 1fr 1fr !important;gap:8px !important;margin-top:14px !important;
+}
+html body #paymentModal .vgco .vgk-confianza > div{
+  background:#141424 !important;border-radius:9px !important;padding:9px 4px !important;
+  text-align:center !important;font-size:10.5px !important;color:#8a8aa3 !important;
+  display:flex !important;flex-direction:column !important;align-items:center !important;gap:3px !important;
+}
+html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !important}
+/* ── Movil ── */
+@media (max-width:760px){
+  html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{border:0 !important}
+  html body #paymentModal .vgco .vgpay-top{padding:13px 16px !important}
+  html body #paymentModal .vgco .vgco-marca{display:none !important}
+  html body #paymentModal .vgco .vgco-titulo-movil{display:block !important;order:1}
+  html body #paymentModal .vgco .vgco-confianza-top{margin-left:auto !important;gap:0 !important}
+  html body #paymentModal .vgco .vgco-confianza-top span:not(.vgco-ssl){display:none !important}
+  html body #paymentModal .vgco .vgco-confianza-top .vgco-ssl{font-size:11px !important}
+  html body #paymentModal .vgco .x.vgpay-atras{order:0 !important;margin-left:0 !important;width:34px !important;height:34px !important}
+  html body #paymentModal .vgco .vgco-grid{display:flex !important;flex-direction:column !important}
+  html body #paymentModal .vgco .vgco-der{display:contents !important}
+  html body #paymentModal .vgco .vgco-resumen-caja{
+    order:1 !important;padding:14px 16px 0 !important;
+  }
+  html body #paymentModal .vgco .vgco-resumen-h{display:none !important}
+  html body #paymentModal .vgco .vgk-resumen{
+    background:#10101c !important;border:1px solid #23233a !important;border-radius:14px !important;
+    padding:12px !important;
+  }
+  html body #paymentModal .vgco .vgk-portada{width:44px !important;height:58px !important}
+  html body #paymentModal .vgco .vgk-filas{display:none !important}
+  html body #paymentModal .vgco .vgk-cupon{order:3 !important;padding:0 16px !important;margin-top:14px !important}
+  html body #paymentModal .vgco .vgco-pasos-caja{order:0 !important;padding:14px 16px 0 !important}
+  html body #paymentModal .vgco .vgpay-cuerpo{
+    order:2 !important;padding:0 16px 196px !important;
+  }
+  html body #paymentModal .vgco .vgco-pasos{gap:6px;margin:0 0 8px}
+  html body #paymentModal .vgco .vgco-pasos .vgco-paso,
+  html body #paymentModal .vgco .vgco-pasos .vgco-linea{display:none !important}
+  html body #paymentModal .vgco .vgco-pasos .vgco-seg{
+    display:block !important;flex:1;height:4px;border-radius:99px;background:#2a2a45;
+  }
+  html body #paymentModal .vgco .vgco-pasos .vgco-seg.hecho{background:#34d399}
+  html body #paymentModal .vgco .vgco-pasos .vgco-seg.actual{background:#7c3aed}
+  html body #paymentModal .vgco .vgco-paso-movil{
+    display:block !important;font-size:11.5px;color:#8a8aa3;margin-bottom:14px;
+  }
+  html body #paymentModal .vgco .vgco-paso-movil b{color:#fff}
+  html body #paymentModal .vgco .vgco-pie{
+    order:4 !important;position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;
+    background:#0e0e1a !important;border-top:1px solid #23233a !important;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom)) !important;z-index:6 !important;
+  }
+  html body #paymentModal .vgco .vg-pay-total-chip{border:0 !important;padding:0 !important;margin:0 0 10px !important}
+  html body #paymentModal .vgco .vg-pay-total-chip strong{font-size:19px !important}
+  html body #paymentModal .vgco .vg-pay-actions .secondary{display:none !important}
+  html body #paymentModal .vgco .vgk-confianza{display:none !important}
+  html body #paymentModal .vgco .vgref{grid-template-columns:1fr 1fr !important}
+  html body #paymentModal .vgco .vg-payment-contact-grid{grid-template-columns:1fr !important}
+}
+
+</style>
+<script id="vg-checkout-pro-v1-js">
+(function(){
+  'use strict';
+  if(window.__VG_CHECKOUT_PRO_V1__) return;
+  window.__VG_CHECKOUT_PRO_V1__ = true;
+
+  var corriendo = false;
+
+  function modal(){ return document.getElementById('paymentModal'); }
+  function tarjeta(){
+    var m = modal();
+    return m ? m.querySelector('.vg-pay-modal-new') : null;
+  }
+  function el(tag, clase, html){
+    var e = document.createElement(tag);
+    if(clase) e.className = clase;
+    if(html != null) e.innerHTML = html;
+    return e;
+  }
+  function mover(nodo, destino, antesDe){
+    if(!nodo || !destino) return;
+    if(nodo.parentNode === destino && (!antesDe || nodo.nextSibling === antesDe)) return;
+    if(antesDe && antesDe.parentNode === destino) destino.insertBefore(nodo, antesDe);
+    else destino.appendChild(nodo);
+  }
+
+  /* Arma el esqueleto una vez: encabezado, pasos, rejilla y columna
+     derecha. Los nodos reales (metodos, referencia, cupon, datos,
+     comprobante, terminos, resumen, total y botones) solo cambian de
+     sitio; ningun ID ni handler se toca. */
+  function armar(card){
+    if(card.querySelector('.vgco-grid')) return true;
+    var cuerpo = card.querySelector('.vgpay-cuerpo');
+    var top = card.querySelector('.vgpay-top');
+    if(!cuerpo || !top) return false; /* v115 aun no estructura */
+
+    card.classList.add('vgco');
+
+    /* Encabezado: marca + confianza; la flecha de volver de v115 se
+       queda (en movil es el «atras», en PC cierra). */
+    if(!top.querySelector('.vgco-marca')){
+      var marca = el('div','vgco-marca',
+        '<span class="vgco-logo">V</span><span><b>VESSEL GAMES</b>' +
+        '<small>Checkout seguro</small></span>');
+      top.insertBefore(marca, top.firstChild);
+      var tituloMovil = el('span','vgco-titulo-movil','Checkout seguro');
+      top.insertBefore(tituloMovil, marca.nextSibling);
+      var confianza = el('div','vgco-confianza-top',
+        '<span class="vgco-ssl"><b>●</b> Conexión cifrada SSL</span>' +
+        '<span>Entrega garantizada</span><span>Soporte 24/7</span>');
+      top.appendChild(confianza);
+    }
+
+    /* Pasos */
+    var pasos = el('div','vgco-pasos',
+      '<span class="vgco-seg hecho"></span><span class="vgco-seg actual"></span>' +
+      '<span class="vgco-seg"></span>' +
+      '<span class="vgco-paso hecho">✓ 1. Producto</span><span class="vgco-linea"></span>' +
+      '<span class="vgco-paso actual">2. Método de pago</span><span class="vgco-linea"></span>' +
+      '<span class="vgco-paso">3. Comprobante</span>');
+    var pasoMovil = el('div','vgco-paso-movil',
+      'Paso 2 de 3 · <b>Método de pago</b>');
+    var pasosCaja = el('div','vgco-pasos-caja');
+    pasosCaja.appendChild(pasos);
+    pasosCaja.appendChild(pasoMovil);
+
+    /* Titulos de la columna izquierda */
+    var hMetodo = el('p','vgco-h','Método de pago');
+    var subMetodo = el('p','vgco-sub','Elige cómo pagar. Sin comisiones adicionales.');
+    var hComp = el('p','vgco-h vgco-h-comprobante','Comprobante de pago');
+    var subComp = el('p','vgco-sub','Sube tu comprobante y te entregamos en minutos.');
+    cuerpo.insertBefore(subComp, cuerpo.firstChild);
+    cuerpo.insertBefore(hComp, subComp);
+    cuerpo.insertBefore(subMetodo, hComp);
+    cuerpo.insertBefore(hMetodo, subMetodo);
+
+    /* Rejilla: pasos + cuerpo (izquierda) + columna derecha */
+    var grid = el('div','vgco-grid');
+    var der = el('div','vgco-der');
+    var resumenCaja = el('div','vgco-resumen-caja');
+    resumenCaja.appendChild(el('p','vgco-resumen-h','Resumen del pedido'));
+    var pie = el('div','vgco-pie');
+    der.appendChild(resumenCaja);
+    der.appendChild(pie);
+    card.insertBefore(grid, cuerpo);
+    grid.appendChild(pasosCaja);
+    grid.appendChild(cuerpo);
+    grid.appendChild(der);
+    return true;
+  }
+
+  /* Orden de la columna izquierda. Solo mueve si hace falta, para no
+     pelear con los observadores de v64/v103/v115/kinguin/v2-v4. */
+  function ordenarIzquierda(card, cuerpo){
+    var metodos = document.getElementById('vgPayMethods');
+    var candado = document.getElementById('vgPagoCandado');
+    var hayFichas = metodos && metodos.querySelector('.vg-pay-method');
+    var rotulos = Array.prototype.slice.call(
+      cuerpo.querySelectorAll(':scope > .vgpay-rotulo'));
+    var rotDatos = null;
+    rotulos.forEach(function(r){
+      if(r.textContent === 'Cómo pagas') r.classList.add('vgco-oculto');
+      if(r.textContent === 'Tus datos') rotDatos = r;
+    });
+    var deseado = [];
+    function mete(n){ if(n && deseado.indexOf(n) < 0) deseado.push(n); }
+    mete(cuerpo.querySelector('.vgco-h:not(.vgco-h-comprobante)'));
+    mete(cuerpo.querySelector('.vgco-h:not(.vgco-h-comprobante) + .vgco-sub'));
+    if(candado && !hayFichas){ mete(candado); mete(metodos); }
+    else{ mete(metodos); mete(candado); }
+    mete(card.querySelector('.vgref'));
+    mete(rotDatos);
+    mete(document.getElementById('vg10PaymentContact'));
+    mete(document.getElementById('vgInternalContactFields'));
+    mete(cuerpo.querySelector('.vgco-h-comprobante'));
+    mete(cuerpo.querySelector('.vgco-h-comprobante + .vgco-sub'));
+    mete(card.querySelector('.vg-pay-proof'));
+    mete(card.querySelector('.vgacc'));
+    var actuales = Array.prototype.slice.call(cuerpo.children);
+    var resto = actuales.filter(function(n){ return deseado.indexOf(n) < 0; });
+    var destino = deseado.concat(resto);
+    var igual = destino.length === actuales.length &&
+      destino.every(function(n,i){ return n === actuales[i]; });
+    if(!igual) destino.forEach(function(n){ cuerpo.appendChild(n); });
+  }
+
+  function repasar(){
+    if(corriendo) return;
+    var card = tarjeta();
+    if(!card) return;
+    corriendo = true;
+    try{
+      if(!armar(card)){ corriendo = false; return; }
+      var cuerpo = card.querySelector('.vgpay-cuerpo');
+      var der = card.querySelector('.vgco-der');
+      var resumenCaja = card.querySelector('.vgco-resumen-caja');
+      var pie = card.querySelector('.vgco-pie');
+
+      /* Derecha: resumen real de kinguin, cupon, total y acciones */
+      mover(card.querySelector('.vgk-resumen'), resumenCaja);
+      var cuponInput = document.getElementById('vgCouponInput');
+      var cajaCupon = cuponInput && cuponInput.closest
+        ? cuponInput.closest('.vgpay-cuerpo > div, .vgco-der > div') : null;
+      if(cajaCupon){
+        if(!cajaCupon.classList.contains('vgk-cupon'))
+          cajaCupon.classList.add('vgk-cupon');
+        var titCupon = cajaCupon.querySelector('p');
+        if(titCupon && titCupon.textContent.indexOf('Código de descuento') < 0)
+          titCupon.textContent = 'Código de descuento';
+        mover(cajaCupon, der, pie);
+      }
+      mover(card.querySelector('.vg-pay-total-chip'), pie,
+            card.querySelector('.vg-pay-actions'));
+      mover(card.querySelector('.vg-pay-actions'), pie);
+
+      /* Fila «Comision de pago: Gratis» en el resumen */
+      var filas = card.querySelector('.vgk-filas');
+      if(filas && !filas.querySelector('.vgco-comision')){
+        var com = el('div','vgco-comision',
+          '<span>Comisión de pago</span><b>Gratis</b>');
+        var total = filas.querySelector('.vgk-total');
+        if(total) filas.insertBefore(com, total);
+        else filas.appendChild(com);
+      }
+
+      /* Sin emojis en la UI nueva: botones de comprobante */
+      Array.prototype.forEach.call(
+        card.querySelectorAll('.vgcfuente-btn'), function(b){
+          var t = b.textContent.replace(/^[^A-Za-zÁÉÍÓÚÑ]+/, '').trim();
+          if(t && b.textContent !== t) b.textContent = t;
+        });
+
+      ordenarIzquierda(card, cuerpo);
+    }catch(e){
+      if(window.console && console.warn) console.warn('[Vessel] Checkout pro:', e);
+    }
+    corriendo = false;
+  }
+
+  function arriba(){
+    var card = tarjeta();
+    if(card) card.scrollTop = 0;
+    var m = modal();
+    if(m) m.scrollTop = 0;
+  }
+
+  function arrancar(){
+    var m = modal();
+    if(m){
+      /* Sin debounce: corre antes de pintar, como la guarda v4. */
+      new MutationObserver(function(){ repasar(); })
+        .observe(m, {childList:true, subtree:true});
+    }
+    if(typeof window.openPaymentModal === 'function' &&
+       !window.openPaymentModal.__vgCheckoutPro){
+      var anterior = window.openPaymentModal;
+      var envuelto = function(){
+        var r = anterior.apply(this, arguments);
+        repasar(); arriba();
+        if(window.requestAnimationFrame) requestAnimationFrame(arriba);
+        setTimeout(function(){ repasar(); arriba(); }, 120);
+        setTimeout(repasar, 500);
+        return r;
+      };
+      envuelto.__vgCheckoutPro = true;
+      window.openPaymentModal = envuelto;
+    }
+    setInterval(function(){
+      var mm = modal();
+      if(mm && mm.classList.contains('active')) repasar();
+    }, 700);
+    repasar();
+  }
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+  window.addEventListener('load', repasar, {once:true});
+})();
+
 </script>
 </body>
 </html>
