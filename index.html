@@ -78216,5 +78216,548 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
 <script id="vg-header-limpio-v5-script">
 (function(){'use strict';window.__vgHeaderLimpioV5='2026-12-13-nombre-a-lo-largo-slogan-9';})();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════
+     VG · Ventana de pago tipo Kinguin (opción A elegida por Miguel
+     2026-12-13: «se mira falsa» porque no mostraba qué se compra).
+
+     Se construye ENCIMA de la fase 115 sin tocar lo que hace funcionar
+     el pago: el total sigue viviendo en #payModalTotal (aquí solo se
+     espeja en el resumen), el monto exacto y la referencia siguen
+     siendo el panel .vgref de la fase 64 (se reubica y se viste, no se
+     duplica), los métodos los sigue trayendo la fase 103 desde
+     Supabase, y cupón, campos, comprobante y botón conservan IDs y
+     handlers. Lo nuevo: resumen del pedido con portada, colores reales
+     de marca, aviso de monto exacto, fila de confianza y pie.
+
+     Si este guion fallara, la ventana queda como la dejó la fase 115:
+     la clase vgk-on (que esconde el chip de total viejo) solo se pone
+     cuando el resumen ya se construyó.
+     ═══════════════════════════════════════════════════════════════════ -->
+<style id="vg-pago-kinguin-css">
+  /* ── Tarjeta y cabecera ── */
+  html body #paymentModal .vg-pay-modal-new.vgpay-card{
+    background:#0d0b16 !important;
+    border:1px solid #2a2444 !important;
+  }
+  /* La fase 115 fuerza el texto «Pago» en el h2 cada vez que repasa;
+     el «seguro» va por CSS para no pelear con su observador. */
+  html body #paymentModal .vgpay-titulo h2::after{content:' seguro';}
+  html body #paymentModal .vgpay-pasos span.on{background:#8b5cf6 !important;}
+  html body #paymentModal .vgpay-top .vgpay-seguro{
+    margin-left:auto;
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:0.6875rem;font-weight:800;color:#3ddc97;white-space:nowrap;
+    background:rgba(61,220,151,.10);border:1px solid rgba(61,220,151,.35);
+    padding:5px 10px;border-radius:999px;
+  }
+  /* El chip de total de la 115 se esconde solo cuando el resumen ya
+     muestra el total (clase vgk-on puesta por el guion). El elemento
+     sigue en el DOM: cupón y referencia lo siguen usando. */
+  html body #paymentModal .vgpay-card.vgk-on .vg-pay-total-chip{display:none !important;}
+
+  /* ── Resumen del pedido ── */
+  html body #paymentModal .vgk-resumen{
+    display:flex;gap:12px;
+    background:#171331;border:1px solid #2a2444;border-radius:16px;
+    padding:12px;margin:0;
+  }
+  html body #paymentModal .vgk-portada{
+    width:64px;height:84px;flex:0 0 64px;border-radius:10px;overflow:hidden;
+    background:linear-gradient(150deg,#3b2a7a,#1c1540 60%,#120d2b);
+    border:1px solid rgba(255,255,255,.14);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#fff;padding:6px;
+  }
+  html body #paymentModal .vgk-portada img{width:100%;height:100%;object-fit:cover;display:block;}
+  html body #paymentModal .vgk-portada b{font-size:1.375rem;font-weight:900;line-height:1;}
+  html body #paymentModal .vgk-portada span{
+    font-size:0.5rem;font-weight:800;letter-spacing:.14em;color:#b79cff;margin-top:5px;
+  }
+  html body #paymentModal .vgk-resumen-info{flex:1;min-width:0;}
+  html body #paymentModal .vgk-resumen-info > b{
+    display:block;font-size:0.9375rem;font-weight:800;color:#fff;line-height:1.3;
+  }
+  html body #paymentModal .vgk-resumen-info > small{
+    display:block;font-size:0.75rem;color:#9d95c4;margin-top:2px;line-height:1.35;
+  }
+  html body #paymentModal .vgk-filas{margin-top:9px;font-size:0.8125rem;}
+  html body #paymentModal .vgk-filas > div{
+    display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#cfc8f5;
+  }
+  html body #paymentModal .vgk-filas .vgk-item span:first-child{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  html body #paymentModal .vgk-filas .vgk-entrega b{color:#3ddc97;font-weight:800;}
+  html body #paymentModal .vgk-filas .vgk-total{
+    border-top:1px dashed #352d5c;margin-top:5px;padding-top:8px;
+    color:#fff;font-weight:800;font-size:1rem;align-items:baseline;
+  }
+  html body #paymentModal .vgk-filas .vgk-total .vgk-total-monto{
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  html body #paymentModal .vgk-filas .vgk-total del{
+    color:#8f87b8;font-size:0.8125rem;font-weight:600;margin-right:7px;
+  }
+
+  /* ── Rótulos ── */
+  html body #paymentModal .vgpay-rotulo{color:#9d95c4 !important;}
+
+  /* ── Métodos: colores reales de marca, elegido en morado ── */
+  html body #paymentModal .vg-pay-method{
+    background:#171331 !important;
+    border:1.5px solid #2a2444 !important;
+    border-radius:16px !important;
+  }
+  html body #paymentModal .vg-pay-method.on{
+    border-color:#8b5cf6 !important;
+    background:#1c1540 !important;
+  }
+  html body #paymentModal .vgpay-marca{
+    width:auto !important;min-width:56px;height:32px !important;flex:0 0 auto !important;
+    padding:0 10px;border-radius:8px !important;
+    font-size:0.8125rem !important;font-weight:900 !important;letter-spacing:.04em;
+  }
+  html body #paymentModal .vgpay-marca.bbva{background:#004481 !important;color:#fff !important;}
+  html body #paymentModal .vgpay-marca.oxxo{background:#e1251b !important;color:#fff !important;}
+  html body #paymentModal .vgpay-marca.oxxo .vgk-xo{color:#ffd200;}
+  html body #paymentModal .vgpay-marca.binance{background:#f0b90b !important;color:#181a20 !important;}
+  html body #paymentModal .vgpay-marca.otro{background:#2a2444 !important;color:#cfc8f5 !important;}
+  html body #paymentModal .vgpay-txt b{color:#fff !important;}
+  html body #paymentModal .vgpay-txt span{color:#9d95c4 !important;}
+  html body #paymentModal .vgpay-radio{border-color:#453b78 !important;}
+  html body #paymentModal .vg-pay-method.on .vgpay-radio{border-color:#8b5cf6 !important;}
+  html body #paymentModal .vg-pay-method.on .vgpay-radio::after{background:#8b5cf6 !important;}
+  html body #paymentModal .vg-pay-method-row{
+    background:#100c24 !important;border:1px solid #2a2444 !important;
+    border-radius:12px !important;color:#9d95c4 !important;
+  }
+  html body #paymentModal .vg-pay-method-row code{color:#fff !important;}
+  html body #paymentModal .vg-pay-copy-all{
+    border:1px solid rgba(139,92,246,.5) !important;
+    background:rgba(139,92,246,.14) !important;
+    color:#c4a8ff !important;border-radius:12px !important;
+  }
+
+  /* ── Aviso de monto exacto (panel .vgref de la fase 64, revestido) ── */
+  html body #paymentModal .vgref{
+    margin:0 !important;padding:13px 14px !important;
+    border:1px solid rgba(61,220,151,.38) !important;border-radius:14px !important;
+    background:rgba(61,220,151,.07) !important;
+  }
+  html body #paymentModal .vgk-aviso{
+    font-size:0.8125rem;line-height:1.55;color:#c9f5df;
+  }
+  html body #paymentModal .vgk-aviso b{color:#3ddc97;font-size:0.9375rem;}
+  html body #paymentModal .vgref-fila small{color:#8fd8b8 !important;}
+  html body #paymentModal .vgref-fila b.dinero{color:#3ddc97 !important;}
+  html body #paymentModal .vgref-copia{
+    border:1px solid rgba(61,220,151,.45) !important;
+    background:rgba(61,220,151,.12) !important;color:#a7f3cf !important;
+    border-radius:999px !important;padding:7px 13px !important;
+  }
+  html body #paymentModal .vgref-nota{color:#b9b2d9 !important;border-top-color:rgba(255,255,255,.08) !important;}
+
+  /* ── Cupón ── */
+  html body #paymentModal .vgk-cupon{
+    background:#14102a !important;border:1px solid #241d47 !important;
+    border-radius:16px !important;padding:13px 14px !important;
+  }
+  html body #paymentModal .vg-pay-coupon-row input{
+    background:#100c24 !important;border:1px solid #2a2444 !important;color:#f4f2ff !important;
+  }
+  html body #paymentModal .vg-pay-coupon-row button{
+    border:1px solid rgba(139,92,246,.5) !important;
+    background:rgba(139,92,246,.14) !important;color:#c4a8ff !important;
+  }
+
+  /* ── Campos de contacto ── */
+  html body #paymentModal .vg-payment-contact-grid label{color:#9d95c4 !important;}
+  html body #paymentModal .vg-payment-contact-grid input,
+  html body #paymentModal .vg-payment-contact-grid textarea{
+    background:#100c24 !important;border:1px solid #2a2444 !important;color:#f4f2ff !important;
+  }
+  html body #paymentModal .vg-payment-contact-grid input:focus,
+  html body #paymentModal .vg-payment-contact-grid textarea:focus{
+    border-color:#8b5cf6 !important;outline:none !important;
+  }
+
+  /* ── Comprobante ── */
+  html body #paymentModal .vg-pay-proof{
+    border:1.5px dashed #453b78 !important;border-radius:16px !important;
+    background:rgba(139,92,246,.06) !important;padding:16px !important;
+  }
+  html body #paymentModal .vg-pay-proof > p.vgk-proof-tit{
+    text-align:center;color:#b79cff !important;font-size:0.875rem !important;font-weight:800;
+  }
+  html body #paymentModal .vg-pay-proof > p.vgk-proof-tit span{
+    display:block;color:#9d95c4;font-size:0.75rem;font-weight:600;margin-top:3px;
+  }
+  html body #paymentModal .vgcfuente-btn{
+    border:1px solid rgba(139,92,246,.45) !important;
+    background:rgba(139,92,246,.12) !important;color:#d6c6ff !important;
+  }
+  html body #paymentModal .vg-pay-proof-name{color:#9d95c4 !important;}
+
+  /* ── Botón principal morado ── */
+  html body #paymentModal .vgpay-card .vg-pay-actions{
+    background:linear-gradient(180deg,rgba(13,11,22,0),#0d0b16 22%) !important;
+  }
+  html body #paymentModal .vgpay-card .vg-pay-actions .primary{
+    background:linear-gradient(135deg,#8b5cf6,#6d28d9) !important;
+    color:#fff !important;
+    box-shadow:0 8px 22px rgba(109,40,217,.45) !important;
+  }
+  html body #paymentModal .vgpay-card .vg-pay-actions .secondary{
+    border:1px solid #2a2444 !important;color:#cfc8f5 !important;
+  }
+  html body #paymentModal .vgpay-nota{color:#8f87b8 !important;}
+
+  /* ── Fila de confianza y pie ── */
+  html body #paymentModal .vgk-confianza{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;
+  }
+  html body #paymentModal .vgk-confianza > div{
+    display:flex;align-items:center;gap:8px;
+    font-size:0.6875rem;font-weight:700;color:#cfc8f5;line-height:1.3;
+    background:#14102a;border:1px solid #241d47;border-radius:11px;padding:8px 10px;
+  }
+  html body #paymentModal .vgk-confianza svg{flex:0 0 auto;color:#3ddc97;}
+  html body #paymentModal .vgk-pie{
+    text-align:center;font-size:0.75rem;color:#8f87b8;line-height:1.55;margin:2px 0 0;
+  }
+  html body #paymentModal .vgk-pie b{color:#cfc8f5;}
+
+  html body #paymentModal .vgpay-card :focus-visible{
+    outline:2px solid #8b5cf6 !important;outline-offset:2px !important;
+  }
+  @media(max-width:380px){
+    html body #paymentModal .vgk-portada{width:54px;height:72px;flex-basis:54px;}
+    html body #paymentModal .vgk-confianza > div{font-size:0.625rem;padding:7px 8px;}
+  }
+</style>
+<script id="vg-pago-kinguin-js">
+(function(){
+  'use strict';
+  if(window.__VG_PAGO_KINGUIN__) return;
+  window.__VG_PAGO_KINGUIN__ = true;
+
+  var ordenActual = null;
+  var aplicando = false;
+  var espera = null;
+  var firmaResumen = '';
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>\"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function dinero(n){
+    if(typeof window.fmt === 'function'){
+      try{ return window.fmt(Number(n || 0)); }catch(e){}
+    }
+    return '$' + Number(n || 0).toLocaleString('es-MX',
+      {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN';
+  }
+  function modal(){ return document.getElementById('paymentModal'); }
+  function tarjeta(){
+    var m = modal();
+    return m ? m.querySelector('.vg-pay-modal-new') : null;
+  }
+
+  var SVG = {
+    escudo:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    rayo:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+    chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',
+    estrella:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>',
+    subir:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>'
+  };
+
+  /* ── Portada: la del artículo, o la de su tarjeta en la tienda,
+        o placeholder de marca. Nunca se inventa una portada. ── */
+  function portada(item){
+    if(item && item.image) return String(item.image);
+    if(item && item.title){
+      try{
+        var imgs = document.querySelectorAll('img[alt]');
+        for(var i = 0; i < imgs.length; i++){
+          if(imgs[i].getAttribute('alt') === item.title && imgs[i].src)
+            return imgs[i].src;
+        }
+      }catch(e){}
+    }
+    return '';
+  }
+
+  function resumenHTML(orden){
+    var items = (orden && orden.items) || [];
+    if(!items.length) return '';
+    var primero = items[0] || {};
+    var img = portada(primero);
+    var inicial = esc(String(primero.title || 'V').trim().charAt(0).toUpperCase() || 'V');
+    var portadaHTML = img
+      ? '<div class="vgk-portada"><img src="' + esc(img) + '" alt="' +
+        esc(primero.title || '') + '" onerror="this.parentNode.innerHTML=\'<b>' +
+        inicial + '</b><span>VESSEL GAMES</span>\'"></div>'
+      : '<div class="vgk-portada"><b>' + inicial + '</b><span>VESSEL GAMES</span></div>';
+
+    var filas = '';
+    if(items.length === 1){
+      filas += '<div><span>Subtotal</span><span>' + esc(dinero(primero.price)) + '</span></div>';
+    }else{
+      items.forEach(function(it){
+        var nombre = String(it.title || 'Producto') +
+          (it.option ? ' · ' + it.option : '');
+        filas += '<div class="vgk-item"><span>' + esc(nombre) + '</span><span>' +
+          esc(dinero(it.price)) + '</span></div>';
+      });
+    }
+    filas += '<div class="vgk-entrega"><span>Entrega</span><b>Inmediata</b></div>';
+    filas += '<div class="vgk-total"><span>Total</span>' +
+      '<span><del class="vgk-total-original" style="display:none"></del>' +
+      '<span class="vgk-total-monto"></span></span></div>';
+
+    var titulo = items.length === 1
+      ? String(primero.title || 'Tu pedido')
+      : 'Tu pedido (' + items.length + ' productos)';
+    var subtitulo = items.length === 1
+      ? String(primero.option || '')
+      : items.map(function(it){ return String(it.title || ''); }).join(' · ');
+
+    return portadaHTML +
+      '<div class="vgk-resumen-info"><b>' + esc(titulo) + '</b>' +
+      (subtitulo ? '<small>' + esc(subtitulo) + '</small>' : '') +
+      '<div class="vgk-filas">' + filas + '</div></div>';
+  }
+
+  /* Espejo del total: #payModalTotal manda (cupón, moneda y la fase 65
+     escriben ahí); el resumen solo lo refleja. */
+  function espejarTotal(){
+    var m = modal(); if(!m) return;
+    var origen = document.getElementById('payModalTotal');
+    var destino = m.querySelector('.vgk-total-monto');
+    if(origen && destino && destino.textContent !== origen.textContent)
+      destino.textContent = origen.textContent;
+    var delOrigen = document.getElementById('payOriginalTotal');
+    var delDestino = m.querySelector('.vgk-total-original');
+    if(delDestino){
+      var visible = delOrigen && delOrigen.textContent &&
+        delOrigen.style.display !== 'none';
+      var texto = visible ? delOrigen.textContent : '';
+      if(delDestino.textContent !== texto) delDestino.textContent = texto;
+      var disp = visible ? '' : 'none';
+      if(delDestino.style.display !== disp) delDestino.style.display = disp;
+    }
+    var avisoMonto = m.querySelector('.vgk-aviso b');
+    var refMonto = m.querySelector('.vgref-fila b.dinero');
+    var monto = refMonto ? refMonto.textContent
+      : (origen ? origen.textContent : '');
+    if(avisoMonto && monto && avisoMonto.textContent !== monto)
+      avisoMonto.textContent = monto;
+  }
+
+  function aplicar(){
+    if(aplicando) return;
+    var m = modal(), card = tarjeta();
+    if(!m || !card) return;
+    /* Hasta que la fase 115 estructure la tarjeta no se toca nada:
+       su cuerpo desplazable es donde vive todo esto. */
+    if(!card.classList.contains('vgpay-card')) return;
+    var cuerpo = card.querySelector('.vgpay-cuerpo');
+    if(!cuerpo) return;
+
+    aplicando = true;
+    try{
+      /* Cabecera: subtítulo y chip «Protegido» a la derecha. El título
+         «Pago seguro» lo completa el CSS (la 115 fuerza el texto). */
+      var sub = card.querySelector('.vgpay-titulo span');
+      if(sub && sub.textContent !== 'Paso 2 de 2 · Vessel Games')
+        sub.textContent = 'Paso 2 de 2 · Vessel Games';
+      var top = card.querySelector('.vgpay-top');
+      var seguro = card.querySelector('.vgpay-seguro');
+      if(top && seguro && seguro.parentNode !== top) top.appendChild(seguro);
+
+      /* Resumen del pedido */
+      var orden = ordenActual || window.pendingPaymentOrder || null;
+      var resumen = cuerpo.querySelector('.vgk-resumen');
+      if(orden && orden.items && orden.items.length){
+        var firma = JSON.stringify(orden.items.map(function(it){
+          return [it.title, it.option, it.price, it.image || ''];
+        }));
+        if(!resumen){
+          resumen = document.createElement('div');
+          resumen.className = 'vgk-resumen';
+          cuerpo.insertBefore(resumen, cuerpo.firstChild);
+          firmaResumen = '';
+        }
+        if(firma !== firmaResumen){
+          resumen.innerHTML = resumenHTML(orden);
+          firmaResumen = firma;
+        }
+        if(!card.classList.contains('vgk-on')) card.classList.add('vgk-on');
+      }
+
+      /* Marcas con sus colores: OXXO con la XO amarilla y Binance con
+         su rombo. Las fichas las reescribe la fase 103 en cada apertura
+         y las envuelve la 115; esto se reaplica a las nuevas. */
+      Array.prototype.forEach.call(
+        m.querySelectorAll('.vgpay-marca'), function(chip){
+          if(chip.dataset.vgk === '1') return;
+          if(chip.classList.contains('oxxo')){
+            chip.innerHTML = 'OX<span class="vgk-xo">XO</span>';
+            chip.dataset.vgk = '1';
+          }else if(chip.classList.contains('binance')){
+            chip.innerHTML = '◆&nbsp;BNB';
+            chip.dataset.vgk = '1';
+          }
+        });
+
+      /* Aviso de monto exacto dentro del panel de la fase 64 */
+      var ref = m.querySelector('.vgref');
+      if(ref && !ref.querySelector('.vgk-aviso')){
+        var aviso = document.createElement('div');
+        aviso.className = 'vgk-aviso';
+        aviso.innerHTML = 'Transfiere el monto exacto <b></b> para ' +
+          'identificar tu pago al instante.';
+        ref.insertBefore(aviso, ref.firstChild);
+      }
+
+      /* Cupón: clase para vestirlo sin tocar su lógica */
+      var cuponInput = document.getElementById('vgCouponInput');
+      if(cuponInput){
+        var cajaCupon = cuponInput.closest ? cuponInput.closest('.vgpay-cuerpo > div') : null;
+        if(cajaCupon && !cajaCupon.classList.contains('vgk-cupon'))
+          cajaCupon.classList.add('vgk-cupon');
+      }
+
+      /* Comprobante: título claro, mismos botones e input */
+      var proofTit = m.querySelector('.vg-pay-proof > p');
+      if(proofTit && !proofTit.classList.contains('vgk-proof-tit')){
+        proofTit.classList.add('vgk-proof-tit');
+        proofTit.innerHTML = SVG.subir + ' Sube tu comprobante' +
+          '<span>Foto o captura de la transferencia</span>';
+      }
+
+      /* Botón principal: mismo handler, texto del mockup */
+      var btn = card.querySelector('.vg-pay-actions .primary');
+      if(btn && btn.textContent.trim() !== 'Ya pagué, enviar comprobante')
+        btn.textContent = 'Ya pagué, enviar comprobante';
+
+      /* Fila de confianza y pie, tras la nota de la 115 */
+      var acciones = card.querySelector('.vg-pay-actions');
+      if(acciones && !acciones.querySelector('.vgk-confianza')){
+        var conf = document.createElement('div');
+        conf.className = 'vgk-confianza';
+        conf.innerHTML =
+          '<div>' + SVG.escudo + 'Compra protegida</div>' +
+          '<div>' + SVG.rayo + 'Entrega en minutos</div>' +
+          '<div>' + SVG.chat + 'Soporte por WhatsApp</div>' +
+          '<div>' + SVG.estrella + 'Referencias reales</div>';
+        acciones.appendChild(conf);
+        var pie = document.createElement('p');
+        pie.className = 'vgk-pie';
+        pie.innerHTML = 'Al confirmar tu pago te entregamos tu código en ' +
+          '<b>Mi cuenta</b> y por WhatsApp.';
+        acciones.appendChild(pie);
+      }
+
+      ordenarCuerpo(cuerpo, m);
+      espejarTotal();
+    }catch(e){
+      /* Si algo falla, la ventana queda como la dejó la fase 115. */
+      if(window.console && console.warn) console.warn('[Vessel] Pago Kinguin:', e);
+    }
+    aplicando = false;
+  }
+
+  /* Orden del mockup A dentro del cuerpo desplazable. Solo se mueve
+     algo si el orden actual no es el buscado, para no entrar en
+     bucle con los observadores de las fases 64/103/115. */
+  function ordenarCuerpo(cuerpo, m){
+    var metodos = document.getElementById('vgPayMethods');
+    var candado = document.getElementById('vgPagoCandado');
+    var hayFichas = metodos && metodos.querySelector('.vg-pay-method');
+    var rotulos = Array.prototype.slice.call(
+      cuerpo.querySelectorAll(':scope > .vgpay-rotulo'));
+    var rotPagos = null, rotDatos = null;
+    rotulos.forEach(function(r){
+      if(r.textContent === 'Cómo pagas') rotPagos = r;
+      if(r.textContent === 'Tus datos') rotDatos = r;
+    });
+    var cuponInput = document.getElementById('vgCouponInput');
+    var cajaCupon = cuponInput && cuponInput.closest
+      ? cuponInput.closest('.vgpay-cuerpo > div') : null;
+
+    var deseado = [];
+    function mete(el){ if(el && deseado.indexOf(el) < 0) deseado.push(el); }
+    mete(cuerpo.querySelector('.vgk-resumen'));
+    mete(rotPagos);
+    /* Sin sesión el candado tapa los métodos: la 115 pone el rótulo
+       antes del candado, así que ese es el orden que no pelea. */
+    if(candado && !hayFichas){ mete(candado); mete(metodos); }
+    else{ mete(metodos); mete(candado); }
+    mete(m.querySelector('.vgref'));
+    mete(cajaCupon);
+    mete(rotDatos);
+    mete(document.getElementById('vg10PaymentContact'));
+    mete(document.getElementById('vgInternalContactFields'));
+    mete(m.querySelector('.vg-pay-proof'));
+
+    var actuales = Array.prototype.slice.call(cuerpo.children);
+    var resto = actuales.filter(function(el){ return deseado.indexOf(el) < 0; });
+    var destino = deseado.concat(resto);
+    var igual = destino.length === actuales.length &&
+      destino.every(function(el, i){ return el === actuales[i]; });
+    if(!igual) destino.forEach(function(el){ cuerpo.appendChild(el); });
+  }
+
+  function programar(){
+    if(aplicando) return;
+    clearTimeout(espera);
+    espera = setTimeout(aplicar, 60);
+  }
+
+  /* Capturar la orden al abrir (la 103 y la 115 envuelven después;
+     el orden de envoltura no importa, la orden llega igual). */
+  function envolver(){
+    if(typeof window.openPaymentModal !== 'function') return false;
+    if(window.openPaymentModal.__vgKinguin) return true;
+    var anterior = window.openPaymentModal;
+    var envuelto = function(orden){
+      if(orden && orden.items) ordenActual = orden;
+      var r = anterior.apply(this, arguments);
+      aplicar();
+      setTimeout(aplicar, 80);
+      setTimeout(aplicar, 450);
+      return r;
+    };
+    envuelto.__vgKinguin = true;
+    window.openPaymentModal = envuelto;
+    return true;
+  }
+
+  function arrancar(){
+    if(!envolver()){
+      var n = 0;
+      var t = setInterval(function(){ if(envolver() || ++n > 60) clearInterval(t); }, 250);
+    }
+    var m = modal();
+    if(m){
+      new MutationObserver(programar)
+        .observe(m, {childList:true, subtree:true});
+    }
+    var total = document.getElementById('payModalTotal');
+    if(total){
+      new MutationObserver(function(){ espejarTotal(); })
+        .observe(total, {childList:true, characterData:true, subtree:true});
+    }
+    aplicar();
+  }
+
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+  window.addEventListener('load', aplicar, {once:true});
+})();
+</script>
 </body>
 </html>
