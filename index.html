@@ -77390,6 +77390,7 @@ function ocultarTodo(card){
   ['.vg-lg-view'].forEach(function(s){
     Array.prototype.forEach.call(card.querySelectorAll(s), function(el){ el.style.display='none'; });
   });
+  Array.prototype.forEach.call(card.querySelectorAll('.vg-lg-show'), function(el){ el.style.display='none'; });
 }
 function mostrarVista(id){
   var card = qs('#vg10Auth .vg10-auth-card'); if(!card) return;
@@ -77407,6 +77408,7 @@ function volverALogin(){
   if(tabL && tabL.parentNode) tabL.parentNode.style.display = 'flex';
   if(tabL){ tabL.className = 'vg10-btn primary'; tabL.style.flex='1'; }
   if(tabR){ tabR.className = 'vg10-btn'; tabR.style.flex='1'; }
+  Array.prototype.forEach.call(card.querySelectorAll('.vg-lg-show'), function(el){ el.style.display=''; });
   ponerEncabezado('login');
   msg('');
 }
@@ -77498,7 +77500,7 @@ async function pedirOtp(btn){
     qs('#vgLgOtpPaso1').style.display = 'none';
     qs('#vgLgOtpPaso2').style.display = '';
     qs('#vgLgOtpDestino').textContent = email;
-    msg('Te mandamos un código de 6 dígitos. Revisa tu bandeja y spam.', true);
+    msg('Te mandamos un código a tu correo. Revisa tu bandeja y spam.', true);
     cuentaRegresiva(qs('#vgLgOtpReenviar'));
     setTimeout(function(){ var i=qs('#vgLgOtpCode'); if(i) i.focus(); }, 60);
   }catch(e){
@@ -77508,7 +77510,7 @@ async function pedirOtp(btn){
 }
 async function verificarOtp(btn){
   var code = digits((qs('#vgLgOtpCode')||{}).value || '');
-  if(code.length !== 6){ msg('Escribe el código de 6 dígitos.'); return; }
+  if(code.length < 6 || code.length > 8){ msg('Escribe el código completo que llegó a tu correo.'); return; }
   var c = sb(); if(!c){ msg('No hay conexión con el servidor.'); return; }
   btn.disabled = true; btn.textContent = 'Verificando...';
   try{
@@ -77595,8 +77597,8 @@ async function revisarWhatsApp(user, alTerminar){
   var c = sb(); if(!c) return;
   try{
     var r = await c.from('vg_users').select('id,phone,phone_cc').eq('id', user.id).maybeSingle();
-    if(r.error || !r.data) return; /* sin ficha legible no se bloquea */
-    if(digits(r.data.phone).length >= 8) return;
+    if(r.error) return; /* sin lectura no se bloquea */
+    if(r.data && digits(r.data.phone).length >= 8) return;
     completarUser = user;
     completarCallback = alTerminar || null;
     abrirModal();
@@ -77617,9 +77619,12 @@ async function guardarWhatsApp(btn){
         return;
       }
     }catch(e){ /* si no se puede comprobar, el UPDATE decide */ }
+    var meta = completarUser.user_metadata || {};
     var up = await c.from('vg_users')
-      .update({ phone: phone, phone_cc: cc })
-      .eq('id', completarUser.id)
+      .upsert({ id: completarUser.id,
+                name: meta.full_name || meta.name || '',
+                email: completarUser.email || '',
+                phone: phone, phone_cc: cc }, { onConflict: 'id' })
       .select('id,phone');
     if(up.error || !up.data || !up.data.length){
       var m = String((up.error && up.error.message) || '');
@@ -77690,8 +77695,8 @@ function crearVistas(card){
     '</div>' +
     '<div id="vgLgOtpPaso2" style="display:none">' +
       '<p>Escribe el código que llegó a <b id="vgLgOtpDestino" style="color:#fff"></b>. Vence en unos minutos.</p>' +
-      '<label class="vg-lg-label" for="vgLgOtpCode">Código de 6 dígitos</label>' +
-      '<input id="vgLgOtpCode" class="vg-lg-otpcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">' +
+      '<label class="vg-lg-label" for="vgLgOtpCode">Código que llegó a tu correo</label>' +
+      '<input id="vgLgOtpCode" class="vg-lg-otpcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••">' +
       '<button type="button" id="vgLgOtpVerificar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Entrar con el código</button>' +
       '<button type="button" id="vgLgOtpReenviar" class="vg-lg-secondary">Reenviar código</button>' +
     '</div>' +
