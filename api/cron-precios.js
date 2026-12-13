@@ -70,11 +70,18 @@ module.exports = async (req, res) => {
        esconder, ni cambiar precios—. Los juegos que no aparecen aquí es
        porque de verdad no están en el catálogo descargado, no porque la
        consulta fallara. */
-    const [tipoCambio, crudos] = await Promise.all([
-      P.tipoDeCambio(),
-      P.bajarCatalogo(CONCURRENCIA_PAGINAS),
-    ]);
-    const kinguin = P.agrupar(crudos, tipoCambio);
+    /* 13 dic 2026: la fuente es la API ESA oficial de Kinguin. El
+       endpoint público bloquea las IP de Vercel con 403, así que el botón
+       del panel y este cron fallaban siempre desde el servidor. La llave
+       vive en KINGUIN_ESA_API_KEY (Vercel); sin ella, error claro. */
+    if (!process.env.KINGUIN_ESA_API_KEY) {
+      return res.status(503).json({
+        error: 'Falta la llave de la API de Kinguin en Vercel (variable KINGUIN_ESA_API_KEY). ' +
+          'Pégala una vez en los ajustes del proyecto y vuelve a pulsar. No se cambió ningún precio.',
+        faltaLlave: true,
+      });
+    }
+    const tipoCambio = await P.tipoDeCambio();
 
     /* ── Salvaguarda: la descarga no puede venir a medias ──
        El 4 dic 2026 el cron escondió 300 juegos en una corrida porque su
@@ -85,18 +92,23 @@ module.exports = async (req, res) => {
        "ya no están en Kinguin". Un catálogo normal trae ~19.800 productos
        crudos y ~4.600 juegos agrupados; si viene muy por debajo, no se
        escribe nada y la corrida responde 502 para revisarlo a mano. */
-    if (crudos.length < 15000 || kinguin.size < 3500) {
-      throw new Error('Catálogo de Kinguin incompleto (' + crudos.length + ' productos, ' + kinguin.size + ' juegos); se aborta sin escribir nada.');
-    }
-
     // El catálogo de la tienda, de mil en mil que es lo que Supabase deja.
+    // Va antes del barrido ESA: el agrupado mapea título->slug exacto.
     const filas = [];
     let desde = 0;
     while (true) {
-      const lote = await P.supa('vg_xbox_games?select=slug,title,price,precio_lista,ms_id,status,image&slug=not.is.null&order=slug.asc&limit=1000&offset=' + desde);
+      const lote = await P.supa('vg_xbox_games?select=slug,title,edicion,price,precio_lista,ms_id,status,image&slug=not.is.null&order=slug.asc&limit=1000&offset=' + desde);
       filas.push.apply(filas, lote);
       if (lote.length < 1000) break;
       desde += 1000;
+    }
+
+    const esa = await P.bajarCatalogoESA(tipoCambio, filas);
+    const kinguin = esa.mapa;
+    /* Salvaguarda adaptada a ESA: un barrido normal trae ~17,300 productos
+       y ~4,600 juegos agrupados. Muy por debajo = descarga a medias. */
+    if (esa.totalProductos < 12000 || kinguin.size < 3000) {
+      throw new Error('Catálogo de la API de Kinguin incompleto (' + esa.totalProductos + ' productos, ' + kinguin.size + ' juegos); se aborta sin escribir nada.');
     }
 
     /* El precio de la tienda de Xbox se relee cada vez. Guardarlo y no volver
@@ -169,7 +181,15 @@ module.exports = async (req, res) => {
 
     const cambios = { sube: [], baja: [], oculta: [], revive: [], alta: [], portada: [], igual: 0, sinCambio: 0, store: [] };
 
+    let protegidosSinCoberturaESA = 0;
     for (const f of filas) {
+      /* Exclusiones permanentes: ni precio ni escondido, nunca, hasta que
+         Miguel lo decida (delistados / ficha mal emparejada). */
+      if (P.EXCLUIR_PERMANENTES.has(f.slug)) {
+        kinguin.delete(f.slug);
+        cambios.igual++;
+        continue;
+      }
       const o = kinguin.get(f.slug);
       const guardado = Number(f.precio_lista || 0);
       const idMS = fichaDe(f);
@@ -183,11 +203,13 @@ module.exports = async (req, res) => {
       }
 
       if (!o) {
-        /* Aquí el catálogo SÍ se descargó entero (si no, ya se habría
-           lanzado el error de arriba): que no aparezca es que de verdad
-           ya no está en Kinguin. */
-        if (f.status !== 'hidden') cambios.oculta.push({ slug: f.slug, title: f.title, motivo: 'ya no está en Kinguin' });
-        else cambios.igual++;
+        /* ESA no cubre todo lo que el público sí (cuentas/acceso o ausentes:
+           ~50 filas). Esos quedan PROTEGIDOS: ni se esconden ni se les toca
+           el precio por ausencia, igual que en la aplicación ESA del
+           13 dic. Esconder sigue pasando cuando el juego sí está en ESA
+           pero ya no deja ganancia o se pasa de la Store. */
+        if (f.status !== 'hidden') protegidosSinCoberturaESA++;
+        cambios.igual++;
         continue;
       }
 
@@ -241,16 +263,36 @@ module.exports = async (req, res) => {
        Sin precio de la Store no se puede comprobar que no salga más caro que
        Microsoft, así que esos esperan a la siguiente corrida del script de
        la PC, que sí sabe preguntárselo. */
+    /* Altas: solo con precio oficial de Xbox verificado hoy. Sin ficha o
+       sin precio en la Store no entra (así quedó fuera el alta absurda de
+       Forza Motorsport 6 a $4,955 el 13 dic), y el precio final se calcula
+       ya contra ese precio oficial, nunca por encima del 90% de la Store. */
+    const candidatasAlta = [];
     for (const [slug, o] of kinguin) {
       const costo = Math.round(o.costoBase * (1 + P.CFG.cuota));
       const r = P.precioDeVenta(costo, o.ofertas, 0, slug);
       if (r.venta == null) continue;
-      cambios.alta.push({
-        slug, title: o.titulo, edicion: o.edicion, plataforma: o.plataforma,
-        ahora: r.venta, costo, region: o.region, url: o.url,
-        generos: (o.generos || []).join(' · '), portada: o.portada,
-      });
+      candidatasAlta.push({ slug, o, costo });
     }
+    let altasDescartadasSinPrecioXbox = 0;
+    const aVerificar = candidatasAlta.slice(0, 80);
+    const fichasAlta = await P.enTanda(aVerificar, 8, async (c) =>
+      P.buscarEnMicrosoft(c.o.titulo, c.o.edicion));
+    const preciosAlta = await P.preciosDeMicrosoft(
+      fichasAlta.filter(Boolean).map((m) => m.id));
+    aVerificar.forEach((c, i) => {
+      const ficha = fichasAlta[i];
+      const lista = ficha ? Number(preciosAlta[ficha.id] || 0) : 0;
+      if (!ficha || !lista) { altasDescartadasSinPrecioXbox++; return; }
+      const r = P.precioDeVenta(c.costo, c.o.ofertas, lista, c.slug);
+      if (r.venta == null) { altasDescartadasSinPrecioXbox++; return; }
+      cambios.alta.push({
+        slug: c.slug, title: c.o.titulo, edicion: c.o.edicion, plataforma: c.o.plataforma,
+        ahora: r.venta, costo: c.costo, region: c.o.region, url: c.o.url,
+        generos: (c.o.generos || []).join(' · '), portada: c.o.portada,
+        precio_lista: lista, ms_id: ficha.id,
+      });
+    });
 
     /* ── Una versión por juego (regla 2026-12-04) ──
        En la tienda hay UNA fila por cada juego: el título ya trae la
@@ -304,6 +346,9 @@ module.exports = async (req, res) => {
       conPrecioDeXbox: filas.filter((f) => Number(f.precio_lista || 0) > 0).length,
       conFichaDeXbox: filas.filter((f) => f.ms_id).length,
       altasNuevas: cambios.alta.length,
+      fuente: 'API ESA de Kinguin',
+      protegidosSinCoberturaESA,
+      altasDescartadasSinPrecioXbox,
       portadasCruzadas: cambios.portada.length,
       ejemplosPortadas: cambios.portada.slice(0, 6).map(function (c) { return c.title; }),
       primerasAltas: cambios.alta.slice(0, 6).map(function (a) { return a.title + ' a ' + a.ahora; }),
@@ -448,6 +493,11 @@ module.exports = async (req, res) => {
     resumen.segundos = Math.round((Date.now() - t0) / 1000);
     res.json(resumen);
   } catch (e) {
-    res.status(502).json({ error: String(e.message).slice(0, 200), segundos: Math.round((Date.now() - t0) / 1000) });
+    const faltaLlave = e && e.codigo === 'falta_llave_esa';
+    res.status(faltaLlave ? 503 : 502).json({
+      error: String(e.message).slice(0, 300),
+      faltaLlave: !!faltaLlave,
+      segundos: Math.round((Date.now() - t0) / 1000),
+    });
   }
 };

@@ -949,9 +949,222 @@ async function esAdmin(req) {
   }
 }
 
+
+/* ───────── Kinguin ESA oficial (13 dic 2026) ─────────
+ * El endpoint público de arriba (kinguin.net/services/library) bloquea las
+ * IP de centro de datos de Vercel con HTTP 403: por eso «Revisar precios de
+ * hoy» en el panel siempre fallaba aunque Miguel ya tiene tienda ESA.
+ * Esta ruta usa la API oficial para tiendas externas (gateway.kinguin.net)
+ * con la llave en la variable de entorno KINGUIN_ESA_API_KEY de Vercel.
+ * Es el espejo en JS de vessel-precios/esa/esa_repaso.py (agrupar): mismos
+ * filtros (cuenta/acceso, prepaid, India, <1 EUR, beta/demo, moneda de
+ * juego y llaves misteriosas, DLC suelto), edición derivada del título y
+ * mapeo título->slug exacto de la tienda cuando el título coincide único.
+ * Devuelve el mismo Map que agrupar() para no tocar el resto del cron. */
+const EXCLUIR_PERMANENTES = new Set([
+  'wwe-2k24-deluxe-edition-deluxe',
+  'the-golf-club-2019-featuring-pga-tour-standard',
+  'wwe-2k18-standard',
+  'final-fantasy-xiv-online-complete-collector-s-edition-complete-collector-s',
+  'wwe-2k23-deluxe-edition-deluxe',
+  'star-wars-episode-i-racer-standard',
+  'spintires-mudrunner-standard',
+  'tom-clancy-s-the-division-season-pass-standard',
+]);
+const REGION_INDIA_ESA = new Set([16, 145]);
+const GENEROS_ESA = {
+  Action: 'Acción', Adventure: 'Aventura', Strategy: 'Estrategia', RPG: 'RPG',
+  MMO: 'MMO', Racing: 'Carreras', Sport: 'Deportes', FPS: 'Shooter',
+  Simulation: 'Simulación', Indie: 'Indie', Casual: 'Casual', Puzzle: 'Puzzle',
+  'Open World': 'Mundo abierto', Horror: 'Terror', Platformer: 'Plataformas',
+  'Story rich': 'Historia', Fighting: 'Lucha', 'Hack and Slash': 'Hack and slash',
+  'Co-op': 'Cooperativo', 'Third-Person Shooter': 'Shooter', Survival: 'Supervivencia',
+  'Visual Novel': 'Novela visual', 'Point & click': 'Aventura', Anime: 'Anime',
+  Fantasy: 'Fantasía',
+};
+const EDICIONES_ESA = [
+  'Digital Deluxe', 'Super Deluxe', 'Cross-Gen Deluxe', 'Cross-Gen Digital',
+  "Complete Collector's", "Collector's", "Spacer's Choice", "Director's Cut",
+  'Game of the Year', 'GOTY', 'Deluxe', 'Ultimate', 'Gold', 'Complete',
+  'Definitive', 'Enhanced', 'Special', 'Premium', 'Legendary', 'Elite',
+  'Platinum', 'Anniversary', 'Extended', 'Essentials', 'Digital',
+  'Cross-Gen', 'Console', 'Supporter', 'Standard',
+];
+
+function derivarEdicionESA(titulo) {
+  const t = String(titulo || '').trim();
+  if (/\b(Game of the Year|G\.?O\.?T\.?Y\.?)\s*(Edition)?\s*$/i.test(t)) return 'GOTY';
+  for (const ed of EDICIONES_ESA) {
+    const re = new RegExp('\\b' + ed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(Edition|Bundle)\\s*$', 'i');
+    if (re.test(t)) return ed;
+  }
+  let m = t.match(/[-:]\s*([A-Za-z][A-Za-z' ]{1,30}?)\s+Edition\s*$/);
+  if (m && m[1].trim().split(/\s+/).length <= 3) {
+    return m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  m = t.match(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+){0,2})\s+Edition\s*$/);
+  if (m) return m[1].trim();
+  if (/\bCross-Gen\b/i.test(t)) return 'Cross-Gen';
+  return 'Standard';
+}
+
+function regionESA(p) {
+  const lim = String(p.regionalLimitations || '').trim();
+  const excluidos = p.countryLimitation || [];
+  if (['REGION FREE', 'REST OF THE WORLD', 'GLOBAL'].indexOf(lim.toUpperCase()) >= 0 || !excluidos.length) return 'Global';
+  if (excluidos.indexOf('MX') < 0 && ['AMERICAS', 'LATAM'].indexOf(lim.toUpperCase()) >= 0) return 'Latam';
+  const mapa = {
+    Argentina: 'Argentina', 'Turkey (Türkiye)': 'Turquía', Brazil: 'Brasil',
+    'United States': 'Estados Unidos', 'United Kingdom': 'Reino Unido',
+    Canada: 'Canadá', Australia: 'Australia', Germany: 'Alemania',
+  };
+  if (mapa[lim]) return mapa[lim];
+  if (lim.toUpperCase().indexOf('EUROPE') >= 0) return 'Europa';
+  return 'Otra región';
+}
+
+function plataformaESA(p) {
+  const nombre = p.name || '';
+  const one = /xbox\s*one/i.test(nombre);
+  const series = /xbox\s*series/i.test(nombre);
+  if (one && series) return 'Xbox One / Series';
+  if (series) return 'Xbox Series';
+  if (one) return 'Xbox One';
+  return String(p.platform || '').indexOf('Series') >= 0 ? 'Xbox Series' : 'Xbox One';
+}
+
+function normalizarTituloESA(t) {
+  return String(t || '').toLowerCase().normalize('NFD')
+    .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+async function bajarCatalogoESA(tipoCambio, filasTienda) {
+  const llave = String(process.env.KINGUIN_ESA_API_KEY || '').trim();
+  if (!llave) {
+    const e = new Error('Falta la llave de la API de Kinguin en Vercel (variable KINGUIN_ESA_API_KEY). ' +
+      'Sin ella no se pueden revisar los precios de hoy; no se cambió ningún precio.');
+    e.codigo = 'falta_llave_esa';
+    throw e;
+  }
+  const BASE = 'https://gateway.kinguin.net/esa/api/v2/products';
+  async function esaGet(platform, page) {
+    const url = BASE + '?limit=100&page=' + page + '&platform=' + encodeURIComponent(platform);
+    const r = await fetch(url, { headers: { 'X-Api-Key': llave, accept: 'application/json' } });
+    if (!r.ok) throw new Error('ESA HTTP ' + r.status + ' en ' + platform + ' página ' + page);
+    return r.json();
+  }
+
+  const productos = [];
+  const vistos = new Set();
+  const fallos = [];
+  for (const platform of ['Xbox One', 'Xbox Series X|S']) {
+    const primera = await esaGet(platform, 1);
+    const total = (primera.page && primera.page.totalElements) || 0;
+    const paginas = (primera.page && primera.page.totalPages) || 1;
+    const lote = ((primera._embedded || {}).products || []).slice();
+    const resto = await enTanda(
+      Array.from({ length: Math.max(0, paginas - 1) }, (_, i) => i + 2), 12,
+      async (pg) => ((await esaGet(platform, pg))._embedded || {}).products || []);
+    for (const l of resto) {
+      if (l) lote.push.apply(lote, l);
+      else fallos.push(platform + ': página sin respuesta');
+    }
+    if (lote.length < total) fallos.push(platform + ': bajaron ' + lote.length + ' de ' + total);
+    for (const p of lote) {
+      if (!p || vistos.has(p.productId)) continue;
+      vistos.add(p.productId);
+      productos.push(p);
+    }
+  }
+  if (fallos.length) {
+    const e = new Error('No se pudo bajar el catálogo de la API de Kinguin (' + fallos[0] +
+      (fallos.length > 1 ? ' · +' + (fallos.length - 1) + ' fallos más' : '') + ')');
+    e.codigo = 'kinguin_no_disponible';
+    throw e;
+  }
+
+  // Título normalizado -> fila de la tienda (solo si es único), como el .py.
+  const porTitulo = new Map();
+  for (const f of filasTienda || []) {
+    const k = normalizarTituloESA(f.title);
+    if (!porTitulo.has(k)) porTitulo.set(k, []);
+    porTitulo.get(k).push(f);
+  }
+  for (const [k, v] of porTitulo) {
+    if (v.length === 1) porTitulo.set(k, v[0]); else porTitulo.delete(k);
+  }
+
+  const mapa = new Map();
+  const rechazados = [];
+  const rechazadosPorSlug = new Map();
+  const filtros = { cuentaAccess: 0, prepaid: 0, india: 0, menor1eur: 0, betaDemo: 0, monedaMystery: 0, dlcSuelto: 0 };
+  function anotarRechazo(p, motivo) {
+    const titulo = tituloLimpio(p.name);
+    if (titulo.length < 3) return;
+    const slug = slugDe(titulo, derivarEdicionESA(titulo));
+    const previo = rechazadosPorSlug.get(slug);
+    if (previo) { previo.ofertas++; return; }
+    const r = { slug, titulo, motivo, ofertas: 1 };
+    rechazadosPorSlug.set(slug, r);
+    rechazados.push(r);
+  }
+
+  for (const p of productos) {
+    const nombre = p.name || '';
+    const motivoRechazo = tituloRechazado(nombre);
+    if (motivoRechazo) { anotarRechazo(p, motivoRechazo); continue; }
+    if (/\b(Account|Access)\b/i.test(nombre)) { filtros.cuentaAccess++; continue; }
+    const tags = (p.tags || []).map((t) => String(t).toLowerCase());
+    if (tags.indexOf('prepaid') >= 0 || /game pass|subscription card|xbox live gold/i.test(nombre)) { filtros.prepaid++; continue; }
+    if (REGION_INDIA_ESA.has(p.regionId)) { filtros.india++; continue; }
+    if ((p.price || 0) < 1) { filtros.menor1eur++; continue; }
+    if (/beta|early access|\bdemo\b/i.test(nombre)) { filtros.betaDemo++; continue; }
+    if (/\b(FUT|FIFA|FC) Points\b|Apex Coins|\bV-?Bucks\b|\bCOD ?Points\b|mystery (key|box)|random (key|game)/i.test(nombre)) { filtros.monedaMystery++; continue; }
+    const titulo = tituloLimpio(nombre);
+    if (titulo.length < 3) continue;
+    if (tags.indexOf('dlc') >= 0 && tags.indexOf('base') < 0 && !porTitulo.has(normalizarTituloESA(titulo))) { filtros.dlcSuelto++; continue; }
+
+    const fila = porTitulo.get(normalizarTituloESA(titulo));
+    const edicion = fila ? (fila.edicion || 'Standard') : derivarEdicionESA(titulo);
+    const slug = fila ? fila.slug : slugDe(titulo, edicion);
+    const costoBase = (p.price || 0) * tipoCambio;
+    const generos = [];
+    for (const g of p.genres || []) {
+      const es = GENEROS_ESA[g];
+      if (es && generos.indexOf(es) < 0) generos.push(es);
+    }
+    const portada = ((p.images || {}).cover || {}).url || '';
+    const url = p.kinguinId
+      ? 'https://www.kinguin.net/category/' + p.kinguinId
+      : 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent(nombre) + '&platforms=10,20&hideUnavailable=1&active=1';
+    const previo = mapa.get(slug);
+    if (!previo) {
+      mapa.set(slug, {
+        slug, titulo: fila ? fila.title : titulo, edicion, costoBase, ofertas: 1,
+        generos, region: regionESA(p), url, plataforma: plataformaESA(p),
+        // Portada solo para altas: en filas existentes no se propone tocar
+        // la imagen (guardia de portadas verificadas).
+        portada: fila ? '' : portada,
+      });
+    } else {
+      previo.ofertas++;
+      for (const g of generos) if (previo.generos.indexOf(g) < 0) previo.generos.push(g);
+      if (costoBase < previo.costoBase) {
+        previo.costoBase = costoBase;
+        previo.region = regionESA(p);
+        previo.url = url;
+        if (portada && !fila) previo.portada = portada;
+      }
+    }
+  }
+  mapa.rechazados = rechazados;
+  return { mapa, totalProductos: productos.length, filtros };
+}
+
 module.exports = {
   CFG, GANANCIA_FIJA_250, BARATOS_MIGUEL, ganancia, redondear, precioDeVenta, slugDe,
-  tipoDeCambio, agrupar, bajarCatalogo, buscarUno, enTanda,
+  tipoDeCambio, agrupar, bajarCatalogo, bajarCatalogoESA, EXCLUIR_PERMANENTES, buscarUno, enTanda,
   preciosDeMicrosoft, buscarEnMicrosoft, supa, esAdmin,
   tituloRechazado, generacionesDeMicrosoft, plataformaPorGeneracion, validarIngesta,
 };
