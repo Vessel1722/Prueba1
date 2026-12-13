@@ -79319,7 +79319,16 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
    existente como seccion de pago completa. Mismos IDs y logica. */
 html body #paymentModal{
   background:#0a0a12 !important;padding:0 !important;
+  /* v1.4 movil (video Miguel 13 dic): el modal viejo trae
+     backdrop-filter:blur(10px) sobre toda la pantalla, encima de la
+     aurora animada, con encabezado sticky + pie fixed + tarjetas
+     transparentes. En el telefono eso corrompe el repintado al
+     bajar (fantasmas/encimes). Sin blur, fondo opaco y sin scroll
+     propio del overlay: un solo scroll, el de la tarjeta. */
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  overflow:hidden !important;overscroll-behavior:contain !important;
 }
+html body:has(#paymentModal.active){overflow:hidden !important}
 html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{
   width:min(1240px,calc(100vw - 32px)) !important;max-width:1240px !important;
   height:calc(100dvh - 32px) !important;max-height:calc(100dvh - 32px) !important;
@@ -79329,6 +79338,9 @@ html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{
   display:flex !important;flex-direction:column !important;
   overflow-y:auto !important;overflow-x:hidden !important;
   font-family:inherit !important;
+  transform:none !important;animation:none !important;filter:none !important;
+  will-change:auto !important;overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;isolation:isolate !important;
 }
 /* ── Encabezado ── */
 html body #paymentModal .vgco .vgpay-top{
@@ -79403,7 +79415,7 @@ html body #paymentModal .vgco .vgpay-rotulo.vgco-oculto{display:none !important}
 /* ── Metodos ── */
 html body #paymentModal .vgco .vg-pay-methods{display:block !important}
 html body #paymentModal .vgco .vg-pay-method{
-  border:1px solid #262640 !important;background:transparent !important;
+  border:1px solid #262640 !important;background:#0e0e1a !important;
   border-radius:14px !important;padding:16px !important;margin:0 0 10px !important;
   height:auto !important;flex:none !important;cursor:pointer !important;
 }
@@ -79511,6 +79523,9 @@ html body #paymentModal .vgco .vgref-hora{
   color:#a5a5bf !important;font-size:12.5px !important;background:#0e0e1a !important;
 }
 /* ── Tus datos ── */
+html body #paymentModal .vgco .vg-payment-contact-grid{
+  background:#0a0a12 !important;border:0 !important;padding:0 !important;
+}
 html body #paymentModal .vgco .vg-payment-contact-grid label{color:#a5a5bf !important;font-size:12.5px !important}
 html body #paymentModal .vgco .vg-payment-contact-grid input,
 html body #paymentModal .vgco .vg-payment-contact-grid textarea{
@@ -79641,7 +79656,17 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   html body #paymentModal .vgco .vgco-confianza-top span:not(.vgco-ssl){display:none !important}
   html body #paymentModal .vgco .vgco-confianza-top .vgco-ssl{font-size:11px !important}
   html body #paymentModal .vgco .x.vgpay-atras{order:0 !important;margin-left:0 !important;width:34px !important;height:34px !important}
-  html body #paymentModal .vgco .vgco-grid{display:flex !important;flex-direction:column !important}
+  /* v1.4: todo opaco y sin sombras grandes en movil; nada
+     translucido que deje ver capas de abajo al repintar. */
+  html body #paymentModal .vgco .vgco-grid{
+    display:flex !important;flex-direction:column !important;background:#0a0a12 !important;
+  }
+  html body #paymentModal .vgco .vgpay-cuerpo,
+  html body #paymentModal .vgco .vgco-pasos-caja,
+  html body #paymentModal .vgco .vgco-resumen-caja{background:#0a0a12 !important}
+  html body #paymentModal .vgco .vg-pay-actions .primary{box-shadow:none !important}
+  html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{scrollbar-width:none !important}
+  html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco::-webkit-scrollbar{display:none !important}
   html body #paymentModal .vgco .vgco-der{display:contents !important}
   html body #paymentModal .vgco .vgco-resumen-caja{
     order:1 !important;padding:14px 16px 0 !important;
@@ -79656,7 +79681,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   html body #paymentModal .vgco .vgk-cupon{order:3 !important;padding:0 16px !important;margin-top:14px !important}
   html body #paymentModal .vgco .vgco-pasos-caja{order:0 !important;padding:14px 16px 0 !important}
   html body #paymentModal .vgco .vgpay-cuerpo{
-    order:2 !important;padding:0 16px 196px !important;
+    order:2 !important;padding:0 16px 240px !important;
   }
   html body #paymentModal .vgco .vgco-pasos{gap:6px;margin:0 0 8px}
   html body #paymentModal .vgco .vgco-pasos .vgco-paso,
