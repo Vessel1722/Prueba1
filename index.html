@@ -72563,6 +72563,13 @@ try{
     if (!wrap) return;
     if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; return; }
     document.body.classList.add('vg-redes-on');
+    var hero = document.querySelector('.section-hero-content');
+    if (hero && !hero.querySelector('.vg-redes-hero-strip')) {
+      var strip = document.createElement('div');
+      strip.className = 'vg-redes-hero-strip';
+      strip.innerHTML = '<span>52 servicios</span><span>Instagram · TikTok · Facebook · YouTube</span><span>Entrega automática</span><span>Refill 10 días</span>';
+      hero.appendChild(strip);
+    }
     wrap.style.display = '';
     if (grid) grid.style.display = 'none';
     var plats = document.getElementById('vgRedesPlats');
@@ -72871,6 +72878,27 @@ try{
       '.vg-redes-modal-card{width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:86px}' +
       '.vg-redes-pay{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;padding:15px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
       '}',
+      '@media (max-width:760px){' +
+      '#vgRedesWrap{max-width:100%;overflow:hidden;padding:0 2px}' +
+      '.vg-redes-list{grid-template-columns:minmax(0,1fr)}' +
+      '.vg-redes-row{max-width:100%;overflow:hidden}' +
+      '.vg-redes-name{flex:1 1 auto;min-width:0}' +
+      '.vg-redes-name b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}' +
+      '.vg-redes-name small{white-space:normal}' +
+      '.vg-redes-price{flex:0 0 auto;margin-left:auto;text-align:right}' +
+      '.vg-redes-price b{white-space:nowrap}' +
+      '.vg-redes-go{display:none}' +
+      '.vg-redes-filters input[type=search]{width:100%;max-width:100%}' +
+      '.vg-redes-group{flex-wrap:wrap}' +
+      'body.vg-redes-on [class*=termin],body.vg-redes-on [class*=condicion]{max-width:100%;overflow-wrap:anywhere;font-size:13px;line-height:1.55}' +
+      '}',
+      'body.vg-redes-on .section-hero{background:linear-gradient(135deg,#1e1b4b,#0f172a 55%,#042f2e);min-height:0}' +
+      'body.vg-redes-on .section-hero img{display:none !important}' +
+      'body.vg-redes-on .section-hero-content{padding:22px;max-width:100%}' +
+      'body.vg-redes-on .section-hero h2{overflow-wrap:anywhere}' +
+      '.vg-redes-hero-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
+      '.vg-redes-hero-strip span{font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}' +
+      '@media (max-width:760px){body.vg-redes-on .section-hero{border-radius:20px;margin:0 2px 16px}body.vg-redes-on .section-hero-content{padding:18px}}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -72900,12 +72928,18 @@ try{
       n++;
       try {
         pruneOldRedes(); pushServices(); ensureContainers(); wrapPaymentModal();
+        if (typeof window.showSection === 'function' && !window.showSection.__vgRedesWrapped) {
+          var origShow = window.showSection;
+          var wrappedShow = function () { var r = origShow.apply(this, arguments); setTimeout(renderRedesList, 60); return r; };
+          wrappedShow.__vgRedesWrapped = true; window.showSection = wrappedShow;
+        }
         if (typeof window.renderProducts === 'function' && !window.renderProducts.__vgRedesWrapped) {
           var orig = window.renderProducts;
           var wrapped = function () { pruneOldRedes(); var r = orig.apply(this, arguments); renderRedesList(); return r; };
           wrapped.__vgRedesWrapped = true; window.renderProducts = wrapped;
         }
         if (isRedesActive()) renderRedesList();
+        else if (document.body.classList.contains('vg-redes-on')) renderRedesList();
       } catch (e) {}
       if (n > 120) { /* sigue vigilando la rejilla duplicada */ }
     }, 500);
