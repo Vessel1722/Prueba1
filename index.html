@@ -72561,7 +72561,7 @@ try{
     var wrap = document.getElementById('vgRedesWrap');
     var grid = document.getElementById('productsGrid');
     if (!wrap) return;
-    if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; return; }
+    if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; Array.prototype.forEach.call(document.querySelectorAll('.vg-redes-hero-strip'), function (el) { el.remove(); }); return; }
     document.body.classList.add('vg-redes-on');
     var hero = document.querySelector('.section-hero-content');
     if (hero && !hero.querySelector('.vg-redes-hero-strip')) {
@@ -72896,7 +72896,8 @@ try{
       'body.vg-redes-on .section-hero img{display:none !important}' +
       'body.vg-redes-on .section-hero-content{padding:22px;max-width:100%}' +
       'body.vg-redes-on .section-hero h2{overflow-wrap:anywhere}' +
-      '.vg-redes-hero-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
+      'body.vg-redes-on .vg-redes-hero-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
+      'body:not(.vg-redes-on) .vg-redes-hero-strip{display:none!important}' +
       '.vg-redes-hero-strip span{font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}' +
       '@media (max-width:760px){body.vg-redes-on .section-hero{border-radius:20px;margin:0 2px 16px}body.vg-redes-on .section-hero-content{padding:18px}}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
@@ -72958,6 +72959,10 @@ try{
 #vgPanelNuevo,#vgPanelNuevo *{box-sizing:border-box}
 #vgPanelNuevo{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;background:#09090f;color:#f8fafc;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #vgPanelNuevo.vgpn-on{display:flex}
+/* Sin destello: mientras el panel nuevo verifica/monta, el viejo
+   queda tapado por su estado de carga; nunca se pinta. */
+#vgAdminModal.vgpn-cargando .vg-admin-panel>*:not(#vgPanelNuevo){visibility:hidden!important}
+#vgAdminModal.vgpn-cargando::after{content:'VESSEL GAMES · Cargando panel…';position:absolute;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#09090f;color:#e2e8f0;font:700 15px Inter,system-ui,sans-serif;letter-spacing:.02em}
 #vgPanelNuevo button,#vgPanelNuevo input,#vgPanelNuevo textarea,#vgPanelNuevo select{font:inherit}
 #vgPanelNuevo .vgpn-head{flex:none;display:flex;align-items:center;gap:14px;padding:12px 18px;background:rgba(17,17,27,.96);border-bottom:1px solid #232336;position:relative;z-index:5}
 #vgPanelNuevo .vgpn-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:none}
@@ -73101,8 +73106,6 @@ try{
 #vgPanelNuevo .vgpn-legacy-btn{min-height:92px;align-items:flex-start;justify-content:flex-start;text-align:left;flex-direction:column;gap:6px;padding:16px}
 #vgPanelNuevo .vgpn-legacy-btn small{color:#94a3b8;font-weight:500;line-height:1.4}
 #vgPanelNuevo .vgpn-bottom{display:none}
-#vgpnReturn{position:absolute;right:16px;bottom:76px;z-index:90;display:none;min-height:44px;padding:11px 16px;border-radius:14px;border:1px solid #7c3aed;background:#7c3aed;color:#fff;font-weight:900;box-shadow:0 16px 38px rgba(0,0,0,.45);cursor:pointer;font-family:Inter,system-ui,sans-serif}
-#vgpnReturn.vgpn-on{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:1180px){
   #vgPanelNuevo .vgpn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   #vgPanelNuevo .vgpn-sections,#vgPanelNuevo .vgpn-legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -73160,14 +73163,14 @@ try{
     { key: 'inicio', nombre: 'Inicio', icono: '🏠', desc: 'Cinta informativa, promociones del héroe y contenido principal.', tabs: [{ tab: 'inicio', nombre: 'Editor de Inicio' }] }
   ];
   var LEGACY = [
-    ['hoy', '⭑ Hoy', 'Resumen del día del panel anterior.'],
+    ['hoy', '⭑ Hoy', 'Resumen del día.'],
     ['soporte', '🛠 Soporte', 'Contraseñas y reportes de clientes.'],
-    ['pedidos', '📦 Pedidos anterior', 'La bandeja v6 completa, con adjuntos.'],
-    ['dashboard', '📊 Dashboard anterior', 'KPIs y gráfica del panel v12.'],
+    ['pedidos', '📦 Pedidos completo', 'La bandeja completa, con adjuntos.'],
+    ['dashboard', '📊 Dashboard', 'KPIs y gráfica.'],
     ['pagos', '💳 Métodos de pago', 'Cuentas donde depositan tus clientes.'],
     ['usuarios', '👥 Usuarios', 'Clientes, saldos y datos de cuenta.'],
     ['tokens', '🪙 Tokens', 'Reglas, canjes y resultados.'],
-    ['imagenes', '🖼 Imágenes', 'Editor de imágenes del panel anterior.'],
+    ['imagenes', '🖼 Imágenes', 'Editor de imágenes.'],
     ['settings', '⚙ Ajustes rápidos', 'Resumen y control de servicios.'],
     ['analytics', '📈 Analítica', 'Eventos internos de la tienda.'],
     ['reviews', '⭐ Recomendaciones', 'Reseñas y recomendaciones.'],
@@ -73179,7 +73182,7 @@ try{
     ['debug', '🧪 Diagnóstico', 'Estado de tablas y conexión.']
   ];
   var state = {
-    root: null, main: null, returnBtn: null, adminOk: false, operator: false, checking: false,
+    root: null, main: null, adminOk: false, operator: false, checking: false, cargandoTimer: null, refrescado: false,
     view: 'mando', sectionKey: null, sectionTab: null, legacyTab: null, legacyLabel: '',
     orders: [], ordersLoaded: false, ordersError: '', loading: false,
     orderFilter: 'todos', orderQuery: '', selectedOrderId: null,
@@ -73363,7 +73366,6 @@ try{
             '<div class="vgpn-results" id="vgpnSearchResults"></div></div>' +
           '<div class="vgpn-head-actions"><span class="vgpn-online"><i></i>Online</span>' +
             '<button type="button" class="vgpn-btn" data-vgpn-action="refresh" title="Actualizar datos">↻</button>' +
-            '<button type="button" class="vgpn-btn" data-vgpn-action="old"><span class="vgpn-old-label">Panel anterior</span><span aria-hidden="true">↩</span></button>' +
             '<button type="button" class="vgpn-btn vgpn-iconbtn" data-vgpn-action="close" aria-label="Cerrar panel">×</button></div>' +
         '</header>' +
         '<div class="vgpn-shell"><aside class="vgpn-side"><div class="vgpn-side-title">Centro de mando</div>' +
@@ -73375,15 +73377,6 @@ try{
       state.root = root;
       state.main = qs('#vgpnMain', root);
       bindRoot(root);
-    }
-    if (!state.returnBtn || !state.returnBtn.isConnected) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'vgpnReturn';
-      b.textContent = '✦ Panel nuevo';
-      b.addEventListener('click', function () { mostrarNuevo(state.view || 'mando'); });
-      p.appendChild(b);
-      state.returnBtn = b;
     }
     return state.root;
   }
@@ -73527,7 +73520,7 @@ try{
     restaurarHosted();
     var sec = document.getElementById('vgAdmin' + tab.charAt(0).toUpperCase() + tab.slice(1));
     if (!sec || !container) {
-      container.innerHTML = '<div class="vgpn-error">No encontré el editor anterior «' + esc(tab) + '». Ábrelo desde Panel anterior.</div>';
+      container.innerHTML = '<div class="vgpn-error">No encontré el editor «' + esc(tab) + '». Recarga la página e inténtalo de nuevo.</div>';
       return false;
     }
     state.hosted = { tab: tab, el: sec, parent: sec.parentNode, next: sec.nextSibling, wasActive: sec.classList.contains('active') };
@@ -73554,26 +73547,37 @@ try{
     limpiarDuplicadosHost(sec);
     return true;
   }
+  /* Tapa de carga: se pone en el mismo instante en que el modal se
+     activa (MutationObserver corre antes de pintar) o antes de abrir
+     si ya se verificó admin; el panel viejo nunca llega a verse. */
+  function ponerCargando() {
+    var m = modal();
+    if (!m || m.classList.contains('vgpn-cargando')) return;
+    m.classList.add('vgpn-cargando');
+    clearTimeout(state.cargandoTimer);
+    state.cargandoTimer = setTimeout(function () {
+      /* Failsafe: si la verificación se cuelga, no dejar tapa eterna. */
+      if (!(state.root && state.root.classList.contains('vgpn-on'))) quitarCargando();
+    }, 12000);
+  }
+  function quitarCargando() {
+    clearTimeout(state.cargandoTimer);
+    var m = modal();
+    if (m && m.classList.contains('vgpn-cargando')) m.classList.remove('vgpn-cargando');
+  }
   function mostrarNuevo(view) {
     var root = asegurarRoot();
     if (!root || !state.adminOk) return;
-    if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
     root.classList.add('vgpn-on');
     var m = modal(); if (m) m.classList.add('vgpn-on');
+    quitarCargando();
     irA(view || state.view || 'mando', true);
-  }
-  function mostrarAnterior() {
-    if (!confirmarSalirEditor()) return;
-    restaurarHosted();
-    if (state.root) state.root.classList.remove('vgpn-on');
-    var m = modal(); if (m && m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
-    if (state.returnBtn && m && m.classList.contains('active')) state.returnBtn.classList.add('vgpn-on');
   }
   function cerrarPanel() {
     if (!confirmarSalirEditor()) return;
     restaurarHosted();
     if (state.root) state.root.classList.remove('vgpn-on');
-    if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+    quitarCargando();
     var m = modal(); if (m && m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
     if (typeof window.vgAdminClose === 'function') window.vgAdminClose();
     else if (m) m.classList.remove('active');
@@ -74279,8 +74283,7 @@ try{
   function renderMas() {
     if (!state.main) return;
     state.main.innerHTML =
-      pageHead('Más herramientas', 'Todo lo del panel anterior sigue aquí, sin duplicar navegación. El respaldo completo queda en «Panel anterior».',
-        '<button type="button" class="vgpn-btn" data-vgpn-action="old">Abrir panel anterior</button>' +
+      pageHead('Más herramientas', 'Todas las herramientas, dentro del panel nuevo.',
         '<button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-action="catalogo">Catálogo / Artículos</button>') +
       '<div class="vgpn-legacy-grid">' + LEGACY.map(function (x) {
         return '<button type="button" class="vgpn-btn vgpn-legacy-btn" data-vgpn-legacy="' + x[0] + '" data-label="' + esc(x[1]) + '"><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>';
@@ -74289,7 +74292,7 @@ try{
   async function renderLegacy() {
     if (!state.main) return;
     state.main.innerHTML =
-      pageHead(state.legacyLabel || 'Herramienta', 'Editor reutilizado del panel anterior, dentro del panel nuevo.',
+      pageHead(state.legacyLabel || 'Herramienta', 'Dentro del panel nuevo.',
         '<button type="button" class="vgpn-btn" data-vgpn-view="mas">← Más herramientas</button>') +
       '<section class="vgpn-card"><div class="vgpn-host" id="vgpnHost"></div></section>';
     await hostLegacy(state.legacyTab, qs('#vgpnHost', state.main));
@@ -74373,7 +74376,7 @@ try{
     var mapa = { gaming: 'coins', streaming: 'streaming', software: 'software', redes: 'redes', actas: 'actas' };
     if (mapa[categoria]) abrirSeccion(mapa[categoria]);
     else if (typeof window.openCatAdmin === 'function') window.openCatAdmin();
-    else mostrarAnterior();
+    else toast('No encontré el editor de catálogo.', 'Panel nuevo');
   }
   async function onClick(ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('[data-vgpn-view],[data-vgpn-action],[data-vgpn-order],[data-vgpn-filter],[data-vgpn-section],[data-vgpn-section-tab],[data-vgpn-legacy],[data-vgpn-search-order],[data-vgpn-search-game],[data-vgpn-search-product]') : null;
@@ -74395,12 +74398,11 @@ try{
       if (t.hasAttribute('data-vgpn-search-product')) { abrirProductoBuscado(t.getAttribute('data-vgpn-search-product')); return; }
       var action = t.getAttribute('data-vgpn-action');
       var id = t.getAttribute('data-id');
-      if (action === 'old') mostrarAnterior();
-      else if (action === 'close') cerrarPanel();
+      if (action === 'close') cerrarPanel();
       else if (action === 'refresh') { state.ordersLoaded = false; await cargarDatos(true); }
       else if (action === 'catalogo') {
         if (typeof window.openCatAdmin === 'function') window.openCatAdmin();
-        else mostrarAnterior();
+        else toast('No encontré el editor de catálogo.', 'Panel nuevo');
       }
       else if (action === 'receipt') await verComprobante(id, t);
       else if (action === 'save-method') { await guardarMetodo(id, false); renderDetallePedido(); }
@@ -74436,51 +74438,91 @@ try{
     if (el && el.closest && el.closest('[data-vgpn-nodirty]')) ev.stopPropagation();
     if (el && el.name === 'vgpnDeliveryMethod') renderDetallePedido();
   }
+  /* Pre-verificación al cargar la página: cuando Miguel toca Panel,
+     ya se sabe si es admin/operador y el nuevo monta sin esperar red. */
+  function preVerificar() {
+    if (state.checking) return;
+    state.checking = true;
+    verificarAdmin().then(function (ok) {
+      state.adminOk = ok;
+      state.checking = false;
+      var m = modal();
+      if (m && m.classList.contains('active')) revisarApertura();
+    }).catch(function () { state.checking = false; });
+  }
+  /* Con admin ya verificado se monta al instante y se re-verifica en
+     fondo una vez por apertura; si la sesión cambió a operador o dejó
+     de ser admin, el nuevo se retira y manda el flujo de siempre. */
+  function refrescarAdminEnFondo() {
+    if (state.refrescado || state.checking) return;
+    state.refrescado = true;
+    state.checking = true;
+    verificarAdmin().then(function (ok) {
+      state.checking = false;
+      state.adminOk = ok;
+      var m = modal();
+      if ((!ok || state.operator) && m && m.classList.contains('active')) {
+        restaurarHosted();
+        if (state.root) state.root.classList.remove('vgpn-on');
+        m.classList.remove('vgpn-on');
+        quitarCargando();
+      }
+    }).catch(function () { state.checking = false; });
+  }
   async function revisarApertura() {
     var m = modal();
     var p = panel();
     if (!m || !p) return;
     if (!m.classList.contains('active')) {
       restaurarHosted();
+      state.refrescado = false;
       if (state.root) state.root.classList.remove('vgpn-on');
-      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
       if (m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
+      quitarCargando();
       return;
     }
     var login = document.getElementById('vgAdminLoginView');
     var enLogin = p.classList.contains('vg6-login') || (login && !login.hidden);
     if (enLogin) {
       if (state.root) state.root.classList.remove('vgpn-on');
-      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+      quitarCargando();
       return;
     }
     if (state.adminOk && state.operator) {
+      /* Operador: entra directo a su panel restringido, sin tapa. */
       if (state.root) state.root.classList.remove('vgpn-on');
-      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+      quitarCargando();
       return;
     }
     if (state.adminOk && state.root && state.root.classList.contains('vgpn-on')) return;
-    if (state.adminOk && state.returnBtn && state.returnBtn.classList.contains('vgpn-on')) return;
+    /* Desde este instante el viejo queda tapado hasta que monte el nuevo. */
+    ponerCargando();
+    if (state.adminOk) {
+      asegurarRoot();
+      state.view = 'mando';
+      mostrarNuevo('mando');
+      cargarDatos(false);
+      refrescarAdminEnFondo();
+      return;
+    }
     if (state.checking) return;
     state.checking = true;
     try {
       state.adminOk = await verificarAdmin();
       if (state.adminOk && state.operator) {
         if (state.root) state.root.classList.remove('vgpn-on');
-        if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+        quitarCargando();
         return;
       }
       if (!state.adminOk) {
         if (state.root) state.root.classList.remove('vgpn-on');
+        quitarCargando();
         return;
       }
       asegurarRoot();
-      if (state.root && !state.root.classList.contains('vgpn-on') &&
-          !(state.returnBtn && state.returnBtn.classList.contains('vgpn-on'))) {
-        state.view = 'mando';
-        mostrarNuevo('mando');
-        cargarDatos(false);
-      }
+      state.view = 'mando';
+      mostrarNuevo('mando');
+      cargarDatos(false);
     } finally {
       state.checking = false;
     }
@@ -74500,6 +74542,8 @@ try{
     if (typeof window.vgAdminOpen === 'function' && !window.vgAdminOpen.__vgPanelNuevo) {
       var originalOpen = window.vgAdminOpen;
       var wrappedOpen = function () {
+        if (state.adminOk && !state.operator) ponerCargando();
+        else if (!state.adminOk) preVerificar();
         var r = originalOpen.apply(this, arguments);
         Promise.resolve(r).then(function () { setTimeout(revisarApertura, 30); }).catch(function () { setTimeout(revisarApertura, 30); });
         setTimeout(revisarApertura, 250);
@@ -74512,8 +74556,9 @@ try{
       var originalClose = window.vgAdminClose;
       var wrappedClose = function () {
         restaurarHosted();
+        state.refrescado = false;
         if (state.root) state.root.classList.remove('vgpn-on');
-        if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+        quitarCargando();
         var mm = modal(); if (mm && mm.classList.contains('vgpn-on')) mm.classList.remove('vgpn-on');
         return originalClose.apply(this, arguments);
       };
@@ -74521,11 +74566,11 @@ try{
       window.vgAdminClose = wrappedClose;
     }
     revisarApertura();
+    preVerificar();
   }
   window.vgPanelNuevo = {
     version: VERSION,
     abrir: function () { revisarApertura(); },
-    mostrarAnterior: mostrarAnterior,
     actualizar: function () { state.ordersLoaded = false; return cargarDatos(true); },
     estado: function () {
       return {
