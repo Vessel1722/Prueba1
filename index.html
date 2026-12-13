@@ -40592,17 +40592,19 @@ button.vg119-incompleto{
     }
 
     if(pendientes.length){
-      btn.disabled = true;
+      if(!btn.disabled) btn.disabled = true;
       btn.classList.add('vg119-incompleto');
-      btn.textContent = pendientes.length === 2
+      var _txtFalta = pendientes.length === 2
         ? 'Falta tu comprobante y aceptar los Términos'
         : 'Falta ' + pendientes[0];
-      aviso.textContent = 'En cuanto lo hagas se activa el botón.';
+      if(btn.textContent !== _txtFalta) btn.textContent = _txtFalta;
+      if(aviso.textContent !== 'En cuanto lo hagas se activa el botón.')
+        aviso.textContent = 'En cuanto lo hagas se activa el botón.';
     }else{
-      btn.disabled = false;
+      if(btn.disabled) btn.disabled = false;
       btn.classList.remove('vg119-incompleto');
-      btn.textContent = textoOriginal;
-      aviso.textContent = '';
+      if(btn.textContent !== textoOriginal) btn.textContent = textoOriginal;
+      if(aviso.textContent !== '') aviso.textContent = '';
     }
   }
 
@@ -78639,7 +78641,11 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
 
       /* Botón principal: mismo handler, texto del mockup */
       var btn = card.querySelector('.vg-pay-actions .primary');
-      if(btn && btn.textContent.trim() !== 'Ya pagué, enviar comprobante')
+      var _proof = document.getElementById('proofInput');
+      var _acepta = document.getElementById('vgAceptaTerminos');
+      var _completo = (!_proof || (_proof.files && _proof.files[0])) &&
+                      (!_acepta || _acepta.checked);
+      if(btn && _completo && btn.textContent.trim() !== 'Ya pagué, enviar comprobante')
         btn.textContent = 'Ya pagué, enviar comprobante';
 
       /* Fila de confianza y pie, tras la nota de la 115 */
@@ -78866,7 +78872,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
         btn.textContent=original;
         btn.classList.remove('vgk-copiado');
         btn.dataset.vgkCopiando='';
-      },1600);
+      },2500);
     },30);
   },true);
 
@@ -78926,6 +78932,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
     var el=m.querySelector('.vgref-fila b.dinero') ||
            document.getElementById('payModalTotal');
     if(!el) return 0;
+    if(el.dataset && el.dataset.vgkMxn) return parseFloat(el.dataset.vgkMxn)||0;
     var n=parseFloat(String(el.textContent||'').replace(/[^0-9.]/g,''));
     return isFinite(n)?n:0;
   }
@@ -78991,6 +78998,308 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
     document.addEventListener('DOMContentLoaded',arrancar);
   else arrancar();
   window.addEventListener('load',repasar,{once:true});
+})();
+</script>
+
+<!-- VG PAGO ARREGLO v3 2026-12-13: Binance elegido = monto en USD/USDT
+     para que manden lo correcto; BBVA/OXXO = MXN exacto. Encima de v2. -->
+<style id="vg-pago-arreglo-v3-css">
+  html body #paymentModal .vgk-monto-sub{
+    display:block;font-size:0.75rem;color:#9aa7c2;margin-top:3px;line-height:1.45;
+  }
+  html body #paymentModal .vgref.vgk-en-usdt{
+    border-color:rgba(240,185,11,.45);
+    background:linear-gradient(135deg,rgba(240,185,11,.10),rgba(255,255,255,.02));
+  }
+  html body #paymentModal .vgref.vgk-en-usdt b.dinero{color:#f0b90b;}
+  html body #paymentModal .vgref.vgk-en-usdt .vgref-copia{
+    border-color:rgba(240,185,11,.45);background:rgba(240,185,11,.12);color:#ffe9a8;
+  }
+</style>
+<script id="vg-pago-arreglo-v3-js">
+(function(){
+  'use strict';
+  if(window.__VG_PAGO_ARREGLO_V3__) return;
+  window.__VG_PAGO_ARREGLO_V3__ = true;
+
+  function modal(){ return document.getElementById('paymentModal'); }
+
+  function esBinance(card){
+    if(!card) return false;
+    if(card.querySelector('.vgpay-marca.binance')) return true;
+    var nombre=(card.querySelector('h4')||{}).textContent||'';
+    return /binance/i.test(nombre);
+  }
+  function binanceElegido(){
+    var m=modal(); if(!m) return false;
+    return esBinance(m.querySelector('.vg-pay-method.on'));
+  }
+  function tasa(){
+    var t=(typeof window.vgTasaUSD==='function')?window.vgTasaUSD():0;
+    return (t>5 && t<60)?t:0;
+  }
+  function fmtMXN(n){
+    return '$'+n.toLocaleString('es-MX',{maximumFractionDigits:2})+' MXN';
+  }
+
+  /* La caja .vgref se remonta en cada apertura (montar() de v64 quita la
+     vieja), asi que el monto MXN original se captura de la caja fresca y
+     se guarda en dataset; nuestro texto USDT nunca se re-parsea como MXN. */
+  function sincronizar(){
+    var m=modal(); if(!m) return;
+    var caja=m.querySelector('.vgref');
+    if(!caja) return;
+    var fila=caja.querySelector('.vgref-fila');
+    if(!fila) return;
+    var rotulo=fila.querySelector('small');
+    var dinero=fila.querySelector('b.dinero');
+    var boton=fila.querySelector('.vgref-copia');
+    if(!rotulo||!dinero||!boton) return;
+
+    /* Capturar / refrescar el monto MXN real: solo si el texto actual no
+       es el que nosotros escribimos en USDT. */
+    if(dinero.textContent!==dinero.dataset.vgkEscrito){
+      var n=parseFloat(String(dinero.textContent||'').replace(/[^0-9.]/g,''));
+      if(isFinite(n)&&n>0){
+        dinero.dataset.vgkMxn=String(n);
+        dinero.dataset.vgkTextoMxn=dinero.textContent;
+        boton.dataset.vgkCopiarMxn=boton.getAttribute('data-copiar')||String(n);
+      }
+    }
+    var monto=parseFloat(dinero.dataset.vgkMxn||'0');
+    if(!(monto>0)) return;
+
+    var sub=fila.querySelector('.vgk-monto-sub');
+    if(!sub){
+      sub=document.createElement('span');
+      sub.className='vgk-monto-sub';
+      sub.setAttribute('data-vg-no-moneda','1');
+      dinero.parentNode.appendChild(sub);
+    }
+    dinero.setAttribute('data-vg-no-moneda','1');
+    rotulo.setAttribute('data-vg-no-moneda','1');
+
+    var t=tasa();
+    if(binanceElegido() && t){
+      /* Redondeo hacia arriba al centavo: nunca queda corto. */
+      var usdt=Math.ceil((monto/t)*100)/100;
+      var usdtTxt=usdt.toFixed(2);
+      caja.classList.add('vgk-en-usdt');
+      if(rotulo.textContent!=='Monto exacto a enviar')
+        rotulo.textContent='Monto exacto a enviar';
+      var texto=usdtTxt+' USDT';
+      if(dinero.textContent!==texto) dinero.textContent=texto;
+      dinero.dataset.vgkEscrito=texto;
+      if(boton.getAttribute('data-copiar')!==usdtTxt)
+        boton.setAttribute('data-copiar',usdtTxt);
+      var subTxt='Equivalente a '+fmtMXN(monto)+
+        ' · 1 USDT ≈ $'+t.toFixed(2)+' MXN';
+      if(sub.textContent!==subTxt) sub.textContent=subTxt;
+      sub.style.display='';
+    }else{
+      caja.classList.remove('vgk-en-usdt');
+      if(rotulo.textContent!=='Monto exacto')
+        rotulo.textContent='Monto exacto';
+      var textoMxn=dinero.dataset.vgkTextoMxn||fmtMXN(monto);
+      if(dinero.textContent!==textoMxn) dinero.textContent=textoMxn;
+      dinero.dataset.vgkEscrito=textoMxn;
+      var copiarMxn=boton.dataset.vgkCopiarMxn||String(monto);
+      if(boton.getAttribute('data-copiar')!==copiarMxn)
+        boton.setAttribute('data-copiar',copiarMxn);
+      if(binanceElegido() && !t){
+        /* Sin tasa valida no se inventa cifra (igual que v2). */
+        var nota='Envía el equivalente en USDT al tipo de cambio del día.';
+        if(sub.textContent!==nota) sub.textContent=nota;
+        sub.style.display='';
+      }else{
+        sub.style.display='none';
+      }
+    }
+  }
+
+  var espera=null, corriendo=false;
+  function repasar(){
+    if(corriendo) return;
+    corriendo=true;
+    try{ sincronizar(); }catch(e){}
+    corriendo=false;
+  }
+  function programar(){
+    clearTimeout(espera); espera=setTimeout(repasar,40);
+  }
+  function arrancar(){
+    var m=modal();
+    if(m){
+      new MutationObserver(programar).observe(m,{
+        childList:true,subtree:true,
+        attributes:true,attributeFilter:['class']
+      });
+    }
+    /* Cambios de metodo por clic (encabezado o cuerpo de tarjeta) y
+       apertura del modal: sincronizar tras el repintado de v115/kinguin. */
+    document.addEventListener('click',function(e){
+      var t=e.target;
+      if(t&&t.closest&&t.closest('#paymentModal .vg-pay-method')){
+        setTimeout(repasar,30); setTimeout(repasar,200);
+      }
+    },true);
+    setInterval(repasar,800);
+    repasar();
+  }
+  if(document.readyState==='loading')
+    document.addEventListener('DOMContentLoaded',arrancar);
+  else arrancar();
+  window.addEventListener('load',repasar,{once:true});
+})();
+</script>
+
+<!-- VG PAGO ARREGLO v4 2026-12-13: reapertura sin encabezados (v103
+     repinta tarjetas crudas y el debounce de v115 se ahogaba con las
+     mutaciones de la pelea del boton) + copiar mas visible.
+     La pelea del boton se corrigio en la fuente (kinguin + v119). -->
+<style id="vg-pago-arreglo-v4-css">
+  /* Tarjeta cruda recien pintada por v103, antes de envolverla: que al
+     menos se vea su nombre y no los datos apilados de todos. */
+  html body #paymentModal .vg-pay-method:not(:has(> .vgpay-cabecera)) > h4{
+    display:block !important;margin:0 !important;padding:14px !important;
+    font-size:0.875rem !important;font-weight:700 !important;color:#fff !important;
+  }
+  html body #paymentModal .vg-pay-method:not(:has(> .vgpay-cabecera)) > .vg-pay-method-row,
+  html body #paymentModal .vg-pay-method:not(:has(> .vgpay-cabecera)) > .vg-pay-copy-all{
+    display:none !important;
+  }
+  html body #paymentModal .vgk-copiado{
+    background:rgba(61,220,151,.18) !important;
+    font-weight:800 !important;
+  }
+</style>
+<script id="vg-pago-arreglo-v4-js">
+(function(){
+  'use strict';
+  if(window.__VG_PAGO_ARREGLO_V4__) return;
+  window.__VG_PAGO_ARREGLO_V4__ = true;
+
+  var MARCAS = [
+    {re:/bbva/i,           clase:'bbva',    txt:'BBVA', sub:'Transferencia o depósito en ventanilla'},
+    {re:/oxxo|spin/i,      clase:'oxxo',    txt:'OXXO', sub:'Depósito en tienda o desde la app'},
+    {re:/binance|cripto/i, clase:'binance', txt:'◆ BNB', sub:'Cripto, al tipo de cambio del día'}
+  ];
+  var elegidoNombre = '';
+  var reparando = false;
+
+  function modal(){ return document.getElementById('paymentModal'); }
+  function caja(){ return document.getElementById('vgPayMethods'); }
+
+  function nombreDe(t){
+    var b = t.querySelector('.vgpay-txt b');
+    if(b && b.textContent.trim()) return b.textContent.trim();
+    var h4 = t.querySelector('h4');
+    return h4 ? (h4.textContent || '').trim() : '';
+  }
+
+  function elegir(t){
+    var c = caja(); if(!c || !t) return;
+    Array.prototype.forEach.call(c.querySelectorAll('.vg-pay-method'), function(x){
+      x.classList.toggle('on', x === t);
+    });
+    elegidoNombre = nombreDe(t);
+  }
+
+  /* Re-envuelve tarjetas crudas de v103 igual que v115, pero al
+     instante y sin depender de su debounce. Idempotente: una tarjeta
+     con cabecera no se toca. */
+  function reparar(){
+    if(reparando) return;
+    var c = caja(); if(!c) return;
+    var crudas = Array.prototype.filter.call(
+      c.querySelectorAll('.vg-pay-method'),
+      function(t){ return !t.querySelector(':scope > .vgpay-cabecera'); });
+    if(!crudas.length){
+      var on = c.querySelector('.vg-pay-method.on');
+      if(on) elegidoNombre = nombreDe(on) || elegidoNombre;
+      return;
+    }
+    reparando = true;
+    try{
+      crudas.forEach(function(t){
+        var h4 = t.querySelector('h4');
+        var nombre = h4 ? (h4.textContent || '').trim() : 'Pago';
+        var marca = null;
+        for(var i=0;i<MARCAS.length;i++){
+          if(MARCAS[i].re.test(nombre)){ marca = MARCAS[i]; break; }
+        }
+        var cab = document.createElement('div');
+        cab.className = 'vgpay-cabecera';
+        cab.innerHTML =
+          '<span class="vgpay-marca ' + (marca ? marca.clase : 'otro') + '">' +
+            (marca ? marca.txt : '💳') + '</span>' +
+          '<span class="vgpay-txt"><b></b><span></span></span>' +
+          '<span class="vgpay-radio"></span>';
+        cab.querySelector('b').textContent = nombre;
+        cab.querySelector('.vgpay-txt span').textContent =
+          marca ? marca.sub : 'Toca para ver los datos';
+        var datos = document.createElement('div');
+        datos.className = 'vgpay-datos';
+        Array.prototype.slice.call(t.children).forEach(function(h){
+          if(h === h4) return;
+          if(h.classList && h.classList.contains('vg-pay-method-icon')) return;
+          datos.appendChild(h);
+        });
+        t.insertBefore(cab, t.firstChild);
+        t.appendChild(datos);
+        t.dataset.vgpay = '1';
+        cab.addEventListener('click', function(){ elegir(t); });
+      });
+      c.classList.add('vgpay-plegable');
+      /* Un solo elegido: el que estaba antes de repintar, o el primero. */
+      var tarjetas = c.querySelectorAll('.vg-pay-method');
+      var destino = null;
+      Array.prototype.forEach.call(tarjetas, function(t){
+        if(!destino && elegidoNombre && nombreDe(t) === elegidoNombre) destino = t;
+      });
+      elegir(destino || tarjetas[0]);
+    }catch(e){
+      if(window.console && console.warn) console.warn('[Vessel] Pago v4:', e);
+    }
+    reparando = false;
+  }
+
+  function arrancar(){
+    var c = caja();
+    if(c){
+      /* Sin debounce: el callback del observador corre antes de que el
+         navegador pinte, asi la tarjeta cruda nunca se ve apilada. */
+      new MutationObserver(function(){ reparar(); })
+        .observe(c, {childList:true});
+    }
+    /* Red de seguridad: mientras el modal este abierto, revisar que no
+       quede ninguna tarjeta cruda (p. ej. si la caja se reemplaza). */
+    setInterval(function(){
+      var m = modal();
+      if(m && m.classList.contains('active')) reparar();
+    }, 500);
+    /* Al abrir: reparar en cuanto v103 pinte, sin esperar observadores
+       ajenos. */
+    if(typeof window.openPaymentModal === 'function' &&
+       !window.openPaymentModal.__vgArregloV4){
+      var anterior = window.openPaymentModal;
+      var envuelto = function(){
+        var r = anterior.apply(this, arguments);
+        reparar();
+        setTimeout(reparar, 150);
+        setTimeout(reparar, 600);
+        setTimeout(reparar, 1500);
+        return r;
+      };
+      envuelto.__vgArregloV4 = true;
+      window.openPaymentModal = envuelto;
+    }
+    reparar();
+  }
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+  window.addEventListener('load', reparar, {once:true});
 })();
 </script>
 </body>
