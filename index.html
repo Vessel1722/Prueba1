@@ -72556,20 +72556,81 @@ try{
       return new URLSearchParams(location.search).get('seccion') === 'redes';
     } catch (e) { return false; }
   }
+  /* Encabezado propio de Redes (12 dic noche): sin chips feos ni
+     recuadros VG de la portada genérica. Vive dentro de #sectionHero
+     solo mientras Redes está activa; al salir se elimina del DOM. */
+  function ensureRedesHero() {
+    var hero = document.getElementById('sectionHero') ||
+      document.querySelector('#marketView .section-hero');
+    if (!hero) return;
+    Array.prototype.forEach.call(
+      hero.querySelectorAll('.vg-redes-hero-strip'),
+      function (el) { el.remove(); });
+    if (hero.querySelector('.vg-redes-hero2')) return;
+    var orden = ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'X',
+                 'Spotify', 'Twitch', 'Telegram', 'Kick'];
+    var logos = orden.map(function (p) {
+      var m = PLAT[p] || { bg: '#334155', fg: '#fff', letter: '?' };
+      return '<span class="vg-redes-hero2-plat">' +
+        '<span class="vg-redes-hero2-logo" style="background:' + esc(m.bg) +
+        ';color:' + esc(m.fg) + '" aria-hidden="true">' + esc(m.letter) +
+        '</span><small>' + esc(p) + '</small></span>';
+    }).join('');
+    var minP = 0;
+    mergedList().forEach(function (m) {
+      var p = basePrice(m);
+      if (p > 0 && (!minP || p < minP)) minP = p;
+    });
+    var d = document.createElement('div');
+    d.className = 'vg-redes-hero2';
+    d.innerHTML =
+      '<div class="vg-redes-hero2-main">' +
+        '<span class="vg-redes-hero2-eyebrow">Sección · Redes sociales</span>' +
+        '<h2 class="vg-redes-hero2-title">Redes <span>sociales</span></h2>' +
+        '<p class="vg-redes-hero2-sub">Seguidores, likes, vistas, ' +
+          'comentarios y más para hacer crecer tus cuentas.</p>' +
+        '<div class="vg-redes-hero2-plats" aria-label="Plataformas disponibles">' +
+          logos + '</div>' +
+      '</div>' +
+      '<div class="vg-redes-hero2-side">' +
+        '<p class="vg-redes-hero2-dato"><b>⚡ Entrega automática</b>' +
+          '<span>al confirmar tu pago</span></p>' +
+        '<p class="vg-redes-hero2-dato"><b>↻ Refill 10 días</b>' +
+          '<span>en los servicios marcados</span></p>' +
+        (minP ? '<p class="vg-redes-hero2-desde">desde <b>' + fmt(minP) +
+          '</b></p>' : '') +
+        '<button type="button" class="vg-redes-hero2-copy">' +
+          '🔗 Copiar enlace de esta sección</button>' +
+      '</div>';
+    hero.appendChild(d);
+    var btn = d.querySelector('.vg-redes-hero2-copy');
+    if (btn) btn.addEventListener('click', function () {
+      var baseUrl = (typeof window.vgBaseUrl === 'function')
+        ? window.vgBaseUrl()
+        : (location.origin + location.pathname);
+      var url = baseUrl + '/?seccion=redes';
+      var listo = function () {
+        btn.classList.add('ok');
+        btn.textContent = '✓ Enlace copiado';
+        setTimeout(function () {
+          btn.classList.remove('ok');
+          btn.textContent = '🔗 Copiar enlace de esta sección';
+        }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(listo)
+          .catch(function () { prompt('Copia este enlace:', url); });
+      } else prompt('Copia este enlace:', url);
+    });
+  }
   function renderRedesList() {
     ensureContainers();
     var wrap = document.getElementById('vgRedesWrap');
     var grid = document.getElementById('productsGrid');
     if (!wrap) return;
-    if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; Array.prototype.forEach.call(document.querySelectorAll('.vg-redes-hero-strip'), function (el) { el.remove(); }); return; }
+    if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; Array.prototype.forEach.call(document.querySelectorAll('.vg-redes-hero-strip,.vg-redes-hero2'), function (el) { el.remove(); }); return; }
     document.body.classList.add('vg-redes-on');
-    var hero = document.querySelector('.section-hero-content');
-    if (hero && !hero.querySelector('.vg-redes-hero-strip')) {
-      var strip = document.createElement('div');
-      strip.className = 'vg-redes-hero-strip';
-      strip.innerHTML = '<span>52 servicios</span><span>Instagram · TikTok · Facebook · YouTube</span><span>Entrega automática</span><span>Refill 10 días</span>';
-      hero.appendChild(strip);
-    }
+    ensureRedesHero();
     wrap.style.display = '';
     if (grid) grid.style.display = 'none';
     var plats = document.getElementById('vgRedesPlats');
@@ -72892,14 +72953,39 @@ try{
       '.vg-redes-group{flex-wrap:wrap}' +
       'body.vg-redes-on [class*=termin],body.vg-redes-on [class*=condicion]{max-width:100%;overflow-wrap:anywhere;font-size:13px;line-height:1.55}' +
       '}',
-      'body.vg-redes-on .section-hero{background:linear-gradient(135deg,#1e1b4b,#0f172a 55%,#042f2e);min-height:0}' +
-      'body.vg-redes-on .section-hero img{display:none !important}' +
-      'body.vg-redes-on .section-hero-content{padding:22px;max-width:100%}' +
-      'body.vg-redes-on .section-hero h2{overflow-wrap:anywhere}' +
-      'body.vg-redes-on .vg-redes-hero-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
-      'body:not(.vg-redes-on) .vg-redes-hero-strip{display:none!important}' +
-      '.vg-redes-hero-strip span{font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}' +
-      '@media (max-width:760px){body.vg-redes-on .section-hero{border-radius:20px;margin:0 2px 16px}body.vg-redes-on .section-hero-content{padding:18px}}',
+      'body.vg-redes-on #marketView .section-hero{background:linear-gradient(118deg,#1b0f3d 0%,#0b1020 52%,#04231f 100%);border:1px solid rgba(139,92,246,.5);box-shadow:0 18px 50px rgba(76,29,149,.35),inset 0 1px 0 rgba(255,255,255,.07);min-height:0;grid-template-columns:minmax(0,1fr)}' +
+      'body.vg-redes-on #marketView .section-hero:before{background:radial-gradient(430px 230px at 10% -12%,rgba(139,92,246,.55),transparent 65%),radial-gradient(390px 210px at 90% 112%,rgba(25,230,193,.34),transparent 65%),radial-gradient(210px 150px at 60% -6%,rgba(236,72,153,.20),transparent 70%);filter:none;animation:vgRedesAurora 9s ease-in-out infinite alternate}' +
+      '@keyframes vgRedesAurora{from{opacity:.78;transform:translateX(-1.4%)}to{opacity:1;transform:translateX(1.4%)}}' +
+      '@media (prefers-reduced-motion:reduce){body.vg-redes-on #marketView .section-hero:before{animation:none}}' +
+      'body.vg-redes-on #marketView .section-hero-content{display:none!important}' +
+      'body.vg-redes-on #marketView .section-hero .vgfn-portada{display:none!important}' +
+      'body:not(.vg-redes-on) .vg-redes-hero2{display:none!important}' +
+      '.vg-redes-hero2{position:relative;z-index:1;display:flex;gap:30px;align-items:center;justify-content:space-between;padding:30px 34px;max-width:100%;box-sizing:border-box}' +
+      '.vg-redes-hero2-main{min-width:0;flex:1 1 auto}' +
+      '.vg-redes-hero2-eyebrow{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#5eead4}' +
+      '.vg-redes-hero2-title{font-size:clamp(2.4rem,5.4vw,3.9rem);line-height:.98;margin:8px 0 10px;color:#fff;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}' +
+      '.vg-redes-hero2-title span{background:linear-gradient(92deg,#a78bfa,#25e6c1);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+      '.vg-redes-hero2-sub{color:#dbe4f5;font-size:15.5px;line-height:1.55;margin:0;max-width:520px}' +
+      '.vg-redes-hero2-plats{display:flex;flex-wrap:wrap;gap:14px 16px;margin-top:20px}' +
+      '.vg-redes-hero2-plat{display:flex;flex-direction:column;align-items:center;gap:5px;width:52px}' +
+      '.vg-redes-hero2-logo{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.16)}' +
+      '.vg-redes-hero2-plat small{font-size:10px;font-weight:700;color:#aeb9d4;letter-spacing:.02em}' +
+      '.vg-redes-hero2-side{flex:0 0 auto;min-width:216px;border-left:1px solid rgba(255,255,255,.12);padding-left:26px}' +
+      '.vg-redes-hero2-dato{margin:0 0 12px;color:#fff;font-size:14.5px;line-height:1.35}' +
+      '.vg-redes-hero2-dato b{display:block;font-weight:900}' +
+      '.vg-redes-hero2-dato span{color:#aeb9d4;font-size:12.5px}' +
+      '.vg-redes-hero2-desde{margin:0 0 16px;color:#aeb9d4;font-size:13px}' +
+      '.vg-redes-hero2-desde b{color:#fff;font-size:19px;font-weight:900}' +
+      '.vg-redes-hero2-copy{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid rgba(167,139,250,.65);background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(25,230,193,.35));color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(124,58,237,.35)}' +
+      '.vg-redes-hero2-copy:hover{filter:brightness(1.12)}' +
+      '.vg-redes-hero2-copy.ok{background:linear-gradient(135deg,#059669,#25e6c1)}' +
+      '@media (max-width:760px){body.vg-redes-on #marketView .section-hero{border-radius:20px;margin:0 2px 16px}' +
+      '.vg-redes-hero2{flex-direction:column;align-items:stretch;gap:20px;padding:24px 20px}' +
+      '.vg-redes-hero2-sub{font-size:14.5px}' +
+      '.vg-redes-hero2-plats{gap:12px 10px}' +
+      '.vg-redes-hero2-plat{width:46px}.vg-redes-hero2-logo{width:40px;height:40px;border-radius:12px;font-size:13.5px}' +
+      '.vg-redes-hero2-side{border-left:0;border-top:1px solid rgba(255,255,255,.12);padding:18px 0 0;min-width:0}' +
+      '.vg-redes-hero2-copy{width:100%;justify-content:center;padding:13px 16px}}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
     ].join('\n');
     document.head.appendChild(st);
