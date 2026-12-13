@@ -75852,7 +75852,7 @@ try{
     adminRegalos.cargando = true;
     if (!c) { adminRegalos.sqlListo = false; adminRegalos.cargando = false; return; }
     try {
-      var r = await c.rpc('vg_admin_regalos');
+      var r = await c.rpc('vg_admin_premios');
       if (!r.error && Array.isArray(r.data)) {
         adminRegalos.lista = r.data;
         adminRegalos.sqlListo = true;
@@ -75908,10 +75908,9 @@ try{
       '<p style="color:#94a3b8;margin:0 0 16px;line-height:1.55">Los regalos que pones aquí son los que el cliente canjea con sus tokens. ' +
       'Al canjear, le aparece en Mis pedidos en proceso y lo entregas como una compra.</p>' +
       (adminRegalos.sqlListo ? '' :
-        '<div class="vgpn-error" style="margin-bottom:14px"><b>Falta aplicar el SQL de regalos</b> ' +
-        '(<code>regalos-sql-propuesto.sql</code>, tabla <code>vg_regalos</code> + RPC con is_admin). ' +
-        'Abajo ves los regalos actuales en vista previa; guardar queda apagado hasta aplicarlo. ' +
-        'Ojo: Supabase es compartida con producción.</div>') +
+        '<div class="vgpn-error" style="margin-bottom:14px"><b>No se pudieron cargar los premios</b> ' +
+        'desde el servidor. Abajo ves los regalos actuales en vista previa; ' +
+        'guardar queda apagado hasta que responda. Recarga la página e inténtalo de nuevo.</div>') +
       formRegaloHTML(editando) +
       (adminRegalos.lista.length
         ? '<div class="vgpn-regalos-grid">' + adminRegalos.lista.map(function (g) {
@@ -75935,11 +75934,11 @@ try{
       if (!nombre || !(costo > 0)) { if (msg) msg.textContent = 'Pon nombre y un costo en tokens mayor a 0.'; return; }
       guardar.disabled = true;
       try {
-        var r = await sb().rpc('vg_admin_guardar_regalo', {
-          p_id: adminRegalos.editando || slugify(nombre),
+        var r = await sb().rpc('vg_admin_guardar_premio', {
+          p_id: adminRegalos.editando || null,
           p_nombre: nombre,
           p_descripcion: String((qs('#vgcnRegDesc', main) || {}).value || '').trim(),
-          p_imagen: String((qs('#vgcnRegImagen', main) || {}).value || '').trim(),
+          p_imagen: String((qs('#vgcnRegImagen', main) || {}).value || '').trim() || null,
           p_icono: String((qs('#vgcnRegIcono', main) || {}).value || '🎁').trim() || '🎁',
           p_costo: costo,
           p_activo: !!(qs('#vgcnRegActivo', main) || {}).checked,
@@ -75965,7 +75964,7 @@ try{
         if (!window.confirm('¿Quitar este regalo? Dejará de verse para canjear.')) return;
         b.disabled = true;
         try {
-          var r = await sb().rpc('vg_admin_borrar_regalo', { p_id: b.getAttribute('data-vgcn-reg-borrar') });
+          var r = await sb().rpc('vg_admin_borrar_premio', { p_id: b.getAttribute('data-vgcn-reg-borrar') });
           if (r.error) throw r.error;
           if (String(adminRegalos.editando) === String(b.getAttribute('data-vgcn-reg-borrar'))) adminRegalos.editando = null;
           toast('Regalo quitado', '');
