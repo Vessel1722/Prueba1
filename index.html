@@ -78580,7 +78580,13 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
 
       /* Resumen del pedido */
       var orden = ordenActual || window.pendingPaymentOrder || null;
-      var resumen = cuerpo.querySelector('.vgk-resumen');
+      var resumen = card.querySelector('.vgk-resumen');
+      /* Checkout pro: el resumen vive en la columna derecha; se
+         busca en toda la tarjeta o se re-creaba en cada repaso
+         duplicando el producto sin parar. Duplicados fuera. */
+      var _resumenes = card.querySelectorAll('.vgk-resumen');
+      for(var _ri = 1; _ri < _resumenes.length; _ri++)
+        _resumenes[_ri].parentNode.removeChild(_resumenes[_ri]);
       if(orden && orden.items && orden.items.length){
         var firma = JSON.stringify(orden.items.map(function(it){
           return [it.title, it.option, it.price, it.image || ''];
@@ -78996,7 +79002,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
       if(e.target && (e.target.id==='proofInput'||e.target.id==='vgAceptaTerminos'))
         setTimeout(repasar,30);
     },true);
-    setInterval(botonFijo,600);
+    setInterval(repasar,600);
     repasar();
   }
   if(document.readyState==='loading')
@@ -79315,11 +79321,11 @@ html body #paymentModal{
   background:#0a0a12 !important;padding:0 !important;
 }
 html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{
-  width:min(1180px,100%) !important;max-width:1180px !important;
-  height:100dvh !important;max-height:100dvh !important;
-  margin:0 auto !important;border-radius:0 !important;
+  width:min(1240px,calc(100vw - 32px)) !important;max-width:1240px !important;
+  height:calc(100dvh - 32px) !important;max-height:calc(100dvh - 32px) !important;
+  margin:16px auto !important;border-radius:18px !important;
   background:#0a0a12 !important;color:#f5f5fa !important;
-  border-left:1px solid #23233a !important;border-right:1px solid #23233a !important;
+  border:1px solid #23233a !important;
   display:flex !important;flex-direction:column !important;
   overflow-y:auto !important;overflow-x:hidden !important;
   font-family:inherit !important;
@@ -79370,6 +79376,10 @@ html body #paymentModal .vgco .vgco-der{
   background:#0e0e1a !important;border-left:1px solid #1d1d30 !important;
   grid-area:der;
   padding:24px !important;display:flex !important;flex-direction:column !important;gap:0 !important;
+  /* Resumen, total y boton siempre a la vista en PC: la columna se
+     queda pegada mientras la izquierda baja. */
+  position:sticky !important;top:65px !important;align-self:start !important;
+  max-height:calc(100dvh - 97px) !important;overflow-y:auto !important;
 }
 /* ── Pasos ── */
 html body #paymentModal .vgco .vgco-pasos{
@@ -79485,8 +79495,10 @@ html body #paymentModal .vgco .vgref-fila small{
 html body #paymentModal .vgco .vgref-fila b{
   color:#f5f5fa !important;font-size:17px !important;font-family:ui-monospace,monospace !important;
 }
+/* Sin !important en display: v3 oculta esta linea en metodos MXN con
+   style.display='none' y un !important la dejaba visible residual. */
 html body #paymentModal .vgco .vgref-fila .vgk-monto-sub{
-  display:block !important;color:#8a8aa3 !important;font-size:11px !important;margin-top:2px !important;
+  display:block;color:#8a8aa3 !important;font-size:11px !important;margin-top:2px !important;
 }
 html body #paymentModal .vgco .vgref-copia{
   background:#1d1830 !important;color:#c4b5fd !important;border:1px solid #3d3480 !important;
@@ -79603,7 +79615,14 @@ html body #paymentModal .vgco .vgk-confianza > div{
 html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !important}
 /* ── Movil ── */
 @media (max-width:760px){
-  html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{border:0 !important}
+  html body #paymentModal .vg-pay-modal-new.vgpay-card.vgco{
+    border:0 !important;width:100vw !important;max-width:100vw !important;
+    height:100dvh !important;max-height:100dvh !important;
+    margin:0 !important;border-radius:0 !important;
+  }
+  html body #paymentModal .vgco .vgco-der{
+    position:static !important;max-height:none !important;overflow:visible !important;
+  }
   html body #paymentModal .vgco .vgpay-top{padding:13px 16px !important}
   html body #paymentModal .vgco .vgco-marca{display:none !important}
   html body #paymentModal .vgco .vgco-titulo-movil{display:block !important;order:1}
@@ -79792,8 +79811,15 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       var resumenCaja = card.querySelector('.vgco-resumen-caja');
       var pie = card.querySelector('.vgco-pie');
 
-      /* Derecha: resumen real de kinguin, cupon, total y acciones */
-      mover(card.querySelector('.vgk-resumen'), resumenCaja);
+      /* Derecha: resumen real de kinguin, cupon, total y acciones.
+         Defensa anti-duplicados: si algun modulo creo resumenes de
+         mas (kinguin buscaba solo en el cuerpo izquierdo y re-creaba
+         uno en cada repaso), se conserva el primero y se borran los
+         demas. La correccion en la fuente va en el aplicador. */
+      var resumenes = card.querySelectorAll('.vgk-resumen');
+      for(var ri = 1; ri < resumenes.length; ri++)
+        resumenes[ri].parentNode.removeChild(resumenes[ri]);
+      mover(resumenes[0], resumenCaja);
       var cuponInput = document.getElementById('vgCouponInput');
       var cajaCupon = cuponInput && cuponInput.closest
         ? cuponInput.closest('.vgpay-cuerpo > div, .vgco-der > div') : null;
