@@ -26047,7 +26047,7 @@ function insertar(){
   l.innerHTML='<input type="checkbox" id="vgAceptaTerminos">'+
     '<span>He leído y acepto los <a href="javascript:void(0)" '+
     'onclick="event.stopPropagation();window.vgOpenLegal&&window.vgOpenLegal(\'terminos\')">'+
-    'Términos de Servicio</a>, <b>incluyendo la política de no reembolsos</b> '+
+    'Términos de Servicio</a>,&nbsp;<b>incluyendo la política de no reembolsos</b>&nbsp;'+
     'para productos digitales ya entregados.</span>';
   acciones.parentNode.insertBefore(l, acciones);
   l.addEventListener('click',function(){ l.classList.remove('vgacc-alerta'); });
@@ -33297,7 +33297,7 @@ html body > main{ justify-self:stretch; width:100%; }
         '<div><small>Tu referencia</small><b>'+esc(refActual)+'</b></div>'+
         '<button type="button" class="vgref-copia" data-copiar="'+esc(refActual)+'">Copiar</button>'+
       '</div>'+
-      '<p class="vgref-nota">Escribe <b>'+esc(refActual)+'</b> en el concepto de tu '+
+      '<p class="vgref-nota">Escribe&nbsp;<b>'+esc(refActual)+'</b>&nbsp;en el concepto de tu '+
         'transferencia. Con eso identificamos tu pago sin tener que preguntarte nada.</p>'+
       '<div class="vgref-hueco"></div>';
 
@@ -39670,7 +39670,7 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
   var MARCAS = [
     {re:/bbva/i,            clase:'bbva',    txt:'BBVA', sub:'Transferencia SPEI · Inmediata · Recomendado'},
     {re:/oxxo|spin/i,       clase:'oxxo',    txt:'OXXO', sub:'Depósito en efectivo · Spin by OXXO'},
-    {re:/binance|cripto/i,  clase:'binance', txt:'BINANCE',  sub:'USDT · El monto se muestra en USD'}
+    {re:/binance|cripto/i,  clase:'binance', txt:'BINANCE',  sub:'USDT · El monto se muestra en USDT (dólares)'}
   ];
 
   function fichas(){
@@ -78626,7 +78626,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
       if(ref && !ref.querySelector('.vgk-aviso')){
         var aviso = document.createElement('div');
         aviso.className = 'vgk-aviso';
-        aviso.innerHTML = 'Transfiere el monto exacto <b></b> para ' +
+        aviso.innerHTML = 'Transfiere el monto exacto&nbsp;<b></b>&nbsp;para ' +
           'identificar tu pago al instante.';
         ref.insertBefore(aviso, ref.firstChild);
       }
@@ -79193,7 +79193,7 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
   var MARCAS = [
     {re:/bbva/i,           clase:'bbva',    txt:'BBVA', sub:'Transferencia SPEI · Inmediata · Recomendado'},
     {re:/oxxo|spin/i,      clase:'oxxo',    txt:'OXXO', sub:'Depósito en efectivo · Spin by OXXO'},
-    {re:/binance|cripto/i, clase:'binance', txt:'BINANCE', sub:'USDT · El monto se muestra en USD'}
+    {re:/binance|cripto/i, clase:'binance', txt:'BINANCE', sub:'USDT · El monto se muestra en USDT (dólares)'}
   ];
   var elegidoNombre = '';
   var reparando = false;
@@ -79951,38 +79951,35 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
 
   /* 4) Toda la tarjeta de metodo selecciona, no solo el circulo ni
-     el encabezado: v2 solo marcaba la clase .on y v115 elige() solo
-     escucha el encabezado, asi que el centro de la tarjeta no
-     seleccionaba de verdad (Binance no cambiaba a USDT). Se anota
-     en mousedown si ya estaba elegida y al click se dispara el
-     encabezado (elegir de v115) si no lo estaba. Botones, copiar,
-     enlaces y campos quedan fuera. */
-  var metodoPrevio = null;
+     el encabezado. ROBUSTO (13 dic, Chrome real): el clic en el
+     centro vacio fallaba intermitente porque dependia de estado
+     anotado en mousedown y de re-disparar el encabezado; si un
+     repaso reemplazaba el nodo entre mousedown y click, el click
+     se perdia o el estado anotado ya no correspondia. Ahora se
+     selecciona DIRECTO en pointerdown (captura, contenedor estable
+     document, tarjeta resuelta por closest en ese instante) y el
+     click queda de respaldo idempotente: si ya esta elegida, no
+     hace nada. Botones, copiar, enlaces y campos quedan fuera. */
   function tarjetaMetodo(e){
     var t = e.target;
     if(!t || !t.closest) return null;
     if(t.closest('button,a,input,textarea,select,label')) return null;
     return t.closest('#paymentModal .vg-pay-method');
   }
-  document.addEventListener('mousedown', function(e){
+  function seleccionarMetodo(e){
     var c = tarjetaMetodo(e);
-    metodoPrevio = c ? c.classList.contains('on') : null;
-  }, true);
-  document.addEventListener('click', function(e){
-    var c = tarjetaMetodo(e);
-    if(!c) return;
-    if(metodoPrevio) return; /* ya estaba elegida: no re-disparar */
-    if(e.target.closest('.vgpay-cabecera')) return; /* v115 ya elige */
-    var cab = c.querySelector('.vgpay-cabecera');
-    if(cab) cab.click();
-    else if(!c.classList.contains('on')){
-      var caja = document.getElementById('vgPayMethods');
-      if(caja) Array.prototype.forEach.call(
-        caja.querySelectorAll('.vg-pay-method'), function(x){
-          x.classList.toggle('on', x === c);
-        });
-    }
-  }, true);
+    if(!c || c.classList.contains('on')) return;
+    var caja = document.getElementById('vgPayMethods');
+    if(!caja) return;
+    Array.prototype.forEach.call(
+      caja.querySelectorAll('.vg-pay-method'), function(x){
+        x.classList.toggle('on', x === c);
+      });
+    repasar();
+  }
+  document.addEventListener('pointerdown', seleccionarMetodo, true);
+  document.addEventListener('mousedown', seleccionarMetodo, true);
+  document.addEventListener('click', seleccionarMetodo, true);
 
   function arrancar(){
     var m = modal();
