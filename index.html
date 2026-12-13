@@ -75767,5 +75767,420 @@ try{
 })();
 </script>
 
+<!-- vg-fix-cliente-ff-cerrar-v1 · 2026-12-12 noche
+     Arregla 3 fallos reportados por Miguel con capturas:
+     1) Panel cliente PC se revertía al antiguo al tocar Mensajes
+        (el módulo nuevo delegaba Mensajes al panel vg17 y no había
+        regreso). Ahora Mensajes vive dentro del panel nuevo, con los
+        mismos RPC de mensajes directos; el cliente solo responde.
+        Si el panel viejo se abre por otra ruta (tickets/cotizar/chat
+        de pedido), aparece una barra «← Volver a Mi cuenta».
+     2) Móvil Free Fire: el modal del ID quedaba bajo el encabezado
+        fijo (topbar z-16000 y barra inferior z-12000 contra .modal
+        z-9000) y la tarjeta se estiraba a pantalla completa vacía.
+        Los modales de ID (FF y MLBB) suben sobre ambas barras, se
+        centran y la tarjeta tiene alto máximo con scroll.
+     3) Cierre visible: el detalle de servicio (#productModal) sube
+        sobre el encabezado, su × queda visible y alcanzable, tocar
+        fuera y Escape cierran; en el panel admin nuevo el botón de
+        cerrar dice «× Cerrar» y Escape también cierra. -->
+<style id="vg-fix-cliente-ff-cerrar-v1-css">
+/* ── 2 · Modales de ID sobre encabezado (16000) y barra inferior (12000) ── */
+#vgCoinsFFIDModal,#vgCoinsMLBBModal{
+  z-index:17000 !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:14px !important;
+}
+#vgCoinsFFIDModal .vg-coins-ffid-card,#vgCoinsMLBBModal .vg-coins-ffid-card{
+  width:min(430px,calc(100vw - 28px)) !important;
+  max-height:calc(100dvh - 28px) !important;
+  overflow-y:auto !important;
+  margin:auto !important;
+  flex:none !important;
+}
+#vgCoinsFFIDInput,#vgCoinsMLBBInput,#vgCoinsMLBBServerInput{
+  width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;
+  font-size:18px;font-weight:800;letter-spacing:.04em;padding:12px 14px;
+  outline:none;font-family:inherit;margin-top:4px;
+}
+#vgCoinsFFIDInput:focus,#vgCoinsMLBBInput:focus,#vgCoinsMLBBServerInput:focus{
+  border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.25);
+}
+#vgCoinsFFIDModal .vg-coins-ffid-card .x,#vgCoinsMLBBModal .vg-coins-ffid-card .x{
+  position:absolute !important;top:10px !important;right:10px !important;
+  width:42px !important;height:42px !important;z-index:5 !important;
+  display:grid !important;place-items:center !important;
+  background:rgba(255,255,255,.08) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.2) !important;border-radius:12px !important;
+  font-size:20px !important;cursor:pointer;
+}
+/* ── 3 · Detalle de servicio: sobre el encabezado y × alcanzable ── */
+#productModal{
+  z-index:17000 !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:14px !important;
+}
+#productModal .modal-card{
+  max-height:calc(100dvh - 28px) !important;
+  position:relative !important;
+}
+#productModal .modal-body{position:relative !important;}
+#productModal .modal-body > .x{
+  position:absolute !important;top:10px !important;right:10px !important;
+  width:44px !important;height:44px !important;z-index:60 !important;
+  display:grid !important;place-items:center !important;float:none !important;
+  background:rgba(10,12,20,.82) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.35) !important;border-radius:12px !important;
+  font-size:22px !important;line-height:1 !important;cursor:pointer !important;
+  box-shadow:0 4px 16px rgba(0,0,0,.5) !important;
+}
+@media(max-width:760px){
+  #productModal{padding:0 !important;align-items:stretch !important;}
+  #productModal .modal-card{max-height:100dvh !important;height:100dvh !important;}
+  #productModal .modal-body > .x{
+    position:fixed !important;top:12px !important;right:12px !important;
+  }
+}
+/* ── 1 · Barra de regreso cuando el panel viejo se abre ── */
+#vgFixVolver{
+  position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:2147483001;display:none;align-items:center;gap:8px;
+  background:#7c3aed;color:#fff;border:0;border-radius:999px;
+  padding:12px 18px;font-size:14px;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.55);font-family:inherit;
+}
+#vgFixVolver.vgfix-on{display:inline-flex;}
+/* Mensajes dentro del panel cliente nuevo */
+#vgClienteNuevo .vgfix-msgs{display:flex;flex-direction:column;gap:10px;max-height:52dvh;overflow-y:auto;padding:4px 2px;}
+#vgClienteNuevo .vgfix-msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+#vgClienteNuevo .vgfix-msg.admin{align-self:flex-start;background:#1b1b2c;border:1px solid #2b2b42;color:#f1f5f9;border-bottom-left-radius:4px;}
+#vgClienteNuevo .vgfix-msg.client{align-self:flex-end;background:#7c3aed;color:#fff;border-bottom-right-radius:4px;}
+#vgClienteNuevo .vgfix-msg small{display:block;margin-top:5px;font-size:10.5px;opacity:.65;font-weight:700;}
+#vgClienteNuevo .vgfix-compose{display:flex;gap:8px;margin-top:12px;}
+#vgClienteNuevo .vgfix-compose textarea{flex:1;resize:vertical;min-height:44px;}
+</style>
+<script id="vg-fix-cliente-ff-cerrar-v1-js">
+(function () {
+  'use strict';
+  if (window.__vgFixClienteFfCerrarV1) return;
+  window.__vgFixClienteFfCerrarV1 = true;
+
+  function qs(s, r) { return (r || document).querySelector(s); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"]/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m];
+    });
+  }
+  function sb() {
+    try { if (typeof window.vgGetSB === 'function') { var c = window.vgGetSB(); if (c) return c; } } catch (e) {}
+    try { if (typeof window.getSB === 'function') { var c2 = window.getSB(); if (c2) return c2; } } catch (e) {}
+    return null;
+  }
+  function toast(m, t) { try { if (typeof window.showToast === 'function') window.showToast(m, t || ''); } catch (e) {} }
+
+  /* ══ 1 · Mensajes dentro del panel cliente nuevo ═══════════════
+     Mismos RPC que usa el panel vg17 (vg_live_chat_fetch_v10fixed /
+     vg_live_chat_send_v10fixed) con respaldo a la tabla. El cliente
+     solo responde: el campo aparece solo si Vessel Games ya escribió
+     y la RLS sigue mandando en el servidor. */
+  var miTelefono = '';
+  async function telefono() {
+    if (miTelefono) return miTelefono;
+    var t = '';
+    try {
+      var s = window.vgGetLocalSession && window.vgGetLocalSession();
+      if (s && s.phone) t = String(s.phone).replace(/\D/g, '');
+    } catch (e) {}
+    if (!t) {
+      var keys = ['vg_auth_session_v1', 'vg_pro_session_v2', 'vg_pro_session', 'vg_user'];
+      for (var i = 0; i < keys.length && !t; i++) {
+        try {
+          var o = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+          if (o && o.phone) t = String(o.phone).replace(/\D/g, '');
+        } catch (e) {}
+      }
+    }
+    if (!t) {
+      try {
+        var c = sb();
+        if (c) {
+          var u = await c.auth.getUser();
+          var meta = (u && u.data && u.data.user && u.data.user.user_metadata) || {};
+          if (meta.phone) t = String(meta.phone).replace(/\D/g, '');
+          if (!t && u && u.data && u.data.user && u.data.user.id) {
+            var r = await c.from('vg_users').select('phone').eq('id', u.data.user.id).maybeSingle();
+            if (r && r.data && r.data.phone) t = String(r.data.phone).replace(/\D/g, '');
+          }
+        }
+      } catch (e) {}
+    }
+    miTelefono = t || '';
+    return miTelefono;
+  }
+  async function traerMensajes() {
+    var tel = await telefono();
+    if (!tel) return [];
+    var c = sb();
+    if (!c) return [];
+    try {
+      var r = await c.rpc('vg_live_chat_fetch_v10fixed', { p_thread_type: 'direct', p_thread_ref: tel });
+      if (!r.error && Array.isArray(r.data)) return r.data;
+    } catch (e) {}
+    try {
+      var q = await c.from('vg_live_chat_messages')
+        .select('id,thread_type,thread_ref,sender_role,sender_name,message,attachment_url,created_at')
+        .eq('thread_type', 'direct').eq('thread_ref', tel)
+        .order('created_at', { ascending: true }).limit(400);
+      if (!q.error) return q.data || [];
+    } catch (e) {}
+    return [];
+  }
+  async function enviarMensaje(texto) {
+    var tel = await telefono();
+    if (!tel) throw new Error('No encontramos tu teléfono en la sesión.');
+    var c = sb();
+    if (!c) throw new Error('Sin conexión.');
+    try {
+      var r = await c.rpc('vg_live_chat_send_v10fixed', {
+        p_thread_type: 'direct', p_thread_ref: tel, p_sender_role: 'client',
+        p_sender_name: 'Cliente', p_sender_phone: tel, p_message: texto, p_attachment_url: null
+      });
+      if (!r.error) return r.data;
+      throw r.error;
+    } catch (e) {
+      if (/row-level security|violates/i.test((e && e.message) || ''))
+        throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+      var ins = await c.from('vg_live_chat_messages').insert({
+        thread_type: 'direct', thread_ref: tel, order_id: null, sender_role: 'client',
+        sender_name: 'Cliente', sender_phone: tel, message: texto,
+        attachment_url: null, is_delivery: false, read_by_client: false, read_by_admin: false
+      });
+      if (ins.error) {
+        if (/row-level security|violates/i.test(ins.error.message || ''))
+          throw new Error('Todavía no puedes escribir aquí. Espera a que Vessel Games te escriba primero.');
+        throw ins.error;
+      }
+      return ins.data;
+    }
+  }
+  function fechaCorta(v) {
+    try {
+      return v ? new Date(v).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    } catch (e) { return ''; }
+  }
+  function pintarNavMensajes(root) {
+    var btns = root.querySelectorAll('[data-vgcn-view]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('vgcn-active', btns[i].getAttribute('data-vgcn-view') === 'mensajes');
+    }
+  }
+  async function renderMensajesNuevo() {
+    var root = document.getElementById('vgClienteNuevo');
+    if (!root) return false;
+    var main = qs('#vgcnMain', root);
+    if (!main) return false;
+    pintarNavMensajes(root);
+    main.innerHTML =
+      '<h2 class="vgcn-h">Mensajes</h2>' +
+      '<p class="vgcn-sub">Mensajes directos de Vessel Games. Puedes responder cuando te escribamos.</p>' +
+      '<div class="vgcn-card"><div class="vgcn-empty">Cargando mensajes…</div></div>';
+    var msgs = [];
+    try { msgs = await traerMensajes(); }
+    catch (e) {
+      main.innerHTML = '<h2 class="vgcn-h">Mensajes</h2><div class="vgcn-error">No se pudieron cargar los mensajes. Intenta de nuevo.</div>';
+      return true;
+    }
+    if (!document.getElementById('vgClienteNuevo') || !root.classList.contains('vgcn-on')) return true;
+    pintarNavMensajes(root);
+    if (!msgs.length) {
+      main.innerHTML =
+        '<h2 class="vgcn-h">Mensajes</h2>' +
+        '<p class="vgcn-sub">Mensajes directos de Vessel Games.</p>' +
+        '<div class="vgcn-empty"><b style="color:#fff">Aún no tienes mensajes directos</b><br>' +
+        'Cuando Vessel Games te escriba, lo verás aquí y podrás responder.</div>';
+      return true;
+    }
+    var tieneAdmin = msgs.some(function (m) { return m.sender_role === 'admin'; });
+    main.innerHTML =
+      '<h2 class="vgcn-h">Mensajes</h2>' +
+      '<p class="vgcn-sub">Mensajes directos de Vessel Games.</p>' +
+      '<div class="vgcn-card"><div class="vgfix-msgs" id="vgFixMsgs">' +
+      msgs.map(function (m) {
+        var rol = m.sender_role === 'admin' ? 'admin' : 'client';
+        var quien = rol === 'admin' ? 'Vessel Games' : 'Tú';
+        return '<div class="vgfix-msg ' + rol + '">' + esc(m.message || '') +
+          (m.attachment_url ? '<br><a href="' + esc(m.attachment_url) + '" target="_blank" rel="noopener" style="color:#5eead4;font-weight:700">Ver imagen</a>' : '') +
+          '<small>' + quien + ' · ' + esc(fechaCorta(m.created_at)) + '</small></div>';
+      }).join('') +
+      '</div>' +
+      (tieneAdmin
+        ? '<div class="vgfix-compose"><textarea class="vgcn-input" id="vgFixMsgInput" rows="2" placeholder="Escribe tu respuesta…"></textarea>' +
+          '<button type="button" class="vgcn-btn vgcn-btn-primary" id="vgFixMsgSend">Enviar</button></div>' +
+          '<p class="vgcn-muted" id="vgFixMsgErr" style="color:#fb7185"></p>'
+        : '<div class="vgcn-empty" style="margin-top:12px"><b style="color:#fff">Aún no puedes responder</b><br>Cuando Vessel Games te escriba, podrás responder aquí.</div>') +
+      '</div>';
+    var caja = qs('#vgFixMsgs', main);
+    if (caja) caja.scrollTop = caja.scrollHeight;
+    var btn = qs('#vgFixMsgSend', main);
+    var inp = qs('#vgFixMsgInput', main);
+    if (btn && inp) {
+      var enviar = async function () {
+        var texto = String(inp.value || '').trim();
+        if (!texto) return;
+        var err = qs('#vgFixMsgErr', main);
+        if (err) err.textContent = '';
+        btn.disabled = true; inp.disabled = true;
+        try {
+          await enviarMensaje(texto);
+          await renderMensajesNuevo();
+        } catch (e) {
+          if (err) err.textContent = e.message || String(e);
+          btn.disabled = false; inp.disabled = false; inp.focus();
+        }
+      };
+      btn.addEventListener('click', enviar);
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !ev.shiftKey && window.innerWidth > 900) {
+          ev.preventDefault(); enviar();
+        }
+      });
+    }
+    return true;
+  }
+  async function abrirMensajesNuevo() {
+    var root = document.getElementById('vgClienteNuevo');
+    if (!root || !root.classList.contains('vgcn-on')) {
+      if (typeof window.vgOpenClientPanel === 'function') {
+        await window.vgOpenClientPanel('inicio');
+      }
+      root = document.getElementById('vgClienteNuevo');
+      if (!root) return;
+    }
+    await renderMensajesNuevo();
+  }
+
+  /* Intercepta el botón Mensajes del panel nuevo ANTES de que el
+     módulo nuevo delegue al panel viejo (captura + stopPropagation). */
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('#vgClienteNuevo [data-vgcn-view="mensajes"]');
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    renderMensajesNuevo();
+  }, true);
+
+  /* Rutas externas que piden mensajes (notificaciones, links) van al
+     panel nuevo, no al viejo. El resto pasa tal cual. */
+  var abrirOriginal = window.vgOpenClientPanel;
+  if (typeof abrirOriginal === 'function' && !abrirOriginal.__vgFix) {
+    var envuelta = function (view, ref) {
+      if (view === 'mensajes' || view === 'messages') return abrirMensajesNuevo();
+      return abrirOriginal.apply(this, arguments);
+    };
+    envuelta.__vgFix = true;
+    window.vgOpenClientPanel = envuelta;
+  }
+
+  /* Si el panel viejo se abre por una ruta delegada legítima
+     (tickets, cotizar, chat de un pedido), barra de regreso visible
+     para no quedarse atrapado en la versión antigua. */
+  function asegurarVolver() {
+    var b = document.getElementById('vgFixVolver');
+    if (b) return b;
+    b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'vgFixVolver';
+    b.textContent = '← Volver a Mi cuenta';
+    b.addEventListener('click', function () {
+      ['vg17Client', 'vg10ClientPanel'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      b.classList.remove('vgfix-on');
+      document.body.style.overflow = '';
+      if (typeof window.vgOpenClientPanel === 'function') window.vgOpenClientPanel('inicio');
+    });
+    document.body.appendChild(b);
+    return b;
+  }
+  function vigilarPanelViejo() {
+    var viejo = document.getElementById('vg17Client');
+    if (!viejo || viejo.__vgFixObs) return;
+    viejo.__vgFixObs = true;
+    new MutationObserver(function () {
+      var b = asegurarVolver();
+      b.classList.toggle('vgfix-on', viejo.classList.contains('active'));
+    }).observe(viejo, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ══ 3 · Cierres visibles ══════════════════════════════════════ */
+  function cerrarSiAbierto(id) {
+    var el = document.getElementById(id);
+    if (el && el.classList.contains('active')) {
+      el.classList.remove('active');
+      return true;
+    }
+    return false;
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (cerrarSiAbierto('vgCoinsFFIDModal')) return;
+    if (cerrarSiAbierto('vgCoinsMLBBModal')) return;
+    if (cerrarSiAbierto('productModal')) return;
+    /* Panel admin nuevo: Escape cierra si no se está escribiendo en
+       un campo (para no perder texto a media edición). */
+    var admin = document.getElementById('vgPanelNuevo');
+    var activo = document.activeElement;
+    var escribiendo = activo && /^(INPUT|TEXTAREA|SELECT)$/.test(activo.tagName || '');
+    if (admin && admin.classList.contains('vgpn-on') && !escribiendo) {
+      var btnCerrar = admin.querySelector('[data-vgpn-action="close"]');
+      if (btnCerrar) btnCerrar.click();
+    }
+  });
+  /* Tocar fuera del detalle de servicio lo cierra. */
+  document.addEventListener('click', function (ev) {
+    var pm = document.getElementById('productModal');
+    if (pm && ev.target === pm && pm.classList.contains('active')) {
+      pm.classList.remove('active');
+    }
+  });
+  /* Botón de cerrar del panel admin con texto, no solo ×. */
+  function etiquetarCerrarAdmin() {
+    var admin = document.getElementById('vgPanelNuevo');
+    if (!admin) return;
+    var btn = admin.querySelector('[data-vgpn-action="close"]');
+    if (btn && btn.textContent.trim() === '×') {
+      btn.textContent = '× Cerrar';
+      btn.classList.remove('vgpn-iconbtn');
+      btn.setAttribute('title', 'Cerrar panel');
+    }
+  }
+
+  function init() {
+    vigilarPanelViejo();
+    etiquetarCerrarAdmin();
+    try {
+      var obs = new MutationObserver(function () {
+        vigilarPanelViejo();
+        etiquetarCerrarAdmin();
+      });
+      obs.observe(document.body, { childList: true, subtree: false });
+    } catch (e) {}
+    setInterval(function () { vigilarPanelViejo(); etiquetarCerrarAdmin(); }, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  window.vgFixClienteFfCerrar = {
+    version: 'vg-fix-cliente-ff-cerrar-v1',
+    abrirMensajes: abrirMensajesNuevo,
+    renderMensajes: renderMensajesNuevo
+  };
+})();
+</script>
 </body>
 </html>
