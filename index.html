@@ -77103,5 +77103,849 @@ html body.vg-light .nav a.brand.vg-brand-v2 .vg-brand-l1{color:#111827!important
 <script id="vg-header-limpio-v2-script">
 (function(){'use strict';window.__vgHeaderLimpioV2='2026-12-12';})();
 </script>
+<!-- vg-login-google-v1 · Login clientes: Google + correo + código OTP + recuperación automática.
+     Mejora el modal existente (#vg10Auth) sin reemplazar el auth actual:
+     reutiliza window.vgGetSB(), el login/registro existentes y la
+     restauración de sesión del módulo de auth (detectSessionInUrl).
+     Requiere configuración externa: proveedor Google en Supabase,
+     SMTP transaccional y plantilla OTP con {{ .Token }}. -->
+<style id="vg-login-google-v1-css">
+#vg10Auth .vg10-auth-card{width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#070812;border:1px solid #262a45;border-radius:22px;padding:22px;max-height:94dvh;overflow:auto}
+#vg10Auth .vg10-auth-card *{box-sizing:border-box}
+#vg10Auth .vg-lg-secure{font-size:10px;color:#19e6c1;border:1px solid rgba(25,230,193,.35);padding:6px 9px;border-radius:999px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+#vg10Auth .vg-lg-google{width:100%;min-height:52px;border:0;border-radius:14px;background:#fff;color:#171717;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;font-family:inherit;margin:4px 0 0}
+#vg10Auth .vg-lg-google:disabled{opacity:.65;cursor:wait}
+#vg10Auth .vg-lg-div{display:flex;align-items:center;gap:12px;color:#77809d;font-size:11px;font-weight:800;letter-spacing:.12em;margin:16px 0 4px}
+#vg10Auth .vg-lg-div:before,#vg10Auth .vg-lg-div:after{content:"";height:1px;background:#262a45;flex:1}
+#vg10Auth .vg-lg-label{display:block;font-size:12px;font-weight:850;color:#cbd3ea;margin:12px 0 2px}
+#vg10Auth .vg10-auth-card input{height:52px;border:1px solid #2b3050;background:#101226;border-radius:14px;font-size:15px}
+#vg10Auth .vg10-auth-card input:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+#vg10Auth .vg10-auth-card button:focus-visible,#vg10Auth .vg10-auth-card select:focus-visible,#vg10Auth .vg10-auth-card a:focus-visible{outline:3px solid rgba(25,230,193,.65);outline-offset:2px}
+#vg10Auth .vg-lg-passwrap{position:relative}
+#vg10Auth .vg-lg-passwrap input{padding-right:86px}
+#vg10Auth .vg-lg-show{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#aab3cc;font-size:12px;font-weight:850;cursor:pointer;font-family:inherit;padding:10px 8px}
+#vg10Auth .vg-lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 4px;font-size:12.5px;color:#aab3cc;flex-wrap:wrap}
+#vg10Auth .vg-lg-remember{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+#vg10Auth .vg-lg-remember input{width:18px;height:18px;margin:0;accent-color:#7c3aed;flex:none}
+#vg10Auth #vgAuthOlvide{width:auto!important;margin:0!important;color:#19e6c1!important;font-size:12.5px!important;text-decoration:none!important;min-height:32px}
+#vg10Auth #vg10LoginBtn,#vg10Auth #vg10RegBtn{width:100%;min-height:54px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;font-size:15px;font-weight:950;border:0;cursor:pointer;font-family:inherit}
+#vg10Auth .vg-lg-secondary{width:100%;min-height:50px;margin-top:10px;border:1px solid #2b3050;border-radius:14px;background:#101226;color:#eef1ff;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit}
+#vg10Auth .vg-lg-secondary:disabled{opacity:.55;cursor:wait}
+#vg10Auth .vg-lg-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#vg10Auth .vg-lg-benefit{background:#0d1022;border:1px solid #222746;border-radius:13px;padding:10px 6px;text-align:center;font-size:11px;color:#aab3cc;line-height:1.35;min-width:0}
+#vg10Auth .vg-lg-benefit b{display:block;color:#fff;font-size:12px;margin-bottom:3px}
+#vg10Auth .vg-lg-create{text-align:center;color:#aab3cc;font-size:13px;margin-top:16px}
+#vg10Auth .vg-lg-create button{background:none;border:0;color:#fff;font-weight:900;cursor:pointer;font-family:inherit;font-size:13px;padding:6px 2px}
+#vg10Auth .vg-lg-note{margin-top:14px;background:rgba(25,230,193,.07);border:1px solid rgba(25,230,193,.25);color:#b9f5ea;border-radius:13px;padding:11px 12px;font-size:12px;line-height:1.5}
+#vg10Auth .vg-lg-view p{color:#9fb0ca;font-size:13px;line-height:1.55;margin:0 0 8px}
+#vg10Auth .vg-lg-view h3{margin:0 0 8px;font-size:20px;color:#fff}
+#vg10Auth .vg-lg-back{width:100%;margin-top:12px;background:none;border:0;color:#9fb0ca;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;min-height:40px}
+#vg10Auth .vg-lg-otpcode{text-align:center;font-size:24px!important;letter-spacing:.35em;font-weight:900}
+#vg10Auth .vg-lg-phone{display:flex;gap:8px;align-items:stretch}
+#vg10Auth .vg-lg-phone select{width:118px;flex:none;margin:8px 0;height:52px;border:1px solid #2b3050;background:#101226;color:#fff;border-radius:14px;padding:0 8px;font-family:inherit}
+#vg10Auth .vg-lg-phone input{flex:1;min-width:0}
+@media(max-width:480px){#vg10Auth .vg10-auth-card{padding:18px;border-radius:18px}}
+</style>
+<script id="vg-login-google-v1-js">
+(function(){
+'use strict';
+if(window.__VG_LOGIN_GOOGLE_V1__) return; window.__VG_LOGIN_GOOGLE_V1__ = true;
+
+var ANCLA = 'vg-login-google-v1';
+var LADAS = [['+52','🇲🇽 +52'],['+54','🇦🇷 +54'],['+57','🇨🇴 +57'],['+56','🇨🇱 +56'],
+ ['+51','🇵🇪 +51'],['+58','🇻🇪 +58'],['+593','🇪🇨 +593'],['+591','🇧🇴 +591'],
+ ['+595','🇵🇾 +595'],['+598','🇺🇾 +598'],['+502','🇬🇹 +502'],['+503','🇸🇻 +503'],
+ ['+504','🇭🇳 +504'],['+505','🇳🇮 +505'],['+506','🇨🇷 +506'],['+507','🇵🇦 +507'],
+ ['+509','🇭🇹 +509'],['+53','🇨🇺 +53'],['+1','🇺🇸 +1'],['+34','🇪🇸 +34'],
+ ['+55','🇧🇷 +55'],['+351','🇵🇹 +351']];
+var G_SVG = '<svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+ '<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>' +
+ '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>' +
+ '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>' +
+ '<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+
+function qs(s,r){ return (r||document).querySelector(s); }
+function digits(v){ return String(v||'').replace(/\D/g,''); }
+function sb(){
+  try{ if(typeof window.vgGetSB==='function'){ var c=window.vgGetSB(); if(c) return c; } }catch(e){}
+  try{ if(typeof window.SB==='function'){ var c2=window.SB(); if(c2) return c2; } }catch(e){}
+  return null;
+}
+function msg(text, ok){
+  var el = qs('#vgAuthMsg'); if(!el) return;
+  el.textContent = text || '';
+  el.style.color = ok ? '#34d399' : '#fb7185';
+}
+function toast(titulo, texto){
+  if(typeof window.showToast==='function'){ try{ window.showToast(titulo, texto); return; }catch(e){} }
+}
+function errorEs(err, generico){
+  var m = String((err && err.message) || err || '');
+  if(/rate limit|too many|over_email_send_rate_limit|429/i.test(m))
+    return 'Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo.';
+  if(/invalid|expired|otp|token/i.test(m))
+    return 'El código no es válido o ya venció. Pide uno nuevo.';
+  if(/provider is not enabled|unsupported provider/i.test(m))
+    return 'El acceso con Google todavía no está activado. Entra con tu correo.';
+  if(/network|fetch|failed/i.test(m))
+    return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+  return generico || 'No se pudo completar. Inténtalo de nuevo.';
+}
+function esRateLimit(err){
+  return /rate limit|too many|over_email_send_rate_limit|429/i.test(String((err&&err.message)||err||''));
+}
+
+/* ── Recordarme ───────────────────────────────────────────────────
+   Supabase crea su cliente con persistSession:true y ese cliente es
+   compartido por toda la tienda; no se puede cambiar el almacén por
+   login sin romper el resto. Si el cliente NO marca Recordarme, se
+   marca la sesión como efímera: al abrir el navegador de nuevo (sin
+   la marca viva de sessionStorage) se cierra la sesión sola. Límite
+   honesto: dentro de la misma sesión del navegador sigue abierta. */
+function rememberPref(){
+  try{ return localStorage.getItem('vg_lg_remember') !== '0'; }catch(e){ return true; }
+}
+function aplicarRecordarme(){
+  try{
+    if(rememberPref()){
+      localStorage.removeItem('vg_lg_ephemeral');
+    }else{
+      localStorage.setItem('vg_lg_ephemeral','1');
+      sessionStorage.setItem('vg_lg_ephemeral_alive','1');
+    }
+  }catch(e){}
+}
+function revisarSesionEfimera(){
+  try{
+    if(localStorage.getItem('vg_lg_ephemeral')==='1' &&
+       sessionStorage.getItem('vg_lg_ephemeral_alive')!=='1'){
+      localStorage.removeItem('vg_lg_ephemeral');
+      var c = sb();
+      if(c && c.auth && c.auth.signOut) c.auth.signOut();
+    }
+  }catch(e){}
+}
+
+/* ── Preservar referido e intención antes de salir a Google ────── */
+function preservarContexto(){
+  try{
+    var ref = sessionStorage.getItem('vg_incoming_ref') || localStorage.getItem('vg_pending_ref');
+    if(ref) localStorage.setItem('vg_pending_ref', String(ref).trim().toUpperCase());
+  }catch(e){}
+  try{
+    localStorage.setItem('vg_lg_intent', JSON.stringify({
+      intent: window.__vgAuthIntent || null,
+      remember: rememberPref(),
+      ts: Date.now()
+    }));
+  }catch(e){}
+}
+function leerContexto(){
+  try{
+    var o = JSON.parse(localStorage.getItem('vg_lg_intent')||'null');
+    localStorage.removeItem('vg_lg_intent');
+    if(o && Date.now() - (o.ts||0) < 30*60*1000) return o;
+  }catch(e){}
+  return null;
+}
+
+async function entrarConGoogle(btn){
+  var c = sb();
+  if(!c || !c.auth || !c.auth.signInWithOAuth){
+    msg('No hay conexión con el servidor. Inténtalo de nuevo.'); return;
+  }
+  preservarContexto();
+  if(btn){ btn.disabled = true; }
+  try{
+    var r = await c.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname + '?vg_auth=google',
+        queryParams: { prompt: 'select_account' }
+      }
+    });
+    if(r && r.error){ msg(errorEs(r.error)); if(btn) btn.disabled=false; }
+    /* Sin error, el navegador ya va camino a Google. */
+  }catch(e){
+    msg(errorEs(e));
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ── Vistas extra dentro de la misma tarjeta ───────────────────── */
+function ocultarTodo(card){
+  ['#vgAuthLogin','#vgAuthReg','#vgAuthRecuperar'].forEach(function(s){
+    var el = qs(s, card); if(el) el.style.display = 'none';
+  });
+  var tabL = qs('#vgAuthTabL', card);
+  if(tabL && tabL.parentNode) tabL.parentNode.style.display = 'none';
+  ['.vg-lg-view'].forEach(function(s){
+    Array.prototype.forEach.call(card.querySelectorAll(s), function(el){ el.style.display='none'; });
+  });
+}
+function mostrarVista(id){
+  var card = qs('#vg10Auth .vg10-auth-card'); if(!card) return;
+  ocultarTodo(card);
+  var v = qs(id, card); if(v) v.style.display = '';
+  msg('');
+  var f = v && v.querySelector('input,select,button');
+  if(f) setTimeout(function(){ try{ f.focus(); }catch(e){} }, 60);
+}
+function volverALogin(){
+  var card = qs('#vg10Auth .vg10-auth-card'); if(!card) return;
+  ocultarTodo(card);
+  var login = qs('#vgAuthLogin', card); if(login) login.style.display = '';
+  var tabL = qs('#vgAuthTabL', card), tabR = qs('#vgAuthTabR', card);
+  if(tabL && tabL.parentNode) tabL.parentNode.style.display = 'flex';
+  if(tabL){ tabL.className = 'vg10-btn primary'; tabL.style.flex='1'; }
+  if(tabR){ tabR.className = 'vg10-btn'; tabR.style.flex='1'; }
+  ponerEncabezado('login');
+  msg('');
+}
+function ponerEncabezado(tab){
+  var h = qs('#vgLgTitulo'), sub = qs('#vgLgSub');
+  if(!h || !sub) return;
+  if(tab === 'register'){
+    h.textContent = 'Crea tu cuenta';
+    sub.textContent = 'En un toque con Google, o con tu correo y WhatsApp.';
+  }else{
+    h.textContent = 'Bienvenido de vuelta';
+    sub.textContent = 'Entra en segundos para ver tus pedidos, códigos, tokens y regalos.';
+  }
+}
+
+function botonGoogle(id){
+  var b = document.createElement('button');
+  b.type = 'button'; b.id = id; b.className = 'vg-lg-google';
+  b.innerHTML = G_SVG + '<span>Continuar con Google</span>';
+  b.addEventListener('click', function(){ entrarConGoogle(b); });
+  return b;
+}
+function divisor(){
+  var d = document.createElement('div');
+  d.className = 'vg-lg-div'; d.textContent = 'O CON TU CORREO';
+  return d;
+}
+function etiqueta(forId, texto){
+  var l = document.createElement('label');
+  l.className = 'vg-lg-label'; l.htmlFor = forId; l.textContent = texto;
+  return l;
+}
+function envolverPassword(input){
+  if(!input || input.dataset.vgLgShow) return;
+  input.dataset.vgLgShow = '1';
+  var wrap = document.createElement('div');
+  wrap.className = 'vg-lg-passwrap';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'vg-lg-show'; b.textContent = 'Mostrar';
+  b.setAttribute('aria-label', 'Mostrar contraseña');
+  b.addEventListener('click', function(){
+    var ver = input.type === 'password';
+    input.type = ver ? 'text' : 'password';
+    b.textContent = ver ? 'Ocultar' : 'Mostrar';
+    b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    input.focus();
+  });
+  wrap.appendChild(b);
+}
+
+/* ── Código por correo (OTP) ───────────────────────────────────── */
+var otpEmail = '', otpTimer = null;
+function cuentaRegresiva(btn){
+  var seg = 60;
+  btn.disabled = true;
+  btn.textContent = 'Reenviar código (' + seg + 's)';
+  clearInterval(otpTimer);
+  otpTimer = setInterval(function(){
+    seg--;
+    if(seg <= 0){
+      clearInterval(otpTimer);
+      btn.disabled = false;
+      btn.textContent = 'Reenviar código';
+    }else{
+      btn.textContent = 'Reenviar código (' + seg + 's)';
+    }
+  }, 1000);
+}
+async function pedirOtp(btn){
+  var email = ((qs('#vgLgOtpEmail')||{}).value || '').trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg('Escribe un correo válido.'); return; }
+  var c = sb(); if(!c){ msg('No hay conexión con el servidor.'); return; }
+  btn.disabled = true; btn.textContent = 'Enviando código...';
+  try{
+    var r = await c.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: false }
+    });
+    if(r && r.error){
+      /* No se revela si el correo tiene cuenta o no. */
+      if(esRateLimit(r.error)) msg(errorEs(r.error));
+      else msg('Si ese correo tiene cuenta, te llegará un código. Revisa tu bandeja y spam.', true);
+      btn.disabled = false; btn.textContent = 'Enviarme el código';
+      return;
+    }
+    otpEmail = email;
+    qs('#vgLgOtpPaso1').style.display = 'none';
+    qs('#vgLgOtpPaso2').style.display = '';
+    qs('#vgLgOtpDestino').textContent = email;
+    msg('Te mandamos un código de 6 dígitos. Revisa tu bandeja y spam.', true);
+    cuentaRegresiva(qs('#vgLgOtpReenviar'));
+    setTimeout(function(){ var i=qs('#vgLgOtpCode'); if(i) i.focus(); }, 60);
+  }catch(e){
+    msg(errorEs(e));
+    btn.disabled = false; btn.textContent = 'Enviarme el código';
+  }
+}
+async function verificarOtp(btn){
+  var code = digits((qs('#vgLgOtpCode')||{}).value || '');
+  if(code.length !== 6){ msg('Escribe el código de 6 dígitos.'); return; }
+  var c = sb(); if(!c){ msg('No hay conexión con el servidor.'); return; }
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  try{
+    var r = await c.auth.verifyOtp({ email: otpEmail, token: code, type: 'email' });
+    if(r && r.error){ msg(errorEs(r.error)); return; }
+    aplicarRecordarme();
+    msg('¡Bienvenido de vuelta!', true);
+    cerrarModal();
+    toast('Sesión iniciada', 'Ya puedes comprar. Tus pedidos están en Mi cuenta.');
+    var user = r && r.data && r.data.user;
+    if(user) setTimeout(function(){ revisarWhatsApp(user, null); }, 600);
+  }catch(e){
+    msg(errorEs(e));
+  }finally{
+    btn.disabled = false; btn.textContent = 'Entrar con el código';
+  }
+}
+
+/* ── Recuperar contraseña automático ───────────────────────────── */
+async function pedirRecovery(btn){
+  var email = ((qs('#vgLgRecEmail')||{}).value || '').trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg('Escribe un correo válido.'); return; }
+  var c = sb(); if(!c){ msg('No hay conexión con el servidor.'); return; }
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try{
+    var r = await c.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname + '?vg_auth=recovery'
+    });
+    if(r && r.error){
+      if(esRateLimit(r.error)){
+        msg('El envío automático está saturado por ahora. Puedes pedir ayuda por WhatsApp.');
+        var manual = qs('#vgLgRecManual'); if(manual) manual.style.display = '';
+      }else{
+        msg('Si ese correo tiene cuenta, te llegará un enlace para crear tu contraseña nueva.', true);
+      }
+      return;
+    }
+    msg('Si ese correo tiene cuenta, te llegará un enlace para crear tu contraseña nueva. Revisa tu bandeja y spam.', true);
+  }catch(e){
+    msg(errorEs(e));
+    var manual2 = qs('#vgLgRecManual'); if(manual2) manual2.style.display = '';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Enviar enlace de recuperación';
+  }
+}
+function mostrarFlujoManual(email){
+  var card = qs('#vg10Auth .vg10-auth-card'); if(!card) return;
+  ocultarTodo(card);
+  var rec = qs('#vgAuthRecuperar', card);
+  if(rec) rec.style.display = '';
+  var input = qs('#vgAuthRecEmail', card);
+  if(input && email){
+    input.value = email;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  msg('');
+}
+async function guardarPasswordNueva(btn){
+  var p1 = (qs('#vgLgNewPass')||{}).value || '';
+  var p2 = (qs('#vgLgNewPass2')||{}).value || '';
+  if(p1.length < 10){ msg('La contraseña necesita al menos 10 caracteres.'); return; }
+  if(p1 !== p2){ msg('Las contraseñas no coinciden.'); return; }
+  var c = sb(); if(!c){ msg('No hay conexión con el servidor.'); return; }
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try{
+    var r = await c.auth.updateUser({ password: p1 });
+    if(r && r.error){ msg(errorEs(r.error, 'No se pudo guardar. Pide un enlace nuevo.')); return; }
+    msg('Contraseña actualizada. Ya estás dentro.', true);
+    setTimeout(function(){
+      cerrarModal();
+      toast('Contraseña actualizada', 'Ya puedes comprar. Tus pedidos están en Mi cuenta.');
+    }, 700);
+  }catch(e){
+    msg(errorEs(e, 'No se pudo guardar. Pide un enlace nuevo.'));
+  }finally{
+    btn.disabled = false; btn.textContent = 'Guardar contraseña nueva';
+  }
+}
+
+/* ── Completar WhatsApp (primer ingreso con Google) ────────────── */
+var completarCallback = null, completarUser = null;
+async function revisarWhatsApp(user, alTerminar){
+  if(!user || !user.id) return;
+  var c = sb(); if(!c) return;
+  try{
+    var r = await c.from('vg_users').select('id,phone,phone_cc').eq('id', user.id).maybeSingle();
+    if(r.error || !r.data) return; /* sin ficha legible no se bloquea */
+    if(digits(r.data.phone).length >= 8) return;
+    completarUser = user;
+    completarCallback = alTerminar || null;
+    abrirModal();
+    mostrarVista('#vgLgCompleta');
+  }catch(e){ /* no bloquear la tienda por esto */ }
+}
+async function guardarWhatsApp(btn){
+  var phone = digits((qs('#vgLgWaPhone')||{}).value || '');
+  var cc = (qs('#vgLgWaCC')||{}).value || '+52';
+  if(phone.length < 8){ msg('Escribe tu WhatsApp (mínimo 8 dígitos).'); return; }
+  var c = sb(); if(!c || !completarUser){ msg('No hay conexión con el servidor.'); return; }
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try{
+    try{
+      var rpcTel = await c.rpc('vg_telefono_ocupado', { p_phone: phone });
+      if(!rpcTel.error && rpcTel.data === true){
+        msg('Ese WhatsApp ya está en otra cuenta. Si es tuya, entra con ese correo o escríbenos por WhatsApp.');
+        return;
+      }
+    }catch(e){ /* si no se puede comprobar, el UPDATE decide */ }
+    var up = await c.from('vg_users')
+      .update({ phone: phone, phone_cc: cc })
+      .eq('id', completarUser.id)
+      .select('id,phone');
+    if(up.error || !up.data || !up.data.length){
+      var m = String((up.error && up.error.message) || '');
+      if(/duplicate|unique/i.test(m))
+        msg('Ese WhatsApp ya está en otra cuenta. Si es tuya, entra con ese correo o escríbenos por WhatsApp.');
+      else
+        msg('No se pudo guardar tu WhatsApp. Inténtalo de nuevo.');
+      return;
+    }
+    try{ await c.auth.updateUser({ data: { phone: phone, phone_cc: cc } }); }catch(e){}
+    actualizarSesionLocalTelefono(phone);
+    msg('¡Listo! Tu cuenta quedó completa.', true);
+    var cb = completarCallback; completarCallback = null;
+    setTimeout(function(){
+      cerrarModal();
+      if(typeof cb === 'function') cb();
+    }, 600);
+  }catch(e){
+    msg(errorEs(e, 'No se pudo guardar tu WhatsApp. Inténtalo de nuevo.'));
+  }finally{
+    btn.disabled = false; btn.textContent = 'Guardar mi WhatsApp';
+  }
+}
+function actualizarSesionLocalTelefono(phone){
+  ['vg_auth_session_v1','vg_pro_session_v2','vg_pro_session','vg_user'].forEach(function(k){
+    try{
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if(o && (o.id || o.email)){ o.phone = phone; localStorage.setItem(k, JSON.stringify(o)); }
+    }catch(e){}
+  });
+}
+function sesionLocal(){
+  var keys = ['vg_auth_session_v1','vg_pro_session_v2','vg_pro_session','vg_user'];
+  for(var i=0;i<keys.length;i++){
+    try{
+      var o = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+      if(o && (o.id || o.email)) return o;
+    }catch(e){}
+  }
+  return null;
+}
+
+function abrirModal(){
+  var m = qs('#vg10Auth');
+  if(m){ m.classList.add('active'); mejorarModal(); }
+}
+function cerrarModal(){
+  var m = qs('#vg10Auth');
+  if(m) m.classList.remove('active');
+  window.__vgAuthIntent = null;
+}
+
+/* ── Construir vistas extra ────────────────────────────────────── */
+function crearVistas(card){
+  if(qs('#vgLgOtp', card)) return;
+  var ladasHtml = LADAS.map(function(l){
+    return '<option value="' + l[0] + '">' + l[1] + '</option>';
+  }).join('');
+  var wrap = document.createElement('div');
+  wrap.innerHTML =
+  '<div id="vgLgOtp" class="vg-lg-view" style="display:none">' +
+    '<h3>Entrar con un código</h3>' +
+    '<div id="vgLgOtpPaso1">' +
+      '<p>Te mandamos un código de 6 dígitos a tu correo. Sin contraseña.</p>' +
+      '<label class="vg-lg-label" for="vgLgOtpEmail">Correo electrónico</label>' +
+      '<input id="vgLgOtpEmail" type="email" autocomplete="email" placeholder="tu@correo.com">' +
+      '<button type="button" id="vgLgOtpEnviar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Enviarme el código</button>' +
+    '</div>' +
+    '<div id="vgLgOtpPaso2" style="display:none">' +
+      '<p>Escribe el código que llegó a <b id="vgLgOtpDestino" style="color:#fff"></b>. Vence en unos minutos.</p>' +
+      '<label class="vg-lg-label" for="vgLgOtpCode">Código de 6 dígitos</label>' +
+      '<input id="vgLgOtpCode" class="vg-lg-otpcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">' +
+      '<button type="button" id="vgLgOtpVerificar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Entrar con el código</button>' +
+      '<button type="button" id="vgLgOtpReenviar" class="vg-lg-secondary">Reenviar código</button>' +
+    '</div>' +
+    '<button type="button" class="vg-lg-back" data-vg-lg-back>Volver a iniciar sesión</button>' +
+  '</div>' +
+  '<div id="vgLgRecovery" class="vg-lg-view" style="display:none">' +
+    '<h3>Recuperar mi contraseña</h3>' +
+    '<p>Escribe tu correo y te mandamos un enlace para crear una contraseña nueva. Tú la eliges, nadie más la ve.</p>' +
+    '<label class="vg-lg-label" for="vgLgRecEmail">Correo electrónico</label>' +
+    '<input id="vgLgRecEmail" type="email" autocomplete="email" placeholder="tu@correo.com">' +
+    '<button type="button" id="vgLgRecEnviar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Enviar enlace de recuperación</button>' +
+    '<button type="button" id="vgLgRecManual" class="vg-lg-secondary" style="display:none">Pedir ayuda por WhatsApp</button>' +
+    '<button type="button" class="vg-lg-back" data-vg-lg-back>Volver a iniciar sesión</button>' +
+  '</div>' +
+  '<div id="vgLgNewPass" class="vg-lg-view" style="display:none">' +
+    '<h3>Crea tu contraseña nueva</h3>' +
+    '<p>Mínimo 10 caracteres. Al guardarla quedas dentro de tu cuenta.</p>' +
+    '<label class="vg-lg-label" for="vgLgNewPass">Contraseña nueva</label>' +
+    '<input id="vgLgNewPass" type="password" autocomplete="new-password" minlength="10" placeholder="Contraseña (mínimo 10)">' +
+    '<label class="vg-lg-label" for="vgLgNewPass2">Repítela</label>' +
+    '<input id="vgLgNewPass2" type="password" autocomplete="new-password" minlength="10" placeholder="Repite tu contraseña">' +
+    '<button type="button" id="vgLgNewPassGuardar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Guardar contraseña nueva</button>' +
+  '</div>' +
+  '<div id="vgLgCompleta" class="vg-lg-view" style="display:none">' +
+    '<h3>Completa tu cuenta</h3>' +
+    '<p>Solo falta tu WhatsApp, para tus pedidos y entregas. Se pide una sola vez.</p>' +
+    '<label class="vg-lg-label" for="vgLgWaPhone">Tu WhatsApp</label>' +
+    '<div class="vg-lg-phone">' +
+      '<select id="vgLgWaCC" aria-label="Clave del país">' + ladasHtml + '</select>' +
+      '<input id="vgLgWaPhone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="Tu WhatsApp">' +
+    '</div>' +
+    '<div class="vg-lg-note">Tu WhatsApp se usa solo para tus pedidos y entregas.</div>' +
+    '<button type="button" id="vgLgWaGuardar" class="vg-lg-secondary" style="background:linear-gradient(135deg,#7c3aed,#9333ea);border:0">Guardar mi WhatsApp</button>' +
+    '<button type="button" id="vgLgWaAhoraNo" class="vg-lg-back">Ahora no</button>' +
+  '</div>';
+  while(wrap.firstChild) card.appendChild(wrap.firstChild);
+
+  qs('#vgLgOtpEnviar', card).addEventListener('click', function(){ pedirOtp(this); });
+  qs('#vgLgOtpVerificar', card).addEventListener('click', function(){ verificarOtp(this); });
+  qs('#vgLgOtpReenviar', card).addEventListener('click', function(){
+    var btn = qs('#vgLgOtpEnviar', card);
+    var emailInput = qs('#vgLgOtpEmail', card);
+    if(emailInput) emailInput.value = otpEmail;
+    pedirOtp(btn);
+  });
+  qs('#vgLgOtpEmail', card).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') pedirOtp(qs('#vgLgOtpEnviar', card));
+  });
+  qs('#vgLgOtpCode', card).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') verificarOtp(qs('#vgLgOtpVerificar', card));
+  });
+  qs('#vgLgRecEnviar', card).addEventListener('click', function(){ pedirRecovery(this); });
+  qs('#vgLgRecEmail', card).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') pedirRecovery(qs('#vgLgRecEnviar', card));
+  });
+  qs('#vgLgRecManual', card).addEventListener('click', function(){
+    mostrarFlujoManual(((qs('#vgLgRecEmail')||{}).value || '').trim());
+  });
+  qs('#vgLgNewPassGuardar', card).addEventListener('click', function(){ guardarPasswordNueva(this); });
+  qs('#vgLgNewPass2', card).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') guardarPasswordNueva(qs('#vgLgNewPassGuardar', card));
+  });
+  envolverPassword(qs('#vgLgNewPass', card));
+  envolverPassword(qs('#vgLgNewPass2', card));
+  qs('#vgLgWaGuardar', card).addEventListener('click', function(){ guardarWhatsApp(this); });
+  qs('#vgLgWaPhone', card).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') guardarWhatsApp(qs('#vgLgWaGuardar', card));
+  });
+  qs('#vgLgWaAhoraNo', card).addEventListener('click', function(){
+    var cb = completarCallback; completarCallback = null;
+    cerrarModal();
+    if(typeof cb === 'function') cb();
+  });
+  Array.prototype.forEach.call(card.querySelectorAll('[data-vg-lg-back]'), function(b){
+    b.addEventListener('click', volverALogin);
+  });
+}
+
+/* ── Mejorar el modal existente (idempotente) ──────────────────── */
+function mejorarModal(){
+  var modal = qs('#vg10Auth'); if(!modal) return;
+  var card = qs('.vg10-auth-card', modal); if(!card) return;
+  var login = qs('#vgAuthLogin', card), reg = qs('#vgAuthReg', card);
+  if(!login || !reg) return;
+  if(card.dataset.vgLg === '1'){ return; }
+  card.dataset.vgLg = '1';
+
+  /* Encabezado + sello de acceso seguro */
+  var h2 = card.querySelector('h2');
+  if(h2 && !h2.id){
+    h2.id = 'vgLgTitulo';
+    var sub = h2.parentNode.querySelector('p');
+    if(sub) sub.id = 'vgLgSub';
+    var fila = h2.parentNode.parentNode;
+    if(fila && !qs('.vg-lg-secure', card)){
+      var sello = document.createElement('span');
+      sello.className = 'vg-lg-secure';
+      sello.textContent = 'ACCESO SEGURO';
+      var cerrar = fila.querySelector('[data-vgauth-close]');
+      if(cerrar) fila.insertBefore(sello, cerrar);
+    }
+    ponerEncabezado(reg.style.display !== 'none' && login.style.display === 'none' ? 'register' : 'login');
+  }
+
+  /* LOGIN: Google arriba + divisor + etiquetas */
+  if(!qs('#vgLgGoogleLogin', card)){
+    login.insertBefore(divisor(), login.firstChild);
+    login.insertBefore(botonGoogle('vgLgGoogleLogin'), login.firstChild);
+  }
+  var lEmail = qs('#vgAuthLEmail', card), lPass = qs('#vgAuthLPass', card);
+  if(lEmail && !qs('label[for="vgAuthLEmail"]', card))
+    login.insertBefore(etiqueta('vgAuthLEmail', 'Correo electrónico'), lEmail);
+  if(lPass && !qs('label[for="vgAuthLPass"]', card))
+    login.insertBefore(etiqueta('vgAuthLPass', 'Contraseña'), lPass);
+  envolverPassword(lPass);
+  if(lEmail) lEmail.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && lPass) lPass.focus();
+  });
+
+  /* Recordarme + Olvidé mi contraseña en una fila */
+  var loginBtn = qs('#vg10LoginBtn', card);
+  var olvida = qs('#vgAuthOlvide', card);
+  if(loginBtn && !qs('#vgLgRemember', card)){
+    var row = document.createElement('div');
+    row.className = 'vg-lg-row';
+    var lab = document.createElement('label');
+    lab.className = 'vg-lg-remember';
+    var chk = document.createElement('input');
+    chk.type = 'checkbox'; chk.id = 'vgLgRemember';
+    chk.checked = rememberPref();
+    chk.addEventListener('change', function(){
+      try{ localStorage.setItem('vg_lg_remember', chk.checked ? '1' : '0'); }catch(e){}
+    });
+    lab.appendChild(chk);
+    lab.appendChild(document.createTextNode('Recordarme'));
+    row.appendChild(lab);
+    login.insertBefore(row, loginBtn);
+    if(olvida) row.appendChild(olvida); /* se mueve, conserva su lugar en el flujo */
+  }
+  if(olvida && !olvida.dataset.vgLg){
+    olvida.dataset.vgLg = '1';
+    olvida.onclick = function(){
+      var email = ((qs('#vgAuthLEmail')||{}).value || '').trim();
+      mostrarVista('#vgLgRecovery');
+      var input = qs('#vgLgRecEmail');
+      if(input && email) input.value = email;
+    };
+  }
+  if(loginBtn && !loginBtn.dataset.vgLg){
+    loginBtn.dataset.vgLg = '1';
+    loginBtn.textContent = 'Entrar a mi cuenta';
+    loginBtn.addEventListener('click', aplicarRecordarme);
+  }
+
+  /* Código por correo + beneficios + crear cuenta */
+  if(loginBtn && !qs('#vgLgOtpBtn', card)){
+    var otpBtn = document.createElement('button');
+    otpBtn.type = 'button'; otpBtn.id = 'vgLgOtpBtn'; otpBtn.className = 'vg-lg-secondary';
+    otpBtn.textContent = 'Entrar con un código a mi correo';
+    otpBtn.addEventListener('click', function(){
+      mostrarVista('#vgLgOtp');
+      var email = ((qs('#vgAuthLEmail')||{}).value || '').trim();
+      var input = qs('#vgLgOtpEmail');
+      if(input && email) input.value = email;
+    });
+    loginBtn.parentNode.insertBefore(otpBtn, loginBtn.nextSibling);
+
+    var ben = document.createElement('div');
+    ben.className = 'vg-lg-benefits';
+    ben.innerHTML =
+      '<div class="vg-lg-benefit"><b>Pedidos</b>Estado en vivo</div>' +
+      '<div class="vg-lg-benefit"><b>Códigos</b>Guardados</div>' +
+      '<div class="vg-lg-benefit"><b>Tokens</b>Regalos y saldo</div>';
+    login.appendChild(ben);
+
+    var crear = document.createElement('div');
+    crear.className = 'vg-lg-create';
+    crear.innerHTML = '¿Nuevo en Vessel Games? ';
+    var crearBtn = document.createElement('button');
+    crearBtn.type = 'button'; crearBtn.textContent = 'Crear cuenta gratis';
+    crearBtn.addEventListener('click', function(){
+      var tabR = qs('#vgAuthTabR'); if(tabR) tabR.click();
+    });
+    crear.appendChild(crearBtn);
+    login.appendChild(crear);
+  }
+
+  /* REGISTRO: Google arriba + mostrar contraseña */
+  if(!qs('#vgLgGoogleReg', card)){
+    reg.insertBefore(divisor(), reg.firstChild);
+    reg.insertBefore(botonGoogle('vgLgGoogleReg'), reg.firstChild);
+    var nota = document.createElement('div');
+    nota.className = 'vg-lg-note';
+    nota.textContent = 'Con Google solo te pedimos tu WhatsApp una vez, para tus entregas.';
+    var divReg = reg.querySelector('.vg-lg-div');
+    if(divReg && divReg.nextSibling) reg.insertBefore(nota, divReg.nextSibling);
+    else reg.appendChild(nota);
+  }
+  envolverPassword(qs('#vgAuthRPass', card));
+
+  crearVistas(card);
+
+  /* Pestañas: encabezado según vista y cerrar vistas extra */
+  var tabL = qs('#vgAuthTabL', card), tabR = qs('#vgAuthTabR', card);
+  if(tabL && !tabL.dataset.vgLg){
+    tabL.dataset.vgLg = '1';
+    tabL.addEventListener('click', function(){
+      Array.prototype.forEach.call(card.querySelectorAll('.vg-lg-view'), function(el){ el.style.display='none'; });
+      ponerEncabezado('login');
+    });
+  }
+  if(tabR && !tabR.dataset.vgLg){
+    tabR.dataset.vgLg = '1';
+    tabR.addEventListener('click', function(){
+      Array.prototype.forEach.call(card.querySelectorAll('.vg-lg-view'), function(el){ el.style.display='none'; });
+      ponerEncabezado('register');
+    });
+  }
+}
+
+/* ── Retorno de Google / recovery ──────────────────────────────── */
+function limpiarParametroAuth(){
+  try{
+    var url = new URL(window.location.href);
+    url.searchParams.delete('vg_auth');
+    if(/access_token|refresh_token/.test(url.hash)) url.hash = '';
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+  }catch(e){}
+}
+function retomarIntencion(ctx){
+  var intent = ctx && ctx.intent;
+  if(intent === 'admin' && typeof window.vgAdminOpen === 'function'){
+    window.vgAdminOpen(); return;
+  }
+  if(intent === 'panel'){
+    if(typeof window.vgOpenClientPanel === 'function'){ window.vgOpenClientPanel('dashboard'); return; }
+    if(typeof window.openDashboard === 'function'){ window.openDashboard(); return; }
+  }
+  toast('Sesión iniciada', 'Ya puedes comprar. Tus pedidos están en Mi cuenta.');
+}
+var retornoProcesado = false;
+function procesarRetorno(user, evento){
+  if(retornoProcesado || !user) return;
+  var params = new URLSearchParams(window.location.search);
+  var tipo = params.get('vg_auth');
+  if(evento === 'PASSWORD_RECOVERY' || tipo === 'recovery'){
+    retornoProcesado = true;
+    limpiarParametroAuth();
+    abrirModal();
+    mostrarVista('#vgLgNewPass');
+    return;
+  }
+  if(tipo === 'google'){
+    retornoProcesado = true;
+    limpiarParametroAuth();
+    var ctx = leerContexto();
+    if(ctx && ctx.remember === false){
+      try{ localStorage.setItem('vg_lg_remember','0'); }catch(e){}
+    }
+    aplicarRecordarme();
+    /* El referido lo asegura el módulo existente al cargar el perfil
+       (loadProfileAndSaveSession -> vgRefAsegurar) con el código que
+       preservamos en localStorage antes de salir a Google. */
+    retomarIntencion(ctx);
+    setTimeout(function(){ revisarWhatsApp(user, null); }, 800);
+  }
+}
+function vigilarRetorno(){
+  var params = new URLSearchParams(window.location.search);
+  var tipo = params.get('vg_auth');
+  var intentos = 0;
+  (function intentar(){
+    var c = sb();
+    if(!c || !c.auth){
+      if(++intentos < 20) setTimeout(intentar, 500);
+      return;
+    }
+    try{
+      c.auth.onAuthStateChange(function(evento, sess){
+        if(evento === 'PASSWORD_RECOVERY' && sess && sess.user) procesarRetorno(sess.user, evento);
+        else if(sess && sess.user && tipo) procesarRetorno(sess.user, evento);
+        else if(evento === 'SIGNED_IN') aplicarRecordarme();
+      });
+    }catch(e){}
+    if(tipo){
+      c.auth.getSession().then(function(r){
+        var user = r && r.data && r.data.session && r.data.session.user;
+        if(user) procesarRetorno(user, null);
+        else if(++intentos < 10) setTimeout(intentar, 700);
+      }).catch(function(){});
+    }
+  })();
+}
+
+/* ── Antes de pagar: pedir WhatsApp si falta ───────────────────── */
+function envolverPago(){
+  if(typeof window.openPaymentModal !== 'function') return;
+  if(window.openPaymentModal.__vgLgWrapped) return;
+  var original = window.openPaymentModal;
+  var envuelta = function(){
+    var args = arguments, self = this;
+    var sesion = sesionLocal();
+    if(sesion && sesion.id && digits(sesion.phone).length < 8){
+      completarUser = { id: sesion.id, email: sesion.email || '' };
+      completarCallback = function(){ original.apply(self, args); };
+      abrirModal();
+      mostrarVista('#vgLgCompleta');
+      return;
+    }
+    return original.apply(self, args);
+  };
+  envuelta.__vgLgWrapped = true;
+  window.openPaymentModal = envuelta;
+}
+
+/* ── Arranque: envolver vgOpenAuth + observer acotado ──────────── */
+function envolverApertura(){
+  if(typeof window.vgOpenAuth === 'function' && !window.vgOpenAuth.__vgLgWrapped){
+    var original = window.vgOpenAuth;
+    var envuelta = function(intent){
+      var r = original.apply(this, arguments);
+      setTimeout(mejorarModal, 0);
+      return r;
+    };
+    envuelta.__vgLgWrapped = true;
+    window.vgOpenAuth = envuelta;
+  }
+}
+function init(){
+  revisarSesionEfimera();
+  mejorarModal();
+  envolverApertura();
+  envolverPago();
+  vigilarRetorno();
+  var modal = qs('#vg10Auth');
+  if(modal && window.MutationObserver){
+    var pendiente = false;
+    var obs = new MutationObserver(function(){
+      if(pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(function(){
+        pendiente = false;
+        mejorarModal();
+        envolverApertura();
+      });
+    });
+    obs.observe(modal, { childList: true });
+  }
+  /* openPaymentModal puede definirse después de este módulo en
+     algunos caminos; se reintenta unas veces sin quedarse vigilando. */
+  var n = 0;
+  var t = setInterval(function(){
+    envolverPago();
+    if(++n >= 10 || (window.openPaymentModal && window.openPaymentModal.__vgLgWrapped))
+      clearInterval(t);
+  }, 1000);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+window.__VG_LOGIN_GOOGLE_V1_ANCLA__ = ANCLA;
+})();
+</script>
 </body>
 </html>
