@@ -78759,5 +78759,239 @@ html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-
   window.addEventListener('load', aplicar, {once:true});
 })();
 </script>
+
+<!-- VG PAGO ARREGLO v2 2026-12-13: cajas vacias, scroll, pie, clic tarjeta,
+     boton fijo, USDT, copiar visible, CLABE. Encima de v115+kinguin. -->
+<style id="vg-pago-arreglo-v2-css">
+  /* 1 · Metodo no elegido colapsa a solo encabezado */
+  html body #paymentModal .vg-pay-methods{flex:0 0 auto !important;}
+  html body #paymentModal .vg-pay-method{
+    flex:0 0 auto !important;height:auto !important;min-height:0 !important;
+    cursor:pointer;
+  }
+  html body #paymentModal .vg-pay-method:not(.on) .vgpay-datos{
+    display:none !important;height:0 !important;min-height:0 !important;
+    padding:0 !important;margin:0 !important;overflow:hidden !important;
+  }
+  html body #paymentModal .vg-pay-method.on .vgpay-datos{display:flex !important;}
+  /* 3 · Pie compacto y cuerpo con aire + barra visible */
+  html body #paymentModal .vgpay-cuerpo{
+    padding-bottom:28px !important;
+    scrollbar-width:thin !important;scrollbar-color:rgba(139,92,246,.55) transparent;
+  }
+  html body #paymentModal .vgpay-cuerpo::-webkit-scrollbar{display:block !important;width:5px;}
+  html body #paymentModal .vgpay-cuerpo::-webkit-scrollbar-thumb{
+    background:rgba(139,92,246,.55);border-radius:99px;}
+  html body #paymentModal .vgpay-card .vg-pay-actions{
+    gap:6px !important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    border-top:1px solid rgba(255,255,255,.07) !important;
+  }
+  html body #paymentModal .vgpay-card .vg-pay-actions .primary{
+    height:52px !important;min-height:52px !important;max-height:52px !important;}
+  html body #paymentModal .vgpay-card .vg-pay-actions .secondary{
+    height:40px !important;min-height:40px !important;max-height:40px !important;}
+  html body #paymentModal .vgpay-nota{display:none !important;}
+  html body #paymentModal .vgk-confianza{
+    grid-template-columns:repeat(4,1fr) !important;gap:6px !important;margin-top:2px !important;}
+  html body #paymentModal .vgk-confianza > div{
+    font-size:0.5625rem !important;padding:6px 7px !important;gap:5px !important;}
+  html body #paymentModal .vgk-pie{display:none !important;}
+  html body #paymentModal .vg119-falta{margin-top:0 !important;}
+  @media(max-width:640px){
+    html body #paymentModal .vgk-confianza{grid-template-columns:1fr 1fr !important;}
+  }
+  /* 6/7 · Nota USDT y confirmacion copiar */
+  html body #paymentModal .vgk-usdt{
+    font-size:0.8125rem;line-height:1.5;color:#ffe9a8;
+    background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.35);
+    border-radius:12px;padding:10px 12px;
+  }
+  html body #paymentModal .vgk-usdt b{color:#f0b90b;}
+  html body #paymentModal .vgk-copiado{
+    border-color:rgba(61,220,151,.7) !important;color:#3ddc97 !important;}
+</style>
+<script id="vg-pago-arreglo-v2-js">
+(function(){
+  'use strict';
+  if(window.__VG_PAGO_ARREGLO_V2__) return;
+  window.__VG_PAGO_ARREGLO_V2__ = true;
+  function modal(){ return document.getElementById('paymentModal'); }
+  function cuerpo(){ var m=modal(); return m?m.querySelector('.vgpay-cuerpo'):null; }
+  function arriba(){ var c=cuerpo(); if(c) c.scrollTop=0; }
+
+  /* 2 · Abrir siempre arriba */
+  function envolver(){
+    if(typeof window.openPaymentModal!=='function') return false;
+    if(window.openPaymentModal.__vgArregloV2) return true;
+    var anterior=window.openPaymentModal;
+    var envuelto=function(){
+      var r=anterior.apply(this,arguments);
+      arriba();
+      if(window.requestAnimationFrame) requestAnimationFrame(arriba);
+      setTimeout(arriba,90); setTimeout(arriba,500);
+      setTimeout(repasar,120);
+      return r;
+    };
+    envuelto.__vgArregloV2=true;
+    window.openPaymentModal=envuelto;
+    return true;
+  }
+
+  /* 4 · Toda la tarjeta selecciona (menos botones/enlaces/campos) */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var card=t.closest('#paymentModal .vg-pay-method');
+    if(!card) return;
+    if(t.closest('button,a,input,textarea,select,label')) return;
+    var caja=document.getElementById('vgPayMethods');
+    if(!caja) return;
+    Array.prototype.forEach.call(caja.querySelectorAll('.vg-pay-method'),function(x){
+      x.classList.toggle('on',x===card);
+    });
+  },true);
+
+  /* 7 · Confirmacion visible al copiar, dentro de la ventana */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var btn=t.closest('#paymentModal .vgref-copia, #paymentModal .vg-pay-copy-all, #paymentModal .vg-pay-copy-btn');
+    if(!btn || btn.dataset.vgkCopiando==='1') return;
+    var original=btn.textContent;
+    btn.dataset.vgkCopiando='1';
+    setTimeout(function(){
+      btn.textContent='Copiado ✓';
+      btn.classList.add('vgk-copiado');
+      setTimeout(function(){
+        btn.textContent=original;
+        btn.classList.remove('vgk-copiado');
+        btn.dataset.vgkCopiando='';
+      },1600);
+    },30);
+  },true);
+
+  /* 5 · Boton principal: texto fijo segun estado real, sin alternar.
+     v119 pone «Falta...» y kinguin «Ya pague...» peleando por
+     observadores; aqui manda el estado comprobado. */
+  function botonFijo(){
+    var m=modal(); if(!m) return;
+    var btn=m.querySelector('.vg-pay-actions .primary');
+    if(!btn) return;
+    var proof=document.getElementById('proofInput');
+    var acepta=document.getElementById('vgAceptaTerminos');
+    var faltaP=!!proof && !(proof.files && proof.files[0]);
+    var faltaT=!!acepta && !acepta.checked;
+    var texto;
+    if(faltaP && faltaT) texto='Falta tu comprobante y aceptar los Términos';
+    else if(faltaP) texto='Falta subir tu comprobante';
+    else if(faltaT) texto='Falta aceptar los Términos';
+    else texto='Ya pagué, enviar comprobante';
+    if(btn.textContent.trim()!==texto) btn.textContent=texto;
+    var incompleto=faltaP||faltaT;
+    if(btn.disabled!==incompleto) btn.disabled=incompleto;
+    btn.classList.toggle('vg119-incompleto',incompleto);
+    var aviso=m.querySelector('#vg119Falta');
+    if(aviso){
+      var av=incompleto?'Sube tu comprobante y acepta los Términos para continuar.':'';
+      if(aviso.textContent!==av) aviso.textContent=av;
+    }
+  }
+
+  /* 8 · CLABE rotulada y agrupada; copiar sigue sin espacios porque
+     el texto a copiar vive en data-copiar, no en este <code>. */
+  function agrupar(digitos){
+    return digitos.replace(/(\d{4})(?=\d)/g,'$1 ');
+  }
+  function rotulos(){
+    var m=modal(); if(!m) return;
+    Array.prototype.forEach.call(
+      m.querySelectorAll('.vg-pay-method-row'),function(fila){
+        var rot=fila.querySelector('span'), cod=fila.querySelector('code');
+        if(!rot||!cod) return;
+        var digitos=(cod.textContent||'').replace(/\D/g,'');
+        if(digitos.length===18){
+          if(rot.textContent.trim()!=='CLABE') rot.textContent='CLABE';
+          var g=agrupar(digitos);
+          if(cod.textContent!==g) cod.textContent=g;
+        }else if(digitos.length===16 && /tarjeta/i.test(rot.textContent)){
+          var g16=agrupar(digitos);
+          if(cod.textContent!==g16) cod.textContent=g16;
+        }
+      });
+  }
+
+  /* 6 · Binance: equivalencia USDT con la tasa viva del boton MXN/USD */
+  function montoMXN(){
+    var m=modal(); if(!m) return 0;
+    var el=m.querySelector('.vgref-fila b.dinero') ||
+           document.getElementById('payModalTotal');
+    if(!el) return 0;
+    var n=parseFloat(String(el.textContent||'').replace(/[^0-9.]/g,''));
+    return isFinite(n)?n:0;
+  }
+  function binance(){
+    var m=modal(); if(!m) return;
+    Array.prototype.forEach.call(
+      m.querySelectorAll('.vg-pay-method'),function(card){
+        var marca=card.querySelector('.vgpay-marca.binance');
+        var nombre=(card.querySelector('h4')||{}).textContent||'';
+        if(!marca && !/binance/i.test(nombre)) return;
+        var datos=card.querySelector('.vgpay-datos')||card;
+        var nota=datos.querySelector('.vgk-usdt');
+        if(!nota){
+          nota=document.createElement('div');
+          nota.className='vgk-usdt';
+          nota.setAttribute('data-vg-no-moneda','1');
+          datos.appendChild(nota);
+        }
+        var monto=montoMXN();
+        var tasa=(typeof window.vgTasaUSD==='function')?window.vgTasaUSD():0;
+        var texto;
+        if(monto>0 && tasa>5 && tasa<60){
+          var usdt=(monto/tasa).toFixed(2);
+          texto='Envía <b>'+usdt+' USDT</b> (equivalente a $'+
+            monto.toLocaleString('es-MX')+' MXN al tipo de cambio de hoy, '+
+            '1 USDT ≈ $'+tasa.toFixed(2)+' MXN). Pon tu referencia en la nota.';
+        }else if(monto>0){
+          texto='Envía el equivalente a <b>$'+monto.toLocaleString('es-MX')+
+            ' MXN</b> en USDT al tipo de cambio del día y pon tu referencia en la nota.';
+        }else{
+          texto='Envía el equivalente del total en USDT al tipo de cambio del día y pon tu referencia en la nota.';
+        }
+        if(nota.innerHTML!==texto) nota.innerHTML=texto;
+      });
+  }
+
+  var repitiendo=false;
+  function repasar(){
+    if(repitiendo) return;
+    repitiendo=true;
+    try{ botonFijo(); rotulos(); binance(); }catch(e){}
+    repitiendo=false;
+  }
+  function arrancar(){
+    if(!envolver()){
+      var n=0,t=setInterval(function(){ if(envolver()||++n>80) clearInterval(t); },250);
+    }
+    var m=modal();
+    if(m){
+      var espera=null;
+      new MutationObserver(function(){
+        clearTimeout(espera); espera=setTimeout(repasar,70);
+      }).observe(m,{childList:true,subtree:true});
+    }
+    document.addEventListener('change',function(e){
+      if(e.target && (e.target.id==='proofInput'||e.target.id==='vgAceptaTerminos'))
+        setTimeout(repasar,30);
+    },true);
+    setInterval(botonFijo,600);
+    repasar();
+  }
+  if(document.readyState==='loading')
+    document.addEventListener('DOMContentLoaded',arrancar);
+  else arrancar();
+  window.addEventListener('load',repasar,{once:true});
+})();
+</script>
 </body>
 </html>
