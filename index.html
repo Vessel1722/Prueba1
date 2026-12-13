@@ -79579,7 +79579,18 @@ html body #paymentModal .vgco .vg-pay-coupon-row button{
   border-radius:10px !important;padding:10px 16px !important;font-weight:800 !important;cursor:pointer !important;
 }
 /* ── Total y acciones ── */
-html body #paymentModal .vgco .vgco-pie{margin-top:auto !important;padding-top:20px !important}
+html body #paymentModal .vgco .vgco-pie{margin-top:18px !important;padding-top:0 !important}
+html body #paymentModal .vgco .vgco-total{
+  display:flex !important;justify-content:space-between !important;align-items:baseline !important;
+  flex-wrap:wrap !important;gap:2px 12px !important;
+  border-top:1px solid #23233a !important;padding:16px 0 0 !important;margin:0 0 16px !important;
+}
+html body #paymentModal .vgco .vgco-total > span{color:#a5a5bf !important;font-size:13px !important}
+html body #paymentModal .vgco .vgco-total-monto{font-size:26px !important;color:#f5f5fa !important;font-weight:900 !important}
+html body #paymentModal .vgco .vgco-total-usdt{
+  flex-basis:100% !important;text-align:right !important;color:#f0b90b !important;
+  font-size:12.5px !important;font-weight:700 !important;
+}
 html body #paymentModal .vgco .vg-pay-total-chip{
   display:flex !important;justify-content:space-between !important;align-items:baseline !important;
   border-top:1px solid #23233a !important;padding:16px 0 0 !important;margin:0 0 16px !important;
@@ -79666,6 +79677,8 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
   html body #paymentModal .vgco .vg-pay-total-chip{border:0 !important;padding:0 !important;margin:0 0 10px !important}
   html body #paymentModal .vgco .vg-pay-total-chip strong{font-size:19px !important}
+  html body #paymentModal .vgco .vgco-total{border:0 !important;padding:0 !important;margin:0 0 10px !important}
+  html body #paymentModal .vgco .vgco-total-monto{font-size:19px !important}
   html body #paymentModal .vgco .vg-pay-actions .secondary{display:none !important}
   html body #paymentModal .vgco .vgk-confianza{display:none !important}
   html body #paymentModal .vgco .vgref{grid-template-columns:1fr 1fr !important}
@@ -79831,9 +79844,80 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
           titCupon.textContent = 'Código de descuento';
         mover(cajaCupon, der, pie);
       }
-      mover(card.querySelector('.vg-pay-total-chip'), pie,
-            card.querySelector('.vg-pay-actions'));
+      /* El chip solo se trae al pie si no esta ahi: moverlo «antes de
+         acciones» peleaba con la fila total v1.2 en bucle de
+         mutaciones (cada repaso reordenaba chip/fila sin parar). */
+      var chipTotal = card.querySelector('.vg-pay-total-chip');
+      if(chipTotal && chipTotal.parentNode !== pie)
+        mover(chipTotal, pie, card.querySelector('.vg-pay-actions'));
       mover(card.querySelector('.vg-pay-actions'), pie);
+
+      /* ── Ajuste fino v1.2 (mockup aprobado, Chrome real) ──
+         1) Pasos exactos del mockup; los viejos de v115 («Pago /
+            Paso 2 de 2») ocultos tambien por JS, no solo CSS.
+         2) Fila explicita «Total a pagar» grande antes del boton,
+            sincronizada con #payModalTotal (cupon/moneda mandan) y
+            equivalente USDT si Binance esta elegido. El chip viejo
+            queda oculto (su #payModalTotal sigue vivo en el DOM).
+         3) Boton por estado real, mismo texto que v2, sin alternar:
+            solo se escribe si cambia. */
+      Array.prototype.forEach.call(
+        card.querySelectorAll('.vgpay-titulo, .vgpay-pasos'), function(n){
+          if(n.style.display !== 'none') n.style.display = 'none';
+        });
+      var pasosTxt = ['✓ 1. Producto', '2. Método de pago', '3. Comprobante'];
+      Array.prototype.forEach.call(
+        card.querySelectorAll('.vgco-pasos .vgco-paso'), function(n, i){
+          if(pasosTxt[i] && n.textContent !== pasosTxt[i])
+            n.textContent = pasosTxt[i];
+        });
+      var pasoMovil = card.querySelector('.vgco-paso-movil');
+      if(pasoMovil && pasoMovil.textContent !== 'Paso 2 de 3 · Método de pago')
+        pasoMovil.innerHTML = 'Paso 2 de 3 · <b>Método de pago</b>';
+
+      var totales = card.querySelectorAll('.vgco-total');
+      for(var ti = 1; ti < totales.length; ti++)
+        totales[ti].parentNode.removeChild(totales[ti]);
+      var filaTotal = totales[0];
+      if(!filaTotal){
+        filaTotal = el('div','vgco-total',
+          '<span>Total a pagar</span><b class="vgco-total-monto"></b>' +
+          '<small class="vgco-total-usdt"></small>');
+      }
+      mover(filaTotal, pie, card.querySelector('.vg-pay-actions'));
+      var chip = card.querySelector('.vg-pay-total-chip');
+      if(chip && chip.style.display !== 'none') chip.style.display = 'none';
+      var totalReal = document.getElementById('payModalTotal');
+      var montoTotal = filaTotal.querySelector('.vgco-total-monto');
+      var txtTotal = totalReal ? totalReal.textContent.trim() : '';
+      if(txtTotal && montoTotal.textContent !== txtTotal)
+        montoTotal.textContent = txtTotal;
+      var elegido = card.querySelector('.vg-pay-method.on');
+      var esBinance = elegido && /binance/i.test(elegido.textContent);
+      var dinero = card.querySelector('.vgref-fila b.dinero');
+      var subUsdt = filaTotal.querySelector('.vgco-total-usdt');
+      var txtUsdt = (esBinance && dinero && /USDT/.test(dinero.textContent))
+        ? '≈ ' + dinero.textContent.trim() + ' en Binance' : '';
+      if(subUsdt.textContent !== txtUsdt) subUsdt.textContent = txtUsdt;
+      if(subUsdt.style.display !== (txtUsdt ? 'block' : 'none'))
+        subUsdt.style.display = txtUsdt ? 'block' : 'none';
+
+      var btnPago = card.querySelector('.vg-pay-actions .primary');
+      if(btnPago){
+        var proof = document.getElementById('proofInput');
+        var acepta = document.getElementById('vgAceptaTerminos');
+        var faltaP = !!proof && !(proof.files && proof.files[0]);
+        var faltaT = !!acepta && !acepta.checked;
+        var textoBtn = (faltaP && faltaT)
+          ? 'Falta tu comprobante y aceptar los Términos'
+          : faltaP ? 'Falta subir tu comprobante'
+          : faltaT ? 'Falta aceptar los Términos'
+          : 'Confirmar pago y enviar comprobante';
+        if(btnPago.textContent.trim() !== textoBtn)
+          btnPago.textContent = textoBtn;
+        var incompleto = faltaP || faltaT;
+        if(btnPago.disabled !== incompleto) btnPago.disabled = incompleto;
+      }
 
       /* Fila «Comision de pago: Gratis» en el resumen */
       var filas = card.querySelector('.vgk-filas');
@@ -79865,6 +79949,40 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     var m = modal();
     if(m) m.scrollTop = 0;
   }
+
+  /* 4) Toda la tarjeta de metodo selecciona, no solo el circulo ni
+     el encabezado: v2 solo marcaba la clase .on y v115 elige() solo
+     escucha el encabezado, asi que el centro de la tarjeta no
+     seleccionaba de verdad (Binance no cambiaba a USDT). Se anota
+     en mousedown si ya estaba elegida y al click se dispara el
+     encabezado (elegir de v115) si no lo estaba. Botones, copiar,
+     enlaces y campos quedan fuera. */
+  var metodoPrevio = null;
+  function tarjetaMetodo(e){
+    var t = e.target;
+    if(!t || !t.closest) return null;
+    if(t.closest('button,a,input,textarea,select,label')) return null;
+    return t.closest('#paymentModal .vg-pay-method');
+  }
+  document.addEventListener('mousedown', function(e){
+    var c = tarjetaMetodo(e);
+    metodoPrevio = c ? c.classList.contains('on') : null;
+  }, true);
+  document.addEventListener('click', function(e){
+    var c = tarjetaMetodo(e);
+    if(!c) return;
+    if(metodoPrevio) return; /* ya estaba elegida: no re-disparar */
+    if(e.target.closest('.vgpay-cabecera')) return; /* v115 ya elige */
+    var cab = c.querySelector('.vgpay-cabecera');
+    if(cab) cab.click();
+    else if(!c.classList.contains('on')){
+      var caja = document.getElementById('vgPayMethods');
+      if(caja) Array.prototype.forEach.call(
+        caja.querySelectorAll('.vg-pay-method'), function(x){
+          x.classList.toggle('on', x === c);
+        });
+    }
+  }, true);
 
   function arrancar(){
     var m = modal();
