@@ -44733,6 +44733,21 @@ button.vg119-incompleto{
   (window.vgLimpiadoresDeSeccion = window.vgLimpiadoresDeSeccion || [])
     .push(window.vgXboxLimpiarFiltros);
 
+  /* Buscador interno de la sección (12 dic noche): la consulta vive en
+     #vgBuscadorXboxInput y solo manda dentro de Xbox One/Series. La
+     global sigue como respaldo al llegar desde «Ver los que
+     coinciden»; el módulo del buscador la adopta y la limpia. */
+  function consultaInternaXbox(){
+    try{
+      if(typeof activeCategory === 'undefined' || activeCategory !== 'xbox') return '';
+    }catch(e){ return ''; }
+    var caja = document.getElementById('vgBuscadorXbox');
+    var input = document.getElementById('vgBuscadorXboxInput');
+    if(!caja || !input || caja.getAttribute('data-seccion') !== 'xbox') return '';
+    return String(input.value || '').trim();
+  }
+  window.vgXboxQuitarFijado = function(){ fijado = ''; };
+
   /* A2 (2026-11-28): el lateral lee y mueve plataforma y género. */
   window.vgXboxPlataformaActiva = function(){ return plataformaActiva; };
   window.vgXboxGeneroActivo = function(){ return generoActivo; };
@@ -44825,7 +44840,7 @@ button.vg119-incompleto{
 
   function ordenados(){
     var caja = document.getElementById('globalSearch');
-    var q = String(caja && caja.value || '').trim();
+    var q = consultaInternaXbox() || String(caja && caja.value || '').trim();
     var tope = topeDePrecio();
 
     /* Un juego fijado manda sobre todo lo demás: es lo que pidió el cliente
@@ -44854,9 +44869,17 @@ button.vg119-incompleto{
        en esta sección, si no hay coincidencias duras se enseña «sin
        resultados» en vez de 8 falsos positivos (Dog Duty, Callisto…)
        bajo el título «…con "call of duty"». */
-    if(q) lista = window.vgBuscar
-      ? window.vgBuscar.buscar(lista, q, campos, null, { sinAflojar: true })
-      : lista.filter(function(j){ return coincide(j, q); });
+    if(q){
+      lista = window.vgBuscar
+        ? window.vgBuscar.buscar(lista, q, campos, null, { sinAflojar: true })
+        : lista.filter(function(j){ return coincide(j, q); });
+      if(typeof window.vgBuscadorXboxCoincideEstricto === 'function'){
+        lista = lista.filter(function(j){
+          return window.vgBuscadorXboxCoincideEstricto(
+            [j.title, j.edicion].filter(Boolean).join(' '), q);
+        });
+      }
+    }
 
     var sel = document.getElementById('sortSelect');
     var orden = String(sel && sel.value || 'default');
@@ -45005,7 +45028,7 @@ button.vg119-incompleto{
   function tituloDeSeccion(){
     var t = document.getElementById('productsTitle'); if(!t) return;
     var caja = document.getElementById('globalSearch');
-    var q = String(caja && caja.value || '').trim();
+    var q = consultaInternaXbox() || String(caja && caja.value || '').trim();
     t.textContent = q
       ? 'Juegos de Xbox One / Series con "' + q + '"'
       : 'Juegos de Xbox One / Series';
@@ -45026,6 +45049,17 @@ button.vg119-incompleto{
        esto, en ese rato se veía el cartel de "no hay productos", que es lo
        peor que puede leer alguien que acaba de entrar a la sección. */
     var cargando = (typeof window.vgXboxCargado === 'function') && !window.vgXboxCargado();
+    var cajaBusq = document.getElementById('globalSearch');
+    var qBusq = consultaInternaXbox() || String(cajaBusq && cajaBusq.value || '').trim();
+    window.__vgXboxBusqueda = {
+      total: lista.length,
+      visibles: Math.min(mostrados, lista.length),
+      catalogo: juegos().length,
+      cargando: cargando
+    };
+    if(typeof window.vgBuscadorXboxActualizar === 'function'){
+      try{ window.vgBuscadorXboxActualizar(); }catch(eBusq){}
+    }
     if(!lista.length && cargando){
       grid.innerHTML = '<div class="vg-x91-cargando">Cargando el catálogo de Xbox…</div>';
       if(vacio) vacio.style.display = 'none';
@@ -45034,8 +45068,17 @@ button.vg119-incompleto{
     }
 
     if(!lista.length){
-      grid.innerHTML = '';
-      if(vacio) vacio.style.display = 'block';
+      if(qBusq){
+        grid.innerHTML = '<div class="vg-buscador-xbox-vacio"><b>Sin resultados en Xbox One / Series</b>' +
+          '<span>No encontré juegos para «<span class="vg-bx-q"></span>» con los filtros actuales.</span><br>' +
+          '<button type="button" onclick="window.vgBuscadorXboxLimpiar(\'xbox\')">Limpiar búsqueda</button></div>';
+        var qEl = grid.querySelector('.vg-bx-q');
+        if(qEl) qEl.textContent = qBusq;
+        if(vacio) vacio.style.display = 'none';
+      }else{
+        grid.innerHTML = '';
+        if(vacio) vacio.style.display = 'block';
+      }
       pie(0,0);
       return;
     }
@@ -65150,18 +65193,24 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       topePrecioTR() === Infinity && !rangoPrecioActivoTR();
   }
   function filtradosTR() {
-    /* La búsqueda se adopta del buscador de arriba solo si encuentra
-       algo, igual que hace la sección vieja. */
+    /* Buscador interno de Xbox Cuentas (12 dic noche): su consulta
+       manda dentro de la sección; la global solo es respaldo al
+       llegar desde arriba y el módulo del buscador la adopta. Ya no
+       se exige coincidencia literal para adoptarla: un «gta 5» o un
+       nombre con acento también busca, con el mismo motor vgBuscar
+       (alias, romanos/arábigos y sin acentos) del buscador global. */
+    var cajaInterna = document.getElementById('vgBuscadorXbox');
+    var inputInterno = document.getElementById('vgBuscadorXboxInput');
+    var interna = '';
+    try {
+      if (typeof activeCategory !== 'undefined' && activeCategory === 'retro' &&
+          cajaInterna && inputInterno &&
+          cajaInterna.getAttribute('data-seccion') === 'retro') {
+        interna = String(inputInterno.value || '').trim();
+      }
+    } catch (eInterna) {}
     var g = document.getElementById('globalSearch');
-    var t = (g && g.value ? String(g.value) : '').trim();
-    var q = '';
-    if (t) {
-      var ql = t.toLowerCase();
-      var hay = state.juegos.some(function (x) {
-        return String(x.title + ' ' + x.platform).toLowerCase().indexOf(ql) >= 0;
-      });
-      if (hay) q = ql;
-    }
+    var q = interna || (g && g.value ? String(g.value) : '').trim();
     busquedaTR = q;
     /* Tope de la barra "Hasta $…" y rango del sidebar: filtradosTR no
        los aplicaba; el tope solo escondía tarjetas ya pintadas (y
@@ -65174,17 +65223,40 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       if (filtroPlataforma === 'retro') {
         if (x.platform !== 'Xbox 360' && x.platform !== 'Clásico') return false;
       } else if (filtroPlataforma !== 'all' && x.platform !== filtroPlataforma) return false;
-      if (q && String(x.title).toLowerCase().indexOf(q) < 0) return false;
       if (Number(x.venta_mxn || 0) > topePrecio) return false;
       if (window.vgPaso2EnRango && !window.vgPaso2EnRango(Number(x.venta_mxn || 0))) return false;
       return true;
     });
+    /* La búsqueda va después de plataforma/precio/rango y además
+       ordena por parecido, igual que en Xbox One/Series. Solo el
+       título es buscable: la plataforma («Xbox 360») no debe casar
+       con el «3» de «modern warfare 3». */
+    if (q) {
+      if (window.vgBuscar && typeof window.vgBuscar.buscar === 'function') {
+        list = window.vgBuscar.buscar(list, q, function (x) {
+          return { titulo: x.title, texto: '' };
+        }, null, { sinAflojar: true });
+        if (typeof window.vgBuscadorXboxCoincideEstricto === 'function') {
+          list = list.filter(function (x) {
+            return window.vgBuscadorXboxCoincideEstricto(x.title, q);
+          });
+        }
+      } else {
+        var palabrasQ = normTxt(q).split(/\s+/).filter(Boolean);
+        list = list.filter(function (x) {
+          var ws = normTxt(x.title).split(/\s+/);
+          return palabrasQ.every(function (w) {
+            return ws.some(function (y) { return y.indexOf(w) === 0; });
+          });
+        });
+      }
+    }
     var s = document.getElementById('sortSelect');
     var orden = (s && s.value) || 'default';
     if (orden === 'priceAsc') list.sort(function (a, b) { return Number(a.venta_mxn || 0) - Number(b.venta_mxn || 0); });
     else if (orden === 'priceDesc') list.sort(function (a, b) { return Number(b.venta_mxn || 0) - Number(a.venta_mxn || 0); });
     else if (orden === 'name') list.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'es'); });
-    else list.sort(function (a, b) {
+    else if (!q) list.sort(function (a, b) {
       var pa = ORDEN_PLAT[a.platform] == null ? 9 : ORDEN_PLAT[a.platform];
       var pb = ORDEN_PLAT[b.platform] == null ? 9 : ORDEN_PLAT[b.platform];
       if (pa !== pb) return pa - pb;
@@ -65285,6 +65357,24 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
        clave y repintan normal. */
     var vistaTR = esVistaBloquesTR() ? 'bloques' : 'lista';
     var clavePinturaTR = firma + '|' + vistaTR + '|' + limiteTR + '|' + ((window.innerWidth < 981 && !bloquesTRExpandido) ? 'b5' : 'b12');
+    var visiblesTR = Math.min(limiteTR, l.length);
+    if (vistaTR === 'bloques') {
+      visiblesTR = 0;
+      for (var bi = 0; bi < ORDEN_BLOQUES_F.length; bi++) {
+        var bn = 0;
+        for (var bj = 0; bj < l.length; bj++) if (l[bj].platform === ORDEN_BLOQUES_F[bi]) bn++;
+        visiblesTR += Math.min(bn, (window.innerWidth < 981 && !bloquesTRExpandido) ? LIMITE_BLOQUE_MOVIL : LIMITE_BLOQUE_F);
+      }
+    }
+    window.__vgCuentasBusqueda = {
+      total: l.length,
+      visibles: visiblesTR,
+      catalogo: state.juegos.length,
+      cargando: !state.listo
+    };
+    if (typeof window.vgBuscadorXboxActualizar === 'function') {
+      try { window.vgBuscadorXboxActualizar(); } catch (eBusqTR) {}
+    }
     if (clavePinturaTR === ultimaPinturaTR && grid.querySelector('.vg-tr-card')) return;
     ultimaPinturaTR = clavePinturaTR;
     var vacio = document.getElementById('emptyState');
@@ -65301,8 +65391,13 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       ? visibles.map(tarjetaTR).join('') + (resto > 0
         ? '<button type="button" class="vg-tr-mas" onclick="window.vgTRMas()">Ver más juegos (' + resto + ' restantes)</button>'
         : '')
-      : '<div class="vgxr-vacio"><b>No encontré juegos con ese filtro.</b>' +
-        '<p style="margin:6px 0 0">Borra la búsqueda de arriba o toca "Todos".</p></div>');
+      : '<div class="vgxr-vacio"><b>No encontré juegos en Xbox Cuentas.</b>' +
+        '<p style="margin:6px 0 0">' + (busquedaTR
+          ? 'Prueba con otro nombre o limpia la búsqueda. La compra mínima sigue siendo $200 MXN por cuenta.'
+          : 'Ajusta los filtros o toca "Todos".') + '</p>' +
+        (busquedaTR
+          ? '<button type="button" class="vgc-cta" style="margin-top:12px" onclick="window.vgBuscadorXboxLimpiar(\'retro\')">Limpiar búsqueda</button>'
+          : '') + '</div>');
     if(typeof window.vgLatA2Render==='function') window.vgLatA2Render();
   }
   /* F · Por plataforma: 5 bloques (uno por valor de platform), cada
@@ -76470,5 +76565,527 @@ try{
   }
 }
 </style>
+<style id="vg-buscador-xbox-v1-css">
+/* Buscador interno Xbox One/Series + Xbox Cuentas (12 dic noche).
+   Vive dentro de la columna de contenido, justo arriba de
+   #productsGrid: en PC nunca se encima sobre el lateral fijo y en
+   móvil ocupa el ancho útil sin salirse. */
+#vgBuscadorXbox{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  margin:0 0 14px;
+  padding:12px;
+  border:1px solid rgba(25,230,193,.28);
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(25,230,193,.07)),rgba(13,17,32,.92);
+  box-shadow:0 10px 28px rgba(3,6,16,.28);
+  scroll-margin-top:150px;
+}
+#vgBuscadorXbox[hidden]{display:none !important;}
+#vgBuscadorXbox .vg-bx-fila{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+#vgBuscadorXbox .vg-bx-icono{
+  flex:0 0 auto;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  color:#19e6c1;
+  background:rgba(25,230,193,.12);
+  border:1px solid rgba(25,230,193,.28);
+}
+#vgBuscadorXbox .vg-bx-campo{
+  flex:1 1 auto;
+  min-width:0;
+}
+#vgBuscadorXbox label{
+  display:block;
+  margin:0 0 5px;
+  color:#e9eefc;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.01em;
+}
+#vgBuscadorXboxInput{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  border:1.5px solid rgba(255,255,255,.18);
+  border-radius:13px;
+  background:rgba(255,255,255,.07);
+  color:#fff;
+  padding:11px 14px;
+  font:inherit;
+  font-size:16px;
+  font-weight:700;
+  outline:none;
+}
+#vgBuscadorXboxInput::placeholder{color:#9aa7c2;font-weight:600;}
+#vgBuscadorXboxInput:focus{
+  border-color:#19e6c1;
+  box-shadow:0 0 0 3px rgba(25,230,193,.22);
+}
+#vgBuscadorXboxLimpiar{
+  flex:0 0 auto;
+  align-self:flex-end;
+  min-height:48px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:13px;
+  background:rgba(255,255,255,.07);
+  color:#e9eefc;
+  padding:10px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:900;
+  cursor:pointer;
+}
+#vgBuscadorXboxLimpiar:hover{background:rgba(255,255,255,.13);}
+#vgBuscadorXboxLimpiar[hidden]{display:none !important;}
+#vgBuscadorXboxEstado{
+  margin:9px 2px 0;
+  color:#aeb9d2;
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.45;
+}
+#vgBuscadorXboxEstado strong{color:#19e6c1;}
+.vg-buscador-xbox-vacio{
+  grid-column:1 / -1;
+  box-sizing:border-box;
+  width:100%;
+  padding:30px 18px;
+  text-align:center;
+  color:#c9d3e8;
+  border:1px dashed rgba(255,255,255,.18);
+  border-radius:18px;
+  background:rgba(255,255,255,.035);
+  line-height:1.55;
+}
+.vg-buscador-xbox-vacio b{display:block;color:#fff;font-size:16px;margin-bottom:5px;}
+.vg-buscador-xbox-vacio button{
+  margin-top:14px;
+  min-height:44px;
+  border:0;
+  border-radius:999px;
+  padding:10px 18px;
+  background:#7c3aed;
+  color:#fff;
+  font:inherit;
+  font-size:13px;
+  font-weight:900;
+  cursor:pointer;
+}
+body.vg-light #vgBuscadorXbox{
+  background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(25,230,193,.08)),#fff;
+  border-color:rgba(15,23,42,.12);
+}
+body.vg-light #vgBuscadorXbox label{color:#111827;}
+body.vg-light #vgBuscadorXboxInput{
+  background:#fff;
+  border-color:rgba(15,23,42,.18);
+  color:#111827;
+}
+body.vg-light #vgBuscadorXboxEstado{color:#5b6577;}
+body.vg-light #vgBuscadorXboxLimpiar{
+  background:rgba(15,23,42,.05);
+  border-color:rgba(15,23,42,.14);
+  color:#1f2937;
+}
+@media(max-width:640px){
+  #vgBuscadorXbox{padding:10px;border-radius:14px;scroll-margin-top:132px;}
+  #vgBuscadorXbox .vg-bx-icono{display:none;}
+  #vgBuscadorXbox .vg-bx-fila{gap:8px;}
+  #vgBuscadorXboxLimpiar{padding:10px 11px;}
+  #vgBuscadorXboxEstado{font-size:12px;}
+}
+</style>
+<script id="vg-buscador-xbox-v1-js">
+(function(){
+  'use strict';
+  if(window.__VG_BUSCADOR_XBOX_V1__) return;
+  window.__VG_BUSCADOR_XBOX_V1__ = true;
+
+  var SECCIONES = { xbox: true, retro: true };
+  var seccionActual = '';
+  var temporizador = null;
+  var adoptarGlobalHasta = 0;
+  var observadorRejilla = null;
+
+  function seccionActiva(){
+    try{
+      if(typeof window.activeCategory === 'string' && window.activeCategory) return window.activeCategory;
+    }catch(e){}
+    try{
+      if(typeof activeCategory === 'string' && activeCategory) return activeCategory;
+    }catch(e2){}
+    return '';
+  }
+  function seccionDesdeUrl(){
+    try{
+      var p = new URLSearchParams(window.location.search || '');
+      var s = String(p.get('seccion') || '').toLowerCase();
+      if(s === 'xbox' || s === 'xbox-one-series') return 'xbox';
+      if(s === 'retro' || s === 'cuentas' || s === 'xbox-cuentas') return 'retro';
+    }catch(e){}
+    return '';
+  }
+  function fmt(n){
+    try{ return Number(n || 0).toLocaleString('es-MX'); }
+    catch(e){ return String(Number(n || 0)); }
+  }
+  function barra(){ return document.getElementById('vgBuscadorXbox'); }
+  function entrada(){ return document.getElementById('vgBuscadorXboxInput'); }
+  function botonLimpiar(){ return document.getElementById('vgBuscadorXboxLimpiar'); }
+  function estado(){ return document.getElementById('vgBuscadorXboxEstado'); }
+  function consulta(){
+    var input = entrada();
+    return input ? String(input.value || '').trim() : '';
+  }
+  function cerrarDesplegableGlobal(){
+    var panel = document.getElementById('searchResultsPanel');
+    if(panel){ panel.classList.remove('active'); panel.innerHTML = ''; }
+  }
+  function limpiarGlobal(){
+    var global = document.getElementById('globalSearch');
+    if(global && global.value) global.value = '';
+    cerrarDesplegableGlobal();
+  }
+
+  function crearBarra(){
+    var existente = barra();
+    if(existente) return existente;
+    var grid = document.getElementById('productsGrid');
+    if(!grid || !grid.parentNode) return null;
+
+    var caja = document.createElement('div');
+    caja.id = 'vgBuscadorXbox';
+    caja.hidden = true;
+    caja.innerHTML =
+      '<div class="vg-bx-fila">' +
+        '<span class="vg-bx-icono" aria-hidden="true">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>' +
+        '</span>' +
+        '<div class="vg-bx-campo">' +
+          '<label id="vgBuscadorXboxEtiqueta" for="vgBuscadorXboxInput">Buscar en esta sección</label>' +
+          '<input id="vgBuscadorXboxInput" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Escribe el nombre del juego…">' +
+        '</div>' +
+        '<button id="vgBuscadorXboxLimpiar" type="button" hidden>Limpiar</button>' +
+      '</div>' +
+      '<p id="vgBuscadorXboxEstado" role="status" aria-live="polite"></p>';
+
+    /* Dentro de la columna de contenido, antes de la rejilla: en PC el
+       lateral fijo queda a la izquierda y no hay encime; en móvil la
+       barra ocupa el ancho útil. Los filtros que otros módulos meten
+       antes de la rejilla quedan debajo del buscador. */
+    grid.parentNode.insertBefore(caja, grid);
+
+    var input = entrada();
+    input.addEventListener('input', function(){
+      /* La búsqueda interna manda dentro de la sección. Se limpia la
+         global sin disparar su evento para no abrir el desplegable ni
+         dejar una segunda consulta compitiendo. */
+      limpiarGlobal();
+      if(seccionActual === 'xbox' && typeof window.vgXboxQuitarFijado === 'function'){
+        try{ window.vgXboxQuitarFijado(); }catch(e){}
+      }
+      actualizarEstado(true);
+      if(temporizador) clearTimeout(temporizador);
+      temporizador = setTimeout(function(){
+        temporizador = null;
+        if(typeof window.renderProducts === 'function') window.renderProducts();
+        actualizarEstado();
+      }, 120);
+    });
+    input.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape' && consulta()){
+        ev.preventDefault();
+        window.vgBuscadorXboxLimpiar(seccionActual);
+      }
+    });
+    botonLimpiar().addEventListener('click', function(){
+      window.vgBuscadorXboxLimpiar(seccionActual);
+    });
+    observarRejilla();
+    return caja;
+  }
+
+  function datosPublicados(){
+    if(seccionActual === 'xbox') return window.__vgXboxBusqueda || null;
+    if(seccionActual === 'retro') return window.__vgCuentasBusqueda || null;
+    return null;
+  }
+  function catalogoConocido(){
+    try{
+      if(seccionActual === 'xbox' && typeof window.vgXboxTotal === 'function') return window.vgXboxTotal();
+      if(seccionActual === 'retro' && typeof window.vgRetroJuegos === 'function') return window.vgRetroJuegos().length;
+    }catch(e){}
+    return 0;
+  }
+  function cargando(){
+    try{
+      if(seccionActual === 'xbox'){
+        return typeof window.vgXboxCargado === 'function' && !window.vgXboxCargado();
+      }
+      if(seccionActual === 'retro') return !window.__vgTRListo;
+    }catch(e){}
+    return false;
+  }
+
+  function actualizarEstado(buscando){
+    var caja = barra();
+    if(!caja || caja.hidden || !SECCIONES[seccionActual]) return;
+    var q = consulta();
+    var limpiar = botonLimpiar();
+    if(limpiar) limpiar.hidden = !q;
+    var salida = estado();
+    if(!salida) return;
+
+    if(cargando()){
+      salida.textContent = q
+        ? 'Cargando el catálogo… tu búsqueda se aplicará en cuanto llegue.'
+        : 'Cargando el catálogo…';
+      return;
+    }
+    if(buscando && q){
+      salida.textContent = 'Buscando «' + q + '»…';
+      return;
+    }
+
+    var d = datosPublicados();
+    var total = d && typeof d.total === 'number' ? d.total : null;
+    var visibles = d && typeof d.visibles === 'number' ? d.visibles : null;
+    var catalogo = d && typeof d.catalogo === 'number' && d.catalogo ? d.catalogo : catalogoConocido();
+
+    if(q && total === 0){
+      salida.textContent = 'Sin resultados para «' + q + '» en esta sección. Prueba con otro nombre o limpia la búsqueda.';
+      return;
+    }
+    if(q && total != null){
+      salida.innerHTML = '<strong>' + fmt(total) + (total === 1 ? ' resultado' : ' resultados') +
+        '</strong> para «' + q.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '»' +
+        (visibles != null && visibles < total ? ' · mostrando ' + fmt(visibles) : '') + '.';
+      return;
+    }
+    if(total != null && catalogo){
+      salida.textContent = total === catalogo
+        ? fmt(catalogo) + ' juegos en esta sección.'
+        : fmt(total) + ' de ' + fmt(catalogo) + ' juegos con los filtros actuales.';
+      return;
+    }
+    salida.textContent = catalogo
+      ? fmt(catalogo) + ' juegos en esta sección.'
+      : 'Busca por nombre; se respeta el filtro y el orden que tengas puestos.';
+  }
+  window.vgBuscadorXboxActualizar = function(){ actualizarEstado(); };
+
+  function observarRejilla(){
+    if(observadorRejilla || typeof MutationObserver === 'undefined') return;
+    var grid = document.getElementById('productsGrid');
+    if(!grid) return;
+    observadorRejilla = new MutationObserver(function(){
+      /* Solo refresca el conteo; nunca repinta la rejilla, así no hay
+         bucle. También adopta la consulta global que llega justo al
+         entrar desde «Ver los que coinciden». */
+      adoptarGlobalSiToca();
+      actualizarEstado();
+    });
+    observadorRejilla.observe(grid, { childList: true });
+  }
+
+  function adoptarGlobalSiToca(){
+    if(!SECCIONES[seccionActual] || Date.now() > adoptarGlobalHasta) return;
+    var input = entrada();
+    var global = document.getElementById('globalSearch');
+    if(!input || !global) return;
+    var q = String(global.value || '').trim();
+    if(!q || consulta()) return;
+    input.value = q;
+    limpiarGlobal();
+    if(seccionActual === 'xbox' && typeof window.vgXboxQuitarFijado === 'function'){
+      try{ window.vgXboxQuitarFijado(); }catch(e){}
+    }
+    if(typeof window.renderProducts === 'function') window.renderProducts();
+    actualizarEstado();
+  }
+
+  function sincronizar(forzada){
+    var caja = crearBarra();
+    if(!caja) return;
+    var sec = forzada || seccionActiva() || seccionDesdeUrl();
+    if(!SECCIONES[sec]){
+      seccionActual = '';
+      caja.hidden = true;
+      caja.removeAttribute('data-seccion');
+      var inputFuera = entrada();
+      if(inputFuera) inputFuera.value = '';
+      return;
+    }
+
+    var cambioSeccion = seccionActual !== sec;
+    seccionActual = sec;
+    caja.hidden = false;
+    caja.setAttribute('data-seccion', sec);
+
+    var etiqueta = document.getElementById('vgBuscadorXboxEtiqueta');
+    var input = entrada();
+    if(sec === 'xbox'){
+      if(etiqueta) etiqueta.textContent = 'Buscar en Xbox One / Series';
+      if(input){
+        input.placeholder = 'Busca un juego en código…';
+        input.setAttribute('aria-label', 'Buscar un juego en Xbox One / Series');
+      }
+    }else{
+      if(etiqueta) etiqueta.textContent = 'Buscar en Xbox Cuentas';
+      if(input){
+        input.placeholder = 'Busca un juego en cuenta nueva…';
+        input.setAttribute('aria-label', 'Buscar un juego en Xbox Cuentas');
+      }
+    }
+    if(cambioSeccion && input && document.activeElement !== input){
+      /* Al cambiar entre las dos secciones no se arrastra la consulta
+         de la otra. Si el cliente está escribiendo, no se le toca. */
+      input.value = '';
+    }
+    adoptarGlobalSiToca();
+    actualizarEstado();
+  }
+
+  window.vgBuscadorXboxLimpiar = function(sec){
+    var input = entrada();
+    if(input) input.value = '';
+    limpiarGlobal();
+    if((sec || seccionActual) === 'xbox' && typeof window.vgXboxQuitarFijado === 'function'){
+      try{ window.vgXboxQuitarFijado(); }catch(e){}
+    }
+    if(temporizador){ clearTimeout(temporizador); temporizador = null; }
+    if(SECCIONES[seccionActual] && typeof window.renderProducts === 'function'){
+      window.renderProducts();
+    }
+    actualizarEstado();
+    if(input && SECCIONES[seccionActual]){
+      try{ input.focus({ preventScroll: true }); }catch(e){ input.focus(); }
+    }
+  };
+  window.vgBuscadorXboxConsulta = function(sec){
+    if(!SECCIONES[sec] || seccionActual !== sec) return '';
+    return consulta();
+  };
+
+  /* Post-filtro estricto para las dos secciones. vgBuscar genera la
+     variante romana («halo 5» -> «halo v»), pero su troceador tira las
+     palabras de una letra y esa variante devuelve toda la saga. Aquí
+     se exige cada palabra útil de la consulta —con alias y equivalencia
+     romano/arábigo— sobre el título, sin tocar el buscador global. */
+  var ALIAS_ESTRICTO = {
+    gta: 'grand theft auto', rdr: 'red dead redemption',
+    ac: "assassin's creed", gow: 'gears of war', mk: 'mortal kombat',
+    fc: 'ea sports fc', fifa: 'ea sports fc', re: 'resident evil',
+    f1: 'formula 1', mw: 'modern warfare', mw2: 'modern warfare 2',
+    mw3: 'modern warfare 3', bo6: 'black ops 6', bo7: 'black ops 7',
+    bocw: 'black ops cold war'
+  };
+  var ROMANO_ESTRICTO = { i:'1', ii:'2', iii:'3', iv:'4', v:'5', vi:'6', vii:'7', viii:'8', ix:'9', x:'10', xi:'11', xii:'12' };
+  var ARABIGO_ESTRICTO = { '1':'i', '2':'ii', '3':'iii', '4':'iv', '5':'v', '6':'vi', '7':'vii', '8':'viii', '9':'ix', '10':'x', '11':'xi', '12':'xii' };
+  var VACIAS_ESTRICTO = { de:1, del:1, la:1, el:1, los:1, las:1, un:1, una:1, y:1, o:1, a:1, al:1, en:1, con:1, para:1, por:1, the:1, of:1, and:1, for:1, to:1, in:1, on:1 };
+  var EDICION_ESTRICTO = { remake:1, remastered:1, remaster:1, definitive:1, deluxe:1, ultimate:1, goty:1, bundle:1, edition:1, collection:1, dlc:1, pack:1 };
+  function llanoEstricto(s){
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function palabraEstricta(palabras, token){
+    var variantes = [token];
+    if(ROMANO_ESTRICTO[token]) variantes.push(ROMANO_ESTRICTO[token]);
+    if(ARABIGO_ESTRICTO[token]) variantes.push(ARABIGO_ESTRICTO[token]);
+    return palabras.some(function(palabra){
+      return variantes.some(function(v){
+        if(/^[0-9]+$/.test(v)) return palabra.indexOf(v) === 0;
+        if(ROMANO_ESTRICTO[v]) return palabra === v;
+        return palabra.indexOf(v) === 0;
+      });
+    });
+  }
+  window.vgBuscadorXboxCoincideEstricto = function(texto, consultaTexto){
+    var palabras = llanoEstricto(texto).split(/\s+/).filter(Boolean);
+    var q = llanoEstricto(consultaTexto);
+    if(!q) return true;
+    if(/^gears of war\b/.test(q)) q = q.replace(/^gears of war\b/, 'gears');
+    var tokens = q.split(/\s+/).filter(function(t){ return t && !VACIAS_ESTRICTO[t]; });
+    if(tokens.length > 1 && EDICION_ESTRICTO[tokens[tokens.length - 1]]){
+      tokens = tokens.slice(0, -1);
+    }
+    if(!tokens.length) return true;
+    return tokens.every(function(token){
+      if(palabraEstricta(palabras, token)) return true;
+      var expansion = ALIAS_ESTRICTO[token];
+      if(!expansion) return false;
+      return llanoEstricto(expansion).split(/\s+/).filter(Boolean).every(function(p){
+        return palabraEstricta(palabras, p);
+      });
+    });
+  };
+
+  function envolverShowSection(){
+    if(typeof window.showSection !== 'function' || window.showSection.__vgBuscadorXbox) return false;
+    var original = window.showSection;
+    var nueva = function(cat){
+      var destino = cat === 'cuentas' ? 'retro' : cat;
+      var antes = seccionActual;
+      if(SECCIONES[destino] && antes !== destino){
+        adoptarGlobalHasta = Date.now() + 1800;
+        var input = entrada();
+        if(input) input.value = '';
+      }
+      var r = original.apply(this, arguments);
+      sincronizar(SECCIONES[destino] ? destino : '');
+      setTimeout(function(){ sincronizar(SECCIONES[destino] ? destino : ''); }, 60);
+      setTimeout(function(){ sincronizar(SECCIONES[destino] ? destino : ''); }, 350);
+      return r;
+    };
+    nueva.__vgBuscadorXbox = true;
+    window.showSection = nueva;
+    return true;
+  }
+  function envolverShowHome(){
+    if(typeof window.showHome !== 'function' || window.showHome.__vgBuscadorXbox) return false;
+    var original = window.showHome;
+    var nueva = function(){
+      var r = original.apply(this, arguments);
+      sincronizar('');
+      return r;
+    };
+    nueva.__vgBuscadorXbox = true;
+    window.showHome = nueva;
+    return true;
+  }
+
+  function arrancar(){
+    crearBarra();
+    envolverShowSection();
+    envolverShowHome();
+    sincronizar();
+    [80, 350, 1200, 3000].forEach(function(ms){
+      setTimeout(function(){
+        crearBarra();
+        envolverShowSection();
+        envolverShowHome();
+        sincronizar();
+      }, ms);
+    });
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', arrancar, { once: true });
+  }else{
+    arrancar();
+  }
+})();
+</script>
 </body>
 </html>
