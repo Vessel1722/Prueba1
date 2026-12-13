@@ -73092,7 +73092,9 @@ try{
 #vgPanelNuevo .vgpn-table td{color:#e2e8f0}
 #vgPanelNuevo .vgpn-table tr:last-child td{border-bottom:0}
 #vgPanelNuevo .vgpn-alert{color:#fbbf24;font-weight:800}
-#vgPanelNuevo .vgpn-host{min-width:0}
+#vgPanelNuevo .vgpn-host{min-width:0;overflow-x:auto}
+#vgPanelNuevo .vgpn-host img{max-width:100%}
+#vgPanelNuevo .vgpn-host input,#vgPanelNuevo .vgpn-host textarea,#vgPanelNuevo .vgpn-host select{max-width:100%}
 #vgPanelNuevo .vgpn-host>.vg-admin-section{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
 #vgPanelNuevo .vgpn-host .vg-admin-section.active{display:block!important}
 #vgPanelNuevo .vgpn-legacy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -73456,7 +73458,59 @@ try{
     }
     return true;
   }
+  /* vg-panel-nuevo-fix-editores-v1 (2026-12-12): los editores viejos
+     (ensureActasAdmin, ensureSeccionesAdmin, ensureTrAdmin,
+     ensureInicioAdmin, ensurePagosAdmin...) buscan su sección SOLO
+     dentro de .vg-admin-content. Al hospedarla aquí, no la encuentran
+     y crean una sección duplicada oculta en el panel anterior; el
+     cargador pinta los campos en el duplicado (primer ID en el DOM)
+     y el editor visible queda vacío (Actas Gob, encabezados sec*).
+     Arreglo: tras invocar el cargador se elimina el duplicado
+     (trasplantando lo pintado si hiciera falta) y un observador lo
+     sigue eliminando mientras el editor esté hospedado, para que
+     Recargar/Guardar lean y pinten siempre en el editor visible. */
+  var dupObs = null;
+  function detenerVigilanciaDuplicados() {
+    if (dupObs) { try { dupObs.disconnect(); } catch (e) {} dupObs = null; }
+  }
+  function limpiarDuplicadosHost(sec) {
+    if (!sec || !sec.id) return;
+    qsa('[id="' + sec.id + '"]').forEach(function (el) {
+      if (el === sec) return;
+      try {
+        Object.keys(el.dataset || {}).forEach(function (k) {
+          if (!sec.dataset[k]) sec.dataset[k] = el.dataset[k];
+        });
+      } catch (e) {}
+      qsa('[id]', el).forEach(function (n) {
+        var destino = null;
+        try { destino = sec.querySelector('[id="' + n.id + '"]'); } catch (e) {}
+        if (!destino) return;
+        var destinoConValor = qsa('input,textarea,select', destino).some(function (i) {
+          return String(i.value || '').trim() !== '';
+        });
+        if (destinoConValor) return;
+        if (!destino.innerHTML.trim() && n.innerHTML.trim()) destino.innerHTML = n.innerHTML;
+        else if (destino.textContent.trim().length < n.textContent.trim().length) destino.innerHTML = n.innerHTML;
+      });
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+  function vigilarDuplicados(sec) {
+    detenerVigilanciaDuplicados();
+    var content = qs('#vgAdminModal .vg-admin-content');
+    if (content && typeof MutationObserver !== 'undefined') {
+      dupObs = new MutationObserver(function () { limpiarDuplicadosHost(sec); });
+      dupObs.observe(content, { childList: true });
+    }
+    [300, 900, 1800].forEach(function (ms) {
+      setTimeout(function () {
+        if (state.hosted && state.hosted.el === sec) limpiarDuplicadosHost(sec);
+      }, ms);
+    });
+  }
   function restaurarHosted() {
+    detenerVigilanciaDuplicados();
     var h = state.hosted;
     if (!h || !h.el) { state.hosted = null; return; }
     try {
@@ -73466,6 +73520,7 @@ try{
         else h.parent.appendChild(h.el);
       }
     } catch (e) {}
+    limpiarDuplicadosHost(h.el);
     state.hosted = null;
   }
   async function hostLegacy(tab, container) {
@@ -73480,14 +73535,23 @@ try{
     qsa('#vgAdminModal .vg-admin-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
     container.innerHTML = '';
     container.appendChild(sec);
+    vigilarDuplicados(sec);
+    var promesa = null;
     try {
       var cargadores = window.vgAdminV6 && window.vgAdminV6.cargadores;
-      if (tab === 'mensajes' && typeof window.vgMsgCargar === 'function') await window.vgMsgCargar(sec);
-      else if (cargadores && typeof cargadores[tab] === 'function') await cargadores[tab](sec);
+      if (tab === 'mensajes' && typeof window.vgMsgCargar === 'function') promesa = window.vgMsgCargar(sec);
+      else if (cargadores && typeof cargadores[tab] === 'function') promesa = cargadores[tab](sec);
       else if (typeof window.vgAdminIrA === 'function') window.vgAdminIrA(tab);
     } catch (e) {
       container.insertAdjacentHTML('afterbegin', '<div class="vgpn-error">El editor cargó con un aviso: ' + esc(e && e.message || e) + '</div>');
     }
+    /* El ensure del editor ya corrió (síncrono) y pudo crear el
+       duplicado oculto: se elimina antes de que pinte tras su await. */
+    limpiarDuplicadosHost(sec);
+    try { await promesa; } catch (e) {
+      container.insertAdjacentHTML('afterbegin', '<div class="vgpn-error">El editor cargó con un aviso: ' + esc(e && e.message || e) + '</div>');
+    }
+    limpiarDuplicadosHost(sec);
     return true;
   }
   function mostrarNuevo(view) {
