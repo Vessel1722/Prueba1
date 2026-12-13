@@ -72949,5 +72949,1533 @@ try{
 })();
 
 </script>
+<!-- vg-panel-nuevo-v1 · Panel admin nuevo de Vessel Games (Prueba1)
+     Módulo final: se inserta antes del ÚLTIMO </body> y debe ser el
+     último <script> del archivo. No borra el panel anterior: lo cubre
+     con una capa propia y lo deja alcanzable como respaldo. Reutiliza
+     Supabase compartida, rpc('is_admin') y los cargadores/editores v6. -->
+<style id="vg-panel-nuevo-v1-css">
+#vgPanelNuevo,#vgPanelNuevo *{box-sizing:border-box}
+#vgPanelNuevo{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;background:#09090f;color:#f8fafc;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#vgPanelNuevo.vgpn-on{display:flex}
+#vgPanelNuevo button,#vgPanelNuevo input,#vgPanelNuevo textarea,#vgPanelNuevo select{font:inherit}
+#vgPanelNuevo .vgpn-head{flex:none;display:flex;align-items:center;gap:14px;padding:12px 18px;background:rgba(17,17,27,.96);border-bottom:1px solid #232336;position:relative;z-index:5}
+#vgPanelNuevo .vgpn-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:none}
+#vgPanelNuevo .vgpn-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#5b21b6);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.28)}
+#vgPanelNuevo .vgpn-brand b{display:block;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
+#vgPanelNuevo .vgpn-brand span{display:block;font-size:11px;color:#94a3b8;white-space:nowrap}
+#vgPanelNuevo .vgpn-searchwrap{flex:1 1 auto;min-width:0;max-width:680px;margin:0 auto;position:relative}
+#vgPanelNuevo .vgpn-search{width:100%;min-height:42px;border-radius:13px;border:1px solid #2b2b42;background:#0d0d17;color:#fff;padding:10px 14px 10px 40px;outline:none}
+#vgPanelNuevo .vgpn-search:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.22)}
+#vgPanelNuevo .vgpn-search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none}
+#vgPanelNuevo .vgpn-results{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:min(70vh,560px);overflow:auto;background:#12121e;border:1px solid #2b2b42;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:8px;display:none}
+#vgPanelNuevo .vgpn-results.vgpn-open{display:block}
+#vgPanelNuevo .vgpn-result-group{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;padding:10px 10px 5px}
+#vgPanelNuevo .vgpn-result{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:11px;color:#e2e8f0;padding:10px;cursor:pointer}
+#vgPanelNuevo .vgpn-result:hover{background:#1b1b2c;color:#fff}
+#vgPanelNuevo .vgpn-result small{display:block;color:#94a3b8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vgPanelNuevo .vgpn-result .vgpn-grow{min-width:0;flex:1}
+#vgPanelNuevo .vgpn-head-actions{display:flex;align-items:center;gap:8px;flex:none}
+#vgPanelNuevo .vgpn-online{display:inline-flex;align-items:center;gap:7px;color:#34d399;font-size:12px;font-weight:700;white-space:nowrap}
+#vgPanelNuevo .vgpn-online i{width:8px;height:8px;border-radius:99px;background:#34d399;box-shadow:0 0 0 5px rgba(52,211,153,.12)}
+#vgPanelNuevo .vgpn-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border-radius:12px;border:1px solid #2b2b42;background:#161624;color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+#vgPanelNuevo .vgpn-btn:hover{border-color:#4b4b68;color:#fff}
+#vgPanelNuevo .vgpn-btn:disabled{opacity:.48;cursor:not-allowed}
+#vgPanelNuevo .vgpn-btn-primary{background:#7c3aed;border-color:#7c3aed;color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.25)}
+#vgPanelNuevo .vgpn-btn-primary:hover{background:#8b5cf6;border-color:#8b5cf6}
+#vgPanelNuevo .vgpn-btn-mint{border-color:rgba(25,230,193,.38);color:#5eead4;background:rgba(25,230,193,.07)}
+#vgPanelNuevo .vgpn-btn-danger{border-color:rgba(244,63,94,.42);color:#fda4af;background:rgba(244,63,94,.08)}
+#vgPanelNuevo .vgpn-iconbtn{width:40px;height:40px;padding:0;border-radius:12px}
+#vgPanelNuevo .vgpn-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
+#vgPanelNuevo .vgpn-side{border-right:1px solid #232336;background:#10101a;padding:16px 12px;overflow:auto}
+#vgPanelNuevo .vgpn-side-title{font-size:10px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#64748b;padding:4px 10px 10px}
+#vgPanelNuevo .vgpn-navbtn{width:100%;display:flex;align-items:center;gap:11px;min-height:46px;padding:10px 12px;margin:0 0 6px;border:1px solid transparent;border-radius:13px;background:transparent;color:#a8b3c7;text-align:left;font-weight:700;cursor:pointer}
+#vgPanelNuevo .vgpn-navbtn:hover{background:#171727;color:#fff}
+#vgPanelNuevo .vgpn-navbtn.vgpn-active{background:#7c3aed;border-color:#7c3aed;color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.24)}
+#vgPanelNuevo .vgpn-navico{width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:14px}
+#vgPanelNuevo .vgpn-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#f59e0b;color:#111827;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+#vgPanelNuevo .vgpn-side-note{margin-top:16px;padding:12px;border:1px solid #232336;border-radius:14px;background:#0c0c15;color:#94a3b8;font-size:12px;line-height:1.45}
+#vgPanelNuevo .vgpn-side-note b{color:#e2e8f0}
+#vgPanelNuevo .vgpn-main{min-width:0;overflow:auto;padding:24px 26px 42px;background:radial-gradient(900px 420px at 85% -10%,rgba(124,58,237,.16),transparent 60%),#09090f}
+#vgPanelNuevo .vgpn-pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 20px}
+#vgPanelNuevo .vgpn-pagehead h2{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.035em;color:#fff}
+#vgPanelNuevo .vgpn-pagehead p{margin:7px 0 0;color:#a8b3c7;font-size:14px;line-height:1.5;max-width:760px}
+#vgPanelNuevo .vgpn-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#vgPanelNuevo .vgpn-card{background:linear-gradient(180deg,#141422,#10101a);border:1px solid #26263a;border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+#vgPanelNuevo .vgpn-kpi span{display:block;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8}
+#vgPanelNuevo .vgpn-kpi b{display:block;margin-top:9px;font-size:30px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#vgPanelNuevo .vgpn-kpi small{display:block;margin-top:8px;color:#a8b3c7;font-size:12px;line-height:1.4}
+#vgPanelNuevo .vgpn-kpi-amber{border-color:rgba(245,158,11,.48)}
+#vgPanelNuevo .vgpn-kpi-amber b{color:#fbbf24}
+#vgPanelNuevo .vgpn-grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:16px;align-items:start}
+#vgPanelNuevo .vgpn-card h3{margin:0;color:#fff;font-size:17px;letter-spacing:-.02em}
+#vgPanelNuevo .vgpn-card-sub{margin:5px 0 14px;color:#94a3b8;font-size:13px;line-height:1.45}
+#vgPanelNuevo .vgpn-attn{display:flex;flex-direction:column;gap:9px}
+#vgPanelNuevo .vgpn-attn-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border-radius:14px;border:1px solid #26263a;background:#0d0d17;color:#e2e8f0;cursor:pointer}
+#vgPanelNuevo .vgpn-attn-row:hover{border-color:#4b4b68;background:#151524}
+#vgPanelNuevo .vgpn-attn-ico{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(245,158,11,.13);color:#fbbf24;font-weight:900}
+#vgPanelNuevo .vgpn-attn-ico.mint{background:rgba(25,230,193,.1);color:#5eead4}
+#vgPanelNuevo .vgpn-attn-ico.purple{background:rgba(124,58,237,.16);color:#c4b5fd}
+#vgPanelNuevo .vgpn-grow{flex:1 1 auto;min-width:0}
+#vgPanelNuevo .vgpn-ellipsis{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vgPanelNuevo .vgpn-muted{color:#94a3b8;font-size:12px;line-height:1.45}
+#vgPanelNuevo .vgpn-price{color:#fff;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+#vgPanelNuevo .vgpn-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;border:1px solid #33334d;background:#151524;color:#cbd5e1;font-size:11px;font-weight:800;white-space:nowrap}
+#vgPanelNuevo .vgpn-pill-amber{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#fbbf24}
+#vgPanelNuevo .vgpn-pill-mint{border-color:rgba(25,230,193,.35);background:rgba(25,230,193,.09);color:#5eead4}
+#vgPanelNuevo .vgpn-pill-purple{border-color:rgba(139,92,246,.45);background:rgba(124,58,237,.14);color:#c4b5fd}
+#vgPanelNuevo .vgpn-pill-red{border-color:rgba(244,63,94,.45);background:rgba(244,63,94,.1);color:#fda4af}
+#vgPanelNuevo .vgpn-balance{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vgPanelNuevo .vgpn-balance-box{padding:14px;border-radius:15px;border:1px solid rgba(245,158,11,.38);background:rgba(245,158,11,.06)}
+#vgPanelNuevo .vgpn-balance-box span{display:block;color:#a8b3c7;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+#vgPanelNuevo .vgpn-balance-box b{display:block;margin-top:7px;color:#fff;font-size:24px}
+#vgPanelNuevo .vgpn-balance-box small{display:block;margin-top:5px;color:#fbbf24;font-size:12px;line-height:1.4}
+#vgPanelNuevo .vgpn-quick{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+#vgPanelNuevo .vgpn-empty{padding:22px;border:1px dashed #33334d;border-radius:16px;color:#94a3b8;text-align:center;line-height:1.5}
+#vgPanelNuevo .vgpn-error{padding:16px;border:1px solid rgba(244,63,94,.45);border-radius:16px;background:rgba(244,63,94,.08);color:#fecdd3;line-height:1.5}
+#vgPanelNuevo .vgpn-loading{padding:34px;text-align:center;color:#a8b3c7}
+#vgPanelNuevo .vgpn-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+#vgPanelNuevo .vgpn-chip{min-height:38px;padding:8px 13px;border-radius:12px;border:1px solid #2b2b42;background:#10101a;color:#a8b3c7;font-weight:800;cursor:pointer}
+#vgPanelNuevo .vgpn-chip.vgpn-active{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#vgPanelNuevo .vgpn-order-search{flex:1 1 240px;max-width:420px;margin-left:auto;min-height:42px;border-radius:12px;border:1px solid #2b2b42;background:#0d0d17;color:#fff;padding:10px 13px;outline:none}
+#vgPanelNuevo .vgpn-orders{display:grid;grid-template-columns:minmax(330px,.92fr) minmax(0,1.25fr);gap:16px;align-items:start}
+#vgPanelNuevo .vgpn-order-list{display:flex;flex-direction:column;gap:9px;max-height:calc(100vh - 250px);overflow:auto;padding-right:2px}
+#vgPanelNuevo .vgpn-order-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;padding:14px;border-radius:16px;border:1px solid #26263a;border-left:4px solid #475569;background:#10101a;color:#e2e8f0;cursor:pointer}
+#vgPanelNuevo .vgpn-order-row:hover{border-color:#4b4b68;background:#151524}
+#vgPanelNuevo .vgpn-order-row.vgpn-selected{border-color:#7c3aed;box-shadow:0 0 0 1px #7c3aed}
+#vgPanelNuevo .vgpn-order-row.st-pendiente{border-left-color:#f59e0b}
+#vgPanelNuevo .vgpn-order-row.st-proceso{border-left-color:#8b5cf6}
+#vgPanelNuevo .vgpn-order-row.st-entregado{border-left-color:#19e6c1}
+#vgPanelNuevo .vgpn-order-row.st-cancelado{border-left-color:#f43f5e}
+#vgPanelNuevo .vgpn-order-row b{color:#fff}
+#vgPanelNuevo .vgpn-detail{position:sticky;top:0}
+#vgPanelNuevo .vgpn-detail h3{font-size:21px;line-height:1.25}
+#vgPanelNuevo .vgpn-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+#vgPanelNuevo .vgpn-field{padding:13px;border:1px solid #26263a;border-radius:14px;background:#0d0d17;min-width:0}
+#vgPanelNuevo .vgpn-field span{display:block;color:#94a3b8;font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+#vgPanelNuevo .vgpn-field p{margin:0;color:#e2e8f0;line-height:1.45;overflow-wrap:anywhere}
+#vgPanelNuevo .vgpn-items{width:100%;border-collapse:collapse;margin:8px 0 4px}
+#vgPanelNuevo .vgpn-items th,#vgPanelNuevo .vgpn-items td{padding:9px 8px;border-bottom:1px solid #232336;text-align:left;vertical-align:top}
+#vgPanelNuevo .vgpn-items th{color:#94a3b8;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+#vgPanelNuevo .vgpn-items td:last-child,#vgPanelNuevo .vgpn-items th:last-child{text-align:right}
+#vgPanelNuevo .vgpn-delivery-data{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a0a12;border:1px solid #232336;border-radius:13px;padding:12px;color:#cbd5e1;font-size:13px;line-height:1.5;max-height:220px;overflow:auto}
+#vgPanelNuevo .vgpn-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#vgPanelNuevo .vgpn-method{display:block;padding:14px;border-radius:16px;border:1px solid #2b2b42;background:#0d0d17;cursor:pointer;min-width:0}
+#vgPanelNuevo .vgpn-method.vgpn-chosen{border-color:#7c3aed;background:rgba(124,58,237,.11);box-shadow:0 0 0 1px #7c3aed}
+#vgPanelNuevo .vgpn-method.vgpn-disabled{opacity:.58;cursor:not-allowed}
+#vgPanelNuevo .vgpn-method input{accent-color:#7c3aed;margin:0 7px 0 0}
+#vgPanelNuevo .vgpn-method b{color:#fff;font-size:14px}
+#vgPanelNuevo .vgpn-method .vgpn-method-balance{display:block;margin-top:9px;color:#fff;font-weight:900}
+#vgPanelNuevo .vgpn-method small{display:block;margin-top:6px;color:#fbbf24;line-height:1.4}
+#vgPanelNuevo .vgpn-method small.vgpn-ok{color:#5eead4}
+#vgPanelNuevo .vgpn-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+#vgPanelNuevo .vgpn-textarea{width:100%;min-height:96px;resize:vertical;border-radius:13px;border:1px solid #2b2b42;background:#0a0a12;color:#fff;padding:12px;outline:none;line-height:1.45}
+#vgPanelNuevo .vgpn-textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.2)}
+#vgPanelNuevo .vgpn-receipt img{display:block;max-width:100%;max-height:520px;margin-top:12px;border-radius:14px;border:1px solid #33334d;object-fit:contain;background:#050508}
+#vgPanelNuevo .vgpn-chat{display:flex;flex-direction:column;gap:9px;max-height:380px;overflow:auto;padding:4px 2px;margin:12px 0}
+#vgPanelNuevo .vgpn-msg{max-width:86%;padding:11px 13px;border-radius:15px;background:#171727;border:1px solid #2b2b42;color:#e2e8f0;line-height:1.45;overflow-wrap:anywhere}
+#vgPanelNuevo .vgpn-msg.admin{align-self:flex-end;background:rgba(124,58,237,.18);border-color:rgba(139,92,246,.42)}
+#vgPanelNuevo .vgpn-msg small{display:block;color:#94a3b8;margin-bottom:5px}
+#vgPanelNuevo .vgpn-msg img{display:block;max-width:100%;border-radius:11px;margin-top:8px}
+#vgPanelNuevo .vgpn-sections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#vgPanelNuevo .vgpn-section-card{text-align:left;min-height:190px;display:flex;flex-direction:column;gap:10px;cursor:pointer;color:#e2e8f0}
+#vgPanelNuevo .vgpn-section-card:hover{border-color:#7c3aed;transform:translateY(-1px)}
+#vgPanelNuevo .vgpn-section-ico{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(124,58,237,.15);color:#c4b5fd;font-size:21px}
+#vgPanelNuevo .vgpn-section-card h3{font-size:18px}
+#vgPanelNuevo .vgpn-section-card p{margin:0;color:#94a3b8;font-size:13px;line-height:1.5;flex:1}
+#vgPanelNuevo .vgpn-subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#vgPanelNuevo .vgpn-margin{margin-bottom:16px}
+#vgPanelNuevo .vgpn-table-wrap{overflow-x:auto;border:1px solid #26263a;border-radius:15px}
+#vgPanelNuevo .vgpn-table{width:100%;min-width:640px;border-collapse:collapse}
+#vgPanelNuevo .vgpn-table th,#vgPanelNuevo .vgpn-table td{padding:11px 12px;border-bottom:1px solid #232336;text-align:left;vertical-align:top}
+#vgPanelNuevo .vgpn-table th{color:#94a3b8;font-size:10px;letter-spacing:.07em;text-transform:uppercase;background:#0d0d17}
+#vgPanelNuevo .vgpn-table td{color:#e2e8f0}
+#vgPanelNuevo .vgpn-table tr:last-child td{border-bottom:0}
+#vgPanelNuevo .vgpn-alert{color:#fbbf24;font-weight:800}
+#vgPanelNuevo .vgpn-host{min-width:0}
+#vgPanelNuevo .vgpn-host>.vg-admin-section{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+#vgPanelNuevo .vgpn-host .vg-admin-section.active{display:block!important}
+#vgPanelNuevo .vgpn-legacy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#vgPanelNuevo .vgpn-legacy-btn{min-height:92px;align-items:flex-start;justify-content:flex-start;text-align:left;flex-direction:column;gap:6px;padding:16px}
+#vgPanelNuevo .vgpn-legacy-btn small{color:#94a3b8;font-weight:500;line-height:1.4}
+#vgPanelNuevo .vgpn-bottom{display:none}
+#vgpnReturn{position:absolute;right:16px;bottom:76px;z-index:90;display:none;min-height:44px;padding:11px 16px;border-radius:14px;border:1px solid #7c3aed;background:#7c3aed;color:#fff;font-weight:900;box-shadow:0 16px 38px rgba(0,0,0,.45);cursor:pointer;font-family:Inter,system-ui,sans-serif}
+#vgpnReturn.vgpn-on{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:1180px){
+  #vgPanelNuevo .vgpn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vgPanelNuevo .vgpn-sections,#vgPanelNuevo .vgpn-legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vgPanelNuevo .vgpn-grid2{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  #vgPanelNuevo .vgpn-shell{grid-template-columns:1fr}
+  #vgPanelNuevo .vgpn-side{display:none}
+  #vgPanelNuevo .vgpn-main{padding:18px 14px 104px}
+  #vgPanelNuevo .vgpn-head{padding:10px 12px;gap:9px}
+  #vgPanelNuevo .vgpn-brand span,#vgPanelNuevo .vgpn-online,#vgPanelNuevo .vgpn-old-label{display:none}
+  #vgPanelNuevo .vgpn-brand b{font-size:13px}
+  #vgPanelNuevo .vgpn-pagehead h2{font-size:24px}
+  #vgPanelNuevo .vgpn-orders{grid-template-columns:1fr}
+  #vgPanelNuevo .vgpn-order-list{max-height:none;overflow:visible}
+  #vgPanelNuevo .vgpn-detail{position:static}
+  #vgPanelNuevo .vgpn-selector{grid-template-columns:1fr}
+  #vgPanelNuevo .vgpn-bottom{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(13,13,23,.97);border-top:1px solid #2b2b42;backdrop-filter:blur(12px)}
+  #vgPanelNuevo .vgpn-bottom button{min-width:0;min-height:54px;border:0;border-radius:13px;background:transparent;color:#94a3b8;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:5px 2px}
+  #vgPanelNuevo .vgpn-bottom button.vgpn-active{background:#7c3aed;color:#fff}
+  #vgPanelNuevo .vgpn-bottom .vgpn-bottom-ico{font-size:18px;line-height:1}
+  #vgAdminModal.vgpn-on #vg11Barra{bottom:92px!important}
+}
+@media(max-width:560px){
+  #vgPanelNuevo .vgpn-kpis,#vgPanelNuevo .vgpn-sections,#vgPanelNuevo .vgpn-legacy-grid,#vgPanelNuevo .vgpn-balance,#vgPanelNuevo .vgpn-detail-grid{grid-template-columns:1fr}
+  #vgPanelNuevo .vgpn-pagehead{flex-direction:column}
+  #vgPanelNuevo .vgpn-order-search{margin-left:0;max-width:none}
+  #vgPanelNuevo .vgpn-head-actions .vgpn-btn{padding:9px 10px}
+  #vgPanelNuevo .vgpn-search{padding-left:36px}
+}
+</style>
+<script id="vg-panel-nuevo-v1-js">
+(function () {
+  'use strict';
+  if (window.__vgPanelNuevoV1) return;
+  window.__vgPanelNuevoV1 = true;
+
+  var VERSION = 'vg-panel-nuevo-v1';
+  /* Saldos conocidos al aprobar el panel (2026-12-12). No hay una fuente
+     segura en la página para leerlos en vivo sin exponer llaves: se
+     muestran con fecha y las automáticas quedan apagadas hasta que
+     Miguel recargue y autorice la activación. */
+  var SALDOS = {
+    kinguin: { etiqueta: 'Kinguin ESA', saldo: '€0', fecha: '12 dic 2026', disponible: false },
+    smmturk: { etiqueta: 'SMMTurk', saldo: '$1.08 USD', fecha: '12 dic 2026', disponible: false }
+  };
+  var SECCIONES = [
+    { key: 'xbox-codigos', nombre: 'Xbox Códigos', icono: '🎮', desc: 'Juegos One / Series en código, costo Kinguin, venta, ganancia y precio Xbox.', tabs: [{ tab: 'secXbox', nombre: 'Precios y servicios' }, { tab: 'xboxcurrent', nombre: 'Editor completo' }], margen: 'xbox' },
+    { key: 'xbox-cuentas', nombre: 'Xbox Cuentas', icono: '👤', desc: 'Cuenta nueva, precio México, costo, venta y ganancia. Compra mínima $200 MXN.', tabs: [{ tab: 'cuentas', nombre: 'Editor de cuentas' }], margen: 'cuentas' },
+    { key: 'coins', nombre: 'COINS', icono: '💎', desc: 'Free Fire, Warzone, Pavos, Halo, Robux, Mobile Legends y FC 27.', tabs: [{ tab: 'secGaming', nombre: 'Servicios' }, { tab: 'coins', nombre: 'Editor COINS' }] },
+    { key: 'actas', nombre: 'Actas Gob', icono: '📄', desc: 'Trámites y precios editables desde la misma fuente que ve la tienda.', tabs: [{ tab: 'secActas', nombre: 'Servicios' }, { tab: 'actas', nombre: 'Precios de actas' }] },
+    { key: 'redes', nombre: 'Redes', icono: '📈', desc: 'Servicios SMMTurk con REFILL 10 DÍAS. El envío automático sigue apagado en v1.', tabs: [{ tab: 'secRedes', nombre: 'Servicios de Redes' }] },
+    { key: 'streaming', nombre: 'Streaming', icono: '▶', desc: 'Perfiles y cuentas de entretenimiento: precio, texto e imagen.', tabs: [{ tab: 'secStreaming', nombre: 'Servicios de Streaming' }] },
+    { key: 'software', nombre: 'Software', icono: '🧰', desc: 'Office, IA, VPN, edición y herramientas digitales.', tabs: [{ tab: 'secSoftware', nombre: 'Servicios de Software' }] },
+    { key: 'inicio', nombre: 'Inicio', icono: '🏠', desc: 'Cinta informativa, promociones del héroe y contenido principal.', tabs: [{ tab: 'inicio', nombre: 'Editor de Inicio' }] }
+  ];
+  var LEGACY = [
+    ['hoy', '⭑ Hoy', 'Resumen del día del panel anterior.'],
+    ['soporte', '🛠 Soporte', 'Contraseñas y reportes de clientes.'],
+    ['pedidos', '📦 Pedidos anterior', 'La bandeja v6 completa, con adjuntos.'],
+    ['dashboard', '📊 Dashboard anterior', 'KPIs y gráfica del panel v12.'],
+    ['pagos', '💳 Métodos de pago', 'Cuentas donde depositan tus clientes.'],
+    ['usuarios', '👥 Usuarios', 'Clientes, saldos y datos de cuenta.'],
+    ['tokens', '🪙 Tokens', 'Reglas, canjes y resultados.'],
+    ['imagenes', '🖼 Imágenes', 'Editor de imágenes del panel anterior.'],
+    ['settings', '⚙ Ajustes rápidos', 'Resumen y control de servicios.'],
+    ['analytics', '📈 Analítica', 'Eventos internos de la tienda.'],
+    ['reviews', '⭐ Recomendaciones', 'Reseñas y recomendaciones.'],
+    ['bitacora', '📋 Bitácora', 'Registro de actividad.'],
+    ['buscado', '🔎 Lo que buscan', 'Búsquedas de clientes.'],
+    ['enlaces', '🔗 Fotos rotas', 'Enlaces e imágenes por revisar.'],
+    ['setup', '🗄 Supabase', 'Conexión y SQL del panel.'],
+    ['export', '⬇ Exportar', 'Pedidos en JSON y CSV.'],
+    ['debug', '🧪 Diagnóstico', 'Estado de tablas y conexión.']
+  ];
+  var state = {
+    root: null, main: null, returnBtn: null, adminOk: false, operator: false, checking: false,
+    view: 'mando', sectionKey: null, sectionTab: null, legacyTab: null, legacyLabel: '',
+    orders: [], ordersLoaded: false, ordersError: '', loading: false,
+    orderFilter: 'todos', orderQuery: '', selectedOrderId: null,
+    directUnread: null, xboxActive: null, lastCatalogUpdate: null,
+    receiptInfo: {}, profit: null, orderCost: {}, chat: [], chatFor: null,
+    chatAttachment: null, hosted: null, searchTimer: null, realtimeStarted: false,
+    pendingReload: false, reloadTimer: null, drafts: {}
+  };
+  var sbMemo = null;
+
+  function qs(sel, root) { return (root || document).querySelector(sel); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function dinero(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    var sign = v < 0 ? '-' : '';
+    return sign + '$' + Math.round(Math.abs(v)).toLocaleString('es-MX') + ' MXN';
+  }
+  function numero(n) { return Number(n || 0).toLocaleString('es-MX'); }
+  function fecha(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function hoyInicio() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function toast(msg, titulo) {
+    try { if (typeof window.showToast === 'function') { window.showToast(msg, titulo); return; } } catch (e) {}
+    try { if (typeof window.toast === 'function') { window.toast(msg, titulo); return; } } catch (e2) {}
+    window.alert((titulo ? titulo + ': ' : '') + msg);
+  }
+  function modal() { return document.getElementById('vgAdminModal'); }
+  function panel() { var m = modal(); return m ? m.querySelector('.vg-admin-panel') : null; }
+  function sb() {
+    try { if (typeof window.vgGetSB === 'function') { var c = window.vgGetSB(); if (c) return c; } } catch (e) {}
+    if (sbMemo) return sbMemo;
+    try {
+      var url = window.VG_SUPABASE_URL, anon = window.VG_SUPABASE_ANON_KEY;
+      if (window.supabase && url && anon) {
+        sbMemo = window.supabase.createClient(url, anon, {
+          auth: { persistSession: true, autoRefreshToken: true, storageKey: 'vg_sb_auth' }
+        });
+        return sbMemo;
+      }
+    } catch (e2) {}
+    return null;
+  }
+  async function verificarAdmin() {
+    var c = sb();
+    if (!c || !c.auth || !c.auth.getSession || !c.rpc) return false;
+    try {
+      var s = await c.auth.getSession();
+      if (!s || !s.data || !s.data.session) return false;
+      var r = await c.rpc('is_admin');
+      if (r.error || r.data !== true) return false;
+      state.operator = false;
+      try {
+        var u = s.data.session.user;
+        if (u && u.id) {
+          var q = c.from('vg_users').select('rol').eq('id', u.id);
+          var rr = q.maybeSingle ? await q.maybeSingle() : await q.single();
+          state.operator = !!(rr && !rr.error && rr.data && rr.data.rol === 'operador');
+        }
+      } catch (e2) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function itemsDe(o) {
+    var it = o && o.items;
+    if (typeof it === 'string') { try { it = JSON.parse(it); } catch (e) { it = []; } }
+    return Array.isArray(it) ? it : [];
+  }
+  function tituloPedido(o) {
+    var t = String((o && o.product_title) || '').trim();
+    var op = String((o && o.product_option) || '').trim();
+    if (!t) {
+      var it = itemsDe(o)[0] || {};
+      t = String(it.title || it.name || '').trim();
+      op = String(it.option || '').trim();
+    }
+    return (t || 'Pedido sin título') + (op ? ' · ' + op : '');
+  }
+  function clientePedido(o) {
+    return {
+      nombre: o.customer_name || o.client_name || 'Sin nombre',
+      telefono: o.customer_phone || o.client_phone || '',
+      email: o.customer_email || ''
+    };
+  }
+  function estadoPedido(o) { return String((o && o.status) || 'pendiente').toLowerCase(); }
+  function chipEstado(estado) {
+    var e = String(estado || 'pendiente').toLowerCase();
+    var cls = e === 'entregado' ? 'vgpn-pill-mint' : e === 'proceso' ? 'vgpn-pill-purple' : e === 'cancelado' ? 'vgpn-pill-red' : 'vgpn-pill-amber';
+    return '<span class="vgpn-pill ' + cls + '">' + esc(e) + '</span>';
+  }
+  function clasificarPedido(o) {
+    var source = String((o && o.source) || '').toLowerCase();
+    var delivery = String((o && o.delivery_data) || '');
+    var items = itemsDe(o);
+    var esRedes = source === 'redes-smmturk' || /SMMTURK:\s*service\s+\d+/i.test(delivery) ||
+      items.some(function (it) { return it && (it.smmturk_service_id || it.smmturk_quantity); });
+    if (esRedes) return 'redes';
+    var esCodigo = source === 'xbox-one-series' || source === 'xbox-one-series-gamepass' || source === 'oferta-gamepass' ||
+      items.some(function (it) { return it && (it.slug || it.xbox_game_id || it.gamepass); });
+    if (esCodigo) return 'xbox-codigo';
+    if (source === 'retro' || items.some(function (it) { return it && it.retro_ids; }) ||
+        /cuenta nueva/i.test(tituloPedido(o))) return 'xbox-cuenta';
+    return 'otro';
+  }
+  function metodoGuardado(o) {
+    var d = String((o && o.delivery_data) || '');
+    if (/smmturk_order_id=\d+/i.test(d)) return 'smmturk';
+    var m = /(?:^|\n)\s*smmturk_delivery_method=(manual|smmturk|kinguin)\s*(?:\n|$)/i.exec(d);
+    return m ? m[1].toLowerCase() : 'manual';
+  }
+  function deliveryConMetodo(o, metodo) {
+    var d = String((o && o.delivery_data) || '');
+    d = d.replace(/(?:^|\n)\s*smmturk_delivery_method=(manual|smmturk|kinguin)\s*(?=\n|$)/gi, '');
+    var marker = 'smmturk_delivery_method=' + metodo;
+    var commentsAt = d.indexOf('Comentarios (uno por línea):');
+    if (commentsAt !== -1) {
+      var before = d.slice(0, commentsAt).replace(/\s+$/, '');
+      var after = d.slice(commentsAt);
+      return (before ? before + '\n' : '') + marker + '\n' + after;
+    }
+    return d ? d.replace(/\s+$/, '') + '\n' + marker : marker;
+  }
+  function deliveryVisible(o) {
+    return String((o && o.delivery_data) || '')
+      .replace(/(?:^|\n)\s*smmturk_delivery_method=(manual|smmturk|kinguin)\s*(?=\n|$)/gi, '')
+      .trim();
+  }
+  function opcionesEntrega(o) {
+    var tipo = clasificarPedido(o);
+    var enviado = /smmturk_order_id=\d+/i.test(String(o.delivery_data || ''));
+    return [
+      {
+        key: 'kinguin', nombre: 'Automática · API Kinguin', saldo: SALDOS.kinguin.saldo,
+        aplica: tipo === 'xbox-codigo', disponible: false,
+        motivo: tipo !== 'xbox-codigo' ? 'No aplica: solo códigos de juegos Xbox.' :
+          'Sin saldo (€0) y compra automática aún no cableada. Falta recarga y compra de prueba.'
+      },
+      {
+        key: 'smmturk', nombre: 'Automática · SMMTurk', saldo: SALDOS.smmturk.saldo,
+        aplica: tipo === 'redes', disponible: false,
+        motivo: enviado ? 'Ya enviado a SMMTurk.' :
+          tipo !== 'redes' ? 'No aplica: solo pedidos de Redes.' :
+          'Saldo bajo ($1.08 USD) y envío automático apagado hasta confirmar que «proceso» = pago verificado.'
+      },
+      {
+        key: 'manual', nombre: 'Manual · lo entrego yo', saldo: 'Siempre disponible',
+        aplica: true, disponible: true,
+        motivo: 'Queda elegido por defecto para que ningún pedido se atore.'
+      }
+    ];
+  }
+  function metodoEfectivo(o) {
+    var guardado = metodoGuardado(o);
+    var opt = opcionesEntrega(o).filter(function (x) { return x.key === guardado; })[0];
+    if (guardado === 'smmturk' && /smmturk_order_id=\d+/i.test(String(o.delivery_data || ''))) return 'smmturk';
+    return opt && opt.aplica && opt.disponible ? guardado : 'manual';
+  }
+
+  function asegurarRoot() {
+    var p = panel();
+    if (!p) return null;
+    if (!state.root || !state.root.isConnected) {
+      var root = document.createElement('div');
+      root.id = 'vgPanelNuevo';
+      root.setAttribute('aria-label', 'Panel admin nuevo de Vessel Games');
+      root.innerHTML =
+        '<header class="vgpn-head">' +
+          '<div class="vgpn-brand"><div class="vgpn-logo">VG</div><div><b>VESSEL GAMES</b><span>Panel admin nuevo</span></div></div>' +
+          '<div class="vgpn-searchwrap"><span class="vgpn-search-ico">⌕</span>' +
+            '<input class="vgpn-search" id="vgpnGlobalSearch" type="search" data-vgpn-nodirty="1" placeholder="Buscar pedido, cliente, juego o servicio…" autocomplete="off">' +
+            '<div class="vgpn-results" id="vgpnSearchResults"></div></div>' +
+          '<div class="vgpn-head-actions"><span class="vgpn-online"><i></i>Online</span>' +
+            '<button type="button" class="vgpn-btn" data-vgpn-action="refresh" title="Actualizar datos">↻</button>' +
+            '<button type="button" class="vgpn-btn" data-vgpn-action="old"><span class="vgpn-old-label">Panel anterior</span><span aria-hidden="true">↩</span></button>' +
+            '<button type="button" class="vgpn-btn vgpn-iconbtn" data-vgpn-action="close" aria-label="Cerrar panel">×</button></div>' +
+        '</header>' +
+        '<div class="vgpn-shell"><aside class="vgpn-side"><div class="vgpn-side-title">Centro de mando</div>' +
+          navHTML() +
+          '<div class="vgpn-side-note"><b>Entrega segura v1</b><br>Kinguin €0 y SMMTurk $1.08 USD: lo automático está apagado y Manual queda por defecto.</div>' +
+        '</aside><main class="vgpn-main" id="vgpnMain"></main></div>' +
+        '<nav class="vgpn-bottom" aria-label="Navegación móvil">' + bottomHTML() + '</nav>';
+      p.appendChild(root);
+      state.root = root;
+      state.main = qs('#vgpnMain', root);
+      bindRoot(root);
+    }
+    if (!state.returnBtn || !state.returnBtn.isConnected) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'vgpnReturn';
+      b.textContent = '✦ Panel nuevo';
+      b.addEventListener('click', function () { mostrarNuevo(state.view || 'mando'); });
+      p.appendChild(b);
+      state.returnBtn = b;
+    }
+    return state.root;
+  }
+  function navItems() {
+    var pendientes = state.orders.filter(function (o) { return estadoPedido(o) === 'pendiente'; }).length;
+    var sinLeer = state.orders.filter(function (o) { return o.unread_admin === true; }).length +
+      (Number(state.directUnread) || 0);
+    return [
+      ['mando', '⌂', 'Mando', 0],
+      ['pedidos', '▣', 'Pedidos', pendientes],
+      ['secciones', '▦', 'Secciones y precios', 0],
+      ['mensajes', '💬', 'Mensajes', sinLeer],
+      ['mas', '•••', 'Más herramientas', 0]
+    ];
+  }
+  function navHTML() {
+    return navItems().map(function (x) {
+      return '<button type="button" class="vgpn-navbtn' + (state.view === x[0] ? ' vgpn-active' : '') + '" data-vgpn-view="' + x[0] + '">' +
+        '<span class="vgpn-navico">' + x[1] + '</span><span>' + x[2] + '</span>' +
+        (x[3] ? '<span class="vgpn-badge">' + (x[3] > 99 ? '99+' : x[3]) + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function bottomHTML() {
+    var labels = { mando: 'Mando', pedidos: 'Pedidos', secciones: 'Secciones', mensajes: 'Mensajes', mas: 'Más' };
+    return navItems().map(function (x) {
+      return '<button type="button" class="' + (state.view === x[0] ? 'vgpn-active' : '') + '" data-vgpn-view="' + x[0] + '">' +
+        '<span class="vgpn-bottom-ico">' + x[1] + '</span><span>' + labels[x[0]] + (x[3] ? ' · ' + x[3] : '') + '</span></button>';
+    }).join('');
+  }
+  function pintarNav() {
+    if (!state.root) return;
+    var side = qs('.vgpn-side', state.root);
+    if (side) {
+      var note = qs('.vgpn-side-note', side);
+      side.innerHTML = '<div class="vgpn-side-title">Centro de mando</div>' + navHTML();
+      if (note) side.appendChild(note);
+      else side.insertAdjacentHTML('beforeend', '<div class="vgpn-side-note"><b>Entrega segura v1</b><br>Kinguin €0 y SMMTurk $1.08 USD: lo automático está apagado y Manual queda por defecto.</div>');
+    }
+    var bottom = qs('.vgpn-bottom', state.root);
+    if (bottom) bottom.innerHTML = bottomHTML();
+  }
+  function bindRoot(root) {
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    root.addEventListener('change', onChange);
+    root.addEventListener('focusout', function () {
+      if (!state.pendingReload) return;
+      setTimeout(function () {
+        var ae = document.activeElement;
+        if (ae && root.contains(ae) && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName || '') && ae.id !== 'vgpnGlobalSearch') return;
+        state.pendingReload = false;
+        state.ordersLoaded = false;
+        cargarDatos(true, false);
+      }, 50);
+    });
+    root.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') cerrarResultados();
+    });
+    document.addEventListener('click', function (ev) {
+      if (state.root && state.root.classList.contains('vgpn-on') && !ev.target.closest('.vgpn-searchwrap')) cerrarResultados();
+    });
+  }
+  function cerrarResultados() {
+    var r = state.root && qs('#vgpnSearchResults', state.root);
+    if (r) { r.classList.remove('vgpn-open'); r.innerHTML = ''; }
+  }
+  function confirmarSalirEditor() {
+    if (!state.hosted) return true;
+    var bar = document.getElementById('vg11Barra');
+    if (bar && bar.classList.contains('vg11-visible')) {
+      return window.confirm('Tienes cambios sin guardar en este editor. ¿Salir de todos modos?');
+    }
+    return true;
+  }
+  function restaurarHosted() {
+    var h = state.hosted;
+    if (!h || !h.el) { state.hosted = null; return; }
+    try {
+      h.el.classList.toggle('active', !!h.wasActive);
+      if (h.parent && h.parent.isConnected) {
+        if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(h.el, h.next);
+        else h.parent.appendChild(h.el);
+      }
+    } catch (e) {}
+    state.hosted = null;
+  }
+  async function hostLegacy(tab, container) {
+    restaurarHosted();
+    var sec = document.getElementById('vgAdmin' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    if (!sec || !container) {
+      container.innerHTML = '<div class="vgpn-error">No encontré el editor anterior «' + esc(tab) + '». Ábrelo desde Panel anterior.</div>';
+      return false;
+    }
+    state.hosted = { tab: tab, el: sec, parent: sec.parentNode, next: sec.nextSibling, wasActive: sec.classList.contains('active') };
+    qsa('#vgAdminModal .vg-admin-section').forEach(function (s) { s.classList.toggle('active', s === sec); });
+    qsa('#vgAdminModal .vg-admin-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+    container.innerHTML = '';
+    container.appendChild(sec);
+    try {
+      var cargadores = window.vgAdminV6 && window.vgAdminV6.cargadores;
+      if (tab === 'mensajes' && typeof window.vgMsgCargar === 'function') await window.vgMsgCargar(sec);
+      else if (cargadores && typeof cargadores[tab] === 'function') await cargadores[tab](sec);
+      else if (typeof window.vgAdminIrA === 'function') window.vgAdminIrA(tab);
+    } catch (e) {
+      container.insertAdjacentHTML('afterbegin', '<div class="vgpn-error">El editor cargó con un aviso: ' + esc(e && e.message || e) + '</div>');
+    }
+    return true;
+  }
+  function mostrarNuevo(view) {
+    var root = asegurarRoot();
+    if (!root || !state.adminOk) return;
+    if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+    root.classList.add('vgpn-on');
+    var m = modal(); if (m) m.classList.add('vgpn-on');
+    irA(view || state.view || 'mando', true);
+  }
+  function mostrarAnterior() {
+    if (!confirmarSalirEditor()) return;
+    restaurarHosted();
+    if (state.root) state.root.classList.remove('vgpn-on');
+    var m = modal(); if (m && m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
+    if (state.returnBtn && m && m.classList.contains('active')) state.returnBtn.classList.add('vgpn-on');
+  }
+  function cerrarPanel() {
+    if (!confirmarSalirEditor()) return;
+    restaurarHosted();
+    if (state.root) state.root.classList.remove('vgpn-on');
+    if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+    var m = modal(); if (m && m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
+    if (typeof window.vgAdminClose === 'function') window.vgAdminClose();
+    else if (m) m.classList.remove('active');
+  }
+  function irA(view, forzar) {
+    if (!forzar && view !== state.view && !confirmarSalirEditor()) return;
+    if (view !== 'seccion' && view !== 'legacy' && view !== 'mensajes') restaurarHosted();
+    state.view = view;
+    pintarNav();
+    if (!state.main) return;
+    state.main.scrollTop = 0;
+    if (view === 'mando') renderMando();
+    else if (view === 'pedidos') renderPedidos();
+    else if (view === 'secciones') renderSecciones();
+    else if (view === 'mensajes') renderMensajes();
+    else if (view === 'mas') renderMas();
+    else if (view === 'seccion') renderSeccionDetalle();
+    else if (view === 'legacy') renderLegacy();
+  }
+
+  async function cargarDatos(forzar, inmediato) {
+    if (state.loading) return;
+    if (state.ordersLoaded && !forzar) return;
+    if (inmediato === false && state.root && document.activeElement &&
+        state.root.contains(document.activeElement) &&
+        /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName || '') &&
+        document.activeElement.id !== 'vgpnGlobalSearch') {
+      state.pendingReload = true;
+      return;
+    }
+    state.loading = true;
+    if (state.view === 'mando' || state.view === 'pedidos') irA(state.view, true);
+    var c = sb();
+    if (!c) {
+      state.ordersError = 'Sin conexión con Supabase.';
+      state.loading = false;
+      irA(state.view, true);
+      return;
+    }
+    try {
+      var pedidosP = c.from('orders').select(
+        'id,status,total,product_title,product_option,items,created_at,source,' +
+        'cupon,cupon_pct,delivery_data,chat_unlocked,unread_admin,unread_client,' +
+        'customer_name,client_name,customer_phone,client_phone,customer_email'
+      ).order('created_at', { ascending: false }).limit(500);
+      var directosP = c.from('vg_live_chat_messages').select('id', { count: 'exact', head: true })
+        .eq('thread_type', 'direct').eq('sender_role', 'client').eq('read_by_admin', false);
+      var xboxP = c.from('vg_xbox_games').select('id', { count: 'exact', head: true }).eq('status', 'active');
+      var updateP = c.from('vg_xbox_games').select('updated_at').eq('status', 'active')
+        .order('updated_at', { ascending: false }).limit(1);
+      var res = await Promise.all([
+        Promise.resolve(pedidosP).catch(function (e) { return { error: e }; }),
+        Promise.resolve(directosP).catch(function (e) { return { error: e }; }),
+        Promise.resolve(xboxP).catch(function (e) { return { error: e }; }),
+        Promise.resolve(updateP).catch(function (e) { return { error: e }; })
+      ]);
+      if (res[0].error) throw res[0].error;
+      state.orders = (res[0].data || []).filter(function (o) { return o.source !== 'recommendation'; });
+      state.ordersLoaded = true;
+      state.ordersError = '';
+      if (!state.selectedOrderId || !state.orders.some(function (o) { return String(o.id) === String(state.selectedOrderId); })) {
+        var primero = state.orders.filter(function (o) { return estadoPedido(o) === 'pendiente'; })[0] || state.orders[0];
+        state.selectedOrderId = primero ? primero.id : null;
+      }
+      state.directUnread = res[1].error ? null : Number(res[1].count || 0);
+      state.xboxActive = res[2].error ? null : Number(res[2].count || 0);
+      state.lastCatalogUpdate = (!res[3].error && res[3].data && res[3].data[0]) ? res[3].data[0].updated_at : null;
+      await Promise.all([cargarComprobantes(), calcularGananciaHoy()]);
+      suscribirRealtime();
+    } catch (e) {
+      state.ordersError = (e && e.message) || String(e || 'Error desconocido');
+    } finally {
+      state.loading = false;
+      pintarNav();
+      /* Si Miguel está editando una sección/mensajes, refrescar datos no
+         debe repintar el editor ni borrar cambios sin guardar. */
+      if (['mando', 'pedidos', 'secciones', 'mas'].indexOf(state.view) !== -1) irA(state.view, true);
+    }
+  }
+  async function cargarComprobantes() {
+    var c = sb();
+    state.receiptInfo = {};
+    if (!c) return;
+    try {
+      var r = await c.from('orders').select('id,proof_file_name,proof_mime')
+        .eq('status', 'pendiente').order('created_at', { ascending: false }).limit(100);
+      if (!r.error && Array.isArray(r.data)) {
+        r.data.forEach(function (o) { state.receiptInfo[String(o.id)] = o; });
+      }
+    } catch (e) {}
+  }
+  function slugsDePedidos(lista) {
+    var slugs = [];
+    lista.forEach(function (o) {
+      itemsDe(o).forEach(function (it) {
+        if (it && it.slug && slugs.indexOf(String(it.slug)) === -1) slugs.push(String(it.slug));
+      });
+    });
+    return slugs;
+  }
+  async function costosPorSlug(slugs) {
+    var mapa = {};
+    var c = sb();
+    if (!c || !slugs.length) return mapa;
+    try {
+      var r = await c.from('vg_xbox_costos').select('slug,costo,region').in('slug', slugs);
+      if (!r.error && Array.isArray(r.data)) {
+        r.data.forEach(function (x) { if (x.slug) mapa[String(x.slug)] = Number(x.costo || 0); });
+      }
+    } catch (e) {}
+    return mapa;
+  }
+  function gananciaConCostos(o, mapa) {
+    var items = itemsDe(o);
+    if (!items.length) return null;
+    var costo = 0, conocidos = 0;
+    items.forEach(function (it) {
+      if (it && it.slug && mapa[String(it.slug)] > 0) { costo += mapa[String(it.slug)]; conocidos++; }
+    });
+    if (!conocidos) return null;
+    return { costo: costo, ganancia: Number(o.total || 0) - costo, conocidos: conocidos, totalItems: items.length };
+  }
+  async function calcularGananciaHoy() {
+    var hoy = hoyInicio().getTime();
+    var entregados = state.orders.filter(function (o) {
+      return estadoPedido(o) === 'entregado' && o.created_at && new Date(o.created_at).getTime() >= hoy;
+    });
+    var mapa = await costosPorSlug(slugsDePedidos(entregados));
+    var total = 0, conCosto = 0;
+    entregados.forEach(function (o) {
+      var g = gananciaConCostos(o, mapa);
+      if (g) { total += g.ganancia; conCosto++; }
+    });
+    state.profit = { total: total, conCosto: conCosto, entregados: entregados.length };
+  }
+  function suscribirRealtime() {
+    if (state.realtimeStarted) return;
+    var c = sb();
+    if (!c || !c.channel) return;
+    try {
+      var ch = c.channel('vg-panel-nuevo-v1');
+      var refrescar = function () {
+        clearTimeout(state.reloadTimer);
+        state.reloadTimer = setTimeout(function () {
+          state.ordersLoaded = false;
+          cargarDatos(true, false);
+        }, 400);
+      };
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, refrescar);
+      ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vg_live_chat_messages' }, refrescar);
+      if (ch.subscribe) ch.subscribe();
+      state.realtimeStarted = true;
+    } catch (e) {}
+  }
+  function resumenPedidos() {
+    var hoy = hoyInicio().getTime();
+    var r = { vendidoHoy: 0, pedidosHoy: 0, pendientes: 0, proceso: 0, entregados: 0, cancelados: 0, sinLeer: 0 };
+    state.orders.forEach(function (o) {
+      var st = estadoPedido(o);
+      var esHoy = o.created_at && new Date(o.created_at).getTime() >= hoy;
+      if (esHoy) r.pedidosHoy++;
+      if (st === 'pendiente') r.pendientes++;
+      if (st === 'proceso') r.proceso++;
+      if (st === 'cancelado') r.cancelados++;
+      if (st === 'entregado') { r.entregados++; if (esHoy) r.vendidoHoy += Number(o.total || 0); }
+      if (o.unread_admin === true) r.sinLeer++;
+    });
+    return r;
+  }
+  function pageHead(titulo, sub, acciones) {
+    return '<div class="vgpn-pagehead"><div><h2>' + esc(titulo) + '</h2><p>' + esc(sub) + '</p></div>' +
+      (acciones ? '<div class="vgpn-actions" style="margin:0">' + acciones + '</div>' : '') + '</div>';
+  }
+  function renderMando() {
+    if (!state.main) return;
+    if (state.loading && !state.ordersLoaded) {
+      state.main.innerHTML = pageHead('Mando', 'Cargando pedidos, mensajes y catálogo reales…') + '<div class="vgpn-loading">Cargando…</div>';
+      return;
+    }
+    var r = resumenPedidos();
+    var profit = state.profit || { total: 0, conCosto: 0, entregados: 0 };
+    var profitTxt = profit.conCosto ? dinero(profit.total) : '—';
+    var profitSub = profit.conCosto
+      ? 'Solo ' + profit.conCosto + ' de ' + profit.entregados + ' entregados hoy tienen costo registrado.'
+      : 'Sin costo registrado en los pedidos entregados de hoy; no se inventa.';
+    var pendientes = state.orders.filter(function (o) { return estadoPedido(o) === 'pendiente'; }).slice(0, 6);
+    var atencion = pendientes.length ? pendientes.map(function (o) {
+      var cl = clientePedido(o);
+      var rec = state.receiptInfo[String(o.id)];
+      var recTxt = rec ? (rec.proof_file_name ? 'Comprobante: ' + rec.proof_file_name : 'Comprobante guardado') : 'Revisar comprobante';
+      return '<button type="button" class="vgpn-attn-row" data-vgpn-order="' + esc(o.id) + '">' +
+        '<span class="vgpn-attn-ico">!</span><span class="vgpn-grow"><b class="vgpn-ellipsis">' + esc(tituloPedido(o)) + '</b>' +
+        '<span class="vgpn-muted">' + esc(cl.nombre) + ' · ' + esc(fecha(o.created_at)) + ' · ' + esc(recTxt) + '</span></span>' +
+        '<span class="vgpn-price">' + esc(dinero(o.total)) + '</span>' + chipEstado(o.status) + '</button>';
+    }).join('') : '<div class="vgpn-empty">Nada pendiente por verificar. 🎉</div>';
+    var recientes = state.orders.slice(0, 5).map(function (o) {
+      return '<button type="button" class="vgpn-attn-row" data-vgpn-order="' + esc(o.id) + '">' +
+        '<span class="vgpn-attn-ico purple">▣</span><span class="vgpn-grow"><b class="vgpn-ellipsis">' + esc(tituloPedido(o)) + '</b>' +
+        '<span class="vgpn-muted">' + esc(clientePedido(o).nombre) + ' · ' + esc(fecha(o.created_at)) + '</span></span>' +
+        '<span class="vgpn-price">' + esc(dinero(o.total)) + '</span>' + chipEstado(o.status) + '</button>';
+    }).join('') || '<div class="vgpn-empty">Sin pedidos todavía.</div>';
+    var mensajes = r.sinLeer + (Number(state.directUnread) || 0);
+    state.main.innerHTML =
+      pageHead('Mando', 'Lo que necesita tu atención hoy, con datos reales de pedidos, mensajes y catálogo.',
+        '<button type="button" class="vgpn-btn" data-vgpn-action="refresh">↻ Actualizar</button>' +
+        '<button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-view="pedidos">Atender pedidos</button>') +
+      (state.ordersError ? '<div class="vgpn-error" style="margin-bottom:16px">No se pudieron cargar los pedidos: ' + esc(state.ordersError) + '</div>' : '') +
+      '<div class="vgpn-kpis">' +
+        '<div class="vgpn-card vgpn-kpi"><span>Ventas hoy · entregadas</span><b>' + esc(dinero(r.vendidoHoy)) + '</b><small>' + r.pedidosHoy + ' pedido(s) creados hoy · ' + profit.entregados + ' entregado(s) hoy</small></div>' +
+        '<div class="vgpn-card vgpn-kpi vgpn-kpi-amber"><span>Pedidos pendientes</span><b>' + numero(r.pendientes) + '</b><small>' + (r.pendientes ? 'Pagos por verificar ahora' : 'Nada pendiente') + ' · ' + r.proceso + ' en proceso</small></div>' +
+        '<div class="vgpn-card vgpn-kpi"><span>Ganancia estimada hoy</span><b>' + esc(profitTxt) + '</b><small>' + esc(profitSub) + '</small></div>' +
+        '<div class="vgpn-card vgpn-kpi"><span>Catálogo Xbox activos</span><b>' + (state.xboxActive === null ? '—' : numero(state.xboxActive)) + '</b><small>Códigos One / Series activos en vg_xbox_games</small></div>' +
+      '</div>' +
+      '<div class="vgpn-grid2"><div style="display:grid;gap:16px">' +
+        '<section class="vgpn-card"><h3>Cola de atención</h3><p class="vgpn-card-sub">Pagos pendientes de verificar, del más reciente al más viejo.</p><div class="vgpn-attn">' + atencion + '</div></section>' +
+        '<section class="vgpn-card"><h3>Actividad reciente</h3><p class="vgpn-card-sub">Últimos pedidos registrados.</p><div class="vgpn-attn">' + recientes + '</div></section>' +
+      '</div><div style="display:grid;gap:16px">' +
+        '<section class="vgpn-card"><h3>Mensajes sin leer</h3><p class="vgpn-card-sub">Pedidos y mensajes directos que esperan respuesta.</p>' +
+          '<div class="vgpn-attn"><button type="button" class="vgpn-attn-row" data-vgpn-view="mensajes"><span class="vgpn-attn-ico mint">💬</span>' +
+          '<span class="vgpn-grow"><b>' + numero(mensajes) + ' sin leer</b><span class="vgpn-muted">' + r.sinLeer + ' de pedidos · ' + (state.directUnread === null ? 'directos no disponibles' : numero(state.directUnread) + ' directos') + '</span></span>' +
+          '<span class="vgpn-pill vgpn-pill-mint">Abrir</span></button></div></section>' +
+        '<section class="vgpn-card"><h3>Saldos de entrega automática</h3><p class="vgpn-card-sub">Último saldo conocido el ' + SALDOS.kinguin.fecha + '. No se leen llaves en la página.</p>' +
+          '<div class="vgpn-balance">' +
+            '<div class="vgpn-balance-box"><span>Kinguin ESA</span><b>€0</b><small>⚠ Sin saldo: códigos caen a Manual.</small></div>' +
+            '<div class="vgpn-balance-box"><span>SMMTurk</span><b>$1.08 USD</b><small>⚠ Saldo bajo: Redes cae a Manual.</small></div>' +
+          '</div><div class="vgpn-quick"><button type="button" class="vgpn-btn" data-vgpn-section="redes">Ver Redes</button>' +
+          '<button type="button" class="vgpn-btn" data-vgpn-section="xbox-codigos">Ver Xbox Códigos</button></div></section>' +
+        '<section class="vgpn-card"><h3>Repaso de precios</h3><p class="vgpn-card-sub">El resultado detallado del repaso no se guarda en Supabase ni en la página.</p>' +
+          '<div class="vgpn-attn"><div class="vgpn-attn-row" style="cursor:default"><span class="vgpn-attn-ico mint">↻</span>' +
+          '<span class="vgpn-grow"><b>Última actualización del catálogo Xbox</b><span class="vgpn-muted">' +
+          (state.lastCatalogUpdate ? esc(fecha(state.lastCatalogUpdate)) : 'No disponible en esta carga') +
+          '</span></span><span class="vgpn-pill">05:00 PC · 05:45 ensayo ESA</span></div></div></section>' +
+      '</div></div>';
+  }
+  function pedidosFiltrados() {
+    var q = String(state.orderQuery || '').toLowerCase().trim();
+    return state.orders.filter(function (o) {
+      var st = estadoPedido(o);
+      if (state.orderFilter === 'sinleer' && o.unread_admin !== true) return false;
+      if (['pendiente', 'proceso', 'entregado', 'cancelado'].indexOf(state.orderFilter) !== -1 && st !== state.orderFilter) return false;
+      if (!q) return true;
+      var cl = clientePedido(o);
+      var hay = [o.id, tituloPedido(o), cl.nombre, cl.telefono, cl.email, o.source, o.status].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+  function renderPedidos() {
+    if (!state.main) return;
+    if (state.loading && !state.ordersLoaded) {
+      state.main.innerHTML = pageHead('Bandeja de pedidos', 'Cargando pedidos reales…') + '<div class="vgpn-loading">Cargando…</div>';
+      return;
+    }
+    var r = resumenPedidos();
+    var filtros = [
+      ['todos', 'Todos', state.orders.length], ['pendiente', 'Pendientes', r.pendientes],
+      ['proceso', 'Proceso', r.proceso], ['entregado', 'Entregados', r.entregados],
+      ['cancelado', 'Cancelados', r.cancelados], ['sinleer', 'Sin leer', r.sinLeer]
+    ];
+    var lista = pedidosFiltrados();
+    if (lista.length && !lista.some(function (o) { return String(o.id) === String(state.selectedOrderId); })) {
+      state.selectedOrderId = lista[0].id;
+    }
+    var rows = lista.map(function (o) {
+      var cl = clientePedido(o);
+      return '<button type="button" class="vgpn-order-row st-' + esc(estadoPedido(o)) +
+        (String(o.id) === String(state.selectedOrderId) ? ' vgpn-selected' : '') + '" data-vgpn-order="' + esc(o.id) + '">' +
+        '<span class="vgpn-grow"><b class="vgpn-ellipsis">' + esc(tituloPedido(o)) + '</b>' +
+        '<span class="vgpn-muted">' + esc(cl.nombre) + (cl.telefono ? ' · ' + esc(cl.telefono) : '') + ' · ' + esc(fecha(o.created_at)) +
+        (o.unread_admin ? ' · <span class="vgpn-alert">Nuevo</span>' : '') + '</span></span>' +
+        '<span style="text-align:right"><span class="vgpn-price">' + esc(dinero(o.total)) + '</span><br>' + chipEstado(o.status) + '</span></button>';
+    }).join('') || '<div class="vgpn-empty">No hay pedidos con este filtro.</div>';
+    state.main.innerHTML =
+      pageHead('Bandeja de pedidos', 'Verifica el comprobante, pasa a Proceso y entrega sin que nada se atore.',
+        '<button type="button" class="vgpn-btn" data-vgpn-action="refresh">↻ Actualizar</button>') +
+      (state.ordersError ? '<div class="vgpn-error" style="margin-bottom:16px">No se pudieron cargar los pedidos: ' + esc(state.ordersError) + '</div>' : '') +
+      '<div class="vgpn-filters">' + filtros.map(function (f) {
+        return '<button type="button" class="vgpn-chip' + (state.orderFilter === f[0] ? ' vgpn-active' : '') + '" data-vgpn-filter="' + f[0] + '">' + f[1] + ' (' + f[2] + ')</button>';
+      }).join('') +
+      '<input class="vgpn-order-search" type="search" data-vgpn-nodirty="1" data-vgpn-order-search="1" placeholder="Buscar pedido, cliente o teléfono…" value="' + esc(state.orderQuery) + '"></div>' +
+      '<div class="vgpn-orders"><div class="vgpn-order-list">' + rows + '</div><div id="vgpnOrderDetail"></div></div>';
+    renderDetallePedido();
+  }
+  function pedidoSeleccionado() {
+    return state.orders.filter(function (o) { return String(o.id) === String(state.selectedOrderId); })[0] || null;
+  }
+  async function seleccionarPedido(id, abrirBandeja) {
+    state.selectedOrderId = id;
+    var o = pedidoSeleccionado();
+    if (o && o.unread_admin) {
+      o.unread_admin = false;
+      try { await sb().from('orders').update({ unread_admin: false }).eq('id', id); } catch (e) {}
+    }
+    if (abrirBandeja || state.view !== 'pedidos') irA('pedidos', true);
+    else renderPedidos();
+    cargarChatPedido(id);
+    cargarCostoPedido(o);
+  }
+  async function cargarCostoPedido(o) {
+    if (!o) return;
+    var mapa = await costosPorSlug(slugsDePedidos([o]));
+    state.orderCost[String(o.id)] = gananciaConCostos(o, mapa);
+    if (state.view === 'pedidos' && String(state.selectedOrderId) === String(o.id)) renderDetallePedido();
+  }
+  async function cargarChatPedido(id) {
+    var c = sb();
+    if (!c || !id) return;
+    try {
+      var r = await c.from('vg_live_chat_messages')
+        .select('id,thread_ref,sender_role,sender_name,message,attachment_url,is_delivery,created_at,read_by_client,read_by_admin')
+        .eq('thread_type', 'order').eq('thread_ref', String(id))
+        .order('created_at', { ascending: true }).limit(400);
+      if (r.error) throw r.error;
+      state.chat = r.data || [];
+      state.chatFor = String(id);
+    } catch (e) {
+      state.chat = [];
+      state.chatFor = String(id);
+    }
+    if (state.view === 'pedidos' && String(state.selectedOrderId) === String(id)) renderDetallePedido();
+  }
+
+  function renderDetallePedido() {
+    var box = state.root && qs('#vgpnOrderDetail', state.root);
+    if (!box) return;
+    var o = pedidoSeleccionado();
+    if (!o) { box.innerHTML = '<div class="vgpn-empty">Selecciona un pedido.</div>'; return; }
+    var cl = clientePedido(o);
+    var items = itemsDe(o);
+    var tipo = clasificarPedido(o);
+    var tipoTxt = tipo === 'redes' ? 'Redes · SMMTurk' : tipo === 'xbox-codigo' ? 'Xbox · código' :
+      tipo === 'xbox-cuenta' ? 'Xbox · cuenta nueva' : 'Servicio / producto';
+    var ff = '', ml = '', mlServer = '';
+    items.forEach(function (it) {
+      if (!ff && it && it.ff_id) ff = String(it.ff_id);
+      if (!ml && it && it.mlbb_id) { ml = String(it.mlbb_id); mlServer = String(it.mlbb_server || ''); }
+    });
+    var costo = state.orderCost[String(o.id)];
+    var costoHtml = costo
+      ? '<p>Costo actual registrado: <b>' + esc(dinero(costo.costo)) + '</b></p><p>Ganancia estimada: <b class="vgpn-price">' + esc(dinero(costo.ganancia)) + '</b></p>' +
+        (costo.conocidos < costo.totalItems ? '<p class="vgpn-muted">Parcial: ' + costo.conocidos + ' de ' + costo.totalItems + ' artículos con costo.</p>' : '')
+      : '<p class="vgpn-muted">Sin costo actual registrado para este pedido; no se inventa ganancia.</p>';
+    var metodo = metodoEfectivo(o);
+    var cerrado = estadoPedido(o) === 'entregado' || estadoPedido(o) === 'cancelado';
+    var selector = opcionesEntrega(o).map(function (op) {
+      var disabled = !op.aplica || !op.disponible || cerrado;
+      return '<label class="vgpn-method' + (metodo === op.key ? ' vgpn-chosen' : '') + (disabled ? ' vgpn-disabled' : '') + '">' +
+        '<input type="radio" name="vgpnDeliveryMethod" value="' + op.key + '" data-vgpn-nodirty="1" ' +
+        (metodo === op.key ? 'checked' : '') + (disabled ? ' disabled' : '') + '><b>' + esc(op.nombre) + '</b>' +
+        '<span class="vgpn-method-balance">' + esc(op.saldo) + '</span>' +
+        '<small class="' + (op.key === 'manual' ? 'vgpn-ok' : '') + '">' + esc(op.motivo) + '</small></label>';
+    }).join('');
+    var chatHtml = state.chatFor === String(o.id) && state.chat.length ? state.chat.map(function (m) {
+      var quien = m.sender_role === 'admin' ? 'admin' : 'cliente';
+      var adj = m.attachment_url ? '<img src="' + esc(urlSegura(m.attachment_url)) + '" alt="Imagen adjunta">' : '';
+      return '<div class="vgpn-msg ' + quien + '"><small>' + esc(m.sender_name || quien) + ' · ' + esc(fecha(m.created_at)) +
+        (m.is_delivery ? ' · entrega' : '') + '</small>' + (m.message ? esc(m.message) : '') + adj + '</div>';
+    }).join('') : '<div class="vgpn-empty">Aún no hay mensajes en este chat.</div>';
+    var telDigits = String(cl.telefono || '').replace(/\D/g, '');
+    box.innerHTML =
+      '<section class="vgpn-card vgpn-detail"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">' +
+        '<div class="vgpn-grow"><span class="vgpn-pill vgpn-pill-purple">' + esc(tipoTxt) + '</span>' +
+        '<h3 style="margin-top:10px">' + esc(tituloPedido(o)) + '</h3>' +
+        '<p class="vgpn-muted">#' + esc(String(o.id).slice(0, 8)) + ' · ' + esc(fecha(o.created_at)) + ' · fuente ' + esc(o.source || '—') + '</p></div>' +
+        '<div style="text-align:right"><div class="vgpn-price" style="font-size:24px">' + esc(dinero(o.total)) + '</div>' + chipEstado(o.status) + '</div></div>' +
+        '<div class="vgpn-detail-grid">' +
+          '<div class="vgpn-field"><span>Cliente</span><p><b>' + esc(cl.nombre) + '</b></p>' +
+            (cl.telefono ? '<p>' + esc(cl.telefono) + (telDigits ? ' · <a href="https://wa.me/' + esc(telDigits) + '" target="_blank" rel="noopener" style="color:#5eead4">Abrir chat</a>' : '') + '</p>' : '') +
+            (cl.email ? '<p>' + esc(cl.email) + '</p>' : '') + '</div>' +
+          '<div class="vgpn-field"><span>Costo / ganancia</span>' + costoHtml + '</div>' +
+          (ff ? '<div class="vgpn-field"><span>ID Free Fire</span><p><b>' + esc(ff) + '</b></p></div>' : '') +
+          (ml ? '<div class="vgpn-field"><span>ID Mobile Legends</span><p><b>' + esc(ml) + '</b>' + (mlServer ? ' · Servidor <b>' + esc(mlServer) + '</b>' : '') + '</p></div>' : '') +
+          (o.cupon ? '<div class="vgpn-field"><span>Cupón</span><p><b>' + esc(o.cupon) + '</b>' + (o.cupon_pct ? ' · −' + esc(o.cupon_pct) + '%' : '') + '</p></div>' : '') +
+        '</div>' +
+        '<h3>Producto solicitado</h3><div class="vgpn-table-wrap" style="margin-top:10px"><table class="vgpn-items"><thead><tr><th>Artículo</th><th>Opción</th><th>Precio</th></tr></thead><tbody>' +
+          (items.length ? items.map(function (it) {
+            return '<tr><td><b>' + esc(it.title || it.name || 'Artículo') + '</b></td><td>' + esc(it.option || '—') + '</td><td class="vgpn-price">' + esc(dinero(it.price || 0)) + '</td></tr>';
+          }).join('') : '<tr><td colspan="3">' + esc(tituloPedido(o)) + '</td></tr>') +
+        '</tbody></table></div>' +
+        '<h3 style="margin-top:20px">Datos de entrega</h3><div class="vgpn-delivery-data" style="margin-top:10px">' +
+          esc(deliveryVisible(o) || 'Sin datos de entrega.') + '</div>' +
+        '<h3 style="margin-top:20px">Comprobante de pago</h3><div class="vgpn-receipt" id="vgpnReceipt">' +
+          '<div class="vgpn-actions"><button type="button" class="vgpn-btn" data-vgpn-action="receipt" data-id="' + esc(o.id) + '">Ver comprobante</button></div></div>' +
+        '<h3 style="margin-top:20px">¿Cómo se entrega?</h3><p class="vgpn-card-sub">La elección se guarda en el pedido. En v1 ninguna automática compra ni envía: Manual manda.</p>' +
+        '<div class="vgpn-selector">' + selector + '</div>' +
+        '<div class="vgpn-actions">' +
+          (estadoPedido(o) === 'pendiente'
+            ? '<button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-action="verify-process" data-id="' + esc(o.id) + '">Pago verificado → Proceso</button>'
+            : '') +
+          '<button type="button" class="vgpn-btn" data-vgpn-action="save-method" data-id="' + esc(o.id) + '"' + (cerrado ? ' disabled' : '') + '>Guardar elección</button>' +
+          ['pendiente', 'proceso', 'entregado', 'cancelado'].filter(function (e) { return e !== estadoPedido(o); }).map(function (e) {
+            return '<button type="button" class="vgpn-btn' + (e === 'cancelado' ? ' vgpn-btn-danger' : '') + '" data-vgpn-action="status" data-status="' + e + '" data-id="' + esc(o.id) + '">Marcar ' + e + '</button>';
+          }).join('') +
+        '</div>' +
+        '<h3 style="margin-top:20px">Entrega manual</h3><p class="vgpn-card-sub">Se envía al chat del cliente y marca el pedido como entregado.</p>' +
+        '<textarea class="vgpn-textarea" id="vgpnDeliveryText" data-vgpn-nodirty="1" placeholder="Código, cuenta o instrucciones de entrega…">' + esc((state.drafts[String(o.id)] || {}).delivery || '') + '</textarea>' +
+        '<div class="vgpn-actions"><button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-action="deliver" data-id="' + esc(o.id) + '">Entregar pedido</button></div>' +
+        '<h3 style="margin-top:20px">Chat con el cliente</h3><div class="vgpn-chat" id="vgpnChatList">' + chatHtml + '</div>' +
+        '<textarea class="vgpn-textarea" id="vgpnChatText" data-vgpn-nodirty="1" placeholder="Escribe tu mensaje…">' + esc((state.drafts[String(o.id)] || {}).chat || '') + '</textarea>' +
+        '<div class="vgpn-actions"><label class="vgpn-btn">📎 Adjuntar imagen<input type="file" accept="image/*" id="vgpnChatFile" data-vgpn-nodirty="1" hidden></label>' +
+        '<span class="vgpn-muted" id="vgpnChatFileName"></span>' +
+        '<button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-action="send-chat" data-id="' + esc(o.id) + '">Enviar</button></div>' +
+      '</section>';
+    var chatList = qs('#vgpnChatList', box);
+    if (chatList) chatList.scrollTop = chatList.scrollHeight;
+    var file = qs('#vgpnChatFile', box);
+    if (file) file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        state.chatAttachment = String(rd.result || '');
+        var n = qs('#vgpnChatFileName', box);
+        if (n) n.textContent = 'Imagen lista: ' + f.name;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+  function urlSegura(url) {
+    var u = String(url || '');
+    try { if (typeof window.vgUrlSegura === 'function') return window.vgUrlSegura(u); } catch (e) {}
+    if (/^data:image\//i.test(u) || /^https:\/\//i.test(u)) return u;
+    return '#';
+  }
+  async function verComprobante(id, btn) {
+    var box = state.root && qs('#vgpnReceipt', state.root);
+    if (!box) return;
+    if (btn) btn.disabled = true;
+    box.innerHTML = '<p class="vgpn-muted">Cargando comprobante…</p>';
+    try {
+      var r = await sb().from('orders').select('proof,proof_data_url,proof_file_name').eq('id', id).single();
+      if (r.error) throw r.error;
+      var url = r.data && (r.data.proof_data_url || (r.data.proof && (r.data.proof.url || r.data.proof.data_url)));
+      if (typeof url !== 'string' || !url) {
+        box.innerHTML = '<div class="vgpn-empty">Este pedido no tiene comprobante guardado.</div>';
+        return;
+      }
+      var safe = urlSegura(url);
+      if (/^data:image\//i.test(url) || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)) {
+        box.innerHTML = '<a href="' + esc(safe) + '" target="_blank" rel="noopener"><img src="' + esc(safe) + '" alt="Comprobante de pago"></a>' +
+          '<p class="vgpn-muted">' + esc((r.data && r.data.proof_file_name) || 'Comprobante') + ' · toca la imagen para abrirla grande.</p>';
+      } else {
+        box.innerHTML = '<div class="vgpn-actions"><a class="vgpn-btn" href="' + esc(safe) + '" target="_blank" rel="noopener">Abrir comprobante</a></div>';
+      }
+    } catch (e) {
+      box.innerHTML = '<div class="vgpn-error">No se pudo cargar el comprobante: ' + esc(e.message || e) + '</div>' +
+        '<div class="vgpn-actions"><button type="button" class="vgpn-btn" data-vgpn-action="receipt" data-id="' + esc(id) + '">Reintentar</button></div>';
+    }
+  }
+  function metodoSeleccionado(o) {
+    var checked = state.root && qs('input[name="vgpnDeliveryMethod"]:checked', state.root);
+    return checked ? checked.value : metodoEfectivo(o);
+  }
+  async function guardarMetodo(id, silencioso) {
+    var o = state.orders.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!o) return false;
+    var metodo = metodoSeleccionado(o);
+    var opt = opcionesEntrega(o).filter(function (x) { return x.key === metodo; })[0];
+    if (!opt || !opt.aplica || !opt.disponible) metodo = 'manual';
+    var nuevo = deliveryConMetodo(o, metodo);
+    if (nuevo === String(o.delivery_data || '')) {
+      if (!silencioso) toast('La entrega ya estaba en Manual.', 'Elección guardada');
+      return true;
+    }
+    var r = await sb().from('orders').update({ delivery_data: nuevo }).eq('id', id).select('id');
+    if (r.error) throw r.error;
+    if (!Array.isArray(r.data) || !r.data.length) throw new Error('No se pudo guardar la elección de entrega.');
+    o.delivery_data = nuevo;
+    if (!silencioso) toast('Entrega guardada: ' + metodo + '.', 'Pedido actualizado');
+    return true;
+  }
+  async function cambiarEstado(id, estado, verificarPago) {
+    var o = state.orders.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!o) return;
+    var metodo = metodoSeleccionado(o);
+    var msg = verificarPago
+      ? '¿Confirmas que ya verificaste el comprobante de pago?\n\nEl pedido pasará a Proceso con entrega ' + metodo + '. En esta v1 no se compra ni se envía nada por API.'
+      : '¿Cambiar el estado del pedido a «' + estado + '»?';
+    if (!window.confirm(msg)) return;
+    var payload = { status: estado, delivery_data: deliveryConMetodo(o, metodo === 'manual' ? 'manual' : metodoEfectivo(o)) };
+    var r = await sb().from('orders').update(payload).eq('id', id).select('id,status');
+    if (r.error) throw r.error;
+    if (!Array.isArray(r.data) || !r.data.length) throw new Error('No se pudo cambiar el estado del pedido.');
+    o.status = estado;
+    o.delivery_data = payload.delivery_data;
+    toast(verificarPago ? 'Pago verificado. Pedido en Proceso, entrega manual.' : 'Estado cambiado a «' + estado + '».', 'Pedido actualizado');
+    pintarNav();
+    renderPedidos();
+    cargarChatPedido(id);
+  }
+  async function entregarManual(id) {
+    var ta = state.root && qs('#vgpnDeliveryText', state.root);
+    var txt = ta ? ta.value.trim() : '';
+    if (!txt) { toast('Escribe el mensaje de entrega.', 'Falta la entrega'); return; }
+    if (!window.confirm('Se enviará la entrega al chat y el pedido quedará como entregado. ¿Continuar?')) return;
+    await guardarMetodo(id, true);
+    var r = await sb().rpc('vg_deliver_order_v17', { p_order_id: String(id), p_message: txt });
+    if (r.error) throw r.error;
+    if (state.drafts[String(id)]) state.drafts[String(id)].delivery = '';
+    toast('Pedido entregado.', 'Entrega enviada');
+    state.ordersLoaded = false;
+    await cargarDatos(true);
+    state.selectedOrderId = id;
+    irA('pedidos', true);
+    cargarChatPedido(id);
+  }
+  async function enviarChat(id) {
+    var ta = state.root && qs('#vgpnChatText', state.root);
+    var txt = ta ? ta.value.trim() : '';
+    if (!txt && !state.chatAttachment) { toast('Escribe un mensaje o adjunta una imagen.', 'Chat vacío'); return; }
+    var r = await sb().from('vg_live_chat_messages').insert({
+      thread_type: 'order', thread_ref: String(id), order_id: String(id),
+      sender_role: 'admin', sender_name: 'Vessel Games', message: txt,
+      attachment_url: state.chatAttachment || null, is_delivery: false,
+      read_by_client: false, read_by_admin: true
+    }).select().single();
+    if (r.error) throw r.error;
+    state.chatAttachment = null;
+    if (state.drafts[String(id)]) state.drafts[String(id)].chat = '';
+    if (ta) ta.value = '';
+    await cargarChatPedido(id);
+  }
+
+  function conteoServicios(categoria) {
+    var lista = Array.isArray(window.SERVICES) ? window.SERVICES : [];
+    return lista.filter(function (s) { return String((s && s.category) || '') === categoria; }).length;
+  }
+  function statSeccion(def) {
+    if (def.key === 'xbox-codigos') return state.xboxActive === null ? 'Catálogo Xbox' : numero(state.xboxActive) + ' activos';
+    if (def.key === 'coins') return '7 monedas';
+    if (def.key === 'actas') {
+      try {
+        if (typeof window.vgActasListaCompleta === 'function') return numero((window.vgActasListaCompleta() || []).length) + ' trámites';
+      } catch (e) {}
+      return '142 campos editables';
+    }
+    if (def.key === 'redes') {
+      var n = conteoServicios('redes');
+      return (n >= 40 ? numero(n) : '52') + ' servicios · REFILL 10 DÍAS';
+    }
+    if (def.key === 'streaming') return numero(conteoServicios('streaming')) + ' servicios';
+    if (def.key === 'software') return numero(conteoServicios('software')) + ' servicios';
+    if (def.key === 'xbox-cuentas') return 'Compra mínima $200 MXN';
+    return 'Editable en el panel';
+  }
+  function renderSecciones() {
+    if (!state.main) return;
+    state.main.innerHTML =
+      pageHead('Secciones y precios', 'Cada sección tiene su caja. El editor que se abre es el mismo que ya usas: precio, texto e imagen se guardan igual que antes.') +
+      '<div class="vgpn-sections">' + SECCIONES.map(function (def) {
+        return '<button type="button" class="vgpn-card vgpn-section-card" data-vgpn-section="' + def.key + '">' +
+          '<span class="vgpn-section-ico">' + def.icono + '</span><h3>' + esc(def.nombre) + '</h3><p>' + esc(def.desc) + '</p>' +
+          '<span class="vgpn-pill vgpn-pill-purple">' + esc(statSeccion(def)) + '</span></button>';
+      }).join('') + '</div>' +
+      '<section class="vgpn-card" style="margin-top:16px"><h3>Barra de cambios sin guardar</h3>' +
+      '<p class="vgpn-card-sub" style="margin-bottom:0">Al editar un campo aparece la barra flotante de siempre. «Guardar y publicar» pulsa el Guardar del editor abierto; nada se guarda solo.</p></section>';
+  }
+  function defSeccion(key) { return SECCIONES.filter(function (d) { return d.key === key; })[0] || null; }
+  function abrirSeccion(key, tab) {
+    if (!confirmarSalirEditor()) return;
+    var def = defSeccion(key);
+    if (!def) return;
+    state.sectionKey = key;
+    state.sectionTab = tab || def.tabs[0].tab;
+    state.view = 'seccion';
+    pintarNav();
+    renderSeccionDetalle();
+  }
+  async function renderSeccionDetalle() {
+    if (!state.main) return;
+    var def = defSeccion(state.sectionKey) || SECCIONES[0];
+    state.sectionKey = def.key;
+    if (!def.tabs.some(function (t) { return t.tab === state.sectionTab; })) state.sectionTab = def.tabs[0].tab;
+    state.main.innerHTML =
+      pageHead(def.nombre, def.desc,
+        '<button type="button" class="vgpn-btn" data-vgpn-view="secciones">← Secciones</button>') +
+      '<div class="vgpn-subtabs">' + def.tabs.map(function (t) {
+        return '<button type="button" class="vgpn-chip' + (state.sectionTab === t.tab ? ' vgpn-active' : '') + '" data-vgpn-section-tab="' + t.tab + '">' + esc(t.nombre) + '</button>';
+      }).join('') + '</div>' +
+      '<div id="vgpnMargin"></div>' +
+      '<section class="vgpn-card"><div class="vgpn-host" id="vgpnHost"></div></section>';
+    var host = qs('#vgpnHost', state.main);
+    await hostLegacy(state.sectionTab, host);
+    renderMargen(def);
+  }
+  async function renderMargen(def) {
+    var box = state.root && qs('#vgpnMargin', state.root);
+    if (!box) return;
+    if (def.margen === 'xbox') {
+      box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Costo / venta / ganancia / precio Xbox</h3><p class="vgpn-card-sub">Leyendo costos del repaso…</p></section>';
+      var rows = await filasMargenXbox();
+      if (!box.isConnected) return;
+      if (!rows) {
+        box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Costo / venta / ganancia / precio Xbox</h3>' +
+          '<p class="vgpn-card-sub" style="margin-bottom:0">Los costos aún no cargaron en esta vista. Abre «Editor completo» y vuelve; ahí cada juego muestra costo y ganancia.</p></section>';
+        return;
+      }
+      var bajos = rows.filter(function (x) { return x.ganancia < 100; }).length;
+      var caros = rows.filter(function (x) { return x.lista > 0 && x.venta >= x.lista; }).length;
+      box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Costo / venta / ganancia / precio Xbox</h3>' +
+        '<p class="vgpn-card-sub">Menor ganancia primero. <span class="vgpn-alert">' + bajos + ' con ganancia menor a $100</span> · ' +
+        '<span class="vgpn-alert">' + caros + ' al precio Xbox o arriba</span>.</p>' +
+        tablaMargen(rows.slice(0, 8)) + '</section>';
+      return;
+    }
+    if (def.margen === 'cuentas') {
+      box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Costo / venta / ganancia / precio Xbox MX</h3><p class="vgpn-card-sub">Leyendo Xbox Cuentas…</p></section>';
+      var rows2 = await filasMargenCuentas();
+      if (!box.isConnected) return;
+      box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Costo / venta / ganancia / precio Xbox MX</h3>' +
+        '<p class="vgpn-card-sub">Menor ganancia primero, sin mostrar liras ni la regla interna.</p>' +
+        (rows2 && rows2.length ? tablaMargen(rows2) : '<div class="vgpn-empty">No se pudieron leer los márgenes en esta carga.</div>') + '</section>';
+      return;
+    }
+    var nota = def.key === 'redes'
+      ? 'El costo SMMTurk por servicio no está expuesto en el panel y el saldo es $1.08 USD; por eso aquí se edita venta/texto/imagen y la entrega automática sigue apagada.'
+      : 'Esta sección no tiene costo registrado en Supabase; el editor muestra y guarda precio de venta, texto e imagen sin inventar ganancia.';
+    box.innerHTML = '<section class="vgpn-card vgpn-margin"><h3>Precios de la sección</h3>' +
+      '<p class="vgpn-card-sub" style="margin-bottom:0">' + esc(nota) + '</p></section>';
+  }
+  function tablaMargen(rows) {
+    return '<div class="vgpn-table-wrap"><table class="vgpn-table"><thead><tr><th>Juego</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Precio Xbox</th><th>Alerta</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        var alerta = x.lista > 0 && x.venta >= x.lista ? 'No vender: ≥ Xbox' : x.ganancia < 15 ? 'Margen caído' : x.ganancia < 100 ? 'Ganancia baja' : 'OK';
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.detalle ? '<br><span class="vgpn-muted">' + esc(x.detalle) + '</span>' : '') + '</td>' +
+          '<td>' + esc(dinero(x.costo)) + '</td><td class="vgpn-price">' + esc(dinero(x.venta)) + '</td>' +
+          '<td class="' + (x.ganancia < 100 ? 'vgpn-alert' : '') + '">' + esc(dinero(x.ganancia)) + '</td>' +
+          '<td>' + (x.lista ? esc(dinero(x.lista)) : '—') + '</td>' +
+          '<td class="' + (alerta === 'OK' ? '' : 'vgpn-alert') + '">' + esc(alerta) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  async function filasMargenXbox() {
+    if (state.marginXbox) return state.marginXbox;
+    var juegos = [], costos = null;
+    try { if (typeof window.vgXboxTodos === 'function') juegos = window.vgXboxTodos() || []; } catch (e) {}
+    try { if (typeof window.vgXboxCostos === 'function') costos = window.vgXboxCostos(); } catch (e2) {}
+    if (!juegos.length || !costos || !Object.keys(costos).length) {
+      var c = sb();
+      if (!c) return null;
+      try {
+        var todas = [], desde = 0;
+        while (true) {
+          var r = await c.from('vg_xbox_games')
+            .select('slug,title,edicion,platform,price,precio_lista,status')
+            .eq('status', 'active').order('id', { ascending: true }).range(desde, desde + 999);
+          if (r.error) throw r.error;
+          todas = todas.concat(r.data || []);
+          if (!r.data || r.data.length < 1000) break;
+          desde += 1000;
+          if (desde >= 20000) break;
+        }
+        var mapa = {}, desdeCosto = 0;
+        while (true) {
+          var rc = await c.from('vg_xbox_costos').select('slug,costo').range(desdeCosto, desdeCosto + 999);
+          if (rc.error) throw rc.error;
+          (rc.data || []).forEach(function (x) { if (x.slug) mapa[String(x.slug)] = { costo: Number(x.costo || 0) }; });
+          if (!rc.data || rc.data.length < 1000) break;
+          desdeCosto += 1000;
+          if (desdeCosto >= 20000) break;
+        }
+        juegos = todas;
+        costos = mapa;
+      } catch (e3) {
+        return null;
+      }
+    }
+    state.marginXbox = juegos.filter(function (g) { return String(g.status || 'active') === 'active' && g.slug && costos[g.slug]; })
+      .map(function (g) {
+        var costo = Number((costos[g.slug] || {}).costo || 0);
+        return {
+          nombre: g.title || g.slug, detalle: g.edicion || g.platform || '',
+          costo: costo, venta: Number(g.price || 0), ganancia: Number(g.price || 0) - costo,
+          lista: Number(g.precio_lista || 0)
+        };
+      }).filter(function (x) { return x.costo > 0; })
+      .sort(function (a, b) { return a.ganancia - b.ganancia; });
+    return state.marginXbox;
+  }
+  async function filasMargenCuentas() {
+    var c = sb();
+    if (!c) return null;
+    try {
+      var r = await c.from('vg_xbox_tr')
+        .select('slug,title,platform,venta_mxn,costo_mxn,ganancia,mx,status')
+        .neq('status', 'hidden').order('ganancia', { ascending: true }).limit(12);
+      if (r.error || !Array.isArray(r.data)) return null;
+      return r.data.map(function (g) {
+        return {
+          nombre: g.title || g.slug, detalle: g.platform || '',
+          costo: Number(g.costo_mxn || 0), venta: Number(g.venta_mxn || 0),
+          ganancia: Number(g.ganancia || (Number(g.venta_mxn || 0) - Number(g.costo_mxn || 0))),
+          lista: Number(g.mx || 0)
+        };
+      });
+    } catch (e) { return null; }
+  }
+  async function renderMensajes() {
+    if (!state.main) return;
+    state.main.innerHTML =
+      pageHead('Mensajes directos', 'Solo tú inicias la conversación; el cliente puede responder cuando ya le escribiste.') +
+      '<section class="vgpn-card"><div class="vgpn-host" id="vgpnHost"></div></section>';
+    await hostLegacy('mensajes', qs('#vgpnHost', state.main));
+  }
+  function renderMas() {
+    if (!state.main) return;
+    state.main.innerHTML =
+      pageHead('Más herramientas', 'Todo lo del panel anterior sigue aquí, sin duplicar navegación. El respaldo completo queda en «Panel anterior».',
+        '<button type="button" class="vgpn-btn" data-vgpn-action="old">Abrir panel anterior</button>' +
+        '<button type="button" class="vgpn-btn vgpn-btn-primary" data-vgpn-action="catalogo">Catálogo / Artículos</button>') +
+      '<div class="vgpn-legacy-grid">' + LEGACY.map(function (x) {
+        return '<button type="button" class="vgpn-btn vgpn-legacy-btn" data-vgpn-legacy="' + x[0] + '" data-label="' + esc(x[1]) + '"><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>';
+      }).join('') + '</div>';
+  }
+  async function renderLegacy() {
+    if (!state.main) return;
+    state.main.innerHTML =
+      pageHead(state.legacyLabel || 'Herramienta', 'Editor reutilizado del panel anterior, dentro del panel nuevo.',
+        '<button type="button" class="vgpn-btn" data-vgpn-view="mas">← Más herramientas</button>') +
+      '<section class="vgpn-card"><div class="vgpn-host" id="vgpnHost"></div></section>';
+    await hostLegacy(state.legacyTab, qs('#vgpnHost', state.main));
+  }
+  function abrirLegacy(tab, label) {
+    if (!confirmarSalirEditor()) return;
+    state.legacyTab = tab;
+    state.legacyLabel = label || tab;
+    state.view = 'legacy';
+    pintarNav();
+    renderLegacy();
+  }
+
+  function escaparIlike(q) { return String(q || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_'); }
+  async function buscarGlobal(q) {
+    var box = state.root && qs('#vgpnSearchResults', state.root);
+    if (!box) return;
+    q = String(q || '').trim();
+    if (q.length < 2) { cerrarResultados(); return; }
+    box.classList.add('vgpn-open');
+    box.innerHTML = '<div class="vgpn-loading">Buscando…</div>';
+    var ql = q.toLowerCase();
+    var pedidos = state.orders.filter(function (o) {
+      var cl = clientePedido(o);
+      return [o.id, tituloPedido(o), cl.nombre, cl.telefono, cl.email].join(' ').toLowerCase().indexOf(ql) !== -1;
+    }).slice(0, 6);
+    var juegos = [], productos = [];
+    var c = sb();
+    if (c) {
+      try {
+        var r1 = await c.from('vg_xbox_games').select('id,title,edicion,platform,price,status,slug')
+          .ilike('title', '%' + escaparIlike(q) + '%').order('title', { ascending: true }).limit(6);
+        if (!r1.error && Array.isArray(r1.data)) juegos = r1.data;
+      } catch (e) {}
+      try {
+        var r2 = await c.from('products').select('id,legacy_id,title,category,price_label,active')
+          .ilike('title', '%' + escaparIlike(q) + '%').order('title', { ascending: true }).limit(6);
+        if (!r2.error && Array.isArray(r2.data)) productos = r2.data;
+      } catch (e2) {}
+    }
+    if (!box.isConnected) return;
+    var html = '';
+    if (pedidos.length) {
+      html += '<div class="vgpn-result-group">Pedidos y clientes</div>' + pedidos.map(function (o) {
+        return '<button type="button" class="vgpn-result" data-vgpn-search-order="' + esc(o.id) + '"><span class="vgpn-grow"><b class="vgpn-ellipsis">' +
+          esc(tituloPedido(o)) + '</b><small>' + esc(clientePedido(o).nombre) + ' · ' + esc(clientePedido(o).telefono || '') + ' · ' + esc(estadoPedido(o)) + '</small></span>' +
+          '<span class="vgpn-price">' + esc(dinero(o.total)) + '</span></button>';
+      }).join('');
+    }
+    if (juegos.length) {
+      html += '<div class="vgpn-result-group">Juegos Xbox</div>' + juegos.map(function (g) {
+        return '<button type="button" class="vgpn-result" data-vgpn-search-game="' + esc(g.title) + '"><span class="vgpn-grow"><b class="vgpn-ellipsis">' +
+          esc(g.title) + '</b><small>' + esc(g.edicion || g.platform || '') + ' · ' + esc(g.status || 'active') + '</small></span>' +
+          '<span class="vgpn-price">' + esc(dinero(g.price)) + '</span></button>';
+      }).join('');
+    }
+    if (productos.length) {
+      html += '<div class="vgpn-result-group">Servicios</div>' + productos.map(function (p) {
+        return '<button type="button" class="vgpn-result" data-vgpn-search-product="' + esc(p.category || '') + '"><span class="vgpn-grow"><b class="vgpn-ellipsis">' +
+          esc(p.title) + '</b><small>' + esc(p.category || '') + (p.active === false ? ' · oculto' : '') + '</small></span>' +
+          '<span class="vgpn-price">' + esc(p.price_label || '') + '</span></button>';
+      }).join('');
+    }
+    box.innerHTML = html || '<div class="vgpn-empty">Sin resultados para «' + esc(q) + '».</div>';
+  }
+  async function abrirJuegoBuscado(titulo) {
+    cerrarResultados();
+    abrirSeccion('xbox-codigos', 'secXbox');
+    for (var i = 0; i < 10; i++) {
+      var inp = document.getElementById('vgSecServQ_xbox');
+      if (inp) {
+        inp.value = titulo;
+        if (typeof window.vgSecBuscarXbox === 'function') window.vgSecBuscarXbox();
+        break;
+      }
+      await new Promise(function (res) { setTimeout(res, 250); });
+    }
+  }
+  function abrirProductoBuscado(categoria) {
+    cerrarResultados();
+    var mapa = { gaming: 'coins', streaming: 'streaming', software: 'software', redes: 'redes', actas: 'actas' };
+    if (mapa[categoria]) abrirSeccion(mapa[categoria]);
+    else if (typeof window.openCatAdmin === 'function') window.openCatAdmin();
+    else mostrarAnterior();
+  }
+  async function onClick(ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-vgpn-view],[data-vgpn-action],[data-vgpn-order],[data-vgpn-filter],[data-vgpn-section],[data-vgpn-section-tab],[data-vgpn-legacy],[data-vgpn-search-order],[data-vgpn-search-game],[data-vgpn-search-product]') : null;
+    if (!t) return;
+    try {
+      if (t.hasAttribute('data-vgpn-view')) { cerrarResultados(); irA(t.getAttribute('data-vgpn-view')); return; }
+      if (t.hasAttribute('data-vgpn-filter')) { state.orderFilter = t.getAttribute('data-vgpn-filter'); renderPedidos(); return; }
+      if (t.hasAttribute('data-vgpn-order')) { await seleccionarPedido(t.getAttribute('data-vgpn-order'), true); return; }
+      if (t.hasAttribute('data-vgpn-section')) { abrirSeccion(t.getAttribute('data-vgpn-section')); return; }
+      if (t.hasAttribute('data-vgpn-section-tab')) {
+        if (!confirmarSalirEditor()) return;
+        state.sectionTab = t.getAttribute('data-vgpn-section-tab');
+        renderSeccionDetalle();
+        return;
+      }
+      if (t.hasAttribute('data-vgpn-legacy')) { abrirLegacy(t.getAttribute('data-vgpn-legacy'), t.getAttribute('data-label')); return; }
+      if (t.hasAttribute('data-vgpn-search-order')) { cerrarResultados(); await seleccionarPedido(t.getAttribute('data-vgpn-search-order'), true); return; }
+      if (t.hasAttribute('data-vgpn-search-game')) { await abrirJuegoBuscado(t.getAttribute('data-vgpn-search-game')); return; }
+      if (t.hasAttribute('data-vgpn-search-product')) { abrirProductoBuscado(t.getAttribute('data-vgpn-search-product')); return; }
+      var action = t.getAttribute('data-vgpn-action');
+      var id = t.getAttribute('data-id');
+      if (action === 'old') mostrarAnterior();
+      else if (action === 'close') cerrarPanel();
+      else if (action === 'refresh') { state.ordersLoaded = false; await cargarDatos(true); }
+      else if (action === 'catalogo') {
+        if (typeof window.openCatAdmin === 'function') window.openCatAdmin();
+        else mostrarAnterior();
+      }
+      else if (action === 'receipt') await verComprobante(id, t);
+      else if (action === 'save-method') { await guardarMetodo(id, false); renderDetallePedido(); }
+      else if (action === 'verify-process') await cambiarEstado(id, 'proceso', true);
+      else if (action === 'status') await cambiarEstado(id, t.getAttribute('data-status'), false);
+      else if (action === 'deliver') await entregarManual(id);
+      else if (action === 'send-chat') await enviarChat(id);
+    } catch (e) {
+      toast((e && e.message) || String(e || 'Error'), 'Panel nuevo');
+    }
+  }
+  function onInput(ev) {
+    var el = ev.target;
+    if (el && (el.id === 'vgpnChatText' || el.id === 'vgpnDeliveryText') && state.selectedOrderId) {
+      var d = state.drafts[String(state.selectedOrderId)] || (state.drafts[String(state.selectedOrderId)] = {});
+      d[el.id === 'vgpnChatText' ? 'chat' : 'delivery'] = el.value;
+    }
+    if (el && el.closest && el.closest('[data-vgpn-nodirty]')) ev.stopPropagation();
+    if (el && el.id === 'vgpnGlobalSearch') {
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(function () { buscarGlobal(el.value); }, 250);
+    }
+    if (el && el.hasAttribute && el.hasAttribute('data-vgpn-order-search')) {
+      state.orderQuery = el.value;
+      var pos = el.selectionStart;
+      renderPedidos();
+      var nuevo = state.root && qs('[data-vgpn-order-search]', state.root);
+      if (nuevo) { nuevo.focus(); try { nuevo.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+  }
+  function onChange(ev) {
+    var el = ev.target;
+    if (el && el.closest && el.closest('[data-vgpn-nodirty]')) ev.stopPropagation();
+    if (el && el.name === 'vgpnDeliveryMethod') renderDetallePedido();
+  }
+  async function revisarApertura() {
+    var m = modal();
+    var p = panel();
+    if (!m || !p) return;
+    if (!m.classList.contains('active')) {
+      restaurarHosted();
+      if (state.root) state.root.classList.remove('vgpn-on');
+      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+      if (m.classList.contains('vgpn-on')) m.classList.remove('vgpn-on');
+      return;
+    }
+    var login = document.getElementById('vgAdminLoginView');
+    var enLogin = p.classList.contains('vg6-login') || (login && !login.hidden);
+    if (enLogin) {
+      if (state.root) state.root.classList.remove('vgpn-on');
+      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+      return;
+    }
+    if (state.adminOk && state.operator) {
+      if (state.root) state.root.classList.remove('vgpn-on');
+      if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+      return;
+    }
+    if (state.adminOk && state.root && state.root.classList.contains('vgpn-on')) return;
+    if (state.adminOk && state.returnBtn && state.returnBtn.classList.contains('vgpn-on')) return;
+    if (state.checking) return;
+    state.checking = true;
+    try {
+      state.adminOk = await verificarAdmin();
+      if (state.adminOk && state.operator) {
+        if (state.root) state.root.classList.remove('vgpn-on');
+        if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+        return;
+      }
+      if (!state.adminOk) {
+        if (state.root) state.root.classList.remove('vgpn-on');
+        return;
+      }
+      asegurarRoot();
+      if (state.root && !state.root.classList.contains('vgpn-on') &&
+          !(state.returnBtn && state.returnBtn.classList.contains('vgpn-on'))) {
+        state.view = 'mando';
+        mostrarNuevo('mando');
+        cargarDatos(false);
+      }
+    } finally {
+      state.checking = false;
+    }
+  }
+  function instalar() {
+    asegurarRoot();
+    var m = modal();
+    if (m && typeof MutationObserver !== 'undefined' && !m.__vgPanelNuevoObs) {
+      m.__vgPanelNuevoObs = true;
+      var obs = new MutationObserver(function () { revisarApertura(); });
+      obs.observe(m, { attributes: true, attributeFilter: ['class'] });
+      var p = panel();
+      if (p) obs.observe(p, { attributes: true, attributeFilter: ['class'] });
+      var login = document.getElementById('vgAdminLoginView');
+      if (login) obs.observe(login, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    }
+    if (typeof window.vgAdminOpen === 'function' && !window.vgAdminOpen.__vgPanelNuevo) {
+      var originalOpen = window.vgAdminOpen;
+      var wrappedOpen = function () {
+        var r = originalOpen.apply(this, arguments);
+        Promise.resolve(r).then(function () { setTimeout(revisarApertura, 30); }).catch(function () { setTimeout(revisarApertura, 30); });
+        setTimeout(revisarApertura, 250);
+        return r;
+      };
+      wrappedOpen.__vgPanelNuevo = true;
+      window.vgAdminOpen = wrappedOpen;
+    }
+    if (typeof window.vgAdminClose === 'function' && !window.vgAdminClose.__vgPanelNuevo) {
+      var originalClose = window.vgAdminClose;
+      var wrappedClose = function () {
+        restaurarHosted();
+        if (state.root) state.root.classList.remove('vgpn-on');
+        if (state.returnBtn) state.returnBtn.classList.remove('vgpn-on');
+        var mm = modal(); if (mm && mm.classList.contains('vgpn-on')) mm.classList.remove('vgpn-on');
+        return originalClose.apply(this, arguments);
+      };
+      wrappedClose.__vgPanelNuevo = true;
+      window.vgAdminClose = wrappedClose;
+    }
+    revisarApertura();
+  }
+  window.vgPanelNuevo = {
+    version: VERSION,
+    abrir: function () { revisarApertura(); },
+    mostrarAnterior: mostrarAnterior,
+    actualizar: function () { state.ordersLoaded = false; return cargarDatos(true); },
+    estado: function () {
+      return {
+        view: state.view, orders: state.orders.length, selectedOrderId: state.selectedOrderId,
+        xboxActive: state.xboxActive, directUnread: state.directUnread, operator: state.operator, hosted: state.hosted && state.hosted.tab
+      };
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
+  else instalar();
+  setTimeout(instalar, 600);
+  setTimeout(instalar, 1600);
+})();
+</script>
+
 </body>
 </html>
