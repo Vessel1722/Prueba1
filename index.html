@@ -72561,7 +72561,8 @@ try{
     var wrap = document.getElementById('vgRedesWrap');
     var grid = document.getElementById('productsGrid');
     if (!wrap) return;
-    if (!isRedesActive()) { wrap.style.display = 'none'; if (grid) grid.style.display = ''; return; }
+    if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; return; }
+    document.body.classList.add('vg-redes-on');
     wrap.style.display = '';
     if (grid) grid.style.display = 'none';
     var plats = document.getElementById('vgRedesPlats');
@@ -72858,6 +72859,18 @@ try{
       '.vg-redes-note{font-size:12px;color:#94a3b8;margin:8px 0 12px}',
       '.vg-redes-pay{width:100%;padding:13px;border-radius:11px;border:0;background:#16a34a;color:#fff;font-weight:800;font-size:16px;cursor:pointer}',
       '.vg-redes-cart{width:100%;padding:11px;margin-top:8px;border-radius:11px;border:1px solid #7c3aed;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}',
+      'body.vg-redes-on #productsGrid{display:none !important}',
+      '@media (max-width:760px){' +
+      '.vg-redes-filters{position:sticky;top:64px;z-index:40;background:rgba(11,11,16,.96);padding:10px 0 8px;backdrop-filter:blur(8px)}' +
+      '.vg-redes-plats{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}' +
+      '.vg-redes-chip{white-space:nowrap;padding:9px 14px;font-size:13px}' +
+      '.vg-redes-row{min-height:68px;padding:12px;border-radius:14px}' +
+      '.vg-redes-logo{width:44px;height:44px;min-width:44px;border-radius:13px}' +
+      '.vg-redes-name b{font-size:14.5px}.vg-redes-price b{font-size:17px}' +
+      '.vg-redes-modal{align-items:flex-end}' +
+      '.vg-redes-modal-card{width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:86px}' +
+      '.vg-redes-pay{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;padding:15px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
+      '}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -72894,7 +72907,7 @@ try{
         }
         if (isRedesActive()) renderRedesList();
       } catch (e) {}
-      if (n > 120) clearInterval(t);
+      if (n > 120) { /* sigue vigilando la rejilla duplicada */ }
     }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
