@@ -27957,13 +27957,25 @@ html body #productModal.vg-actas-pro-modal .modal-body{
       '</div>';
   }
 
-  async function cargar(){
+  async function cargar(reintento){
     var wrap = document.getElementById('vgUsersTableWrap');
     if(!wrap) return;
     wrap.innerHTML = '<div style="text-align:center;padding:32px;color:#5a6180">Cargando usuarios...</div>';
 
     var c = cli();
     if(!c){ aviso(wrap, 'No hay conexión con el servidor.'); return; }
+
+    /* Sin sesión de administrador la consulta sale como anónima y
+       la base regresa cero filas sin error (las políticas de
+       vg_users son solo para authenticated): se comprueba antes
+       para no pintar un vacío engañoso. */
+    var ses = null;
+    try{ var gs = await c.auth.getSession(); ses = gs && gs.data && gs.data.session; }catch(e){}
+    if(!ses){
+      aviso(wrap, 'Tu sesión de administrador venció o no está activa.',
+            'Cierra sesión y vuelve a entrar con tu cuenta de administrador para ver los usuarios registrados.');
+      return;
+    }
 
     var CAMPOS = 'id,name,phone,email,referral_code,created_at,is_admin';
 
@@ -27988,7 +28000,7 @@ html body #productModal.vg-actas-pro-modal .modal-body{
         var m = r2.error.message || String(r2.error);
         if(/permission|policy|row-level/i.test(m)){
           aviso(wrap, 'La base de datos no te deja ver los usuarios.',
-                'Tu cuenta tiene que tener is_admin = true en vg_users. Detalle: ' + m);
+                'Tu sesión no tiene permiso de administrador para ver esta lista. Detalle: ' + m);
         }else{
           aviso(wrap, 'No se pudieron cargar los usuarios.', m);
         }
@@ -28009,11 +28021,15 @@ html body #productModal.vg-actas-pro-modal .modal-body{
     }
 
     if(!usuarios.length){
+      if(!reintento){
+        try{ await c.auth.refreshSession(); }catch(e){}
+        return cargar(true);
+      }
       wrap.innerHTML =
         '<div style="padding:20px;color:#8593b5;font-size:0.875rem;line-height:1.55">'+
-        'La consulta funcionó pero no devolvió ninguna fila.<br>'+
-        'Si sabes que hay cuentas registradas, revisa que el disparador '+
-        '<b>handle_new_user</b> esté creando la ficha en vg_users al darse de alta.'+
+        'Todavía no se ven usuarios registrados.<br>'+
+        'Pulsa Actualizar; si sigue igual, cierra sesión y vuelve a entrar '+
+        'con tu cuenta de administrador.'+
         '</div>';
       return;
     }
@@ -59775,7 +59791,7 @@ function cargarTab(nombre){
     pintarError(sec, new Error('Cargador no disponible para "' + nombre + '" (falta en v6).'), function(){ cargarTab(nombre); });
     return Promise.resolve(false);
   }
-  var recargaSiempre = V17.indexOf(nombre) >= 0;
+  var recargaSiempre = V17.indexOf(nombre) >= 0 || nombre === 'usuarios';
   if(!recargaSiempre && cargadoUnaVez[nombre]) return Promise.resolve(true);
   cargadoUnaVez[nombre] = true;
   var p;
@@ -61996,7 +62012,7 @@ function vg6CsvCelda(v) {
    #vgSQLModal) y #vgUsersTableWrap. El cargador pinta SOLO dentro del wrap:
    pintarCargando/pintarError/pintarVacio se aplican sobre el wrap, no sobre
    toda la sección, para no borrar la barra estática. */
-async function cargarUsuarios(sec) {
+async function cargarUsuarios(sec, reintento) {
   sec = sec || vg6Sec('usuarios', 'vgAdminUsuarios');
   var wrap = (sec ? qs('#vgUsersTableWrap', sec) : null) || document.getElementById('vgUsersTableWrap');
   if (!wrap) { if (sec) pintarError(sec, new Error('No existe #vgUsersTableWrap en la sección Usuarios.'), function () { cargarUsuarios(sec); }); return; }
@@ -62004,6 +62020,11 @@ async function cargarUsuarios(sec) {
   try {
     var c = vg6Cliente();
     if (!c) throw new Error('Sin conexión con Supabase. Revisa la pestaña Supabase (URL y anon key).');
+    /* Sin sesión de administrador la consulta sale como anónima y
+       regresa cero filas sin error: avisar claro en vez de vacío. */
+    var ses = null;
+    try { var gs = await c.auth.getSession(); ses = gs && gs.data && gs.data.session; } catch (e) {}
+    if (!ses) throw new Error('Tu sesión de administrador venció o no está activa. Cierra sesión y vuelve a entrar con tu cuenta de administrador para ver los usuarios registrados.');
     var r = await c.from('vg_users')
       .select('id,name,phone,email,referral_code,created_at,is_admin, vg_token_wallet(balance,total_purchases,total_earned)')
       .order('created_at', { ascending: false }).limit(200);
@@ -62030,7 +62051,11 @@ async function cargarUsuarios(sec) {
     _vg6Usuarios = usuarios;
     _vg6UsuariosCargados = true;
     if (!usuarios.length) {
-      pintarVacio(wrap, 'Todavía no hay usuarios. Si ya hay cuentas creadas, revisa el trigger handle_new_user en Supabase.');
+      if (!reintento) {
+        try { await c.auth.refreshSession(); } catch (e) {}
+        return cargarUsuarios(sec, true);
+      }
+      pintarVacio(wrap, 'Todavía no se ven usuarios registrados. Pulsa Actualizar; si sigue igual, cierra sesión y vuelve a entrar con tu cuenta de administrador.');
       return;
     }
     vg6PintarUsuarios();
