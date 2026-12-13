@@ -73,6 +73,13 @@
 }
 </script>
 <link href="https://i.imgur.com" rel="preconnect"/>
+<!-- vg-rendimiento-movil-13dic: descargar Supabase JS en paralelo desde
+     el principio para que al llegar a su <script> ya esté en caché y no
+     frene el parseo esperando la red. No va con defer a propósito: el
+     bloque vg-un-solo-cliente-v68 envuelve createClient justo después de
+     la librería y con defer se perdería ese envoltorio. -->
+<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <!-- Se quitó el <link rel="preload" as="video" fetchpriority="high"> del vídeo
      del hero: forzaba la descarga de 7.7 MB con prioridad alta, compitiendo
      con el HTML y el catálogo, y retrasaba a que la página fuera usable.
@@ -10062,7 +10069,7 @@ window.vgBingSize = function(){
 <main>
 <section class="view active" id="homeView">
 <div class="hero">
-<img alt="Fondo gamer" class="hero-bg" decoding="async" fetchpriority="high" src="https://i.imgur.com/9j4rD8c.jpg"/>
+<img alt="Fondo gamer" class="hero-bg" decoding="async" src="https://i.imgur.com/9j4rD8c.jpg"/>
 <video id="vgHeroVideo" autoplay="" loop="" muted="" playsinline="" poster="https://i.imgur.com/9j4rD8c.jpg" preload="none" data-src="https://i.imgur.com/9j4rD8c.mp4"></video>
 <div class="hero-inner">
 <div>
@@ -25095,6 +25102,11 @@ function cargar(){
   if(!v || v.dataset.cargado) return;
   var src = v.getAttribute('data-src');
   if(!src) return;
+  /* vg-rendimiento-movil-13dic: el hero actual es la imagen del dueño y el
+     CSS esconde #vgHeroVideo (display:none). Sin este candado se descargaban
+     7.7 MB de video que nadie ve. Si el hero vuelve a video y se quita ese
+     CSS, este candado deja pasar solo. */
+  try{ if(window.getComputedStyle && getComputedStyle(v).display === 'none') return; }catch(e){}
 
   function engancha(){
     if(v.dataset.cargado) return;
@@ -29767,6 +29779,12 @@ html body #vgAdminModal .vg-admin-content{
       if(vid) vid.setAttribute('poster', cfg.poster);
     }
     if(!vid) return;
+    /* vg-rendimiento-movil-13dic: hero imagen, video escondido por CSS.
+       Guardar la URL pero NO enganchar la fuente: hacerlo descargaba el
+       mp4 completo (7.7 MB) para un video invisible. Para volver a video
+       hay que quitar este candado junto con el CSS que lo esconde. */
+    vid.setAttribute('data-src', cfg.url);
+    return;
     if(vid.getAttribute('data-src') === cfg.url && vid.dataset.cargado) return;
 
     /* Si el cargador perezoso ya había enganchado el video anterior hay
