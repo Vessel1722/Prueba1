@@ -57408,6 +57408,21 @@ setTimeout(schedule,800);
     }catch(e){}
     return {total:lista.length, servicios:lista};
   }
+  /* Redes (12 dic noche): plataforma/refill del lateral leen el
+     estado real del módulo de Redes; sin estado paralelo. Si el
+     módulo no cargó, datosRedes() es null y quedan Precio/Orden. */
+  function datosRedes(){
+    try{
+      if(typeof window.vgRedesLatDatos === 'function') return window.vgRedesLatDatos();
+    }catch(e){}
+    return null;
+  }
+  function redesEstado(){
+    try{
+      if(typeof window.vgRedesLatEstado === 'function') return window.vgRedesLatEstado();
+    }catch(e){}
+    return {platform:'all', refillOnly:false};
+  }
   function generosXbox(){
     try{ if(typeof window.vgXboxGeneros === 'function') return window.vgXboxGeneros() || []; }catch(e){}
     return [];
@@ -57472,6 +57487,19 @@ setTimeout(schedule,800);
           gens.map(function(g){ return fila('gen', g.nombre, g.nombre, g.n); }).join(''));
       }
       h += grupoPrecio(); h += grupoOrden();
+    }else if(sec === 'redes'){
+      var rd = datosRedes();
+      if(rd){
+        h += grupo('Plataforma',
+          fila('redesplat','all','Todas',rd.total || null) +
+          rd.plataformas.map(function(p){
+            return fila('redesplat', p.nombre, p.nombre, p.n || null);
+          }).join(''));
+        h += grupo('Refill',
+          fila('redesrefill','all','Todos',rd.total || null) +
+          fila('redesrefill','refill','Solo con refill',rd.refill || null));
+      }
+      h += grupoPrecio(); h += grupoOrden();
     }else if(sec === 'fortnite'){
       var f = datosFn();
       var tipos = (f.tipos && f.tipos.length) ? f.tipos : TIPOS_FN.map(function(t){
@@ -57527,6 +57555,12 @@ setTimeout(schedule,800);
           (x.por['Xbox One / Series']||0) + '|' +
           generosXbox().map(function(g){ return g.nombre + ':' + g.n; }).join(',');
       }
+      if(sec === 'redes'){
+        var rd = datosRedes();
+        if(!rd) return 'redes-sin-api';
+        return 'rd' + rd.total + '|' + rd.refill + '|' +
+          rd.plataformas.map(function(p){ return p.nombre + ':' + p.n; }).join(',');
+      }
       if(sec === 'fortnite'){
         var f = datosFn();
         return 'f' + f.total + '|' + (f.tipos || []).map(function(t){ return t.id + ':' + t.n; }).join(',');
@@ -57562,6 +57596,7 @@ setTimeout(schedule,800);
     else if(sec === 'all') mapa.plat = platTR();
     else if(sec === 'xbox'){ mapa.platx = platX(); mapa.gen = genX(); }
     else if(sec === 'fortnite') mapa.tipo = tipoFn();
+    else if(sec === 'redes'){ var re = redesEstado(); mapa.redesplat = re.platform; mapa.redesrefill = re.refillOnly ? 'refill' : 'all'; }
     else if(sec === 'streaming') mapa.serv = serv() || '__todos';
     var tp = tope();
     mapa.precio = (tp === Infinity) ? 'all' : String(tp);
@@ -57594,6 +57629,14 @@ setTimeout(schedule,800);
       });
       setCnt(cont,'gen','todos',x.total);
       generosXbox().forEach(function(g){ setCnt(cont,'gen',g.nombre,g.n); });
+    }else if(sec === 'redes'){
+      var rd = datosRedes();
+      if(rd){
+        setCnt(cont,'redesplat','all',rd.total);
+        rd.plataformas.forEach(function(p){ setCnt(cont,'redesplat',p.nombre,p.n); });
+        setCnt(cont,'redesrefill','all',rd.total);
+        setCnt(cont,'redesrefill','refill',rd.refill);
+      }
     }else if(sec === 'fortnite'){
       var f = datosFn();
       setCnt(cont,'tipo','todo',f.total);
@@ -57643,6 +57686,10 @@ setTimeout(schedule,800);
         if(typeof window.vgXboxGenero === 'function') window.vgXboxGenero(v);
       }else if(dim === 'tipo'){
         if(typeof window.vgfnFiltrar === 'function') window.vgfnFiltrar(v);
+      }else if(dim === 'redesplat'){
+        if(typeof window.vgRedesLatSetPlatform === 'function') window.vgRedesLatSetPlatform(v);
+      }else if(dim === 'redesrefill'){
+        if(typeof window.vgRedesLatSetRefill === 'function') window.vgRedesLatSetRefill(v === 'refill');
       }else if(dim === 'serv'){
         window.vgFiltroServicio = (v === '__todos') ? null : v;
         if(typeof window.renderProducts === 'function') window.renderProducts();
@@ -72623,6 +72670,75 @@ try{
       } else prompt('Copia este enlace:', url);
     });
   }
+  /* Lateral de filtros (12 dic noche): el módulo A2 pinta Plataforma
+     y Refill en el lateral leyendo este estado; sin estado paralelo.
+     En PC los chips del área principal se ocultan por CSS. */
+  window.vgRedesLatDatos = function () {
+    var por = {}, refill = 0, lista = mergedList();
+    lista.forEach(function (m) {
+      por[m.platform] = (por[m.platform] || 0) + 1;
+      if (hasRefill(m.refill)) refill++;
+    });
+    return {
+      total: lista.length, refill: refill,
+      plataformas: PLAT_ORDER.map(function (p) { return { nombre: p, n: por[p] || 0 }; })
+    };
+  };
+  window.vgRedesLatEstado = function () {
+    return { platform: state.platform, refillOnly: !!state.refillOnly };
+  };
+  window.vgRedesLatSetPlatform = function (p) { state.platform = p || 'all'; renderRedesList(); };
+  window.vgRedesLatSetRefill = function (v) {
+    state.refillOnly = !!v;
+    var chk = document.getElementById('vgRedesRefillOnly');
+    if (chk) chk.checked = state.refillOnly;
+    renderRedesList();
+  };
+  /* «Limpiar filtros» en Redes limpia todo y se queda en Redes
+     (el genérico mandaba a «Todos»). */
+  function limpiarRedes() {
+    state.platform = 'all'; state.refillOnly = false; state.q = '';
+    var search = document.getElementById('vgRedesSearch');
+    if (search) search.value = '';
+    var chk = document.getElementById('vgRedesRefillOnly');
+    if (chk) chk.checked = false;
+    var imn = document.getElementById('vgPrecioMin');
+    var imx = document.getElementById('vgPrecioMax');
+    if (imn) imn.value = '';
+    if (imx) imx.value = '';
+    try { vgPriceMin = null; vgPriceMax = null; } catch (e) {}
+    try { window.vgPriceMax = Infinity; } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.vg-paso2-chip'), function (c) { c.classList.remove('active'); });
+    var sel = document.getElementById('sortSelect');
+    if (sel) sel.value = 'default';
+    renderRedesList();
+  }
+  window.vgRedesLimpiar = limpiarRedes;
+  function instalarLimpiar() {
+    if (typeof window.vgLimpiarFiltros === 'function' && !window.vgLimpiarFiltros.__vgRedes) {
+      var origL = window.vgLimpiarFiltros;
+      var nuevaL = function () {
+        if (isRedesActive()) { limpiarRedes(); return; }
+        return origL.apply(this, arguments);
+      };
+      nuevaL.__vgRedes = true;
+      window.vgLimpiarFiltros = nuevaL;
+    }
+    /* El botón original de Rango capturó la función vieja al cargar:
+       en Redes se intercepta en captura para limpiar sin salir. */
+    if (!document.__vgRedesLimpiarCap) {
+      document.__vgRedesLimpiarCap = true;
+      document.addEventListener('click', function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest('#vgLimpiarFiltros') : null;
+        if (!t || !isRedesActive()) return;
+        ev.preventDefault(); ev.stopPropagation();
+        limpiarRedes();
+        document.body.classList.remove('vg-movil-filtros');
+        var bf = document.getElementById('vgBtnFiltros');
+        if (bf) bf.setAttribute('aria-expanded', 'false');
+      }, true);
+    }
+  }
   function renderRedesList() {
     ensureContainers();
     var wrap = document.getElementById('vgRedesWrap');
@@ -72631,6 +72747,9 @@ try{
     if (!isRedesActive()) { document.body.classList.remove('vg-redes-on'); wrap.style.display = 'none'; if (grid) grid.style.display = ''; Array.prototype.forEach.call(document.querySelectorAll('.vg-redes-hero-strip,.vg-redes-hero2'), function (el) { el.remove(); }); return; }
     document.body.classList.add('vg-redes-on');
     ensureRedesHero();
+    /* Lateral A2 en sintonía (plataforma/refill activos y conteos),
+       también cuando el cambio vino de los chips móviles. */
+    try { if (typeof window.vgLatA2Render === 'function') window.vgLatA2Render(); } catch (e) {}
     wrap.style.display = '';
     if (grid) grid.style.display = 'none';
     var plats = document.getElementById('vgRedesPlats');
@@ -72648,6 +72767,8 @@ try{
       if (state.platform !== 'all' && m.platform !== state.platform) return false;
       if (state.refillOnly && !hasRefill(m.refill)) return false;
       if (q && (m.platform + ' ' + m.type + ' ' + m.title).toLowerCase().indexOf(q) === -1) return false;
+      /* Precio/Rango del lateral: mismo helper que Xbox/Retro. */
+      if (typeof window.vgPaso2EnRango === 'function' && !window.vgPaso2EnRango(basePrice(m))) return false;
       return true;
     });
     /* Orden que pide el cliente: Seguidores/Suscriptores primero, luego Likes,
@@ -72662,7 +72783,12 @@ try{
       if (/^Guardados/.test(t)) return 5;
       return 6;
     }
-    list.sort(function (a, b) {
+    var ordenSel = 'default';
+    try { var selO = document.getElementById('sortSelect'); if (selO) ordenSel = selO.value || 'default'; } catch (e) {}
+    if (ordenSel === 'priceAsc') list.sort(function (a, b) { return basePrice(a) - basePrice(b); });
+    else if (ordenSel === 'priceDesc') list.sort(function (a, b) { return basePrice(b) - basePrice(a); });
+    else if (ordenSel === 'name') list.sort(function (a, b) { return (a.platform + ' ' + a.type).localeCompare(b.platform + ' ' + b.type, 'es'); });
+    else list.sort(function (a, b) {
       var pa = PLAT_ORDER.indexOf(a.platform), pb = PLAT_ORDER.indexOf(b.platform);
       if (pa !== pb) return pa - pb;
       var ra = typeRank(a.type), rb = typeRank(b.type);
@@ -72680,7 +72806,7 @@ try{
     var html = '', lastPlat = '';
     box.innerHTML = list.map(function (m) {
       var head = '';
-      if (state.platform === 'all' && m.platform !== lastPlat) {
+      if (ordenSel === 'default' && state.platform === 'all' && m.platform !== lastPlat) {
         lastPlat = m.platform;
         var hp = PLAT[m.platform] || { bg: '#334155', fg: '#fff', letter: '?' };
         var n = list.filter(function (x) { return x.platform === m.platform; }).length;
@@ -72986,12 +73112,23 @@ try{
       '.vg-redes-hero2-plat{width:46px}.vg-redes-hero2-logo{width:40px;height:40px;border-radius:12px;font-size:13.5px}' +
       '.vg-redes-hero2-side{border-left:0;border-top:1px solid rgba(255,255,255,.12);padding:18px 0 0;min-width:0}' +
       '.vg-redes-hero2-copy{width:100%;justify-content:center;padding:13px 16px}}',
+      /* PC (12 dic noche): el encabezado vive en la columna de contenido
+         (mismo corrimiento que market-head, 284/304px), nunca bajo el
+         lateral fijo; el lateral se ve completo junto a él. */
+      '@media (min-width:981px) and (max-width:1023px){body.vg-redes-on #marketView .section-hero{margin-left:284px;width:auto}}' +
+      '@media (min-width:1024px){body.vg-redes-on #marketView .section-hero{margin-left:304px;width:auto}}' +
+      /* PC: plataforma/refill/orden viven en el lateral; fuera la
+         duplicación del área principal. En móvil se quedan los chips
+         fijos de siempre y el lateral va en el panel «Filtros». */
+      '@media (min-width:981px){body.vg-redes-on .vg-redes-plats,body.vg-redes-on .vg-redes-refill,body.vg-redes-on #sortSelect{display:none!important}}' +
+      '@media (min-width:981px) and (max-width:1280px){.vg-redes-hero2{gap:20px;padding:26px}.vg-redes-hero2-side{min-width:190px;padding-left:20px}}',
       '@media (min-width:760px){.vg-redes-modal{align-items:center}.vg-redes-modal-card{border-radius:16px}}'
     ].join('\n');
     document.head.appendChild(st);
   }
   function init() {
     injectCss();
+    instalarLimpiar();
     pruneOldRedes();
     pushServices();
     ensureContainers();
@@ -73014,7 +73151,7 @@ try{
     var t = setInterval(function () {
       n++;
       try {
-        pruneOldRedes(); pushServices(); ensureContainers(); wrapPaymentModal();
+        pruneOldRedes(); pushServices(); ensureContainers(); wrapPaymentModal(); instalarLimpiar();
         if (typeof window.showSection === 'function' && !window.showSection.__vgRedesWrapped) {
           var origShow = window.showSection;
           var wrappedShow = function () { var r = origShow.apply(this, arguments); setTimeout(renderRedesList, 60); return r; };
