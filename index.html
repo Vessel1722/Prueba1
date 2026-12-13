@@ -75432,5 +75432,276 @@ try{
 })();
 </script>
 
+<!-- VG MONEDA UNIVERSAL v1 (2026-12-12): el botón MXN/USD convierte TODOS los
+     precios visibles de la tienda, no solo una lista corta de clases.
+     El módulo anterior (vg-currency-clean-v32) solo cubría unos selectores
+     (.price, .vg-xbox-price, totales del carrito...) y las secciones nuevas
+     (Redes, Actas, COINS, Game Pass, panel cliente, tarjetas vgk/vg10/vg17)
+     se quedaban en pesos: por eso el botón "no hacía cambios".
+     Además el tipo de cambio estaba fijo en 17.00 cuando el real ronda 19.85.
+     Este módulo va al final, intercepta el botón antes que el módulo viejo
+     (que así nunca entra en USD y no pelea), convierte cualquier texto con
+     importe $.../MXN, vigila precios que nacen después (filtros, modales,
+     carrito) y restaura el texto original exacto al volver a MXN.
+     No toca: panel admin, inputs/textarea/select, chat de mensajes, ni
+     importes que ya dicen USD sin centavos (denominaciones tipo "$50 USD").
+     En el modal de pago muestra USD con su equivalente en MXN, porque el
+     pago se hace en pesos y nadie debe transferir la cifra en dólares. -->
+<script id="vg-moneda-universal-v1-js">
+(function(){
+  'use strict';
+  if(window.__vgMonedaUniversalV1) return;
+  window.__vgMonedaUniversalV1 = true;
+
+  var TASA_RESPALDO = 19.85; /* MXN por 1 USD, 2026-12-12; se refresca en vivo */
+  var tasa = TASA_RESPALDO;
+  var moneda = 'MXN';
+  var aplicando = false;
+  var originales = new WeakMap(); /* nodo texto -> {original, convertido} */
+
+  try{
+    var cache = JSON.parse(localStorage.getItem('vg_usd_rate') || 'null');
+    if(cache && cache.tasa > 5 && cache.tasa < 60 && (Date.now() - cache.ts) < 12*3600*1000){
+      tasa = cache.tasa;
+    }
+  }catch(e){}
+
+  /* Leer la moneda guardada y dejarla en MXN un momento: el módulo viejo
+     arranca en DOMContentLoaded leyendo localStorage; si arrancara en USD
+     convertiría sus nodos a 17.00 y su vigilante pelearía con este.
+     En MXN no hace nada. Nosotros restauramos la elección enseguida. */
+  var guardada = 'MXN';
+  try{
+    guardada = localStorage.getItem('vg_currency') === 'USD' ? 'USD' : 'MXN';
+    if(guardada === 'USD') localStorage.setItem('vg_currency', 'MXN');
+  }catch(e){}
+
+  function fmtMXN(v){
+    var signo = v < 0 ? '-' : '';
+    return signo + '$' + Math.abs(v).toLocaleString('es-MX', {maximumFractionDigits:0}) + ' MXN';
+  }
+  function fmtUSD(v){
+    var signo = v < 0 ? '-' : '';
+    return signo + '$' + (Math.abs(v) / tasa).toLocaleString('en-US',
+      {minimumFractionDigits:2, maximumFractionDigits:2}) + ' USD';
+  }
+
+  /* Formateador para el resto del sitio: los totales que se reescriben solos
+     (retro, carrito) nacen ya en la moneda elegida y con la tasa buena. */
+  window.vgFormatPrecio = function(valorMXN){
+    var n = Number(valorMXN || 0);
+    return moneda === 'USD' ? fmtUSD(n) : fmtMXN(n);
+  };
+  window.vgMonedaActual = function(){ return moneda; };
+  window.vgTasaUSD = function(){ return tasa; };
+
+  var RE_IMPORTE = /(-?)\$\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(\s*(MXN|USD))?|(-?)\b(\d{1,3}(?:,\d{3})+|\d+)\s*MXN\b/gi;
+
+  var EXCLUIR = 'script,style,noscript,textarea,input,select,option,' +
+    '[contenteditable="true"],[data-vg-no-moneda],' +
+    '#vgAdminModal,.vg-admin-modal,#vgpnHost,' +
+    '.vg-currency-toggle,.vg-mobile-currency-row,.vg6-chat-mensajes';
+  var EN_PAGO = '#paymentModal';
+
+  function excluido(nodo){
+    var el = nodo.parentElement;
+    return !el || !!el.closest(EXCLUIR);
+  }
+  function enPago(nodo){
+    var el = nodo.parentElement;
+    return !!(el && el.closest(EN_PAGO));
+  }
+
+  /* Convierte un texto en pesos a dólares, importe por importe.
+     Deja intactos los importes que ya dicen USD. */
+  function aUSD(texto, conEquivalente){
+    return texto.replace(RE_IMPORTE, function(todo, s1, n1, sufijo, cod, s2, n2){
+      if(cod && cod.toUpperCase() === 'USD') return todo;
+      var num = (n1 !== undefined ? n1 : n2).replace(/,/g, '');
+      var signo = (s1 || s2) === '-' ? -1 : 1;
+      var valor = signo * Number(num);
+      if(!isFinite(valor)) return todo;
+      var convertido = fmtUSD(valor);
+      if(conEquivalente && valor !== 0) convertido += ' (≈ ' + fmtMXN(valor) + ')';
+      return convertido;
+    });
+  }
+
+  /* Deshace importes nacidos en USD con centavos (los que escribe
+     vgFormatPrecio al repintar una vista con USD activo): sin esto, al
+     volver a MXN esos precios se quedarían en dólares. Los "$50 USD" sin
+     centavos son denominaciones y no se tocan. */
+  function aMXN(texto){
+    return texto.replace(/(-?)\$\s*(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})\s*USD\b/gi,
+      function(todo, signo, num){
+        var valor = (signo === '-' ? -1 : 1) * Number(num.replace(/,/g, ''));
+        if(!isFinite(valor)) return todo;
+        return fmtMXN(Math.round(valor * tasa));
+      });
+  }
+
+  function procesarNodo(nodo){
+    var texto = nodo.nodeValue || '';
+    if(texto.indexOf('$') === -1 && !/\d\s*MXN\b/i.test(texto)) return;
+    if(excluido(nodo)) return;
+    var reg = originales.get(nodo);
+
+    if(moneda === 'USD'){
+      if(reg && texto === reg.convertido) return;
+      /* Si el texto actual es el original conocido, o uno nuevo que la
+         tienda reescribió en pesos, ese es el original bueno. Si es un
+         convertido viejo (tasa anterior), se parte del original guardado. */
+      var original = (reg && texto !== reg.original && !/\$\s*[\d,]+(?:\.\d+)?\s*MXN/i.test(texto) && texto.indexOf('$') !== -1 && /USD/i.test(texto))
+        ? reg.original : texto;
+      var convertido = aUSD(original, enPago(nodo));
+      /* Total de pago nacido ya en USD (vgFormatPrecio): agregarle el
+         equivalente en pesos, que es lo que el cliente transfiere. */
+      if(convertido === texto && enPago(nodo) && texto.indexOf('≈') === -1){
+        convertido = texto.replace(/(-?)\$\s*(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})\s*USD\b/gi,
+          function(todo, signo, num){
+            var valor = (signo === '-' ? -1 : 1) * Number(num.replace(/,/g, ''));
+            return todo + ' (≈ ' + fmtMXN(Math.round(valor * tasa)) + ')';
+          });
+        original = texto;
+      }
+      if(convertido !== texto){
+        originales.set(nodo, {original: original, convertido: convertido});
+        nodo.nodeValue = convertido;
+      }else if(reg && texto === reg.original){
+        /* nada que convertir (p. ej. solo denominaciones USD) */
+      }
+    }else{
+      if(reg && texto === reg.convertido){
+        nodo.nodeValue = reg.original;
+      }else if(/USD/i.test(texto)){
+        var vuelto = aMXN(texto);
+        if(vuelto !== texto) nodo.nodeValue = vuelto;
+      }
+    }
+  }
+
+  function escanear(raiz){
+    if(!raiz) return;
+    if(raiz.nodeType === 3){ procesarNodo(raiz); return; }
+    if(raiz.nodeType !== 1 && raiz !== document) return;
+    var walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(nodo){
+        var t = nodo.nodeValue || '';
+        return (t.indexOf('$') !== -1 || /\d\s*MXN\b/i.test(t))
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodos = [];
+    var n;
+    while((n = walker.nextNode())) nodos.push(n);
+    nodos.forEach(procesarNodo);
+  }
+
+  function aplicar(){
+    if(aplicando || !document.body) return;
+    aplicando = true;
+    try{ escanear(document.body); }
+    finally{ aplicando = false; }
+  }
+
+  function sincronizarBotones(){
+    document.querySelectorAll('.vg-currency-option,.vg-mobile-currency-row button')
+      .forEach(function(btn){
+        btn.classList.toggle('active', btn.getAttribute('data-currency') === moneda);
+      });
+  }
+
+  function fijarMoneda(nueva){
+    moneda = nueva === 'USD' ? 'USD' : 'MXN';
+    try{ localStorage.setItem('vg_currency', moneda); }catch(e){}
+    sincronizarBotones();
+    aplicar();
+  }
+  window.vgFijarMoneda = fijarMoneda;
+
+  /* Interceptar el botón en captura, antes que el módulo viejo. */
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest
+      ? ev.target.closest('.vg-currency-option,.vg-mobile-currency-row button')
+      : null;
+    if(!btn) return;
+    var destino = btn.getAttribute('data-currency');
+    if(destino !== 'USD' && destino !== 'MXN') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    fijarMoneda(destino);
+  }, true);
+
+  /* Precios que nacen después: filtrar, buscar, abrir modal, carrito,
+     totales que se reescriben. Solo se escanea el pedazo que cambió. */
+  var pendientes = [];
+  var temporizador = null;
+  function vigilar(){
+    if(!document.body) return;
+    new MutationObserver(function(muts){
+      if(aplicando) return;
+      muts.forEach(function(m){
+        if(m.type === 'characterData') pendientes.push(m.target);
+        else m.addedNodes.forEach(function(nodo){ pendientes.push(nodo); });
+      });
+      if(temporizador) return;
+      temporizador = setTimeout(function(){
+        temporizador = null;
+        var lista = pendientes;
+        pendientes = [];
+        if(moneda !== 'USD' && !lista.length) return;
+        aplicando = true;
+        try{ lista.forEach(escanear); }
+        finally{ aplicando = false; }
+        sincronizarBotones();
+      }, 60);
+    }).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+
+  /* Tipo de cambio al día, con respaldo fijo si la red falla. */
+  function refrescarTasa(){
+    var urls = [
+      'https://open.er-api.com/v6/latest/USD',
+      'https://api.frankfurter.app/latest?from=USD&to=MXN'
+    ];
+    var intento = function(i){
+      if(i >= urls.length || !window.fetch) return;
+      fetch(urls[i]).then(function(r){ return r.json(); }).then(function(d){
+        var nueva = d && d.rates && Number(d.rates.MXN);
+        if(nueva > 5 && nueva < 60){
+          var cambio = Math.abs(nueva - tasa) > 0.005;
+          tasa = nueva;
+          try{ localStorage.setItem('vg_usd_rate', JSON.stringify({tasa:tasa, ts:Date.now()})); }catch(e){}
+          if(cambio && moneda === 'USD'){
+            /* Reconvertir desde los originales guardados con la tasa nueva. */
+            aplicar();
+          }
+        }else intento(i + 1);
+      }).catch(function(){ intento(i + 1); });
+    };
+    intento(0);
+  }
+
+  function arrancar(){
+    moneda = guardada;
+    try{ localStorage.setItem('vg_currency', moneda); }catch(e){}
+    sincronizarBotones();
+    aplicar();
+    vigilar();
+    refrescarTasa();
+    /* Segunda pasada corta: catálogo y secciones que cargan por red
+       un instante después de abrir la página. */
+    setTimeout(aplicar, 800);
+    setTimeout(aplicar, 2500);
+  }
+
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', arrancar);
+  else
+    arrancar();
+})();
+</script>
+
 </body>
 </html>
