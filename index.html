@@ -19577,7 +19577,7 @@ async function loadAdminChat(ref){var box=qs('#vg10AdminMessages'); if(!box)retu
    Las tarjetas las pinta ahora vg-datos-pago-js-v103 leyendo la tabla
    vg_datos_pago, con su propio botón de copiar. Aquí solo queda ocultar
    PayPal, que es lo único que esta función seguía aportando. */
-function ensurePaymentUI(){qsa('.vg-pay-method').forEach(function(card){var txt=(card.textContent||'').toLowerCase(); if(txt.indexOf('paypal')>-1)card.style.display='none';}); var modal=qs('#paymentModal'); if(modal&&!qs('#vg10PaymentContact',modal)){var s=session()||{}; var proof=qs('#proofInput',modal); var wrap=document.createElement('div'); wrap.id='vg10PaymentContact'; wrap.innerHTML='<div class="vg-payment-contact-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0"><label>Nombre<input id="vg10PayName" value="'+esc(s.name||'')+'" placeholder="Tu nombre"></label><label>WhatsApp<input id="vg10PayPhone" value="'+esc(s.phone||'')+'" placeholder="6611078412"></label><label style="grid-column:1/-1">Datos de entrega / ID / correo<textarea id="vg10PayDelivery" rows="2" placeholder="Datos necesarios para entregar"></textarea></label></div>'; if(proof&&proof.closest('.vg-pay-proof'))proof.closest('.vg-pay-proof').before(wrap); else modal.querySelector('.vg-pay-actions')&&modal.querySelector('.vg-pay-actions').before(wrap)}}
+function ensurePaymentUI(){qsa('.vg-pay-method').forEach(function(card){var txt=(card.textContent||'').toLowerCase(); if(txt.indexOf('paypal')>-1)card.style.display='none';}); var modal=qs('#paymentModal'); if(modal&&!qs('#vg10PaymentContact',modal)){var s=session()||{}; var proof=qs('#proofInput',modal); var wrap=document.createElement('div'); wrap.id='vg10PaymentContact'; wrap.innerHTML='<div class="vg-payment-contact-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0"><label>Nombre<input id="vg10PayName" value="'+esc(s.name||'')+'" placeholder="Tu nombre"></label><label>WhatsApp (opcional)<input id="vg10PayPhone" value="'+esc(s.phone||'')+'" placeholder="Opcional"></label><label style="grid-column:1/-1">Datos de entrega / ID / correo<textarea id="vg10PayDelivery" rows="2" placeholder="Datos necesarios para entregar"></textarea></label></div>'; if(proof&&proof.closest('.vg-pay-proof'))proof.closest('.vg-pay-proof').before(wrap); else modal.querySelector('.vg-pay-actions')&&modal.querySelector('.vg-pay-actions').before(wrap)}}
 var oldOpenPay=window.openPaymentModal; window.openPaymentModal=function(order){state.pendingOrder=order||state.pendingOrder; if(typeof oldOpenPay==='function')oldOpenPay.apply(this,arguments); setTimeout(ensurePaymentUI,60)};
 /* FASE 77 · El comprobante tiene que ser una imagen, y de un tamaño
 
@@ -57245,18 +57245,40 @@ function abrirTicketsCon(orderId){
 }
 
 /* ── Formularios de perfil ── */
+/* WA-OPCIONAL: guardar teléfono solo si el cliente lo escribe en su perfil. */
+function saveSessionPhone(phone){
+  phone = String(phone || '').replace(/\D/g, '');
+  SESSION_KEYS.forEach(function(k){
+    try{
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if(o && typeof o === 'object'){ o.phone = phone; localStorage.setItem(k, JSON.stringify(o)); }
+    }catch(e){}
+  });
+  try{
+    var s = getSession();
+    var c = (typeof window.vgGetSB === 'function') ? window.vgGetSB() : null;
+    if(c && s && s.id){
+      var p = c.from('vg_users').update({ phone: phone || null }).eq('id', s.id);
+      if(p && typeof p.then === 'function') p.then(function(){}, function(){});
+    }
+  }catch(e){}
+}
 function profileForm(idPrefix, initialName, onSave){
   var form=document.createElement('div');
   form.className='vgcm-form'; form.id=idPrefix+'Form';
+  var sesionPerfil = getSession();
   form.innerHTML='<input id="'+idPrefix+'NameInput" maxlength="40" placeholder="Tu nombre" value="'+esc(initialName||'')+'">'
+    +'<input id="'+idPrefix+'PhoneInput" maxlength="15" inputmode="numeric" placeholder="WhatsApp (opcional)" value="'+esc((sesionPerfil && sesionPerfil.phone) || '')+'">'
     +'<button type="button" class="vgcm-act primary" id="'+idPrefix+'SaveProfile">Guardar</button>'
     +'<button type="button" class="vgcm-act" id="'+idPrefix+'CancelProfile">Cancelar</button>'
-    +'<small>Solo cambia el nombre que se muestra en tu cuenta y en tus pedidos.</small>';
+    +'<small>El WhatsApp es opcional: solo si quieres agregarlo a tu cuenta.</small>';
   qs('#'+idPrefix+'CancelProfile',form).onclick=function(){ form.remove(); };
   qs('#'+idPrefix+'SaveProfile',form).onclick=function(){
     var v=qs('#'+idPrefix+'NameInput',form).value;
     if(String(v).trim().length<2){ toast('Escribe tu nombre'); return; }
-    if(saveSessionName(v)){ toast('Nombre actualizado'); if(typeof onSave==='function') onSave(); form.remove(); }
+    var tel=String((qs('#'+idPrefix+'PhoneInput',form)||{}).value||'').replace(/\D/g,'');
+    if(tel && tel.length<8){ toast('WhatsApp inválido (mínimo 8 dígitos) o déjalo vacío'); return; }
+    if(saveSessionName(v)){ saveSessionPhone(tel); toast('Perfil actualizado'); if(typeof onSave==='function') onSave(); form.remove(); }
   };
   return form;
 }
@@ -77665,6 +77687,9 @@ async function guardarPasswordNueva(btn){
 /* ── Completar WhatsApp (primer ingreso con Google) ────────────── */
 var completarCallback = null, completarUser = null;
 async function revisarWhatsApp(user, alTerminar){
+  /* WA-OPCIONAL 2026-12-13: el WhatsApp ya no se pide de a fuerza;
+     quien quiera lo agrega editando su perfil. */
+  return;
   if(!user || !user.id) return;
   var c = sb(); if(!c) return;
   try{
@@ -78070,14 +78095,7 @@ function envolverPago(){
   var original = window.openPaymentModal;
   var envuelta = function(){
     var args = arguments, self = this;
-    var sesion = sesionLocal();
-    if(sesion && sesion.id && digits(sesion.phone).length < 8){
-      completarUser = { id: sesion.id, email: sesion.email || '' };
-      completarCallback = function(){ original.apply(self, args); };
-      abrirModal();
-      mostrarVista('#vgLgCompleta');
-      return;
-    }
+    /* WA-OPCIONAL: sin teléfono el pago abre directo igual. */
     return original.apply(self, args);
   };
   envuelta.__vgLgWrapped = true;
@@ -80210,7 +80228,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     var local = sesionLocal();
     var correo = (local && local.email) ? ' (' + local.email + ')' : '';
     var titulo = 'Tu cuenta ya está creada';
-    var texto = 'Tu cuenta' + correo + ' ya está creada, solo falta tu WhatsApp para entregarte tu pedido. Se pide una sola vez.';
+    var texto = 'Tu cuenta' + correo + ' ya está creada. Si quieres, agrega tu WhatsApp (opcional).';
     if(h && h.textContent !== titulo) h.textContent = titulo;
     if(p && p.textContent !== texto) p.textContent = texto;
   }
