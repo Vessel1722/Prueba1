@@ -80040,5 +80040,305 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
 })();
 
 </script>
+<script id="vg-candado-arreglo-v1-js">
+/* vg-candado-arreglo-v1 — 2026-12-13
+   Arreglo del candado «Datos de pago protegidos» (v40) que bloqueaba a
+   quien ya había entrado con Google:
+   1. Antes de bloquear se intenta recuperar la sesión: getSession,
+      refreshSession una vez y reintento tras una espera breve.
+   2. Con copia local de sesión pero sin confirmar en servidor, se abre
+      el pago en estado «Confirmando tu sesión…» (datos ocultos) en vez
+      de tratar al cliente como si no tuviera cuenta.
+   3. Sin sesión de verdad: texto claro «Inicia sesión para ver los
+      datos de pago», botones Google/correo, pedido guardado y regreso
+      automático al pago tras entrar (también tras el redirect de Google).
+   4. Con sesión, se re-consulta vg_users.phone y se actualiza la copia
+      local ANTES de abrir, para que la ventana de WhatsApp no bloquee
+      por copia vieja; si de verdad falta, el texto dice que la cuenta
+      ya está creada y solo falta el WhatsApp.
+   Sin sesión real los datos siguen ocultos (clase vg-pago-bloqueado). */
+(function(){
+  'use strict';
+  if(window.__VG_CANDADO_V1__) return; window.__VG_CANDADO_V1__ = true;
+
+  var CLAVES = ['vg_auth_session_v1','vg_pro_session_v2','vg_pro_session','vg_user'];
+  var PENDIENTE = 'vg_pago_pendiente_v1';
+  var estado = 'desconocido'; /* ok | confirmando | sin-sesion */
+  var sesionConfirmada = null;
+  var aplicando = false;
+
+  function cli(){ return (typeof window.vgGetSB==='function') ? window.vgGetSB() : null; }
+  function modal(){ return document.getElementById('paymentModal'); }
+  function digits(v){ return String(v||'').replace(/\D/g,''); }
+  function espera(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function sesionLocal(){
+    for(var i=0;i<CLAVES.length;i++){
+      try{
+        var o = JSON.parse(localStorage.getItem(CLAVES[i]) || 'null');
+        if(o && (o.id || o.email)) return o;
+      }catch(e){}
+    }
+    return null;
+  }
+  function guardarTelefonoLocal(phone){
+    CLAVES.forEach(function(k){
+      try{
+        var o = JSON.parse(localStorage.getItem(k) || 'null');
+        if(o && (o.id || o.email)){ o.phone = phone; localStorage.setItem(k, JSON.stringify(o)); }
+      }catch(e){}
+    });
+  }
+
+  async function sesionServidor(){
+    var c = cli(); if(!c || !c.auth) return null;
+    try{
+      var s = await c.auth.getSession();
+      if(s && s.data && s.data.session) return s.data.session;
+    }catch(e){}
+    return null;
+  }
+  /* getSession -> refreshSession una vez -> espera breve -> getSession */
+  async function recuperarSesion(){
+    var s = await sesionServidor();
+    if(s) return s;
+    var c = cli();
+    if(c && c.auth && c.auth.refreshSession){
+      try{
+        var r = await c.auth.refreshSession();
+        if(r && r.data && r.data.session) return r.data.session;
+      }catch(e){}
+    }
+    await espera(600);
+    return await sesionServidor();
+  }
+
+  /* Re-consultar el teléfono en base y refrescar la copia local, para
+     que envolverPago (login-google) no pida WhatsApp por copia vieja. */
+  async function sincronizarTelefono(sess){
+    var c = cli();
+    var user = sess && sess.user;
+    if(!c || !user || !user.id) return;
+    try{
+      var r = await Promise.race([
+        c.from('vg_users').select('id,phone').eq('id', user.id).maybeSingle(),
+        espera(2000).then(function(){ return null; })
+      ]);
+      if(r && r.data && digits(r.data.phone).length >= 8)
+        guardarTelefonoLocal(r.data.phone);
+    }catch(e){}
+  }
+
+  function guardarPendiente(args){
+    try{
+      if(args && args[0]) sessionStorage.setItem(PENDIENTE, JSON.stringify(args[0]));
+      else sessionStorage.setItem(PENDIENTE, '1');
+    }catch(e){}
+  }
+  function leerPendiente(){
+    try{
+      var v = sessionStorage.getItem(PENDIENTE);
+      if(!v) return null;
+      return v === '1' ? { __sinOrden:true } : JSON.parse(v);
+    }catch(e){ return null; }
+  }
+  function borrarPendiente(){ try{ sessionStorage.removeItem(PENDIENTE); }catch(e){} }
+
+  /* ── Candado: texto según estado ─────────────────────────────── */
+  function textoCandado(){
+    if(estado === 'confirmando') return {
+      titulo: 'Confirmando tu sesión…',
+      texto: 'Ya entraste a tu cuenta, estamos confirmando tu sesión para mostrarte los datos de pago. Un momento.',
+      botones: false
+    };
+    return {
+      titulo: 'Inicia sesión para ver los datos de pago',
+      texto: 'Tu compra quedó guardada. Entra con Google o con tu correo y regresas directo a este pago, sin volver a empezar.',
+      botones: true
+    };
+  }
+  function pintarCandado(){
+    var m = modal(); if(!m) return;
+    var c = document.getElementById('vgPagoCandado');
+    if(estado === 'ok'){
+      if(m.classList.contains('vg-pago-bloqueado')) m.classList.remove('vg-pago-bloqueado');
+      if(c && c.style.display !== 'none') c.style.display = 'none';
+      return;
+    }
+    if(!m.classList.contains('vg-pago-bloqueado')) m.classList.add('vg-pago-bloqueado');
+    if(!c) return;
+    if(c.style.display === 'none') c.style.display = '';
+    var t = textoCandado();
+    var firma = estado + '|' + t.titulo;
+    if(c.getAttribute('data-vg-candado') === firma) return;
+    c.setAttribute('data-vg-candado', firma);
+    c.innerHTML =
+      '<span class="ico">🔒</span>' +
+      '<h4>' + t.titulo + '</h4>' +
+      '<p>' + t.texto + '</p>' +
+      (t.botones ?
+        '<div class="botones">' +
+          '<button type="button" class="entrar" data-vg-candado-google>Entrar con Google</button>' +
+          '<button type="button" class="crear" data-vg-candado-correo>Entrar con correo</button>' +
+        '</div>' +
+        '<p class="nota">¿Nuevo en Vessel Games? En la misma ventana puedes crear tu cuenta gratis en menos de un minuto.</p>'
+        : '');
+    var bg = c.querySelector('[data-vg-candado-google]');
+    var bc = c.querySelector('[data-vg-candado-correo]');
+    if(bg) bg.onclick = function(){ abrirAuth(true); };
+    if(bc) bc.onclick = function(){ abrirAuth(false); };
+  }
+  function abrirAuth(conGoogle){
+    try{ if(typeof window.vgOpenAuth === 'function') window.vgOpenAuth(); }catch(e){}
+    if(conGoogle){
+      /* El botón de Google vive dentro del modal de auth; se le da foco
+         visual llevándolo a la vista. El clic lo hace el cliente. */
+      setTimeout(function(){
+        var b = document.getElementById('vgLgGoogle') ||
+                document.getElementById('vgLgGoogleReg');
+        if(b && b.scrollIntoView) b.scrollIntoView({ block:'center' });
+      }, 350);
+    }
+  }
+
+  /* Ventana de WhatsApp: que se entienda que la cuenta ya existe. */
+  function pintarCompleta(){
+    var v = document.getElementById('vgLgCompleta');
+    if(!v || v.style.display === 'none') return;
+    var h = v.querySelector('h3');
+    var p = v.querySelector('p');
+    var local = sesionLocal();
+    var correo = (local && local.email) ? ' (' + local.email + ')' : '';
+    var titulo = 'Tu cuenta ya está creada';
+    var texto = 'Tu cuenta' + correo + ' ya está creada, solo falta tu WhatsApp para entregarte tu pedido. Se pide una sola vez.';
+    if(h && h.textContent !== titulo) h.textContent = titulo;
+    if(p && p.textContent !== texto) p.textContent = texto;
+  }
+
+  /* Guarda mientras el pago está abierto: v40 puede repintar con su
+     estado viejo; aquí manda el estado confirmado, escribiendo solo
+     si algo cambió. */
+  setInterval(function(){
+    var m = modal();
+    if(m && (m.classList.contains('active') || m.style.display === 'flex' ||
+             m.classList.contains('vg-pago-bloqueado') ||
+             document.getElementById('vgPagoCandado')))
+      pintarCandado();
+    pintarCompleta();
+  }, 500);
+
+  /* ── Apertura del pago ───────────────────────────────────────── */
+  function envolver(){
+    if(typeof window.openPaymentModal !== 'function') return false;
+    if(window.openPaymentModal.__vgCandadoV1) return true;
+    var anterior = window.openPaymentModal;
+    var envuelta = function(){
+      var args = arguments, self = this;
+      if(aplicando) return anterior.apply(self, args);
+      aplicando = true;
+      return (async function(){
+        try{
+          var sess = await recuperarSesion();
+          if(sess){
+            sesionConfirmada = sess;
+            estado = 'ok';
+            borrarPendiente();
+            await sincronizarTelefono(sess);
+            var r = anterior.apply(self, args);
+            pintarCandado();
+            [150, 500, 1000].forEach(function(ms){ setTimeout(pintarCandado, ms); });
+            return r;
+          }
+          var local = sesionLocal();
+          guardarPendiente(args);
+          if(local){
+            /* Hay cuenta en este dispositivo pero el servidor aún no
+               confirma: no tratarlo como sin cuenta. Datos ocultos
+               mientras se confirma. */
+            estado = 'confirmando';
+            var r2 = anterior.apply(self, args);
+            pintarCandado();
+            for(var i=0;i<4 && estado==='confirmando';i++){
+              await espera(700);
+              var s2 = await recuperarSesion();
+              if(s2){
+                sesionConfirmada = s2;
+                estado = 'ok';
+                borrarPendiente();
+                await sincronizarTelefono(s2);
+                pintarCandado();
+                break;
+              }
+            }
+            if(estado === 'confirmando'){ estado = 'sin-sesion'; pintarCandado(); }
+            return r2;
+          }
+          estado = 'sin-sesion';
+          var r3 = anterior.apply(self, args);
+          pintarCandado();
+          [150, 500, 1000].forEach(function(ms){ setTimeout(pintarCandado, ms); });
+          return r3;
+        }finally{
+          aplicando = false;
+        }
+      })();
+    };
+    envuelta.__vgCandadoV1 = true;
+    /* Que los módulos viejos no vuelvan a envolver encima. */
+    envuelta.__vgLgWrapped = true;
+    envuelta.__vg40 = true;
+    window.openPaymentModal = envuelta;
+    return true;
+  }
+
+  /* ── Regreso tras entrar ─────────────────────────────────────── */
+  var regresando = false;
+  async function regresarAlPago(){
+    if(regresando) return;
+    var pend = leerPendiente();
+    if(!pend) return;
+    var sess = await recuperarSesion();
+    if(!sess) return;
+    regresando = true;
+    borrarPendiente();
+    sesionConfirmada = sess;
+    estado = 'ok';
+    await sincronizarTelefono(sess);
+    setTimeout(function(){
+      regresando = false;
+      var m = modal();
+      var abierto = m && (m.classList.contains('active') || m.style.display === 'flex');
+      if(abierto){ pintarCandado(); return; }
+      if(pend.__sinOrden) return; /* sin orden guardada no se inventa compra */
+      if(typeof window.openPaymentModal === 'function')
+        window.openPaymentModal(pend);
+    }, 700);
+  }
+
+  function arrancar(){
+    if(!envolver()){
+      var n = 0;
+      var t = setInterval(function(){ if(envolver() || ++n > 60) clearInterval(t); }, 250);
+    }
+    var c = cli();
+    if(c && c.auth && c.auth.onAuthStateChange){
+      c.auth.onAuthStateChange(function(ev, sess){
+        if(sess && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED')){
+          sesionConfirmada = sess;
+          if(estado !== 'ok'){ estado = 'ok'; pintarCandado(); }
+          regresarAlPago();
+        }
+        if(ev === 'SIGNED_OUT'){ sesionConfirmada = null; estado = 'sin-sesion'; }
+      });
+    }
+    /* Retorno del redirect de Google con pago pendiente. */
+    if(leerPendiente()) setTimeout(regresarAlPago, 1200);
+  }
+
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', arrancar, { once:true });
+  else arrancar();
+})();
+</script>
 </body>
 </html>
