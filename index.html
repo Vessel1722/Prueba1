@@ -80358,13 +80358,13 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   else arrancar();
 })();
 </script>
-<!-- vg-analitica-b-v2 · 2026-12-13 · Analítica opción B fiel al mockup geo PC/móvil: mapa de focos, embudo 5 pasos, comparativa, ingresos por sección, exportar CSV, 90 días.
+<!-- vg-analitica-b-v3 · 2026-12-13 · Analítica opción B fiel al mockup geo PC/móvil: mapa de focos, embudo 5 pasos, comparativa, ingresos por sección, exportar CSV. Rangos solo Hoy y 30 días; al abrir siempre sale en Hoy (pedido de Miguel).
      Vista nueva dentro del panel nuevo; no toca su código: agrega acceso
      (nav PC, barra móvil, tarjeta en Mando, Más herramientas) con observador
      y pinta en #vgpnMain. Datos reales: vg_analytics_events + orders.
      Sin funciones Vercel nuevas, sin DDL. Registro nuevo mínimo: evento add_to_cart al crecer el carrito (antes no se guardaba).
      Fuera de esta vista: «Reiniciar analítica» y «Probar registro». -->
-<style id="vg-analitica-b-v2-css">
+<style id="vg-analitica-b-v3-css">
 #vgPanelNuevo .vgpn-bottom{grid-template-columns:repeat(6,minmax(0,1fr))}
 .vgab{color:#f4f4f8}
 .vgab *{box-sizing:border-box}
@@ -80446,14 +80446,14 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
  .vgab-controls{width:100%}.vgab-seg button{padding:8px 11px}
 }
 </style>
-<script id="vg-analitica-b-v2-js">
+<script id="vg-analitica-b-v3-js">
 (function () {
   'use strict';
-  if (window.__vgAnaliticaBV2) return;
-  window.__vgAnaliticaBV2 = true;
+  if (window.__vgAnaliticaBV3) return;
+  window.__vgAnaliticaBV3 = true;
 
   var CAP_EVENTOS = 20000, CAP_PEDIDOS = 5000, PAGINA = 1000;
-  var state = { rango: '30d', cargando: false, abierta: false, datos: null };
+  var state = { rango: 'hoy', cargando: false, abierta: false, datos: null };
   var sbMemo = null;
 
   /* ---------- utilidades ---------- */
@@ -80959,7 +80959,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
 
   /* ---------- vista ---------- */
   function cabeceraHTML() {
-    var seg = [['hoy', 'Hoy'], ['7d', '7 días'], ['30d', '30 días'], ['90d', '90 días']].map(function (x) {
+    var seg = [['hoy', 'Hoy'], ['30d', '30 días']].map(function (x) {
       return '<button type="button" data-vgab-rango="' + x[0] + '"' +
         (state.rango === x[0] ? ' class="vgab-on"' : '') + '>' + x[1] + '</button>';
     }).join('');
@@ -80992,7 +80992,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
         numero(CAP_EVENTOS) + ' eventos más recientes del periodo (tope de lectura en el navegador); ' +
         'los totales pueden quedar cortos.</div>';
     }
-    var rangoCorto = state.rango === 'hoy' ? 'HOY' : state.rango === '7d' ? '7 DÍAS' : state.rango === '90d' ? '90 DÍAS' : '30 DÍAS';
+    var rangoCorto = state.rango === 'hoy' ? 'HOY' : '30 DÍAS';
     var detVivo = enVivo.porSeccion.length
       ? enVivo.porSeccion.map(function (x) { return numero(x.n) + ' en ' + esc(x.nombre); }).join(' · ')
       : 'Sin actividad en los últimos 5 minutos';
@@ -81214,6 +81214,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
   function abrir() {
     state.abierta = true;
+    state.rango = 'hoy'; /* siempre abre en Hoy, sin recordar el rango anterior */
     marcarActiva();
     cargar();
   }
