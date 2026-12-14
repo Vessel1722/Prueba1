@@ -80340,5 +80340,623 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   else arrancar();
 })();
 </script>
+<!-- vg-analitica-b-v1 · 2026-12-13 · Analítica opción B (mando comercial) + geo.
+     Vista nueva dentro del panel nuevo; no toca su código: agrega acceso
+     (nav PC, barra móvil, tarjeta en Mando, Más herramientas) con observador
+     y pinta en #vgpnMain. Datos reales: vg_analytics_events + orders.
+     Sin funciones Vercel nuevas, sin registro nuevo, sin DDL.
+     Fuera de esta vista: «Reiniciar analítica» y «Probar registro». -->
+<style id="vg-analitica-b-v1-css">
+#vgPanelNuevo .vgpn-bottom{grid-template-columns:repeat(6,minmax(0,1fr))}
+.vgab{color:#f4f4f8}
+.vgab *{box-sizing:border-box}
+.vgab-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.vgab-eyebrow{color:#a78bfa;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.vgab h2{font-size:28px;font-weight:850;letter-spacing:-.02em;margin:4px 0 0}
+.vgab-sub{color:#9a9ab2;font-size:13.5px;margin-top:5px;max-width:640px;line-height:1.5}
+.vgab-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vgab-seg{display:flex;background:#121222;border:1px solid #24243e;border-radius:10px;padding:3px}
+.vgab-seg button{border:0;background:transparent;padding:8px 14px;border-radius:7px;font-size:12.5px;color:#9a9ab2;font-weight:700;cursor:pointer}
+.vgab-seg button.vgab-on{background:#7c3aed;color:#fff}
+.vgab-btn{background:#121222;border:1px solid #2a2a48;color:#e7e7f2;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.vgab-live{display:inline-flex;align-items:center;gap:8px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);color:#5eead4;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:750}
+.vgab-dot{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.15)}
+.vgab-grid{display:grid;gap:16px;margin-top:16px}
+.vgab-hero{grid-template-columns:1.5fr 1fr 1fr}
+.vgab-kpis{grid-template-columns:repeat(4,1fr)}
+.vgab-cols2{grid-template-columns:1.65fr 1fr}
+.vgab-cols3{grid-template-columns:1fr 1fr 1fr}
+.vgab-card{background:linear-gradient(180deg,#121222,#0f0f1c);border:1px solid #22223a;border-radius:16px;padding:20px;min-width:0}
+.vgab-card h3{font-size:14.5px;font-weight:750;margin:0}
+.vgab-hint{color:#8b8ba3;font-size:12px;margin-top:3px;line-height:1.5}
+.vgab-label{color:#9a9ab2;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.vgab-big{font-size:42px;font-weight:900;letter-spacing:-.035em;margin-top:10px;color:#fff;overflow-wrap:anywhere}
+.vgab-val{font-size:30px;font-weight:850;letter-spacing:-.03em;margin-top:10px;color:#fff}
+.vgab-delta{font-size:12.5px;margin-top:8px;color:#8b8ba3;line-height:1.5}
+.vgab-up{color:#2dd4bf;font-weight:750}.vgab-down{color:#fb7185;font-weight:750}
+.vgab-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #1c1c30}
+.vgab-row:last-child{border-bottom:0;padding-bottom:2px}
+.vgab-rank{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#1c1c30;color:#c4b5fd;display:grid;place-items:center;font-size:12px;font-weight:800}
+.vgab-name{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vgab-meta{color:#8b8ba3;font-size:11.5px;margin-top:2px}
+.vgab-num{margin-left:auto;text-align:right;font-weight:800;font-size:14px;white-space:nowrap;color:#fff}
+.vgab-num small{display:block;color:#8b8ba3;font-weight:600;font-size:11px;margin-top:2px}
+.vgab-bar{height:7px;background:#1c1c30;border-radius:99px;overflow:hidden;margin-top:7px}
+.vgab-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.vgab-bar.vgab-mint i{background:linear-gradient(90deg,#14b8a6,#2dd4bf)}
+.vgab-funnel{display:grid;gap:10px;margin-top:18px}
+.vgab-step{display:grid;grid-template-columns:130px 1fr 92px;align-items:center;gap:14px}
+.vgab-step .vgab-sname{font-size:13px;font-weight:650;color:#d8d8e8}
+.vgab-track{height:38px;background:#17172a;border-radius:10px;overflow:hidden}
+.vgab-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#5b21b6,#8b5cf6);display:flex;align-items:center;padding-left:13px;font-size:12.5px;font-weight:800;color:#fff;min-width:56px}
+.vgab-conv{text-align:right;font-size:12px;color:#8b8ba3}.vgab-conv b{display:block;color:#fff;font-size:14px}
+.vgab-empty{border:1px dashed #2c2c4a;border-radius:14px;padding:22px;text-align:center;color:#9a9ab2;font-size:13.5px;line-height:1.6;background:rgba(124,58,237,.05)}
+.vgab-empty b{color:#fff;display:block;font-size:15px;margin-bottom:4px}
+.vgab-aviso{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fde68a;border-radius:14px;padding:18px;font-size:13.5px;line-height:1.6}
+.vgab-aviso b{color:#fff}
+.vgab-note{color:#6d6d86;font-size:11.5px;margin-top:16px;line-height:1.6}
+.vgab-legend{display:flex;gap:16px;flex-wrap:wrap;color:#9a9ab2;font-size:12px;margin-top:10px}
+.vgab-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px}
+.vgab-axis{display:flex;justify-content:space-between;color:#6d6d86;font-size:11px;margin-top:8px}
+.vgab-flag{font-size:17px;flex:0 0 26px;text-align:center}
+.vgab-mando-card{cursor:pointer;text-align:left;width:100%;font:inherit}
+@media(max-width:900px){.vgab-hero,.vgab-cols2,.vgab-cols3{grid-template-columns:1fr}.vgab-kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+ .vgab h2{font-size:24px}.vgab-big{font-size:34px}.vgab-val{font-size:25px}
+ .vgab-card{padding:16px}.vgab-step{grid-template-columns:92px 1fr 68px}
+ .vgab-controls{width:100%}.vgab-seg button{padding:8px 11px}
+}
+</style>
+<script id="vg-analitica-b-v1-js">
+(function () {
+  'use strict';
+  if (window.__vgAnaliticaBV1) return;
+  window.__vgAnaliticaBV1 = true;
+
+  var CAP_EVENTOS = 20000, CAP_PEDIDOS = 5000, PAGINA = 1000;
+  var state = { rango: '7d', cargando: false, abierta: false, datos: null };
+  var sbMemo = null;
+
+  /* ---------- utilidades ---------- */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function dinero(n) {
+    var v = Number(n); if (!isFinite(v)) v = 0;
+    return (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('es-MX') + ' MXN';
+  }
+  function numero(n) { return Number(n || 0).toLocaleString('es-MX'); }
+  function pct1(n) { return (Math.round(n * 10) / 10).toLocaleString('es-MX') + '%'; }
+  function main() { return document.getElementById('vgpnMain'); }
+  function sb() {
+    try { if (typeof window.vgGetSB === 'function') { var c = window.vgGetSB(); if (c) return c; } } catch (e) {}
+    if (sbMemo) return sbMemo;
+    try {
+      var url = window.VG_SUPABASE_URL, anon = window.VG_SUPABASE_ANON_KEY;
+      if (window.supabase && url && anon) {
+        sbMemo = window.supabase.createClient(url, anon, {
+          auth: { persistSession: true, autoRefreshToken: true, storageKey: 'vg_sb_auth' }
+        });
+        return sbMemo;
+      }
+    } catch (e2) {}
+    return null;
+  }
+
+  /* ---------- sesión (patrón Usuarios: getSession, refresh + reintento) ---------- */
+  async function sesionValida(c) {
+    if (!c || !c.auth || !c.auth.getSession) return { ok: false, motivo: 'sin-cliente' };
+    async function leer() {
+      try { var s = await c.auth.getSession(); return (s && s.data && s.data.session) || null; }
+      catch (e) { return null; }
+    }
+    var ses = await leer();
+    if (!ses && c.auth.refreshSession) {
+      try { var r = await c.auth.refreshSession(); ses = (r && r.data && r.data.session) || null; } catch (e) {}
+      if (!ses) ses = await leer();
+    }
+    if (!ses) return { ok: false, motivo: 'sesion-vencida' };
+    if (c.rpc) {
+      try {
+        var a = await c.rpc('is_admin');
+        if (!a.error && a.data !== true) return { ok: false, motivo: 'sin-permiso' };
+      } catch (e2) {}
+    }
+    return { ok: true, sesion: ses };
+  }
+
+  /* ---------- rangos ---------- */
+  function inicioDia(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function rangos(rango, ahora) {
+    ahora = ahora || new Date();
+    var hoy = inicioDia(ahora), dia = 86400000, ini, prevIni, prevFin, etiqueta, prevEtiqueta;
+    if (rango === 'hoy') {
+      ini = hoy; prevFin = new Date(ahora.getTime() - dia); prevIni = new Date(hoy.getTime() - dia);
+      etiqueta = 'Hoy'; prevEtiqueta = 'ayer a esta hora';
+    } else if (rango === '30d') {
+      ini = new Date(hoy.getTime() - 29 * dia); prevFin = ini; prevIni = new Date(ini.getTime() - 30 * dia);
+      etiqueta = 'Últimos 30 días'; prevEtiqueta = 'los 30 días previos';
+    } else {
+      ini = new Date(hoy.getTime() - 6 * dia); prevFin = ini; prevIni = new Date(ini.getTime() - 7 * dia);
+      etiqueta = 'Últimos 7 días'; prevEtiqueta = 'los 7 días previos';
+    }
+    return { ini: ini, fin: ahora, prevIni: prevIni, prevFin: prevFin, etiqueta: etiqueta, prevEtiqueta: prevEtiqueta };
+  }
+
+  /* ---------- lectura paginada con tope honesto ---------- */
+  async function leerTodo(c, tabla, columnas, desde, hasta, cap) {
+    var filas = [], truncado = false;
+    for (var off = 0; off < cap; off += PAGINA) {
+      var q = c.from(tabla).select(columnas)
+        .gte('created_at', desde.toISOString()).lte('created_at', hasta.toISOString())
+        .order('created_at', { ascending: false })
+        .range(off, Math.min(off + PAGINA, cap) - 1);
+      var r = await q;
+      if (r.error) throw r.error;
+      var lote = r.data || [];
+      filas = filas.concat(lote);
+      if (lote.length < PAGINA) break;
+      if (filas.length >= cap) truncado = true;
+    }
+    return { filas: filas, truncado: truncado };
+  }
+
+  /* ---------- agregación (pura, probada en smoke) ---------- */
+  function tiempo(r) { var t = Date.parse((r && r.created_at) || ''); return isFinite(t) ? t : 0; }
+  function dedupe(rows, keyFn) {
+    var m = {}, out = [];
+    rows.forEach(function (r) { var k = keyFn(r); if (!m[k]) { m[k] = 1; out.push(r); } });
+    return out;
+  }
+  function bucketMin(r, min) { return Math.floor((tiempo(r) || Date.now()) / (min * 60000)); }
+  function visitasDe(eventos) {
+    return dedupe(eventos.filter(function (r) { return r.event_type === 'page_view' || r.event_type === 'page_view_v104'; }),
+      function (r) {
+        var md = r.metadata || {};
+        return md.page_id || ((r.session_id || 's') + '|' + bucketMin(r, 5) + '|' + (md.path || '') + (md.search || ''));
+      });
+  }
+  function esPagado(o) {
+    var e = String((o && o.status) || '').toLowerCase();
+    return e === 'proceso' || e === 'entregado';
+  }
+  function agregar(eventos, pedidos, ini, fin) {
+    var en = function (r) { var t = tiempo(r); return t >= ini.getTime() && t <= fin.getTime(); };
+    var ev = eventos.filter(en), pd = pedidos.filter(en);
+    var visitas = visitasDe(ev);
+    var sesiones = {};
+    visitas.forEach(function (r) { sesiones[r.session_id || ('sin_' + tiempo(r))] = 1; });
+    var productos = dedupe(ev.filter(function (r) { return r.event_type === 'product_view'; }),
+      function (r) { return (r.session_id || 's') + '|' + (r.product_name || 'producto') + '|' + bucketMin(r, 1); });
+    var checkout = dedupe(ev.filter(function (r) { return r.event_type === 'checkout_open'; }),
+      function (r) { return (r.session_id || 's') + '|' + (r.product_name || 'checkout') + '|' + bucketMin(r, 2); });
+    var pagados = pd.filter(esPagado);
+    var ingresos = pagados.reduce(function (a, o) { return a + (Number(o.total) || 0); }, 0);
+    return {
+      eventos: ev, visitas: visitas, nVisitas: visitas.length,
+      unicos: Object.keys(sesiones).length,
+      productosVistos: productos.length, productoRows: productos,
+      checkout: checkout.length,
+      pedidos: pagados.length, ingresos: ingresos,
+      ticket: pagados.length ? ingresos / pagados.length : 0,
+      conversion: visitas.length ? (pagados.length / visitas.length) * 100 : null,
+      pagadosRows: pagados
+    };
+  }
+  function agrupar(rows, keyFn, limite) {
+    var map = {}, total = 0;
+    rows.forEach(function (r) { var k = keyFn(r) || 'Sin dato'; map[k] = (map[k] || 0) + 1; total++; });
+    return {
+      total: total,
+      filas: Object.keys(map).map(function (k) { return { nombre: k, n: map[k] }; })
+        .sort(function (a, b) { return b.n - a.n || a.nombre.localeCompare(b.nombre); })
+        .slice(0, limite || 8)
+    };
+  }
+  var BANDERAS = {
+    'mexico': '🇲🇽', 'méxico': '🇲🇽', 'united states': '🇺🇸', 'estados unidos': '🇺🇸', 'usa': '🇺🇸',
+    'canada': '🇨🇦', 'canadá': '🇨🇦', 'spain': '🇪🇸', 'españa': '🇪🇸', 'colombia': '🇨🇴',
+    'argentina': '🇦🇷', 'chile': '🇨🇱', 'peru': '🇵🇪', 'perú': '🇵🇪', 'venezuela': '🇻🇪',
+    'ecuador': '🇪🇨', 'bolivia': '🇧🇴', 'paraguay': '🇵🇾', 'uruguay': '🇺🇾', 'brazil': '🇧🇷',
+    'brasil': '🇧🇷', 'guatemala': '🇬🇹', 'honduras': '🇭🇳', 'el salvador': '🇸🇻', 'nicaragua': '🇳🇮',
+    'costa rica': '🇨🇷', 'panama': '🇵🇦', 'panamá': '🇵🇦', 'cuba': '🇨🇺',
+    'dominican republic': '🇩🇴', 'república dominicana': '🇩🇴', 'puerto rico': '🇵🇷',
+    'united kingdom': '🇬🇧', 'germany': '🇩🇪', 'france': '🇫🇷', 'italy': '🇮🇹', 'portugal': '🇵🇹',
+    'netherlands': '🇳🇱', 'japan': '🇯🇵', 'south korea': '🇰🇷', 'india': '🇮🇳', 'turkey': '🇹🇷',
+    'türkiye': '🇹🇷', 'australia': '🇦🇺', 'russia': '🇷🇺', 'china': '🇨🇳'
+  };
+  function bandera(pais) {
+    return BANDERAS[String(pais || '').trim().toLowerCase()] || '';
+  }
+  function origenDe(r) {
+    var ref = String(((r.metadata || {}).referrer) || '').trim();
+    if (!ref) return 'Directo / sin referrer';
+    try {
+      var host = new URL(ref).hostname.replace(/^www\./, '');
+      if (/vesselgames|localhost|vercel\.app/i.test(host)) return 'Dentro de la tienda';
+      if (/google\./i.test(host)) return 'Google';
+      if (/facebook\.|fb\.|instagram\./i.test(host)) return 'Facebook / Instagram';
+      if (/bing\./i.test(host)) return 'Bing';
+      if (/tiktok\./i.test(host)) return 'TikTok';
+      if (/youtube\.|youtu\.be/i.test(host)) return 'YouTube';
+      if (/whatsapp\.|wa\.me/i.test(host)) return 'WhatsApp';
+      return host;
+    } catch (e) { return 'Otro'; }
+  }
+  var SECCIONES = {
+    inicio: 'Inicio', gaming: 'Gaming / COINS', xbox: 'Xbox One / Series', retro: 'Xbox Cuentas',
+    coins: 'COINS', actas: 'Actas Gob', redes: 'Redes', streaming: 'Streaming', software: 'Software',
+    todos: 'Todos', checkout: 'Compra'
+  };
+  function nombreSeccion(s) {
+    var k = String(s || '').trim().toLowerCase();
+    if (!k) return 'Sin dato';
+    return SECCIONES[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+  }
+
+  /* ---------- piezas de HTML ---------- */
+  function deltaHTML(actual, previo, prevEtiqueta, formato) {
+    formato = formato || numero;
+    if (!previo) return '<span>Sin base de comparación (' + esc(prevEtiqueta) + ': ' + esc(formato(previo || 0)) + ')</span>';
+    var d = ((actual - previo) / previo) * 100;
+    var clase = d > 0.05 ? 'vgab-up' : d < -0.05 ? 'vgab-down' : '';
+    var flecha = d > 0.05 ? '▲' : d < -0.05 ? '▼' : '●';
+    return '<span class="' + clase + '">' + flecha + ' ' + esc(pct1(Math.abs(d))) + '</span> vs. ' +
+      esc(prevEtiqueta) + ' (' + esc(formato(previo)) + ')';
+  }
+  function filasHTML(grupo, opciones) {
+    opciones = opciones || {};
+    if (!grupo.filas.length) return '<p class="vgab-hint">Sin datos todavía en este rango.</p>';
+    var max = grupo.filas[0].n || 1;
+    return grupo.filas.map(function (f, i) {
+      var pct = grupo.total ? (f.n / grupo.total) * 100 : 0;
+      var izq = opciones.bandera
+        ? '<span class="vgab-flag">' + esc(bandera(f.nombre) || '·') + '</span>'
+        : '<span class="vgab-rank">' + (i + 1) + '</span>';
+      var meta = opciones.meta ? opciones.meta(f) : '';
+      return '<div class="vgab-row">' + izq +
+        '<div style="flex:1;min-width:0"><div class="vgab-name">' + esc(f.nombre) + '</div>' +
+        (meta ? '<div class="vgab-meta">' + esc(meta) + '</div>' : '') +
+        '<div class="vgab-bar' + (opciones.mint ? ' vgab-mint' : '') + '"><i style="width:' +
+        Math.max(2, Math.round((f.n / max) * 100)) + '%"></i></div></div>' +
+        '<div class="vgab-num">' + numero(f.n) + '<small>' + esc(pct1(pct)) + '</small></div></div>';
+    }).join('');
+  }
+  function graficaHTML(act, rango, rg) {
+    var porHora = rango === 'hoy';
+    var n = porHora ? 24 : (rango === '30d' ? 30 : 7);
+    var vis = new Array(n).fill(0), ing = new Array(n).fill(0), etiquetas = [];
+    function indice(t) {
+      var d = new Date(t);
+      if (porHora) return d.getHours();
+      return Math.floor((inicioDia(d).getTime() - rg.ini.getTime()) / 86400000);
+    }
+    act.visitas.forEach(function (r) { var i = indice(tiempo(r)); if (i >= 0 && i < n) vis[i]++; });
+    act.pagadosRows.forEach(function (o) { var i = indice(tiempo(o)); if (i >= 0 && i < n) ing[i] += Number(o.total) || 0; });
+    for (var i = 0; i < n; i++) {
+      etiquetas.push(porHora ? (i + ':00')
+        : new Date(rg.ini.getTime() + i * 86400000).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }));
+    }
+    var maxV = Math.max.apply(null, vis.concat([1])), maxI = Math.max.apply(null, ing.concat([1]));
+    var W = 720, H = 190, bw = W / n;
+    var barras = vis.map(function (v, i) {
+      var h = Math.max(v ? 4 : 0, (v / maxV) * (H - 30));
+      return '<rect x="' + (i * bw + 2).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' +
+        Math.max(2, bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="#7c3aed" opacity="0.75">' +
+        '<title>' + esc(etiquetas[i]) + ': ' + v + ' visitas · ' + esc(dinero(ing[i])) + '</title></rect>';
+    }).join('');
+    var puntos = ing.map(function (v, i) {
+      return (i * bw + bw / 2).toFixed(1) + ',' + (H - 6 - (v / maxI) * (H - 42)).toFixed(1);
+    }).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="190" preserveAspectRatio="none" role="img" aria-label="Visitas e ingresos por ' + (porHora ? 'hora' : 'día') + '">' +
+      barras + '<polyline points="' + puntos + '" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/></svg>' +
+      '<div class="vgab-axis"><span>' + esc(etiquetas[0]) + '</span><span>' + esc(etiquetas[Math.floor(n / 2)]) +
+      '</span><span>' + esc(etiquetas[n - 1]) + '</span></div>' +
+      '<div class="vgab-legend"><span><i style="background:#7c3aed"></i>Visitas (máx. ' + numero(maxV) + ')</span>' +
+      '<span><i style="background:#2dd4bf"></i>Ingresos (máx. ' + esc(dinero(maxI)) + ')</span></div>';
+  }
+  function horaPicoHTML(act) {
+    var horas = new Array(24).fill(0);
+    act.pagadosRows.forEach(function (o) { horas[new Date(tiempo(o)).getHours()]++; });
+    var max = Math.max.apply(null, horas.concat([0]));
+    if (!max) return '<p class="vgab-hint">Sin datos todavía: no hay pedidos pagados en este rango.</p>';
+    var pico = horas.indexOf(max);
+    function fmtHora(h) { var ap = h >= 12 ? 'PM' : 'AM'; var x = h % 12 || 12; return x + ' ' + ap; }
+    var W = 720, H = 170, bw = W / 24;
+    var barras = horas.map(function (v, i) {
+      var h = Math.max(v ? 5 : 2, (v / max) * (H - 34));
+      return '<rect x="' + (i * bw + 3).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 6).toFixed(1) +
+        '" height="' + h.toFixed(1) + '" rx="4" fill="' + (i === pico ? '#2dd4bf' : '#7c3aed') + '" opacity="' +
+        (i === pico ? '1' : '0.62') + '"><title>' + esc(fmtHora(i)) + ': ' + v + ' pedidos pagados</title></rect>';
+    }).join('');
+    return '<p class="vgab-hint">Pedidos pagados por hora · el pico es <b style="color:#5eead4">' +
+      esc(fmtHora(pico)) + '–' + esc(fmtHora((pico + 1) % 24)) + '</b> (' + numero(max) + '), ideal para publicar ofertas</p>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="170" preserveAspectRatio="none" role="img" aria-label="Hora pico de ventas">' + barras + '</svg>' +
+      '<div class="vgab-axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>';
+  }
+  function embudoHTML(act) {
+    var pasos = [
+      ['Visitaron la tienda', act.nVisitas],
+      ['Vieron un producto', act.productosVistos],
+      ['Iniciaron la compra', act.checkout],
+      ['Pagaron', act.pedidos]
+    ];
+    var base = Math.max(act.nVisitas, 1);
+    return '<div class="vgab-funnel">' + pasos.map(function (p) {
+      var pct = act.nVisitas ? (p[1] / act.nVisitas) * 100 : 0;
+      return '<div class="vgab-step"><div class="vgab-sname">' + esc(p[0]) + '</div>' +
+        '<div class="vgab-track"><div class="vgab-fill" style="width:' + Math.max(9, Math.min(100, (p[1] / base) * 100)) + '%">' +
+        numero(p[1]) + '</div></div><div class="vgab-conv"><b>' + esc(act.nVisitas ? pct1(pct) : '—') +
+        '</b>de las visitas</div></div>';
+    }).join('') + '</div>' +
+      '<p class="vgab-hint" style="margin-top:14px">Conversión agregada: los pedidos no guardan la sesión de la visita, ' +
+      'así que el embudo compara totales del rango, no personas una por una.</p>';
+  }
+
+  /* ---------- vista ---------- */
+  function cabeceraHTML() {
+    var seg = [['hoy', 'Hoy'], ['7d', '7 días'], ['30d', '30 días']].map(function (x) {
+      return '<button type="button" data-vgab-rango="' + x[0] + '"' +
+        (state.rango === x[0] ? ' class="vgab-on"' : '') + '>' + x[1] + '</button>';
+    }).join('');
+    return '<div class="vgab-head"><div><div class="vgab-eyebrow">Panel admin · Analítica</div>' +
+      '<h2>Mando comercial</h2><p class="vgab-sub">Ingresos, pedidos y en qué paso se cae la venta. ' +
+      'Datos reales de la tienda y de pedidos.</p></div>' +
+      '<div class="vgab-controls"><div class="vgab-seg" role="group" aria-label="Rango">' + seg + '</div>' +
+      '<button type="button" class="vgab-btn" data-vgab-recargar="1">↻ Actualizar</button></div></div>';
+  }
+  function pintar(html) {
+    var m = main(); if (!m) return;
+    m.innerHTML = '<div class="vgab" id="vgAnaliticaB">' + cabeceraHTML() + html + '</div>';
+    m.scrollTop = 0;
+  }
+  function pintarAviso(titulo, texto) {
+    pintar('<div class="vgab-aviso"><b>' + esc(titulo) + '</b><br>' + esc(texto) +
+      '<br><br><button type="button" class="vgab-btn" data-vgab-recargar="1">Reintentar</button></div>');
+  }
+  function pintarDatos(d) {
+    var act = d.act, prev = d.prev, rg = d.rg;
+    var enVivo = d.enVivo;
+    var html = '';
+    if (!act.nVisitas && !act.pedidos && !act.eventos.length) {
+      html += '<div class="vgab-empty" style="margin-bottom:16px"><b>Sin datos todavía en este rango</b>' +
+        'No hay visitas ni pedidos pagados registrados (' + esc(rg.etiqueta.toLowerCase()) + '). ' +
+        'Cuando entre gente a la tienda, aquí se llena solo. No son ceros por sesión vencida: tu sesión sí está activa.</div>';
+    }
+    if (d.truncado) {
+      html += '<div class="vgab-aviso" style="margin-bottom:16px"><b>Rango muy grande:</b> se leyeron los ' +
+        numero(CAP_EVENTOS) + ' eventos más recientes del periodo (tope de lectura en el navegador); ' +
+        'los totales pueden quedar cortos. El SQL propuesto de agregación lo resuelve en la base.</div>';
+    }
+    html += '<section class="vgab-grid vgab-hero" style="margin-top:0">' +
+      '<div class="vgab-card"><div class="vgab-label">Ingresos · ' + esc(rg.etiqueta) + '</div>' +
+      '<div class="vgab-big">' + esc(dinero(act.ingresos)) + '</div>' +
+      '<div class="vgab-delta">' + deltaHTML(act.ingresos, prev.ingresos, rg.prevEtiqueta, dinero) + '</div>' +
+      '<p class="vgab-hint">Pedidos en Proceso (pago verificado) o Entregado, por fecha de creación.</p></div>' +
+      '<div class="vgab-card"><div class="vgab-label">Pedidos pagados</div>' +
+      '<div class="vgab-big">' + numero(act.pedidos) + '</div>' +
+      '<div class="vgab-delta">' + deltaHTML(act.pedidos, prev.pedidos, rg.prevEtiqueta) +
+      '<br>Ticket promedio <b style="color:#fff">' + esc(act.pedidos ? dinero(act.ticket) : '—') + '</b></div></div>' +
+      '<div class="vgab-card"><span class="vgab-live"><span class="vgab-dot"></span>EN VIVO AHORA</span>' +
+      '<div class="vgab-big" style="font-size:36px">' + numero(enVivo.sesiones) + ' persona' + (enVivo.sesiones === 1 ? '' : 's') + '</div>' +
+      '<p class="vgab-hint" style="line-height:1.6">Sesiones con actividad en los últimos 5 minutos.' +
+      (enVivo.checkout ? '<br><b style="color:#5eead4">' + numero(enVivo.checkout) + ' con compra iniciada</b>' : '') +
+      '</p></div></section>';
+
+    html += '<section class="vgab-grid vgab-kpis">' +
+      [['Visitas', numero(act.nVisitas), deltaHTML(act.nVisitas, prev.nVisitas, rg.prevEtiqueta)],
+       ['Visitantes únicos', numero(act.unicos), deltaHTML(act.unicos, prev.unicos, rg.prevEtiqueta)],
+       ['Compras iniciadas', numero(act.checkout), deltaHTML(act.checkout, prev.checkout, rg.prevEtiqueta)],
+       ['Conversión', act.conversion === null ? '—' : pct1(act.conversion),
+        'Pedidos pagados ÷ visitas' + (prev.conversion !== null ? ' · antes ' + pct1(prev.conversion) : '')]
+      ].map(function (k) {
+        return '<div class="vgab-card"><div class="vgab-label">' + esc(k[0]) + '</div>' +
+          '<div class="vgab-val">' + esc(k[1]) + '</div><div class="vgab-delta">' + k[2] + '</div></div>';
+      }).join('') + '</section>';
+
+    html += '<section class="vgab-grid vgab-cols2">' +
+      '<div class="vgab-card"><h3>Visitas e ingresos</h3><p class="vgab-hint">' +
+      (state.rango === 'hoy' ? 'Por hora · hoy' : 'Por día · ' + esc(rg.etiqueta.toLowerCase())) + '</p>' +
+      (act.nVisitas || act.pedidos ? graficaHTML(act, state.rango, rg)
+        : '<p class="vgab-hint">Sin datos todavía en este rango.</p>') + '</div>' +
+      '<div class="vgab-card"><h3>Embudo de compra</h3><p class="vgab-hint">Dónde se pierde la gente, de la visita al pago · ' +
+      esc(rg.etiqueta.toLowerCase()) + '</p>' + embudoHTML(act) + '</div></section>';
+
+    var paises = agrupar(act.visitas, function (r) { return String(r.country || '').trim() || 'Sin dato'; }, 8);
+    var ciudades = agrupar(act.visitas, function (r) {
+      var c = String(r.city || '').trim();
+      if (!c) return 'Sin dato';
+      return [c, String(r.region || '').trim(), String(r.country || '').trim()].filter(Boolean).join(', ');
+    }, 8);
+    html += '<section class="vgab-grid"><div class="vgab-card"><h3>De dónde nos visitan</h3>' +
+      '<p class="vgab-hint">País y ciudad de las visitas · ' + esc(rg.etiqueta.toLowerCase()) +
+      ' · ubicación aproximada por IP</p>' +
+      '<div class="vgab-grid vgab-cols2" style="margin-top:8px">' +
+      '<div><div class="vgab-label">Países</div>' + filasHTML(paises, { bandera: true }) + '</div>' +
+      '<div><div class="vgab-label">Ciudades top</div>' + filasHTML(ciudades, { mint: true }) + '</div></div>' +
+      '<p class="vgab-hint" style="margin-top:12px">«Sin dato» = la visita no trajo ciudad/país (el servicio de IP no respondió). ' +
+      'Sin coordenadas guardadas no se pinta mapa: serían posiciones inventadas.</p></div></section>';
+
+    var secciones = agrupar(act.eventos.filter(function (r) { return r.event_type === 'section_view'; }),
+      function (r) { return nombreSeccion(r.section); }, 8);
+    var productos = agrupar(act.productoRows, function (r) { return String(r.product_name || '').trim() || 'Sin nombre'; }, 8);
+    var origen = agrupar(act.visitas, origenDe, 8);
+    html += '<section class="vgab-grid vgab-cols3">' +
+      '<div class="vgab-card"><h3>Secciones más vistas</h3><p class="vgab-hint">' + esc(rg.etiqueta) + '</p>' +
+      filasHTML(secciones) + '</div>' +
+      '<div class="vgab-card"><h3>Productos más vistos</h3><p class="vgab-hint">' + esc(rg.etiqueta) + '</p>' +
+      filasHTML(productos, { mint: true }) + '</div>' +
+      '<div class="vgab-card"><h3>De dónde llegan</h3><p class="vgab-hint">Origen de la visita · ' + esc(rg.etiqueta.toLowerCase()) + '</p>' +
+      filasHTML(origen) + '</div></section>';
+
+    html += '<section class="vgab-grid"><div class="vgab-card"><h3>Hora pico de ventas</h3>' +
+      horaPicoHTML(act) + '</div></section>';
+
+    html += '<p class="vgab-note">Fuentes reales: eventos internos de la tienda (visitas, secciones, productos, compra iniciada, ciudad/país por IP) ' +
+      'y pedidos (Proceso/Entregado = pagado). Último evento leído: ' +
+      esc(d.ultimoEvento ? new Date(d.ultimoEvento).toLocaleString('es-MX') : 'sin registro') +
+      '. Google Analytics sigue en la página, pero esta vista no depende de él.</p>';
+    pintar(html);
+  }
+
+  async function cargar() {
+    if (state.cargando) return;
+    state.cargando = true;
+    pintar('<div class="vgab-empty">Cargando datos reales…</div>');
+    try {
+      var c = sb();
+      if (!c) {
+        pintarAviso('Sin conexión con Supabase.',
+          'No se pudo crear el cliente de datos. Recarga la página e inténtalo de nuevo.');
+        return;
+      }
+      var ses = await sesionValida(c);
+      if (!ses.ok) {
+        pintarAviso('Tu sesión de administrador venció.',
+          'Por eso no se muestran números: sin sesión la lectura regresa vacía y parecerían ceros. ' +
+          'Cierra sesión y vuelve a entrar con tu cuenta de administrador, luego pulsa Reintentar.');
+        return;
+      }
+      var rg = rangos(state.rango);
+      var evP = leerTodo(c, 'vg_analytics_events',
+        'created_at,session_id,event_type,product_name,section,city,region,country,metadata',
+        rg.prevIni, rg.fin, CAP_EVENTOS);
+      var pdP = leerTodo(c, 'orders', 'created_at,status,total,source',
+        rg.prevIni, rg.fin, CAP_PEDIDOS);
+      var res = await Promise.all([evP, pdP]);
+      var eventos = res[0].filas;
+      var pedidos = res[1].filas.filter(function (o) { return o.source !== 'recommendation'; });
+      var act = agregar(eventos, pedidos, rg.ini, rg.fin);
+      var prev = agregar(eventos, pedidos, rg.prevIni, rg.prevFin);
+      var limiteVivo = Date.now() - 5 * 60000, sesionesVivas = {}, checkoutVivo = {};
+      eventos.forEach(function (r) {
+        if (tiempo(r) >= limiteVivo && r.session_id) {
+          sesionesVivas[r.session_id] = 1;
+          if (r.event_type === 'checkout_open') checkoutVivo[r.session_id] = 1;
+        }
+      });
+      state.datos = {
+        act: act, prev: prev, rg: rg, truncado: res[0].truncado || res[1].truncado,
+        enVivo: { sesiones: Object.keys(sesionesVivas).length, checkout: Object.keys(checkoutVivo).length },
+        ultimoEvento: eventos.reduce(function (a, r) { return Math.max(a, tiempo(r)); }, 0)
+      };
+      pintarDatos(state.datos);
+    } catch (e) {
+      pintarAviso('No se pudieron leer los datos.',
+        'Error: ' + ((e && e.message) || e || 'desconocido') +
+        '. Si acabas de entrar, espera unos segundos y pulsa Reintentar; si sigue, revisa tu sesión de administrador.');
+    } finally {
+      state.cargando = false;
+    }
+  }
+
+  function marcarActiva() {
+    document.querySelectorAll('#vgPanelNuevo [data-vgpn-view]').forEach(function (b) {
+      b.classList.toggle('vgpn-active', false);
+    });
+    document.querySelectorAll('#vgPanelNuevo [data-vgab-abrir]').forEach(function (b) {
+      b.classList.add('vgpn-active');
+    });
+  }
+  function abrir() {
+    state.abierta = true;
+    marcarActiva();
+    cargar();
+  }
+
+  /* ---------- acceso: nav PC, barra móvil, tarjeta en Mando, Más ---------- */
+  function asegurarAccesos() {
+    var root = document.getElementById('vgPanelNuevo');
+    if (!root) return;
+    var side = root.querySelector('.vgpn-side');
+    if (side && !side.querySelector('[data-vgab-abrir]')) {
+      var note = side.querySelector('.vgpn-side-note');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vgpn-navbtn';
+      btn.setAttribute('data-vgab-abrir', '1');
+      btn.innerHTML = '<span class="vgpn-navico">📈</span><span>Analítica</span>';
+      if (note) side.insertBefore(btn, note); else side.appendChild(btn);
+    }
+    var bottom = root.querySelector('.vgpn-bottom');
+    if (bottom && !bottom.querySelector('[data-vgab-abrir]')) {
+      var bbtn = document.createElement('button');
+      bbtn.type = 'button';
+      bbtn.setAttribute('data-vgab-abrir', '1');
+      bbtn.innerHTML = '<span class="vgpn-bottom-ico">📈</span><span>Analítica</span>';
+      var mas = bottom.querySelector('[data-vgpn-view="mas"]');
+      if (mas) bottom.insertBefore(bbtn, mas); else bottom.appendChild(bbtn);
+    }
+    if (state.abierta && document.getElementById('vgAnaliticaB')) marcarActiva();
+    var m = main();
+    if (m && !state.abierta) {
+      var h2 = m.querySelector('.vgpn-pagehead h2');
+      if (h2 && h2.textContent.trim() === 'Mando' && !m.querySelector('[data-vgab-card]')) {
+        var kpis = m.querySelector('.vgpn-kpis');
+        if (kpis) {
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'vgpn-card vgab-mando-card';
+          card.setAttribute('data-vgab-card', '1');
+          card.setAttribute('data-vgab-abrir', '1');
+          card.style.cssText = 'display:block;margin:0 0 16px;color:#f4f4f8';
+          card.innerHTML = '<span style="display:flex;align-items:center;gap:12px">' +
+            '<span style="font-size:24px">📈</span><span style="flex:1;min-width:0">' +
+            '<b style="display:block;font-size:15px">Analítica · Mando comercial</b>' +
+            '<span style="color:#8b8ba3;font-size:12.5px">Ingresos, embudo, hora pico y de dónde nos visitan (país y ciudad).</span></span>' +
+            '<span class="vgpn-pill vgpn-pill-mint">Abrir</span></span>';
+          kpis.parentNode.insertBefore(card, kpis.nextSibling);
+        }
+      }
+      var legacy = m.querySelector('[data-vgpn-legacy="analytics"] small');
+      if (legacy && legacy.textContent.indexOf('Mando comercial') === -1) {
+        legacy.textContent = 'Mando comercial: ingresos, embudo y de dónde nos visitan.';
+      }
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest(
+      '[data-vgab-abrir],[data-vgab-rango],[data-vgab-recargar],[data-vgpn-legacy="analytics"],#vgPanelNuevo [data-vgpn-view]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-vgab-abrir') || t.getAttribute('data-vgpn-legacy') === 'analytics') {
+      ev.preventDefault(); ev.stopPropagation();
+      abrir();
+      return;
+    }
+    if (t.hasAttribute('data-vgab-rango')) {
+      state.rango = t.getAttribute('data-vgab-rango');
+      cargar();
+      return;
+    }
+    if (t.hasAttribute('data-vgab-recargar')) { cargar(); return; }
+    if (t.hasAttribute('data-vgpn-view')) state.abierta = false;
+  }, true);
+
+  var obsTimer = null;
+  function vigilar() {
+    asegurarAccesos();
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    var obs = new MutationObserver(function () {
+      clearTimeout(obsTimer);
+      obsTimer = setTimeout(asegurarAccesos, 60);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilar);
+  else vigilar();
+
+  window.vgAnaliticaB = {
+    abrir: abrir,
+    _internals: {
+      rangos: rangos, agregar: agregar, agrupar: agrupar, bandera: bandera,
+      origenDe: origenDe, nombreSeccion: nombreSeccion, esPagado: esPagado,
+      pintarDatos: pintarDatos, cargar: cargar, state: state
+    }
+  };
+})();
+</script>
 </body>
 </html>
