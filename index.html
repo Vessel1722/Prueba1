@@ -74209,8 +74209,8 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
 })();
 </script>
 <!-- vg-header-moderna-b-v3: barra Moderna B v3 (fix anti-bucle: escrituras solo si cambia, observador ignora mutaciones propias + debounce): PC como muestra aprobada, movil B tipo app (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
-<!-- vg-header-moderna-b-v4: barra Moderna B v3 (fix anti-bucle: escrituras solo si cambia, observador ignora mutaciones propias + debounce): PC como muestra aprobada, movil B tipo app (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
-<style id="vg-header-moderna-b-v4-css">
+<!-- vg-header-moderna-b-v5: barra Moderna B v5: moneda en Mi cuenta en movil (fuera de la fila de categorias), PC como muestra aprobada, movil B tipo app, anti-bucle escrituras solo si cambia (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
+<style id="vg-header-moderna-b-v5-css">
   /* ===== Moderna B: aire, buscador ancho, redes monocromo, accesos sin caja ===== */
   html body header.topbar{box-shadow:none!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
   html body header.topbar .nav .searchbar{height:46px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;background:rgba(255,255,255,.03)!important;box-shadow:none!important;padding:0 8px 0 14px!important}
@@ -74278,7 +74278,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     html body header.topbar .nav .nav-actions .cart-count{font-size:.68rem!important}
   }
 
-  /* Movil B tipo app: arriba logo intacto + redes + buscador + moneda chica;
+  /* Movil B tipo app: arriba logo intacto + redes + buscador; moneda en Mi cuenta;
      fuera la fila de accesos (cuenta/favoritos/carrito/menu van a la barra inferior) */
   .vg-appbar{display:none}
   @media(max-width:760px){
@@ -74288,14 +74288,9 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     html body header.topbar .nav .vg-redes-grupo a{width:31px!important;height:31px!important;flex-basis:31px!important}
     html body header.topbar .nav .searchbar{grid-area:search!important;height:46px!important;border-radius:12px!important}
     html body header.topbar .nav .nav-actions{display:none!important}
-    /* Moneda chica EN FLUJO a la derecha de la fila de categorias:
-       espacio reservado, nunca flotando sobre tarjetas ni chips */
-    html body header.topbar .category-nav{position:static!important;display:flex!important;align-items:center!important;gap:8px!important;padding:0 10px!important;box-sizing:border-box!important}
-    html body header.topbar .category-row{flex:1 1 auto!important;min-width:0!important;overflow-x:auto!important;padding-right:0!important;scrollbar-width:none!important}
-    html body header.topbar .category-nav .vg-currency-toggle{position:static!important;transform:none!important;flex:0 0 auto!important;margin:0!important;display:inline-flex!important;align-items:center!important;gap:5px!important;height:30px!important;padding:0 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px!important;background:rgba(8,10,18,.92)!important;box-shadow:none!important}
-    html body header.topbar .category-nav .vg-currency-option{height:auto!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8b93a7!important;font-size:.72rem!important;font-weight:800!important;letter-spacing:.03em!important;cursor:pointer!important}
-    html body header.topbar .category-nav .vg-currency-option.active{color:#fff!important}
-    html body header.topbar .category-nav .vg-currency-option + .vg-currency-option::before{content:"\00B7"!important;margin-right:5px!important;color:#5b6478!important;font-weight:800!important}
+    /* Moneda fuera de la barra movil: vive en Mi cuenta (eleccion de Miguel).
+       La fila de categorias queda limpia, sin boton flotante ni en flujo. */
+    html body header.topbar .category-nav .vg-currency-toggle{display:none!important}
     /* Barra inferior tipo app (z-index bajo los modales: cede ante compra/pago/paneles) */
     html body .vg-mobile-bottom-nav{display:none!important}
     html body .vg-appbar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:70!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:2px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:rgba(8,10,18,.97)!important;border-top:1px solid rgba(255,255,255,.09)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;transition:transform .22s ease,opacity .22s ease!important}
@@ -74317,12 +74312,24 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   html body.vg-light .vg-appbar{background:rgba(255,255,255,.97)!important;border-top-color:rgba(15,23,42,.10)!important}
   html body.vg-light .vg-appbar button{color:#64748b!important}
   html body.vg-light .vg-appbar button.vg-appbar-activo{color:#0d9488!important}
+
+  /* Selector de moneda en Mi cuenta / acceso: segmentado claro, misma conversion */
+  .vg-moneda-cuenta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .vg-moneda-cuenta .vg-moneda-txt b{display:block;font-size:.98rem}
+  .vg-moneda-cuenta .vg-moneda-txt small{display:block;color:#94a3b8;font-size:.8rem;margin-top:2px}
+  .vg-moneda-seg{display:inline-flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.04)}
+  .vg-moneda-seg .vg-currency-option{border:0;border-radius:999px;background:transparent;color:#8b93a7;font-weight:900;font-size:.85rem;letter-spacing:.03em;padding:9px 20px;cursor:pointer;min-height:40px}
+  .vg-moneda-seg .vg-currency-option.active{background:#7c3aed;color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+  .vg-moneda-auth{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09)}
+  html body.vg-light .vg-moneda-seg{border-color:rgba(15,23,42,.16);background:rgba(15,23,42,.04)}
+  html body.vg-light .vg-moneda-seg .vg-currency-option{color:#64748b}
+  html body.vg-light .vg-moneda-seg .vg-currency-option.active{color:#fff}
 </style>
-<script id="vg-header-moderna-b-v4-js">
+<script id="vg-header-moderna-b-v5-js">
 (function () {
   'use strict';
-  if (window.__vgHeaderModernaB4) return;
-  window.__vgHeaderModernaB4 = true;
+  if (window.__vgHeaderModernaB5) return;
+  window.__vgHeaderModernaB5 = true;
 
   var DEFECTO = {
     facebook: 'https://www.facebook.com/profile.php?id=61597737472247',
@@ -74408,10 +74415,9 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     var nav = qs('header.topbar .nav');
     if (!grupo || !acciones || !nav) return;
     var moneda = qs('#vgCurrencyToggle');
-    var filaCat = qs('header.topbar .category-nav');
     if (esMovil()) {
       if (grupo.parentNode !== nav) nav.appendChild(grupo);
-      if (moneda && filaCat && moneda.parentNode !== filaCat) filaCat.appendChild(moneda);
+      if (moneda && moneda.parentNode !== acciones) acciones.appendChild(moneda);
     } else {
       if (grupo.parentNode !== acciones) acciones.insertBefore(grupo, acciones.firstChild);
       if (moneda && moneda.parentNode !== acciones) {
@@ -74548,6 +74554,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
 
   function estadoApp() {
+    montarMonedaCuenta();
     sincronizarConteos();
     vigilarOverlay();
     try {
@@ -74557,6 +74564,60 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       if (home && home.classList.contains('active') && !overlayAbierto() &&
           (appActivo === 'favoritos' || appActivo === 'carrito' || appActivo === 'cuenta')) marcarActivo('inicio');
     } catch (e) {}
+  }
+
+
+  /* ===== Moneda en Mi cuenta: selector MXN/USD con la conversion existente =====
+     Los botones usan .vg-currency-option + data-currency, asi el conversor
+     universal (vgFijarMoneda) los captura, convierte y persiste en vg_currency. */
+  function monedaActual() {
+    try { if (typeof window.vgMonedaActual === 'function') return window.vgMonedaActual() === 'USD' ? 'USD' : 'MXN'; } catch (e) {}
+    try { return localStorage.getItem('vg_currency') === 'USD' ? 'USD' : 'MXN'; } catch (e) { return 'MXN'; }
+  }
+  function segMonedaHTML() {
+    var actual = monedaActual();
+    return '<div class="vg-currency-toggle vg-moneda-seg" role="group" aria-label="Moneda de los precios">' +
+      '<button type="button" class="vg-currency-option' + (actual === 'MXN' ? ' active' : '') + '" data-currency="MXN" aria-pressed="' + (actual === 'MXN') + '">MXN</button>' +
+      '<button type="button" class="vg-currency-option' + (actual === 'USD' ? ' active' : '') + '" data-currency="USD" aria-pressed="' + (actual === 'USD') + '">USD</button></div>';
+  }
+  function sincronizarMonedaCuenta() {
+    var actual = monedaActual();
+    qsa('.vg-moneda-seg .vg-currency-option').forEach(function (b) {
+      var on = b.getAttribute('data-currency') === actual;
+      if (b.classList.contains('active') !== on) b.classList.toggle('active', on);
+      if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function montarMonedaCuenta() {
+    /* Panel cliente nuevo: tarjeta en Mi cuenta (inicio) y Mis datos */
+    var wrap = qs('#vgClienteNuevo .vgcn-main .vgcn-wrap');
+    if (wrap && !qs('#vgMonedaCuenta', wrap)) {
+      var h = qs('h2.vgcn-h', wrap);
+      var titulo = h ? (h.textContent || '').trim() : '';
+      var hero = qs('.vgcn-hero', wrap);
+      if (titulo === 'Mis datos' || hero) {
+        var card = document.createElement('div');
+        card.className = 'vgcn-card';
+        card.id = 'vgMonedaCuenta';
+        card.innerHTML = '<div class="vg-moneda-cuenta"><div class="vg-moneda-txt"><b>Moneda</b>' +
+          '<small>Los precios de la tienda se muestran en esta moneda.</small></div>' + segMonedaHTML() + '</div>';
+        var sub = qs('p.vgcn-sub', wrap);
+        if (hero && hero.parentNode === wrap) wrap.insertBefore(card, hero.nextSibling);
+        else if (sub && sub.parentNode === wrap) wrap.insertBefore(card, sub.nextSibling);
+        else wrap.insertBefore(card, wrap.firstChild);
+      }
+    }
+    /* Acceso sin sesion: mismo selector al pie de la tarjeta de login */
+    var auth = qs('#vgAuthModal .vg-auth-card');
+    if (auth && !qs('#vgMonedaAuth', auth)) {
+      var fila = document.createElement('div');
+      fila.className = 'vg-moneda-cuenta vg-moneda-auth';
+      fila.id = 'vgMonedaAuth';
+      fila.innerHTML = '<div class="vg-moneda-txt"><b>Moneda</b>' +
+        '<small>Precios en pesos o dólares.</small></div>' + segMonedaHTML();
+      auth.appendChild(fila);
+    }
+    sincronizarMonedaCuenta();
   }
 
   /* Editor en panel Inicio: misma fuente vg_inicio_contenido, tipo 'redes' (igual que v1) */
@@ -74621,6 +74682,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   function boot() {
     montar();
     montarAppBar();
+    montarMonedaCuenta();
     montarEditor();
     cargarEnlaces();
   }
@@ -74631,6 +74693,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     intentos++;
     montar();
     montarAppBar();
+    montarMonedaCuenta();
     montarEditor();
     if (intentos >= 20) clearInterval(iv);
   }, 500);
@@ -74651,7 +74714,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
         for (var i = 0; i < recs.length; i++) {
           var t = recs[i].target;
           if (t === document.body) { relevante = true; break; }
-          if (t && t.closest && !t.closest('#vgAppBar,#vgRedesGrupo,#vgRedesEditor')) { relevante = true; break; }
+          if (t && t.closest && !t.closest('#vgAppBar,#vgRedesGrupo,#vgRedesEditor,#vgMonedaCuenta,#vgMonedaAuth')) { relevante = true; break; }
         }
         if (!relevante || obsTimer) return;
         obsTimer = setTimeout(function () { obsTimer = null; estadoApp(); }, 150);
