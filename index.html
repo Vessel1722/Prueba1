@@ -74208,28 +74208,119 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   };
 })();
 </script>
-<!-- vg-header-redes-v1: grupo Siguenos en barra superior, sin Cotizar/Catalogo (14 dic 2026) -->
-<style id="vg-header-redes-v1-css">
-  .vg-redes-grupo{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 18px;border:1.5px solid #8b5cf6;border-radius:999px;background:rgba(20,16,38,.85);box-shadow:0 0 0 1px rgba(139,92,246,.25),0 6px 18px rgba(0,0,0,.35);flex:0 0 auto}
-  .vg-redes-grupo .vg-redes-txt{color:#3ddc97;font-weight:800;font-style:italic;font-size:.95rem;letter-spacing:.2px;white-space:nowrap}
-  .vg-redes-grupo a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex:0 0 34px;text-decoration:none;transition:transform .15s ease}
-  .vg-redes-grupo a:hover{transform:translateY(-1px) scale(1.06)}
-  .vg-redes-fb{background:#1877f2;color:#fff;font-weight:900;font-size:1.25rem;font-family:Arial,sans-serif;line-height:1}
-  .vg-redes-ig{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
-  .vg-redes-tt{background:#000;border:1px solid rgba(255,255,255,.35)}
-  .vg-redes-grupo svg{display:block}
-  @media(max-width:820px){
-    .vg-redes-fila{display:flex;justify-content:flex-end;padding:0 12px 8px}
-    .vg-redes-fila .vg-redes-grupo{padding:5px 12px 5px 16px;gap:9px}
-    .vg-redes-fila .vg-redes-grupo a{width:32px;height:32px;flex-basis:32px}
-    .vg-redes-fila .vg-redes-txt{font-size:.9rem}
+<!-- vg-header-moderna-b-v2: barra Moderna B v2: PC como muestra aprobada, movil B tipo app (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
+<style id="vg-header-moderna-b-v2-css">
+  /* ===== Moderna B: aire, buscador ancho, redes monocromo, accesos sin caja ===== */
+  html body header.topbar{box-shadow:none!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+  html body header.topbar .nav .searchbar{height:46px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;background:rgba(255,255,255,.03)!important;box-shadow:none!important;padding:0 8px 0 14px!important}
+  html body header.topbar .nav .searchbar:focus-within{border-color:rgba(25,230,193,.55)!important;box-shadow:0 0 0 3px rgba(25,230,193,.12)!important}
+  html body header.topbar .nav .searchbar .vg-srch-ico{color:#8b93a7!important}
+  html body header.topbar .nav .searchbar input{font-size:.95rem!important}
+  html body header.topbar .nav .searchbar input::placeholder{color:#7c8499!important}
+  html body header.topbar .nav .searchbar .vg-srch-kbd{border-color:rgba(255,255,255,.12)!important;color:#8b93a7!important;background:transparent!important}
+
+  html body header.topbar .nav .nav-actions{gap:20px!important;align-items:center!important}
+
+  /* Redes: circulos monocromo, se pintan con la marca al pasar/tocar */
+  html body header.topbar .nav .vg-redes-grupo{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+  html body header.topbar .nav .vg-redes-grupo a{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.26)!important;background:transparent!important;color:#a8b0c2!important;text-decoration:none!important;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease!important}
+  html body header.topbar .nav .vg-redes-grupo a:hover,html body header.topbar .nav .vg-redes-grupo a:focus-visible,html body header.topbar .nav .vg-redes-grupo a:active{color:#fff!important;transform:translateY(-1px)!important;outline:none!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb{font-weight:900!important;font-size:1.1rem!important;font-family:Arial,sans-serif!important;line-height:1!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:active{background:#1877f2!important;border-color:#1877f2!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig svg{display:block!important;stroke:currentColor!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig svg circle:last-child{fill:currentColor!important;stroke:none!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:active{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)!important;border-color:transparent!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt svg{display:block!important;fill:currentColor!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:active{background:#000!important;border-color:rgba(255,255,255,.5)!important;box-shadow:2px 2px 0 rgba(254,44,85,.75),-2px -2px 0 rgba(37,244,238,.75)!important}
+
+  /* Moneda sin caja: MXN USD como texto */
+  html body header.topbar .nav .nav-actions .vg-currency-toggle{display:inline-flex!important;align-items:center!important;gap:10px!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option{height:auto!important;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8b93a7!important;font-size:.82rem!important;font-weight:800!important;letter-spacing:.03em!important;cursor:pointer!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option:hover{color:#fff!important;background:transparent!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option.active{color:#fff!important;background:transparent!important;box-shadow:none!important}
+
+  /* Cuenta / Favoritos / Carrito / menu: texto sin caja */
+  html body header.topbar .nav .nav-actions #vg-account-btn,html body header.topbar .nav .nav-actions .cart-pill,html body header.topbar .nav .nav-actions #vgMobileMenuBtn{display:inline-flex!important;align-items:center!important;gap:7px!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;flex:0 0 auto!important;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#a8b0c2!important;font-size:.9rem!important;font-weight:700!important;white-space:nowrap!important;cursor:pointer!important;transform:none!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn{color:#e5e9f5!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn:hover,html body header.topbar .nav .nav-actions .cart-pill:hover,html body header.topbar .nav .nav-actions #vgMobileMenuBtn:hover{color:#fff!important;background:transparent!important;border-color:transparent!important;transform:none!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn .vg-ab-avatar{width:26px!important;height:26px!important;flex:0 0 26px!important}
+  html body header.topbar .nav .nav-actions .vg-user-greeting{background:transparent!important;border:0!important;box-shadow:none!important;color:#e5e9f5!important;font-size:.9rem!important;font-weight:700!important}
+  html body header.topbar .nav .nav-actions .cart-count{position:absolute!important;right:-14px!important;top:-8px!important;min-width:18px!important;height:18px!important;font-size:.68rem!important}
+
+  /* Tema claro */
+  html body.vg-light header.topbar{border-bottom-color:rgba(15,23,42,.09)!important}
+  html body.vg-light header.topbar .nav .searchbar{border-color:rgba(15,23,42,.16)!important;background:rgba(15,23,42,.03)!important}
+  html body.vg-light header.topbar .nav .vg-redes-grupo a{border-color:rgba(15,23,42,.28)!important;color:#64748b!important}
+  html body.vg-light header.topbar .nav .vg-redes-grupo a:hover,html body.vg-light header.topbar .nav .vg-redes-grupo a:focus-visible,html body.vg-light header.topbar .nav .vg-redes-grupo a:active{color:#fff!important}
+  html body.vg-light header.topbar .nav .nav-actions .vg-currency-option{color:#94a3b8!important}
+  html body.vg-light header.topbar .nav .nav-actions .vg-currency-option:hover,html body.vg-light header.topbar .nav .nav-actions .vg-currency-option.active{color:#0f172a!important}
+  html body.vg-light header.topbar .nav .nav-actions #vg-account-btn{color:#0f172a!important}
+  html body.vg-light header.topbar .nav .nav-actions .cart-pill,html body.vg-light header.topbar .nav .nav-actions #vgMobileMenuBtn{color:#64748b!important}
+  html body.vg-light header.topbar .nav .nav-actions .cart-pill:hover,html body.vg-light header.topbar .nav .nav-actions #vgMobileMenuBtn:hover{color:#0f172a!important}
+
+  @media(min-width:761px){
+    html body header.topbar .nav .nav-actions #vgMobileMenuBtn{display:none!important}
   }
+
+  /* Tablet: aire justo, accesos solo icono si no caben con texto */
+  @media(min-width:761px) and (max-width:1180px){
+    html body header.topbar .nav .nav-actions{gap:13px!important}
+    html body header.topbar .nav .vg-redes-grupo a{width:30px!important;height:30px!important;flex-basis:30px!important}
+    html body header.topbar .nav .nav-actions #vg-account-btn,html body header.topbar .nav .nav-actions .cart-pill{font-size:.85rem!important}
+  }
+  @media(min-width:761px) and (max-width:980px){
+    html body header.topbar .nav .nav-actions{gap:11px!important}
+    html body header.topbar .nav .nav-actions #vgAbLabel{display:none!important}
+    html body header.topbar .nav .nav-actions .cart-pill{font-size:0!important}
+    html body header.topbar .nav .nav-actions #vgFavNavBtn::before{content:"\2665"!important;font-size:1.05rem!important;color:#ff6b8a!important}
+    html body header.topbar .nav .nav-actions .cart-pill:not(#vgFavNavBtn)::before{content:"\1F6D2"!important;font-size:1rem!important}
+    html body header.topbar .nav .nav-actions .cart-count{font-size:.68rem!important}
+  }
+
+  /* Movil B tipo app: arriba logo intacto + redes + buscador + moneda chica;
+     fuera la fila de accesos (cuenta/favoritos/carrito/menu van a la barra inferior) */
+  .vg-appbar{display:none}
+  @media(max-width:760px){
+    html body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+    html body header.topbar .nav{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand redes" "search search"!important;gap:8px 6px!important;padding:10px 10px 8px!important;align-items:center!important}
+    html body header.topbar .nav .vg-redes-grupo{grid-area:redes!important;justify-self:end!important;gap:7px!important}
+    html body header.topbar .nav .vg-redes-grupo a{width:31px!important;height:31px!important;flex-basis:31px!important}
+    html body header.topbar .nav .searchbar{grid-area:search!important;height:46px!important;border-radius:12px!important}
+    html body header.topbar .nav .nav-actions{display:none!important}
+    /* Moneda chica fija a la derecha de la fila de categorias */
+    html body header.topbar .category-nav{position:relative!important}
+    html body header.topbar .category-row{padding-right:118px!important}
+    html body header.topbar .category-nav .vg-currency-toggle{position:absolute!important;right:10px!important;top:50%!important;transform:translateY(-50%)!important;z-index:2!important;display:inline-flex!important;align-items:center!important;gap:5px!important;height:30px!important;padding:0 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px!important;background:rgba(8,10,18,.92)!important;box-shadow:none!important}
+    html body header.topbar .category-nav .vg-currency-option{height:auto!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8b93a7!important;font-size:.72rem!important;font-weight:800!important;letter-spacing:.03em!important;cursor:pointer!important}
+    html body header.topbar .category-nav .vg-currency-option.active{color:#fff!important}
+    html body header.topbar .category-nav .vg-currency-option + .vg-currency-option::before{content:"\00B7"!important;margin-right:5px!important;color:#5b6478!important;font-weight:800!important}
+    /* Barra inferior tipo app (z-index bajo los modales: cede ante compra/pago/paneles) */
+    html body .vg-mobile-bottom-nav{display:none!important}
+    html body .vg-appbar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:70!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:2px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:rgba(8,10,18,.97)!important;border-top:1px solid rgba(255,255,255,.09)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;transition:transform .22s ease,opacity .22s ease!important}
+    html body .vg-appbar.vg-appbar-oculta{transform:translateY(115%)!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+    html body .vg-appbar button{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:52px!important;padding:5px 2px 3px!important;border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;color:#a8b0c2!important;font-size:.72rem!important;font-weight:800!important;line-height:1.1!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+    html body .vg-appbar button svg{display:block!important;stroke:currentColor!important;fill:none!important}
+    html body .vg-appbar button.vg-appbar-activo{color:#19e6c1!important}
+    html body .vg-appbar button:active{color:#fff!important}
+    html body .vg-appbar .vg-appbar-badge{position:absolute!important;top:2px!important;right:calc(50% - 22px)!important;min-width:18px!important;height:18px!important;padding:0 5px!important;display:grid!important;place-items:center!important;border-radius:999px!important;background:#19e6c1!important;color:#03110e!important;font-size:.68rem!important;font-weight:900!important;font-style:normal!important;line-height:1!important}
+    html body .vg-appbar .vg-appbar-badge[hidden]{display:none!important}
+    /* Flotantes por encima de la barra, sin taparla */
+    html body #vg-btt{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+    html body .floating-whatsapp{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  }
+  @media(max-width:380px){
+    html body header.topbar .nav .vg-redes-grupo a{width:29px!important;height:29px!important;flex-basis:29px!important}
+    html body .vg-appbar button{font-size:.68rem!important}
+  }
+  html body.vg-light .vg-appbar{background:rgba(255,255,255,.97)!important;border-top-color:rgba(15,23,42,.10)!important}
+  html body.vg-light .vg-appbar button{color:#64748b!important}
+  html body.vg-light .vg-appbar button.vg-appbar-activo{color:#0d9488!important}
 </style>
-<script id="vg-header-redes-v1-js">
+<script id="vg-header-moderna-b-v2-js">
 (function () {
   'use strict';
-  if (window.__vgHeaderRedesV1) return;
-  window.__vgHeaderRedesV1 = true;
+  if (window.__vgHeaderModernaB2) return;
+  window.__vgHeaderModernaB2 = true;
 
   var DEFECTO = {
     facebook: 'https://www.facebook.com/profile.php?id=61597737472247',
@@ -74244,13 +74335,15 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function urlValida(u) { return /^https:\/\//i.test(String(u || '').trim()); }
+  function esMovil() {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches); } catch (e) { return false; }
+  }
 
-  var ICONO_IG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg>';
-  var ICONO_TT = '<svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-3V3h3.1z"/></svg>';
+  var ICONO_IG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
+  var ICONO_TT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-3V3h3.1z"/></svg>';
 
   function grupoHTML() {
-    return '<span class="vg-redes-txt">Síguenos</span>' +
-      '<a class="vg-redes-fb" data-vg-red="facebook" href="' + esc(enlaces.facebook) + '" target="_blank" rel="noopener" aria-label="Facebook de Vessel Games" title="Facebook">f</a>' +
+    return '<a class="vg-redes-fb" data-vg-red="facebook" href="' + esc(enlaces.facebook) + '" target="_blank" rel="noopener" aria-label="Facebook de Vessel Games" title="Facebook">f</a>' +
       '<a class="vg-redes-ig" data-vg-red="instagram" href="' + esc(enlaces.instagram) + '" target="_blank" rel="noopener" aria-label="Instagram de Vessel Games" title="Instagram">' + ICONO_IG + '</a>' +
       '<a class="vg-redes-tt" data-vg-red="tiktok" href="' + esc(enlaces.tiktok) + '" target="_blank" rel="noopener" aria-label="TikTok de Vessel Games" title="TikTok">' + ICONO_TT + '</a>';
   }
@@ -74297,33 +74390,41 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     });
   }
 
+  /* Carrito como texto plano (sin emoji); Favoritos conserva su corazon. Solo texto, ids y onclick intactos. */
+  function textoPlano() {
+    qsa('header.topbar .nav .nav-actions .cart-pill').forEach(function (b) {
+      for (var i = 0; i < b.childNodes.length; i++) {
+        var n = b.childNodes[i];
+        if (n.nodeType === 3 && n.nodeValue.indexOf('Carrito') > -1) n.nodeValue = 'Carrito ';
+      }
+    });
+  }
+
   function ubicarGrupo() {
     var grupo = qs('#vgRedesGrupo');
-    var acciones = qs('.nav-actions');
-    if (!grupo || !acciones) return;
-    var movil = false;
-    try { movil = window.matchMedia && window.matchMedia('(max-width: 820px)').matches; } catch (e) {}
-    if (movil) {
-      var fila = qs('#vgRedesFila');
-      if (!fila) {
-        fila = document.createElement('div');
-        fila.id = 'vgRedesFila';
-        fila.className = 'vg-redes-fila';
-        var nav = acciones.closest ? acciones.closest('.nav') : null;
-        if (nav && nav.parentNode) nav.parentNode.insertBefore(fila, nav.nextSibling);
-        else if (acciones.parentNode) acciones.parentNode.appendChild(fila);
-      }
-      if (grupo.parentNode !== fila) fila.appendChild(grupo);
+    var acciones = qs('header.topbar .nav .nav-actions');
+    var nav = qs('header.topbar .nav');
+    if (!grupo || !acciones || !nav) return;
+    var moneda = qs('#vgCurrencyToggle');
+    var filaCat = qs('header.topbar .category-nav');
+    if (esMovil()) {
+      if (grupo.parentNode !== nav) nav.appendChild(grupo);
+      if (moneda && filaCat && moneda.parentNode !== filaCat) filaCat.appendChild(moneda);
     } else {
       if (grupo.parentNode !== acciones) acciones.insertBefore(grupo, acciones.firstChild);
-      var filaVacia = qs('#vgRedesFila');
-      if (filaVacia && !filaVacia.children.length) filaVacia.remove();
+      if (moneda && moneda.parentNode !== acciones) {
+        var ref = qs('#vgUserGreeting', acciones) || qs('#vg-account-btn', acciones);
+        if (ref) acciones.insertBefore(moneda, ref); else acciones.appendChild(moneda);
+      }
     }
+    var filaVieja = qs('#vgRedesFila');
+    if (filaVieja && !filaVieja.children.length) filaVieja.remove();
   }
 
   function montar() {
     quitarBotones();
-    var acciones = qs('.nav-actions');
+    textoPlano();
+    var acciones = qs('header.topbar .nav .nav-actions');
     if (!acciones) return false;
     if (!qs('#vgRedesGrupo')) {
       var grupo = document.createElement('div');
@@ -74336,7 +74437,124 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     return true;
   }
 
-  /* Editor en panel Inicio: misma fuente vg_inicio_contenido, tipo 'redes' */
+
+  /* ===== Barra inferior movil tipo app: Inicio/Buscar/Favoritos/Carrito/Cuenta ===== */
+  var ICONOS_APP = {
+    inicio: '<svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+    buscar: '<svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
+    favoritos: '<svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2z"/></svg>',
+    carrito: '<svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>',
+    cuenta: '<svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>'
+  };
+  var appActivo = 'inicio';
+
+  function marcarActivo(clave) {
+    appActivo = clave;
+    qsa('#vgAppBar button[data-vg-app]').forEach(function (b) {
+      var on = b.getAttribute('data-vg-app') === clave;
+      b.classList.toggle('vg-appbar-activo', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+
+  function conteo(id) {
+    var el = qs(id);
+    var n = el ? parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10) : 0;
+    return isNaN(n) ? 0 : n;
+  }
+  function sincronizarConteos() {
+    [['#vgFavCount', '#vgAppFavBadge'], ['#cartCount', '#vgAppCartBadge']].forEach(function (par) {
+      var badge = qs(par[1]);
+      if (!badge) return;
+      var n = conteo(par[0]);
+      badge.textContent = String(n);
+      badge.hidden = !(n > 0);
+    });
+  }
+
+  var SELECTORES_OVERLAY = '.modal.active,.cart.active,#paymentModal.active,#cartModal.active,#vgAdminModal.active,#vgUserDashModal.active,#vgAuthModal.active,#vgFavoritesModal.active,#vgXboxCurrentModal.active,.vg17-panel.vg17-open,#vgMobileDrawer.active';
+  var CLASES_OVERLAY = ['vg-modal-open-lock', 'vg-admin-lock', 'vg-mobile-drawer-open', 'vg-retro-modal-open', 'vg-service-window-open-v67', 'vgpn-open'];
+  function overlayAbierto() {
+    try {
+      if (document.body) {
+        for (var i = 0; i < CLASES_OVERLAY.length; i++) {
+          if (document.body.classList.contains(CLASES_OVERLAY[i])) return true;
+        }
+      }
+      if (qs(SELECTORES_OVERLAY)) return true;
+      /* paneles/modales abiertos por display inline (checkout, admin, cliente) */
+      var candidatos = qsa('#paymentModal,#cartModal,#vgAdminModal,#vgUserDashModal,#vgAuthModal,.vg17-panel');
+      for (var j = 0; j < candidatos.length; j++) {
+        var d = candidatos[j].style && candidatos[j].style.display;
+        if (d === 'flex' || d === 'block' || d === 'grid') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function vigilarOverlay() {
+    var barra = qs('#vgAppBar');
+    if (barra) barra.classList.toggle('vg-appbar-oculta', overlayAbierto());
+  }
+
+  function accionApp(clave) {
+    marcarActivo(clave);
+    try {
+      if (clave === 'inicio') {
+        if (typeof window.showHome === 'function') window.showHome();
+        else window.scrollTo(0, 0);
+      } else if (clave === 'buscar') {
+        window.scrollTo(0, 0);
+        var inp = qs('#globalSearch');
+        if (inp) { inp.focus(); if (inp.scrollIntoView) inp.scrollIntoView({ block: 'center' }); }
+      } else if (clave === 'favoritos') {
+        if (typeof window.vgOpenFavorites === 'function') window.vgOpenFavorites();
+        else { var f = qs('#vgFavNavBtn'); if (f) f.click(); }
+      } else if (clave === 'carrito') {
+        if (typeof window.openCart === 'function') window.openCart();
+        else { var c = qs('#cartCount'); var b = c && c.closest ? c.closest('button') : null; if (b) b.click(); }
+      } else if (clave === 'cuenta') {
+        var a = qs('#vg-account-btn');
+        if (a) a.click();
+        else if (typeof window.vgOpenAuth === 'function') window.vgOpenAuth();
+      }
+    } catch (e) {}
+    setTimeout(vigilarOverlay, 60);
+  }
+
+  function montarAppBar() {
+    if (qs('#vgAppBar')) { sincronizarConteos(); vigilarOverlay(); return; }
+    var barra = document.createElement('nav');
+    barra.id = 'vgAppBar';
+    barra.className = 'vg-appbar';
+    barra.setAttribute('aria-label', 'Navegación principal');
+    barra.innerHTML =
+      '<button type="button" data-vg-app="inicio">' + ICONOS_APP.inicio + '<span>Inicio</span></button>' +
+      '<button type="button" data-vg-app="buscar">' + ICONOS_APP.buscar + '<span>Buscar</span></button>' +
+      '<button type="button" data-vg-app="favoritos">' + ICONOS_APP.favoritos + '<span>Favoritos</span><em class="vg-appbar-badge" id="vgAppFavBadge" hidden>0</em></button>' +
+      '<button type="button" data-vg-app="carrito">' + ICONOS_APP.carrito + '<span>Carrito</span><em class="vg-appbar-badge" id="vgAppCartBadge" hidden>0</em></button>' +
+      '<button type="button" data-vg-app="cuenta">' + ICONOS_APP.cuenta + '<span>Cuenta</span></button>';
+    document.body.appendChild(barra);
+    qsa('button[data-vg-app]', barra).forEach(function (b) {
+      b.addEventListener('click', function () { accionApp(b.getAttribute('data-vg-app')); });
+    });
+    marcarActivo(appActivo);
+    sincronizarConteos();
+    vigilarOverlay();
+  }
+
+  function estadoApp() {
+    sincronizarConteos();
+    vigilarOverlay();
+    try {
+      var inp = qs('#globalSearch');
+      if (inp && document.activeElement === inp) { if (appActivo !== 'buscar') marcarActivo('buscar'); return; }
+      var home = qs('#homeView');
+      if (home && home.classList.contains('active') && !overlayAbierto() &&
+          (appActivo === 'favoritos' || appActivo === 'carrito' || appActivo === 'cuenta')) marcarActivo('inicio');
+    } catch (e) {}
+  }
+
+  /* Editor en panel Inicio: misma fuente vg_inicio_contenido, tipo 'redes' (igual que v1) */
   function montarEditor() {
     var sec = qs('#vgAdminInicio');
     if (!sec || qs('#vgRedesEditor', sec)) return;
@@ -74345,7 +74563,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     caja.id = 'vgRedesEditor';
     caja.innerHTML =
       '<h3 class="vg-inicio-titulo">Redes sociales (barra superior)</h3>' +
-      '<div class="vg-admin-note">Enlaces del grupo «Síguenos» de la barra superior. Se guardan en la misma tabla del contenido de Inicio (tipo redes) y la tienda los lee al cargar; si un enlace queda vacío o inválido se usa el de siempre.</div>' +
+      '<div class="vg-admin-note">Enlaces de los iconos de redes de la barra superior. Se guardan en la misma tabla del contenido de Inicio (tipo redes) y la tienda los lee al cargar; si un enlace queda vacío o inválido se usa el de siempre.</div>' +
       '<div class="vg-inicio-form">' +
       '<input class="vg-admin-input" id="vgRedesUrl_facebook" placeholder="Facebook (URL completa)">' +
       '<input class="vg-admin-input" id="vgRedesUrl_instagram" placeholder="Instagram (URL completa)">' +
@@ -74397,6 +74615,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
 
   function boot() {
     montar();
+    montarAppBar();
     montarEditor();
     cargarEnlaces();
   }
@@ -74406,17 +74625,30 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   var iv = setInterval(function () {
     intentos++;
     montar();
+    montarAppBar();
     montarEditor();
     if (intentos >= 20) clearInterval(iv);
   }, 500);
   try {
     if (window.matchMedia) {
-      var mq = window.matchMedia('(max-width: 820px)');
+      var mq = window.matchMedia('(max-width: 760px)');
       if (mq.addEventListener) mq.addEventListener('change', ubicarGrupo);
       else if (mq.addListener) mq.addListener(ubicarGrupo);
     }
   } catch (e) {}
   window.addEventListener('resize', ubicarGrupo);
+  setInterval(estadoApp, 700);
+  try {
+    if (window.MutationObserver && document.body) {
+      var obsApp = new MutationObserver(function () { estadoApp(); });
+      obsApp.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: false });
+      ['#vgFavCount', '#cartCount'].forEach(function (id) {
+        var el = qs(id);
+        if (el) new MutationObserver(sincronizarConteos).observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    }
+  } catch (e) {}
+  window.vgAppBarAccion = accionApp;
 })();
 </script>
 </body>
