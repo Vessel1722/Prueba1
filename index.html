@@ -74208,8 +74208,8 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   };
 })();
 </script>
-<!-- vg-header-moderna-b-v2: barra Moderna B v2: PC como muestra aprobada, movil B tipo app (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
-<style id="vg-header-moderna-b-v2-css">
+<!-- vg-header-moderna-b-v3: barra Moderna B v3 (fix anti-bucle: escrituras solo si cambia, observador ignora mutaciones propias + debounce): PC como muestra aprobada, movil B tipo app (14 dic 2026). Reemplaza vg-header-redes-v1 y vg-header-moderna-b-v1: mismos enlaces editables en panel Inicio (vg_inicio_contenido tipo redes), sin Cotizar/Catalogo. NO toca el logo: ningun selector ni JS sobre la marca. -->
+<style id="vg-header-moderna-b-v3-css">
   /* ===== Moderna B: aire, buscador ancho, redes monocromo, accesos sin caja ===== */
   html body header.topbar{box-shadow:none!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
   html body header.topbar .nav .searchbar{height:46px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;background:rgba(255,255,255,.03)!important;box-shadow:none!important;padding:0 8px 0 14px!important}
@@ -74316,11 +74316,11 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   html body.vg-light .vg-appbar button{color:#64748b!important}
   html body.vg-light .vg-appbar button.vg-appbar-activo{color:#0d9488!important}
 </style>
-<script id="vg-header-moderna-b-v2-js">
+<script id="vg-header-moderna-b-v3-js">
 (function () {
   'use strict';
-  if (window.__vgHeaderModernaB2) return;
-  window.__vgHeaderModernaB2 = true;
+  if (window.__vgHeaderModernaB3) return;
+  window.__vgHeaderModernaB3 = true;
 
   var DEFECTO = {
     facebook: 'https://www.facebook.com/profile.php?id=61597737472247',
@@ -74351,11 +74351,11 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   function aplicarEnlaces() {
     qsa('[data-vg-red]').forEach(function (a) {
       var k = a.getAttribute('data-vg-red');
-      if (enlaces[k]) a.setAttribute('href', enlaces[k]);
+      if (enlaces[k] && a.getAttribute('href') !== enlaces[k]) a.setAttribute('href', enlaces[k]);
     });
     ['facebook', 'instagram', 'tiktok'].forEach(function (k) {
       var inp = qs('#vgRedesUrl_' + k);
-      if (inp && document.activeElement !== inp) inp.value = enlaces[k];
+      if (inp && document.activeElement !== inp && inp.value !== enlaces[k]) inp.value = enlaces[k];
     });
   }
 
@@ -74395,7 +74395,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     qsa('header.topbar .nav .nav-actions .cart-pill').forEach(function (b) {
       for (var i = 0; i < b.childNodes.length; i++) {
         var n = b.childNodes[i];
-        if (n.nodeType === 3 && n.nodeValue.indexOf('Carrito') > -1) n.nodeValue = 'Carrito ';
+        if (n.nodeType === 3 && n.nodeValue.indexOf('Carrito') > -1 && n.nodeValue !== 'Carrito ') n.nodeValue = 'Carrito ';
       }
     });
   }
@@ -74449,6 +74449,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   var appActivo = 'inicio';
 
   function marcarActivo(clave) {
+    if (appActivo === clave && qs('#vgAppBar button.vg-appbar-activo[data-vg-app="' + clave + '"]')) return;
     appActivo = clave;
     qsa('#vgAppBar button[data-vg-app]').forEach(function (b) {
       var on = b.getAttribute('data-vg-app') === clave;
@@ -74467,8 +74468,8 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       var badge = qs(par[1]);
       if (!badge) return;
       var n = conteo(par[0]);
-      badge.textContent = String(n);
-      badge.hidden = !(n > 0);
+      if (badge.textContent !== String(n)) badge.textContent = String(n);
+      if (badge.hidden !== !(n > 0)) badge.hidden = !(n > 0);
     });
   }
 
@@ -74493,7 +74494,9 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
   function vigilarOverlay() {
     var barra = qs('#vgAppBar');
-    if (barra) barra.classList.toggle('vg-appbar-oculta', overlayAbierto());
+    if (!barra) return;
+    var ocultar = overlayAbierto();
+    if (barra.classList.contains('vg-appbar-oculta') !== ocultar) barra.classList.toggle('vg-appbar-oculta', ocultar);
   }
 
   function accionApp(clave) {
@@ -74640,7 +74643,17 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   setInterval(estadoApp, 700);
   try {
     if (window.MutationObserver && document.body) {
-      var obsApp = new MutationObserver(function () { estadoApp(); });
+      var obsTimer = null;
+      var obsApp = new MutationObserver(function (recs) {
+        var relevante = false;
+        for (var i = 0; i < recs.length; i++) {
+          var t = recs[i].target;
+          if (t === document.body) { relevante = true; break; }
+          if (t && t.closest && !t.closest('#vgAppBar,#vgRedesGrupo,#vgRedesEditor')) { relevante = true; break; }
+        }
+        if (!relevante || obsTimer) return;
+        obsTimer = setTimeout(function () { obsTimer = null; estadoApp(); }, 150);
+      });
       obsApp.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: false });
       ['#vgFavCount', '#cartCount'].forEach(function (id) {
         var el = qs(id);
