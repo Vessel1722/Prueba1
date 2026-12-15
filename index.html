@@ -11553,7 +11553,7 @@ window.vgProofPick=function(fuente){
       panel.innerHTML = head + `
         <div class="search-no-results">
           <b>No encontré productos con ese término.</b>
-          <div>Prueba con nombres como Canva, Game Pass, Netflix, Robux, Free Fire, Spotify o Xbox Retro.</div>
+          <div>Prueba con otro nombre o revisa Xbox Cuentas y Xbox One / Series.</div>
         </div>`;
       panel.classList.add('active');
       return;
@@ -35573,7 +35573,7 @@ body.vg-light :where(a[href], button, input, select, textarea, summary, [tabinde
     for(var j=0;j<CATEGORIES.length;j++)
       if(CATEGORIES[j].id === 'fortnite' || CATEGORIES[j].id === 'gaming') pos = j;
     CATEGORIES.splice(pos >= 0 ? pos + 1 : 1, 0, {
-      id: CAT, label: 'Xbox Retro', icon: icono(),
+      id: CAT, label: 'Xbox Cuentas', icon: icono(),
       desc: 'Más de 300 juegos de Xbox 360 y Xbox clásico. Los que elijas se agregan a una ' +
             'cuenta nueva y completa, solo tuya, con contraseña y correo de recuperación a tu nombre.',
       bg: 'radial-gradient(90% 120% at 78% 20%,#12563a,#0c2a1e 45%,#080f0d)'
@@ -61412,7 +61412,7 @@ body.vg-tr-cargando #marketView .section-hero .vgfn-portada{display:none!importa
     panel.__vgV2Obs = true;
     var mo = new MutationObserver(function(){
       var nr = panel.querySelector('.search-no-results');
-      if(nr && !nr.querySelector('.vg-srch-cotizar')){
+      if(false && nr && !nr.querySelector('.vg-srch-cotizar')){
         var q = '';
         try{ q = (document.getElementById('globalSearch') || {}).value || ''; }catch(e){}
         var num = window.WHATSAPP_NUMBER || '526611078412';
@@ -74727,6 +74727,108 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     }
   } catch (e) {}
   window.vgAppBarAccion = accionApp;
+})();
+</script>
+
+<script id="vg-arreglo-buscador-cuentas-v1">
+(function(){
+  'use strict';
+  if(window.__vgArregloBuscadorCuentasV1) return;
+  window.__vgArregloBuscadorCuentasV1 = true;
+  var BASE = 9600000;
+  var juegos = [];
+  var porId = {};
+  function esc(s){ return String(s==null?'':s); }
+  function quitarCotizar(){
+    document.querySelectorAll('.vg-srch-cotizar').forEach(function(a){ a.remove(); });
+  }
+  function renombrarMenu(){
+    document.querySelectorAll('.cat-btn,.side-item').forEach(function(b){
+      if(/xbox\s+retro/i.test(b.textContent||'')){
+        b.childNodes.forEach(function(n){
+          if(n.nodeType===3 && /xbox\s+retro/i.test(n.textContent)) n.textContent=n.textContent.replace(/xbox\s+retro/i,'Xbox Cuentas');
+        });
+        if(/xbox\s+retro/i.test(b.textContent||'')) b.innerHTML=b.innerHTML.replace(/Xbox Retro/g,'Xbox Cuentas');
+      }
+    });
+    try{
+      if(typeof CATEGORIES!=='undefined' && Array.isArray(CATEGORIES)){
+        CATEGORIES.forEach(function(c){ if(c && c.id==='retro') c.label='Xbox Cuentas'; });
+      }
+    }catch(e){}
+  }
+  function entradas(){
+    porId={};
+    return juegos.map(function(g,i){
+      var id=BASE+1+i; porId[id]=g.slug;
+      return {id:id,title:g.title,displayTitle:g.title,
+        description:(g.platform||'Xbox')+' · cuenta nueva',
+        categoryName:'Xbox Cuentas',category:'gaming',
+        image:g.image||'portada.png',alt:g.title,
+        options:[{name:g.platform||'Xbox Cuentas',price:Number(g.venta_mxn||0)}],
+        priceLabel:'$'+Number(g.venta_mxn||0).toLocaleString('es-MX')+' MXN',
+        _vgPlat:g.platform||'',_vgBuscador:true,_vgTR:true};
+    });
+  }
+  function envolver(){
+    if(typeof window.vgExtraSearchIndex==='function' && !window.vgExtraSearchIndex.__vgABC1){
+      var orig=window.vgExtraSearchIndex;
+      var nueva=function(){
+        var base=[]; try{ base=orig()||[]; }catch(e){}
+        if(!juegos.length) return base;
+        base=base.filter(function(e){ var n=Number(e&&e.id); return !(e&&e._vgTR) && !(n>=9000000&&n<9100000); });
+        return base.concat(entradas());
+      };
+      nueva.__vgABC1=true; window.vgExtraSearchIndex=nueva;
+    }
+    if(typeof window.openSearchResultProduct==='function' && !window.openSearchResultProduct.__vgABC1){
+      var origA=window.openSearchResultProduct;
+      var nuevoA=function(id){
+        var n=Number(id);
+        if(n>BASE && n<BASE+100000){
+          var slug=porId[n];
+          var caja=document.getElementById('globalSearch');
+          if(caja){ caja.value=''; caja.blur(); }
+          if(typeof window.showSection==='function') window.showSection('retro');
+          if(slug && typeof window.vgxrVer==='function') setTimeout(function(){ try{ window.vgxrVer(slug); }catch(e){} },320);
+          return;
+        }
+        return origA.apply(this,arguments);
+      };
+      nuevoA.__vgABC1=true; window.openSearchResultProduct=nuevoA;
+    }
+  }
+  function aplicar(d){
+    if(!d || !Array.isArray(d.juegos) || !d.juegos.length) return;
+    juegos=d.juegos;
+    window.__vgCuentasTotal=juegos.length;
+    try{
+      if(window.vgTR && window.vgTR.state){
+        window.vgTR.state.juegos=juegos;
+        window.vgTR.state.listo=true;
+        if(typeof activeCategory!=='undefined' && activeCategory==='retro' && typeof window.vgTR.pintar==='function') window.vgTR.pintar();
+      }
+    }catch(e){}
+    envolver(); renombrarMenu();
+    try{
+      var g=document.getElementById('globalSearch');
+      if(g && g.value && g.value.trim()){
+        g.dispatchEvent(new Event('input',{bubbles:true}));
+        if(typeof window.renderProducts==='function') window.renderProducts();
+      }
+    }catch(e){}
+  }
+  try{ localStorage.removeItem('vgTRCatalogoV1'); }catch(e){}
+  fetch('/api/catalogo-retro-tr?fresco=1&_='+Date.now(),{headers:{Accept:'application/json'}})
+    .then(function(r){ return r.json(); }).then(aplicar).catch(function(){});
+  var obs=new MutationObserver(function(){ quitarCotizar(); renombrarMenu(); });
+  function arrancar(){
+    quitarCotizar(); renombrarMenu(); envolver();
+    if(document.body) obs.observe(document.body,{childList:true,subtree:true});
+    var n=0; var t=setInterval(function(){ quitarCotizar(); renombrarMenu(); envolver(); if(++n>=20) clearInterval(t); },500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar,{once:true});
+  else arrancar();
 })();
 </script>
 </body>
