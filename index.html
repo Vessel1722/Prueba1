@@ -18981,7 +18981,7 @@ function itemsFromPending(){var o=state.pendingOrder||window.pendingPaymentOrder
 async function createOrder(){var c=sb(); if(!c)throw new Error('Supabase no configurado'); var data=itemsFromPending(); if(!data.items.length)throw new Error('No hay pedido activo. Selecciona un producto antes.'); var f=(qs('#proofInput')&&qs('#proofInput').files&&qs('#proofInput').files[0])||null; if(!f)throw new Error('Sube el comprobante para confirmar el pedido.'); var s=session(); if(!s){openAuth(); throw new Error('Inicia sesión para registrar tu pedido.')} var dataUrl=await fileToDataUrl(f); var name=(qs('#vg10PayName')&&qs('#vg10PayName').value.trim())||s.name; var ph=phone((qs('#vg10PayPhone')&&qs('#vg10PayPhone').value)||s.phone); var delivery=(qs('#vg10PayDelivery')&&qs('#vg10PayDelivery').value.trim())||''; var args={p_customer_name:name,p_customer_phone:ph,p_customer_email:s.email||'',p_items:data.items,p_total:data.total,p_delivery_data:delivery,p_proof_data_url:dataUrl,p_proof_file_name:f.name||'comprobante.jpg',p_proof_mime:f.type||'image/jpeg',p_source:data.source}; try{return await rpc('vg_create_order_v10fixed',args)}catch(e){var payload={status:'pendiente',source:data.source,total:data.total,currency:'MXN',items:data.items,customer_name:name,customer_phone:ph,client_name:name,client_phone:ph,customer_email:s.email||'',delivery_data:delivery,product_title:data.items[0].title,product_option:data.items[0].option,proof_data_url:dataUrl,proof_file_name:f.name,proof_mime:f.type,unread_admin:true,unread_client:false}; var r=await c.from('orders').insert(payload).select().single(); if(r.error)throw r.error; return r.data}}
 window.sendPaymentWhatsApp=async function(){var btn=document.activeElement;if(btn)btn.classList.add('vg10-loading'); try{var o=await createOrder(); await sendMessage(orderId(o),'system','Pedido recibido.\n'+orderItemsText(o)+'\nTotal: '+money(orderTotal(o))); qs('#paymentModal')&&qs('#paymentModal').classList.remove('active'); showOrderSuccess(o); if(window.cart&&Array.isArray(window.cart)){window.cart.length=0;try{window.updateCartCount&&window.updateCartCount()}catch(e){}}}catch(e){console.error(e);alert('No se pudo crear el pedido: '+(e.message||e))}finally{if(btn)btn.classList.remove('vg10-loading')}};
 function showOrderSuccess(o){var box=qs('#vg10OrderSuccess'); qs('#vg10OrderSuccessText').textContent='Pedido #'+orderId(o)+' registrado. Te avisaremos cuando soporte responda.'; qs('#vg10GoPurchases').onclick=function(){box.classList.remove('active');openClientPanel('purchases')}; qs('#vg10KeepBrowsing').onclick=function(){box.classList.remove('active')}; box.classList.add('active')}
-function patchButtons(){qsa('button').forEach(function(b){var t=(b.textContent||'').toLowerCase(); if(t.indexOf('activar sonido')>-1||t.indexOf('sonido')>-1)b.style.display='none'; if(t.indexOf('confirmar')>-1&&t.indexOf('comprobante')>-1)b.textContent='✅ Confirmar pedido';}); ensurePaymentUI()}
+function patchButtons(){qsa('button').forEach(function(b){var t=(b.textContent||'').toLowerCase(); if(t.indexOf('activar sonido')>-1||t.indexOf('sonido')>-1)b.style.display='none'; if(t.indexOf('confirmar')>-1&&t.indexOf('comprobante')>-1&&b.textContent.trim()!=='Confirmar pago y enviar comprobante')b.textContent='Confirmar pago y enviar comprobante';}); ensurePaymentUI()}
 
 
 if(typeof window.vgAdminOpen === 'function') window.__vgClassicAdminOpen = window.vgAdminOpen;
@@ -37555,12 +37555,13 @@ button.vg119-incompleto{
         ? 'Falta tu comprobante y aceptar los Términos'
         : 'Falta ' + pendientes[0];
       if(btn.textContent !== _txtFalta) btn.textContent = _txtFalta;
-      if(aviso.textContent !== 'En cuanto lo hagas se activa el botón.')
-        aviso.textContent = 'En cuanto lo hagas se activa el botón.';
+      if(aviso.textContent !== 'Sube tu comprobante y acepta los Términos para continuar.')
+        aviso.textContent = 'Sube tu comprobante y acepta los Términos para continuar.';
     }else{
       if(btn.disabled) btn.disabled = false;
       btn.classList.remove('vg119-incompleto');
-      if(btn.textContent !== textoOriginal) btn.textContent = textoOriginal;
+      if(btn.textContent !== 'Confirmar pago y enviar comprobante')
+        btn.textContent = 'Confirmar pago y enviar comprobante';
       if(aviso.textContent !== '') aviso.textContent = '';
     }
   }
@@ -72718,17 +72719,20 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     var hayFichas = metodos && metodos.querySelector('.vg-pay-method');
     var rotulos = Array.prototype.slice.call(
       cuerpo.querySelectorAll(':scope > .vgpay-rotulo'));
-    var rotDatos = null;
+    var rotDatos = null, rotPagos = null;
     rotulos.forEach(function(r){
-      if(r.textContent === 'Cómo pagas') r.classList.add('vgco-oculto');
+      if(r.textContent === 'Cómo pagas'){ r.classList.add('vgco-oculto'); rotPagos = r; }
       if(r.textContent === 'Tus datos') rotDatos = r;
     });
     var deseado = [];
     function mete(n){ if(n && deseado.indexOf(n) < 0) deseado.push(n); }
     mete(cuerpo.querySelector('.vgco-h:not(.vgco-h-comprobante)'));
     mete(cuerpo.querySelector('.vgco-h:not(.vgco-h-comprobante) + .vgco-sub'));
-    if(candado && !hayFichas){ mete(candado); mete(metodos); }
-    else{ mete(metodos); mete(candado); }
+    /* El rótulo «Cómo pagas» va justo antes de su destino, como lo
+       exige la fase 115; si va al final, ambos módulos se reordenan
+       entre sí sin parar y la ventana parpadea. Sigue oculto. */
+    if(candado && !hayFichas){ mete(rotPagos); mete(candado); mete(metodos); }
+    else{ mete(rotPagos); mete(metodos); mete(candado); }
     mete(card.querySelector('.vgref'));
     mete(rotDatos);
     mete(document.getElementById('vg10PaymentContact'));
