@@ -46131,7 +46131,7 @@ html body footer{padding-bottom:84px !important}
       var pa = ORDEN_PLAT[a.platform] == null ? 9 : ORDEN_PLAT[a.platform];
       var pb = ORDEN_PLAT[b.platform] == null ? 9 : ORDEN_PLAT[b.platform];
       if (pa !== pb) return pa - pb;
-      return String(a.title).localeCompare(String(b.title), 'es');
+      var ta=String(a.title),tb=String(b.title); return ta<tb?-1:(ta>tb?1:0);
     });
   }
   
@@ -59238,7 +59238,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
 
   function refrescarTR() {
     if (state.refrescoP) return state.refrescoP;
-    state.refrescoP = fetch('/api/catalogo-retro-tr?fresco=1&_=' + Date.now(), { headers: { 'Accept': 'application/json' } })
+    state.refrescoP = fetch('/api/catalogo-retro-tr', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         if (!d || !Array.isArray(d.juegos) || !d.juegos.length) throw new Error('catálogo vacío');
@@ -59277,7 +59277,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     state.cargando = true;
     
 
-    state.cargandoP = fetch('/api/catalogo-retro-tr?fresco=1&_=' + Date.now(), { headers: { 'Accept': 'application/json' } })
+    state.cargandoP = fetch('/api/catalogo-retro-tr', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         if (!d || !Array.isArray(d.juegos) || !d.juegos.length) throw new Error('catálogo vacío');
@@ -59443,12 +59443,12 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     var orden = (s && s.value) || 'default';
     if (orden === 'priceAsc') list.sort(function (a, b) { return Number(a.venta_mxn || 0) - Number(b.venta_mxn || 0); });
     else if (orden === 'priceDesc') list.sort(function (a, b) { return Number(b.venta_mxn || 0) - Number(a.venta_mxn || 0); });
-    else if (orden === 'name') list.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'es'); });
+    else if (orden === 'name') list.sort(function (a, b) { var ta=String(a.title),tb=String(b.title); return ta<tb?-1:(ta>tb?1:0); });
     else if (!q) list.sort(function (a, b) {
       var pa = ORDEN_PLAT[a.platform] == null ? 9 : ORDEN_PLAT[a.platform];
       var pb = ORDEN_PLAT[b.platform] == null ? 9 : ORDEN_PLAT[b.platform];
       if (pa !== pb) return pa - pb;
-      return String(a.title).localeCompare(String(b.title), 'es');
+      var ta=String(a.title),tb=String(b.title); return ta<tb?-1:(ta>tb?1:0);
     });
     return list;
   }
@@ -59467,8 +59467,8 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
     var img = g.image || 'portada.png';
     
 
-    if (window.innerWidth < 981 && img.indexOf('store-images.s-microsoft.com/image/') >= 0 && img.indexOf('?') < 0) {
-      img = img + '?w=320&format=jpg';
+    if (img.indexOf('store-images.s-microsoft.com/image/') >= 0 && img.indexOf('?') < 0) {
+      img = img + '?w=480&format=jpg';
     }
     return '<article class="card vgxr-card vg-tr-card' + clasePlat(g) + '">' +
       '<div class="imgbox">' +
@@ -60328,7 +60328,7 @@ window.VG_XBOX_COVER_POR_MS_ID = {"BWM6WTKKGQLC":"https://static.kinguin.net/med
       var sort = (document.getElementById('sortSelect') || {}).value || 'default';
       if (sort === 'priceAsc') res.sort(function (a, b) { return Number(a.venta_mxn || 0) - Number(b.venta_mxn || 0); });
       else if (sort === 'priceDesc') res.sort(function (a, b) { return Number(b.venta_mxn || 0) - Number(a.venta_mxn || 0); });
-      else if (sort === 'name') res.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'es'); });
+      else if (sort === 'name') res.sort(function (a, b) { var ta=String(a.title),tb=String(b.title); return ta<tb?-1:(ta>tb?1:0); });
     } catch (e2) {}
     return res.slice(0, 24);
   }
@@ -74757,9 +74757,12 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       }
     }catch(e){}
   }
+  var __entradasCache=null,__entradasRef=null;
   function entradas(){
+    if(__entradasCache && __entradasRef===juegos) return __entradasCache;
     porId={};
-    return juegos.map(function(g,i){
+    __entradasRef=juegos;
+    __entradasCache=juegos.map(function(g,i){
       var id=BASE+1+i; porId[id]=g.slug;
       return {id:id,title:g.title,displayTitle:g.title,
         description:(g.platform||'Xbox')+' · cuenta nueva',
@@ -74769,6 +74772,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
         priceLabel:'$'+Number(g.venta_mxn||0).toLocaleString('es-MX')+' MXN',
         _vgPlat:g.platform||'',_vgBuscador:true,_vgTR:true};
     });
+    return __entradasCache;
   }
   function envolver(){
     if(typeof window.vgExtraSearchIndex==='function' && !window.vgExtraSearchIndex.__vgABC1){
@@ -74818,13 +74822,13 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       }
     }catch(e){}
   }
-  try{ localStorage.removeItem('vgTRCatalogoV1'); }catch(e){}
-  fetch('/api/catalogo-retro-tr?fresco=1&_='+Date.now(),{headers:{Accept:'application/json'}})
+  /* caché conservada: SWR vg-rendimiento-links-v1 */
+  fetch('/api/catalogo-retro-tr',{headers:{Accept:'application/json'}})
     .then(function(r){ return r.json(); }).then(aplicar).catch(function(){});
   var obs=new MutationObserver(function(){ quitarCotizar(); renombrarMenu(); });
   function arrancar(){
     quitarCotizar(); renombrarMenu(); envolver();
-    if(document.body) obs.observe(document.body,{childList:true,subtree:true});
+    if(document.body){ obs.observe(document.body,{childList:true,subtree:true}); setTimeout(function(){ try{obs.disconnect();}catch(e){} },12000); }
     var n=0; var t=setInterval(function(){ quitarCotizar(); renombrarMenu(); envolver(); if(++n>=20) clearInterval(t); },500);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar,{once:true});
@@ -74992,6 +74996,133 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
  var tries=0; var iv=setInterval(function(){ paint(); if(++tries>80) clearInterval(iv); },500);
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paint); else paint();
  window.__vgSeccionesVesselitoPaint=paint;
+})();
+</script>
+
+<script id="vg-rendimiento-links-cuentas-v1">
+(function(){
+  'use strict';
+  if(window.__vgRendLinksV1) return; window.__vgRendLinksV1=true;
+
+  /* ---------- Links con nombre correcto ---------- */
+  var SLUG={retro:'xbox-cuentas',gaming:'coins',actas:'actas-gob',xbox:'xbox',fortnite:'fortnite',
+            streaming:'streaming',software:'software',redes:'redes',all:'inicio'};
+  var INTERNO={'xbox-cuentas':'retro',cuentas:'retro',retro:'retro','xbox-retro':'retro',
+               coins:'gaming',gaming:'gaming','actas-gob':'actas',actas:'actas',
+               'xbox-one-series':'xbox',xbox:'xbox',fortnite:'fortnite',streaming:'streaming',
+               software:'software',redes:'redes',inicio:'all',todos:'all',all:'all'};
+  function reescribirUrl(u){
+    try{
+      if(typeof u!=='string' || u.indexOf('seccion=')<0) return u;
+      return u.replace(/([?&]seccion=)([^&#]+)/,function(m,p,v){
+        var interno=INTERNO[decodeURIComponent(v).toLowerCase()];
+        return interno ? p+(SLUG[interno]||interno) : m;
+      });
+    }catch(e){ return u; }
+  }
+  ['replaceState','pushState'].forEach(function(k){
+    var orig=history[k];
+    if(!orig || orig.__vgRL1) return;
+    var envuelto=function(state,title,url){
+      return orig.call(history,state,title,reescribirUrl(url));
+    };
+    envuelto.__vgRL1=true; history[k]=envuelto;
+  });
+  function arreglarAnclas(){
+    document.querySelectorAll('a[href*="seccion="]').forEach(function(a){
+      var h=a.getAttribute('href'); var n=reescribirUrl(h);
+      if(n!==h) a.setAttribute('href',n);
+    });
+  }
+  window.vgCopyRetroLink=function(){
+    var url=location.origin+location.pathname+'?seccion=xbox-cuentas';
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        if(typeof window.showToast==='function') window.showToast('Link copiado','Link directo de Xbox Cuentas copiado.');
+      }).catch(function(){ prompt('Copia este link:',url); });
+    } else prompt('Copia este link:',url);
+  };
+  function abrirDesdeUrl(){
+    try{
+      var p=new URLSearchParams(location.search||'');
+      var sec=String(p.get('seccion')||'').toLowerCase();
+      if(!sec || p.get('producto')) return;
+      var interno=INTERNO[sec]; if(!interno) return;
+      /* URL visible siempre con nombre correcto (link viejo retro -> xbox-cuentas) */
+      var destino=location.pathname+'?seccion='+(SLUG[interno]||interno);
+      if(location.pathname+location.search!==destino) history.replaceState({vgSeccion:interno},'',destino);
+      if(interno==='all') return;
+      var intentos=0;
+      (function esperar(){
+        var activa=''; try{ activa=String(window.activeCategory||''); }catch(e){}
+        if(activa===interno) return;
+        if(typeof window.showSection==='function'){ window.showSection(interno); return; }
+        if(++intentos<40) setTimeout(esperar,200);
+      })();
+    }catch(e){}
+  }
+
+  /* ---------- Catálogo Xbox Cuentas: caché instantánea + revalidación ---------- */
+  var CLAVE='vgTRCatalogoV1', FRESCA_MS=600000, enVuelo=null, revalidado=false;
+  function leerCache(){
+    try{
+      var o=JSON.parse(localStorage.getItem(CLAVE)||'null');
+      if(o && Array.isArray(o.juegos) && o.juegos.length && typeof o.t==='number') return o;
+    }catch(e){}
+    return null;
+  }
+  function guardar(d){
+    try{ localStorage.setItem(CLAVE,JSON.stringify({t:Date.now(),juegos:d.juegos,
+      tc:Number(d.tipo_cambio||0.38),minimoMxn:Number(d.minimo_mxn||200),fuente:d.fuente||''})); }catch(e){}
+  }
+  function respuesta(d){
+    return new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}});
+  }
+  var fetchOrig=window.fetch;
+  if(fetchOrig && !fetchOrig.__vgRL1){
+    var fetchNuevo=function(input,init){
+      var url=String((input&&input.url)||input||'');
+      if(url.indexOf('/api/catalogo-retro-tr')<0) return fetchOrig.apply(this,arguments);
+      var cache=leerCache();
+      var pedirRed=function(){
+        if(!enVuelo){
+          enVuelo=fetchOrig.call(window,'/api/catalogo-retro-tr',{headers:{Accept:'application/json'}})
+            .then(function(r){ return r.clone().json().then(function(d){
+              if(d&&Array.isArray(d.juegos)&&d.juegos.length) guardar(d);
+              return d;
+            }); })
+            .then(function(d){ enVuelo=null; return d; })
+            .catch(function(e){ enVuelo=null; throw e; });
+        }
+        return enVuelo;
+      };
+      if(cache){
+        var edad=Date.now()-cache.t;
+        if(edad>FRESCA_MS && !revalidado){
+          revalidado=true;
+          pedirRed().then(function(d){
+            /* actualiza estado en vivo si la sección está abierta */
+            try{
+              if(window.vgTR&&window.vgTR.state&&d&&d.juegos&&d.juegos.length!==window.vgTR.state.juegos.length){
+                window.vgTR.state.juegos=d.juegos;
+                if(String(window.activeCategory||'')==='retro'&&typeof window.vgTR.pintar==='function') window.vgTR.pintar();
+              }
+            }catch(e){}
+          }).catch(function(){});
+        }
+        return Promise.resolve(respuesta({juegos:cache.juegos,tipo_cambio:cache.tc,
+          minimo_mxn:cache.minimoMxn,fuente:cache.fuente||'cache'}));
+      }
+      return pedirRed().then(respuesta);
+    };
+    fetchNuevo.__vgRL1=true; window.fetch=fetchNuevo;
+  }
+
+  function arrancar(){ arreglarAnclas(); abrirDesdeUrl(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar,{once:true});
+  else arrancar();
+  window.addEventListener('popstate',function(){ setTimeout(abrirDesdeUrl,60); });
+  document.addEventListener('click',function(){ setTimeout(arreglarAnclas,300); },true);
 })();
 </script>
 </body>
