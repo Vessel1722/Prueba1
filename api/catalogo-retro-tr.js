@@ -240,10 +240,12 @@ function ponerCache(res, fresco, ligera) {
    distinto al orden de PLATAFORMAS de la primera parte, que no se toca. */
 const PLATAFORMAS_BLOQUES = ['Xbox 360', 'Clásico', 'Xbox One', 'Xbox Series', 'Xbox One / Series'];
 const ORDENES_PAGINA = {
-  default: 'title.asc',
-  priceAsc: 'venta_mxn.asc,title.asc',
-  priceDesc: 'venta_mxn.desc,title.asc',
-  name: 'title.asc',
+  default: 'title.asc,slug.asc',
+  priceAsc: 'venta_mxn.asc,title.asc,slug.asc',
+  precio_asc: 'venta_mxn.asc,title.asc,slug.asc',
+  priceDesc: 'venta_mxn.desc,title.asc,slug.asc',
+  precio_desc: 'venta_mxn.desc,title.asc,slug.asc',
+  name: 'title.asc,slug.asc',
   titulo: 'title.asc',
   'precio-asc': 'venta_mxn.asc,title.asc',
   'precio-desc': 'venta_mxn.desc,title.asc',
@@ -302,6 +304,7 @@ async function generarPagina(raiz, clave, p) {
   qs += filtroPlataforma(p.plataforma);
   if (p.busqueda) qs += `&title=ilike.${encodeURIComponent('*' + p.busqueda + '*')}`;
   if (p.precioMax > 0) qs += `&venta_mxn=lte.${p.precioMax}`;
+  if (p.precioMin > 0) qs += `&venta_mxn=gte.${p.precioMin}`;
   const d = await consultarPagina(raiz, clave, qs);
   return {
     juegos: d.juegos,
@@ -357,11 +360,12 @@ function derivarLigera(p) {
     rows = rows.filter((j) => sinAcentos(j.title).includes(term));
   }
   if (p.precioMax > 0) rows = rows.filter((j) => Number(j.venta_mxn || 0) <= p.precioMax);
-  const porTitulo = (a, b) => String(a.title).localeCompare(String(b.title), 'es');
+  if (p.precioMin > 0) rows = rows.filter((j) => Number(j.venta_mxn || 0) >= p.precioMin);
+  const porTitulo = (a, b) => String(a.title).localeCompare(String(b.title), 'es') || String(a.slug).localeCompare(String(b.slug));
   rows = rows.slice();
-  if (p.orden === 'priceAsc' || p.orden === 'precio-asc') {
+  if (p.orden === 'priceAsc' || p.orden === 'precio-asc' || p.orden === 'precio_asc') {
     rows.sort((a, b) => (a.venta_mxn - b.venta_mxn) || porTitulo(a, b));
-  } else if (p.orden === 'priceDesc' || p.orden === 'precio-desc') {
+  } else if (p.orden === 'priceDesc' || p.orden === 'precio-desc' || p.orden === 'precio_desc') {
     rows.sort((a, b) => (b.venta_mxn - a.venta_mxn) || porTitulo(a, b));
   } else {
     rows.sort(porTitulo);
@@ -388,7 +392,8 @@ function recortarBloques(datos, p) {
 
 async function responderPagina(req, res, raiz, clave, fresco) {
   const q = req.query || {};
-  const platRaw = String(q.plataforma || '');
+  const ALIAS_PLAT = { 'Xbox Clásico': 'Clásico', 'Xbox Clasico': 'Clásico', 'Xbox Series X|S': 'Xbox Series', 'Xbox Series X': 'Xbox Series' };
+  const platRaw = ALIAS_PLAT[String(q.plataforma || '')] || String(q.plataforma || '');
   const p = {
     parte: String(q.parte || '') === 'bloques' ? 'bloques' : 'pagina',
     porBloque: Math.max(4, Math.min(12, parseInt(q.por_bloque, 10) || 12)),
@@ -398,6 +403,7 @@ async function responderPagina(req, res, raiz, clave, fresco) {
     busqueda: limpiarBusqueda(q.busqueda),
     orden: ORDENES_PAGINA[String(q.orden || '')] ? String(q.orden) : 'default',
     precioMax: Math.max(0, Math.min(100000, parseInt(q.precio_max, 10) || 0)),
+    precioMin: Math.max(0, Math.min(100000, parseInt(q.precio_min, 10) || 0)),
   };
   /* V27: bloques comparte una sola entrada canónica para PC y móvil. */
   const llave = p.parte === 'bloques' ? 'bloques' : JSON.stringify(p);
