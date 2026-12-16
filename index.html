@@ -60,14 +60,8 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
-<style id="vg-transicion-v30">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vgfade30 .18s ease both}
-::view-transition-new(root){animation:vgfade30 .18s ease reverse both}
-@keyframes vgfade30{to{opacity:0}}
-html.vg-sin-carga #vgPageLoader{display:none!important}
-</style>
-<script id="vg-transicion-v30-early">
+<style id="vg-transicion-v32">html{background:#05070d}html.vg-sin-carga,html.vg-sin-carga body{background:#05070d!important}html.vg-sin-carga body{visibility:hidden}html.vg-sin-carga.vg-listo body{visibility:visible}html.vg-sin-carga #vgPageLoader{display:none!important}</style><script type="speculationrules" id="vg-speculation-v32">{"prerender":[{"source":"list","urls":["/xbox-cuentas.html"],"eagerness":"moderate"}]}</script>
+<script id="vg-transicion-v32-early">
 (function(){'use strict';
 /* V30: volver desde Xbox Cuentas ligera se siente cambio de sección,
    no inicio nuevo: sin pantalla de carga con %, sección pedida directo. */
@@ -79,6 +73,33 @@ try{
   if(params.get('desde')==='cuentas'||marca){
     document.documentElement.classList.add('vg-sin-carga');
     window.__vgSinCarga=true;
+    /* V32: nada de destello blanco/diseño viejo. El body queda oculto sobre
+       fondo oscuro hasta que el header moderno y la sección estén pintados;
+       con prerender eso ya viene listo al activar. Timeout corto de salida. */
+    var t0=Date.now();
+    var revelar=function(){
+      if(document.documentElement.classList.contains('vg-listo'))return;
+      document.documentElement.classList.add('vg-listo');
+    };
+    window.__vgRevelarRetorno=revelar;
+    var listo=function(){
+      try{
+        var brand=document.querySelector('.vg-brand-v2');
+        var chips=document.querySelectorAll('#catRow .cat-btn,.category-row .cat-btn');
+        var market=document.getElementById('marketView');
+        var home=document.getElementById('homeView');
+        var vista=(market&&market.classList.contains('active'))||
+                  (home&&home.classList.contains('active'));
+        return !!(brand&&chips.length>=8&&vista);
+      }catch(e){return false;}
+    };
+    var vigilar=function(){
+      if(listo()||Date.now()-t0>2000){revelar();return;}
+      setTimeout(vigilar,40);
+    };
+    vigilar();
+    document.addEventListener('prerenderingchange',vigilar);
+    window.addEventListener('pageshow',vigilar);
     if(params.has('desde')){
       params.delete('desde');
       var qs=params.toString();

@@ -26,15 +26,7 @@
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap">
-<style id="vg-transicion-v30">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vgfade30 .18s ease both}
-::view-transition-new(root){animation:vgfade30 .18s ease reverse both}
-@keyframes vgfade30{to{opacity:0}}
-main.wrap{animation:vgentra30 .18s ease both}
-@keyframes vgentra30{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){main.wrap{animation:none}}
-</style>
+<style id="vg-transicion-v32">html{background:#05070d}</style><script type="speculationrules" id="vg-speculation-v32">{"prerender":[{"source":"list","urls":["/?seccion=inicio&desde=cuentas","/?seccion=coins&desde=cuentas","/?seccion=fortnite&desde=cuentas","/?seccion=xbox&desde=cuentas","/?seccion=streaming&desde=cuentas","/?seccion=software&desde=cuentas","/?seccion=actas-gob&desde=cuentas","/?seccion=redes&desde=cuentas"],"eagerness":"moderate"}]}</script>
 <style>
 /* v23: mismo aspecto que Xbox Cuentas actual en Prueba1 (clases y valores
    tomados del servido: topbar Moderna B, chips, sidebar lateral, banner G
@@ -1218,7 +1210,7 @@ try{
 pintarSecciones();pintarLateral();pintarCarrito();skeleton(6);
 if(esBloques())cargarBloques();else cargarLista(true);
 </script>
-<script id="vg-transicion-v30">
+<script id="vg-transicion-v32">
 (function(){'use strict';
 /* V30: salir a otra sección se siente cambio interno: marca para que el
    index salte su pantalla de carga y prefetch del index en idle/hover. */
@@ -1234,13 +1226,20 @@ function idle(){ if('requestIdleCallback' in window)
   else setTimeout(prefetchIndex,2500); }
 if(document.readyState==='complete')idle();
 else window.addEventListener('load',idle,{once:true});
+var preSec={};
+ function prefetchSeccion(href){
+   if(!href||preSec[href])return; preSec[href]=1;
+   try{var l=document.createElement('link');l.rel='prefetch';
+       l.href=href;l.as='document';document.head.appendChild(l);}catch(e){}
+ }
+ window.__vgPrefetchSeccion=prefetchSeccion;
 document.addEventListener('pointerover',function(ev){
-  var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
-  if(a)prefetchIndex();
+   var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
+   if(a){prefetchIndex();prefetchSeccion(a.getAttribute('href'));}
 },true);
 document.addEventListener('touchstart',function(ev){
-  var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
-  if(a)prefetchIndex();
+   var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
+   if(a){prefetchIndex();prefetchSeccion(a.getAttribute('href'));}
 },{capture:true,passive:true});
 document.addEventListener('click',function(ev){
   var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
