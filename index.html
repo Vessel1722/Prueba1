@@ -76395,6 +76395,10 @@ body.vg35-on #sectionHero{display:block!important}
 #productsGrid.vg-list-view .vg35-card .detail-btn{white-space:nowrap}
 @media(max-width:600px){#productsGrid.vg-list-view .vg35-card{height:auto!important;min-height:84px}
  #productsGrid.vg-list-view .vg35-card h3{min-width:100px;font-size:14px}}
+
+.vg38-minimo{display:block!important;margin:8px 0 10px;background:#c81e1e;color:#fff;
+ font-weight:900;padding:8px 12px;border-radius:10px;font-size:15px;text-align:center}
+body.vg35-on #vgGpBanner,body.vg35-on .vg-gp-banner{display:none!important}
 </style>
 <script id="vg-cuentas-interna-v35-script">
 (function(){'use strict';
@@ -76419,7 +76423,27 @@ function guardar(c){try{localStorage.setItem('vg_cart_v2',JSON.stringify(c));}ca
   var el=document.getElementById(id);if(el)el.textContent=c.length;});
  if(typeof window.updateCartCount==='function')try{window.updateCartCount();}catch(e){}
  if(typeof window.renderCart==='function')try{window.renderCart();}catch(e){}
+ corregirMinimoCarrito();
  try{document.dispatchEvent(new CustomEvent('vg-cart-changed'));}catch(e){}}
+function corregirMinimoCarrito(){
+ var modal=document.getElementById('cartModal');if(!modal)return;
+ var total=totalCuentas(),falta=200-total;
+ var nota=modal.querySelector('.vg-tr-carrito-nota');
+ if(total>0&&falta>0){
+  if(!nota){nota=document.createElement('div');nota.className='vg-tr-carrito-nota';
+   var pie=modal.querySelector('.vgc-pie')||modal.querySelector('.modal-actions');
+   if(pie)pie.parentNode.insertBefore(nota,pie);else modal.appendChild(nota);}
+  nota.textContent='Compra mínima $200 MXN por cuenta · Llevas '+money(total)+
+   ' · Te faltan '+money(falta)+' para completar tu compra.';
+  nota.style.display='';
+ }else if(nota)nota.remove();
+ modal.querySelectorAll('.vgc-cta,.modal-actions .primary').forEach(function(b){
+  if(/ir a pagar|comprar/i.test(b.textContent||'')){
+   var bloqueado=total>0&&falta>0;
+   b.disabled=bloqueado;
+   b.style.opacity=bloqueado?'.45':'';
+   b.style.pointerEvents=bloqueado?'none':'';
+   b.title=bloqueado?('Te faltan '+money(falta)+' para la compra mínima de $200 MXN'):'';}});}
 function totalCuentas(){return carrito().filter(function(it){return it&&it.vg_tr;})
  .reduce(function(a,it){return a+Number(it.price||0);},0);}
 function limpiarToast(){var t=document.getElementById('vgToast');
@@ -76437,7 +76461,7 @@ window.vg35Toggle=function(btn){var g=JSON.parse(btn.getAttribute('data-g'));var
    falta>0?('Te faltan '+money(falta)+' para la compra mínima de $200 MXN.')
           :'Ya completaste la compra mínima de $200 MXN.');}};
 function sincronizarBotones(slug,dentro){
- document.querySelectorAll('.vg35-card [data-g],#vg37FichaBtn').forEach(function(b){
+ document.querySelectorAll('.vg35-card button.detail-btn[data-g],#vg37FichaBtn').forEach(function(b){
   try{var gg=JSON.parse(b.getAttribute('data-g'));if(gg.slug!==slug)return;}catch(e){return;}
   b.textContent=dentro?'✓ Agregado · Quitar':'+ Agregar';});}
 function tarjeta(g){var dentro=enCarrito(g.slug);
@@ -76453,16 +76477,20 @@ function tarjeta(g){var dentro=enCarrito(g.slug);
  (dentro?'✓ Agregado · Quitar':'+ Agregar')+'</button></div></div></article>';}
 window.vg37Ficha=function(el){var g;try{g=JSON.parse(el.getAttribute('data-g'));}catch(e){return;}
  var modal=document.getElementById('productModal');if(!modal)return;
- var img=document.getElementById('modalImage');if(img)img.src=img320(g.image);
+ var img=document.getElementById('modalImage');
+ if(img){img.removeAttribute('srcset');img.alt=g.title;img.src=img320(g.image);}
  var box=document.getElementById('modalImageBox');
- if(box)box.style.backgroundImage="url('"+img320(g.image)+"')";
+ if(box){box.style.backgroundImage='';box.style.backgroundImage="url('"+img320(g.image)+"')";}
  var t=document.getElementById('modalTitle');if(t)t.textContent=g.title;
  var cat=document.getElementById('modalCat');if(cat)cat.textContent=g.platform+' · Cuenta nueva';
  var d=document.getElementById('modalDesc');
  if(d)d.textContent='Se entrega en cuenta nueva. Compra mínima de $200 MXN en esta sección.';
  var op=document.getElementById('modalOptions');
  if(op)op.innerHTML='<div class="option active"><b>'+esc(g.platform)+' · cuenta nueva</b><strong>'+money(g.venta_mxn)+'</strong></div>';
- modal.querySelectorAll('.modal-actions .primary').forEach(function(b){
+ var primarios=modal.querySelectorAll('.modal-actions .primary');
+ primarios.forEach(function(b,i){
+  if(i>0){b.style.display='none';b.setAttribute('data-vg38-oculto','1');return;}
+  b.style.display='';b.removeAttribute('data-vg38-oculto');
   b.id='vg37FichaBtn';b.setAttribute('data-g',JSON.stringify(g));
   b.textContent=enCarrito(g.slug)?'✓ Agregado · Quitar':'+ Agregar';
   b.onclick=function(){window.vg35Toggle(b);};});
@@ -76496,8 +76524,14 @@ function banner(){var hero=document.getElementById('sectionHero');if(!hero)retur
  hero.innerHTML='<div id="vg35Banner"><div class="vg35-txt"><h2>XBOX CUENTAS</h2>'+
  '<p class="vg35-spec">'+(estado.totalCat?fmt(estado.totalCat)+' juegos':'Juegos')+
  ' en cuenta nueva · Xbox 360, Clásico, One y Series · Entrega digital</p>'+
- '<span class="vg35-min">COMPRA MÍNIMA $200 MXN EN ESTA SECCIÓN</span></div>'+
- '<img src="/vesselito-xbox.webp" alt="Vesselito" onerror="this.style.display=\'none\'"></div>';}
+ '</div>'+
+ '<img src="/vesselito-xbox.webp" alt="Vesselito" onerror="this.style.display=\'none\'"></div>';
+ var min=document.getElementById('vg38Minimo');
+ if(!min){min=document.createElement('div');min.id='vg38Minimo';
+  min.className='vg35-min vg38-minimo';
+  min.textContent='COMPRA MÍNIMA $200 MXN EN ESTA SECCIÓN';
+  hero.insertAdjacentElement('afterend',min);}
+ min.style.display='';}
 
 function marcarChip(){document.querySelectorAll('#catRow .cat-btn,#sideList .side-item')
  .forEach(function(b){var es=b.getAttribute('data-seccion')==='xbox-cuentas';
@@ -76512,7 +76546,9 @@ function limpiarBusquedas(){estado.q='';
  var inp=document.getElementById('vg35Buscar');if(inp)inp.value='';
  var panel=document.getElementById('searchResultsPanel');
  if(panel)panel.classList.remove('active');}
-function restaurarHero(){var hero=document.getElementById('sectionHero');if(!hero)return;
+function restaurarHero(){var min=document.getElementById('vg38Minimo');
+ if(min)min.remove();
+ var hero=document.getElementById('sectionHero');if(!hero)return;
  if(document.getElementById('vg35Banner')){
   hero.classList.remove('vgsv');
   hero.innerHTML='<div class="section-hero-content">'+
@@ -76567,10 +76603,20 @@ function cargar(mas){var miGen=mas?estado.gen:++estado.gen;estado.cargando=true;
   if(!mas)grid.innerHTML='<p style="padding:14px">No cargó el catálogo. '+
    '<button type="button" onclick="window.vg35Reintentar()">Reintentar</button></p>';});}
 window.vg35Reintentar=function(){cargar(false);};
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#cartModal'))
+  setTimeout(corregirMinimoCarrito,60);},true);
+(function(){var cm=document.getElementById('cartModal');
+ if(cm&&typeof MutationObserver!=='undefined'){
+  var pend=false;
+  new MutationObserver(function(){if(pend)return;pend=true;
+   setTimeout(function(){pend=false;corregirMinimoCarrito();},40);})
+   .observe(cm,{childList:true,subtree:true,attributes:true,
+    attributeFilter:['class']});}})();
 /* Guardia DOM: ningun escritor viejo resucita dentro de la seccion. */
 var guardiaObs=null,repintando=false;
 function limpiarIntrusos(){
- document.querySelectorAll('#vgMinimoCuentas,#vgBuscadorXbox,.vg-gp-xbox-card')
+ document.querySelectorAll('#vgMinimoCuentas,#vgBuscadorXbox,.vg-gp-xbox-card,#vgGpBanner,.vg-gp-banner')
   .forEach(function(n){n.remove();});
  var ev=document.getElementById('emptyState');if(ev)ev.style.display='none';
  if(estado.activo){document.body.classList.add('vg35-on');
@@ -76581,7 +76627,7 @@ function limpiarIntrusos(){
    var mm=document.getElementById('vg35Mas');if(mm)mm.remove();}}
  var hero=document.getElementById('sectionHero');
  if(hero&&estado.activo&&(!document.getElementById('vg35Banner')||
-  !hero.querySelector('.vg35-min')))banner();
+  !document.getElementById('vg38Minimo')))banner();
  var t=document.getElementById('productsTitle');if(t)t.style.display='none';
  var grid=document.getElementById('productsGrid');
  if(grid&&estado.activo&&estado.ultimoHtml&&!estado.cargando){
@@ -76628,7 +76674,7 @@ function entrar(qInicial){
  limpiarBusquedas();if(qInicial)estado.q=String(qInicial);
  var sel0=document.getElementById('sortSelect');if(sel0)sel0.value='default';
  var ev1=document.getElementById('emptyState');if(ev1)ev1.style.display='none';
- document.querySelectorAll('.vg-gp-xbox-card').forEach(function(n){n.remove();});
+ document.querySelectorAll('.vg-gp-xbox-card,#vgGpBanner,.vg-gp-banner').forEach(function(n){n.remove();});
  document.body.classList.add('vg35-on');
  var home=document.getElementById('homeView'),market=document.getElementById('marketView');
  if(home)home.classList.remove('active');if(market)market.classList.add('active');
