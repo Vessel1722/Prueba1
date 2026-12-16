@@ -25,23 +25,76 @@ module.exports = async (req, res) => {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
     return res.status(500).json({ error: 'Faltan las variables de entorno de Supabase en Vercel.' });
   }
-  /* Game Pass (fusión 2026-12-11, límite de 12 funciones de Vercel):
-     /api/precio?gamepass=1 es PÚBLICO y devuelve { productos } con los dos
-     códigos (trial 111117 y personal 157341) desde vg_gamepass_precios.
-     El rewrite de vercel.json mantiene viva la dirección vieja
-     /api/gamepass-precios. Esta rama corre ANTES del control de admin. */
+  /* Game Pass (fusión 2026-12-11, límite de 12 funciones de Vercel;
+     editor 2026-12-15 fusionado AQUÍ, sin función nueva):
+     GET /api/precio?gamepass=1 es PÚBLICO y devuelve { productos } con los
+     dos códigos (trial 111117 y personal 157341) desde vg_gamepass_precios;
+     con sesión admin verificada también costo_mxn/margen para el editor.
+     POST /api/precio?gamepass=1 (solo admin) guarda el precio manual de
+     Miguel y recalcula margen = precio - costo_mxn, para que el repaso
+     (venta = costo + margen) conserve su ganancia. Tope 90% Xbox a $5.
+     El rewrite de vercel.json mantiene viva /api/gamepass-precios (GET).
+     Esta rama corre ANTES del control de admin general. */
   if (String(req.query.gamepass || '') === '1') {
-    try {
-      const filas = await P.supa('vg_gamepass_precios?select=kinguin_id,tipo,precio_venta,estado,xbox_precio,updated_at&order=kinguin_id.asc');
-      const productos = (Array.isArray(filas) && filas.length ? filas : SEMILLA).map((f) => ({
+    const TIPOS = { trial: 111117, personal: 157341 };
+    const filasGP = async () => {
+      const f = await P.supa('vg_gamepass_precios?select=kinguin_id,tipo,precio_venta,costo_mxn,margen,estado,xbox_precio,updated_at&order=kinguin_id.asc');
+      return Array.isArray(f) && f.length ? f : SEMILLA;
+    };
+    const publicas = (filas, conCosto) => filas.map((f) => {
+      const prod = {
         kinguin_id: Number(f.kinguin_id),
         tipo: String(f.tipo),
         precio_venta: Number(f.precio_venta || 0),
         estado: String(f.estado || 'activo'),
         xbox_precio: f.xbox_precio != null ? Number(f.xbox_precio) : null,
         updated_at: f.updated_at || null,
-      }));
-      return res.json({ productos });
+      };
+      if (conCosto) {
+        prod.costo_mxn = f.costo_mxn != null ? Number(f.costo_mxn) : null;
+        prod.margen = f.margen != null ? Number(f.margen) : null;
+      }
+      return prod;
+    });
+    if (req.method === 'POST') {
+      try {
+        const admin = await P.esAdmin(req);
+        if (!admin.ok) return res.status(403).json({ error: admin.motivo || 'Solo el administrador puede editar Game Pass.' });
+        const cambios = req.body && Array.isArray(req.body.cambios) ? req.body.cambios : [];
+        if (!cambios.length) return res.status(400).json({ error: 'No llegaron cambios.' });
+        const porTipo = new Map((await filasGP()).map((f) => [String(f.tipo), f]));
+        for (const c of cambios) {
+          const tipo = String(c.tipo || '');
+          if (!TIPOS[tipo]) return res.status(400).json({ error: 'Tipo no válido: ' + tipo });
+          const precio = Math.round(Number(c.precio_venta));
+          const estado = String(c.estado || 'activo');
+          if (!Number.isFinite(precio) || precio < 1) return res.status(400).json({ error: 'Precio no válido para ' + tipo + '.' });
+          if (estado !== 'activo' && estado !== 'oculto') return res.status(400).json({ error: 'Estado no válido para ' + tipo + '.' });
+          const fila = porTipo.get(tipo) || {};
+          const xbox = Number(fila.xbox_precio || 339);
+          const tope = Math.floor((xbox * 0.9) / 5) * 5;
+          if (precio > tope) return res.status(400).json({ error: 'El precio de ' + tipo + ' no puede pasar el tope de $' + tope + ' MXN (90% de Xbox $' + xbox + ').' });
+          const costo = fila.costo_mxn != null ? Number(fila.costo_mxn) : null;
+          const cuerpo = { precio_venta: precio, estado, updated_at: new Date().toISOString() };
+          if (costo != null) cuerpo.margen = precio - costo;
+          await P.supa('vg_gamepass_precios?kinguin_id=eq.' + TIPOS[tipo], {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify(cuerpo),
+          });
+        }
+        return res.json({ productos: publicas(await filasGP(), true) });
+      } catch (e) {
+        return res.status(500).json({ error: 'No se pudo guardar: ' + String(e.message || e).slice(0, 160) });
+      }
+    }
+    try {
+      let conCosto = false;
+      if (req.headers.authorization) {
+        const admin = await P.esAdmin(req);
+        conCosto = !!admin.ok;
+      }
+      return res.json({ productos: publicas(await filasGP(), conCosto) });
     } catch (e) {
       return res.json({ productos: SEMILLA, aviso: 'tabla no disponible, precios semilla' });
     }
