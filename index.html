@@ -76737,7 +76737,7 @@ else setTimeout(arranque,50);
   }
   function cargar(){
     return token().then(function(t){
-      return fetch('/api/gamepass-precios',{cache:'no-store',headers:t?{Authorization:'Bearer '+t}:{}})
+      return fetch('/api/precio?gamepass=1',{cache:'no-store',headers:t?{Authorization:'Bearer '+t}:{}})
         .then(function(r){return r.json();});
     }).then(function(d){
       var out={};
@@ -76784,7 +76784,7 @@ else setTimeout(arranque,50);
         msg.textContent='Guardando…';
         token().then(function(t){
           if(!t) throw new Error('No se encontró tu sesión de admin. Sal del panel y vuelve a entrar.');
-          return fetch('/api/gamepass-precios',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({cambios:cambios})});
+          return fetch('/api/precio?gamepass=1',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({cambios:cambios})});
         }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||('Error '+r.status));return d;});})
         .then(function(d){
           msg.textContent='Guardado: '+((d.productos||[]).map(function(p){return p.tipo+' '+fmt(p.precio_venta)+' ('+p.estado+')';}).join(' · '))+'. Recarga la tienda para verlo.';
