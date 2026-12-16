@@ -73420,6 +73420,37 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
  .vgab-card{padding:16px}.vgab-step{grid-template-columns:92px 1fr 68px}
  .vgab-controls{width:100%}.vgab-seg button{padding:8px 11px}
 }
+/* vg-mapa-d-v1 */
+.vgmd{margin-top:12px}
+.vgmd-panel{background:#0c0e21;border:1px solid #232344;border-radius:16px;padding:14px 16px;min-width:0}
+.vgmd-titulo{color:#a8adcf;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.vgmd-titulo-mint{color:#2dd4bf}
+.vgmd-mundo svg,.vgmd-zoom svg{display:block;width:100%;height:auto}
+.vgmd-tierra{fill:none;stroke:#646eb4;stroke-width:3.4;stroke-linecap:round;opacity:.85}
+.vgmd-zoom .vgmd-tierra{stroke-width:5}
+.vgmd-zoomrect{fill:none;stroke:#2dd4bf;stroke-width:2.4}
+.vgmd-halo{opacity:.18}
+.vgmd-pt{stroke:#fff;stroke-width:1.6}
+.vgmd-pt-pais{fill-opacity:.35;stroke-dasharray:3 2}
+.vgmd-pill rect{fill:rgba(7,9,24,.92);stroke-width:1.6}
+.vgmd-pill text{fill:#f6f8ff;font-size:11.5px;font-weight:750;text-anchor:middle}
+.vgmd-abajo{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.vgmd-fila{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #1c1c30}
+.vgmd-fila:last-child{border-bottom:0}
+.vgmd-flag{font-size:19px;line-height:1.25;flex:0 0 auto}
+.vgmd-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;margin-top:5px}
+.vgmd-fila-main{flex:1;min-width:0}
+.vgmd-fila-top{display:flex;justify-content:space-between;gap:10px;color:#f4f4f8;font-weight:750;font-size:14px}
+.vgmd-fila-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vgmd-bar{height:6px;border-radius:3px;background:#2a2d52;margin:6px 0 4px;overflow:hidden}
+.vgmd-bar i{display:block;height:100%;border-radius:3px}
+.vgmd-meta{color:#8b8ba3;font-size:11.5px;margin-top:2px}
+.vgmd-sindato{background:#2a2212;border:1px solid #ffbe50;border-radius:12px;padding:10px 12px;margin-top:10px;color:#ffbe50}
+.vgmd-sindato .vgmd-meta{color:#c9b48a}
+.vgmd-nota{color:#8b8ba3;font-size:12px;margin:10px 2px 0}
+.vgmd-vacio{padding:10px 2px}
+@media(max-width:1100px){.vgmd-abajo{grid-template-columns:1fr 1fr}.vgmd-zoom{grid-column:1/-1}}
+@media(max-width:640px){.vgmd-abajo{grid-template-columns:1fr}.vgmd-panel{padding:12px}.vgmd-pill text{font-size:13px}}
 </style>
 <script id="vg-analitica-b-v3-js">
 (function () {
@@ -73620,82 +73651,354 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
   }
 
    
+  /* vg-mapa-d-v1: mapa híbrido D (mundial punteado + zoom México + top países/ciudades).
+     Coordenadas reales lon/lat; sin dato honesto, ningún punto inventado. */
   var COORD_CIUDAD = {
-    'tijuana':[10,36],'mexicali':[17,41],'ensenada':[10,44],'san diego':[11,31],
-    'ciudad de mexico':[33,63],'mexico city':[33,63],'cdmx':[33,63],'guadalajara':[27,56],
-    'monterrey':[40,49],'puebla':[35,64],'leon':[30,55],'queretaro':[32,58],'merida':[47,58],
-    'cancun':[51,60],'chihuahua':[25,40],'ciudad juarez':[22,35],'juarez':[22,35],
-    'hermosillo':[17,38],'culiacan':[21,49],'veracruz':[39,63],'oaxaca':[35,69],
-    'toluca':[31,62],'aguascalientes':[29,53],'san luis potosi':[32,53],'saltillo':[36,48],
-    'torreon':[30,46],'durango':[26,50],'morelia':[29,60],'villahermosa':[43,66],
-    'tuxtla gutierrez':[41,70],'acapulco':[30,68],'mazatlan':[22,52],'la paz':[14,49],
-    'los cabos':[14,54],'reynosa':[42,46],'tampico':[39,56],'xalapa':[38,62],
-    'cuernavaca':[32,64],'pachuca':[34,60],'colima':[25,59],'tepic':[24,54],
-    'zacatecas':[28,51],'campeche':[46,61],'chetumal':[50,66],'los angeles':[9,29],
-    'houston':[38,34],'dallas':[36,30],'phoenix':[16,31],'las vegas':[12,27],
-    'new york':[58,22],'miami':[55,40],'chicago':[45,18],'bogota':[38,82],
-    'medellin':[36,79],'buenos aires':[42,96],'santiago':[34,93],'lima':[33,86],
-    'madrid':[88,30],'barcelona':[91,31],'guatemala city':[35,72],'guatemala':[35,72]
+    /* México */
+    'ensenada':[-116.60,31.87],'tijuana':[-117.04,32.51],'mexicali':[-115.24,32.62],
+    'tecate':[-116.63,32.57],'playas de rosarito':[-117.05,32.36],'rosarito':[-117.05,32.36],
+    'san quintin':[-115.94,30.48],'la paz':[-110.31,24.14],'los cabos':[-109.92,22.89],
+    'cabo san lucas':[-109.92,22.89],'san jose del cabo':[-109.70,23.06],'loreto':[-111.35,26.01],
+    'hermosillo':[-110.95,29.07],'ciudad obregon':[-109.93,27.48],'obregon':[-109.93,27.48],
+    'nogales':[-110.94,31.30],'guaymas':[-110.91,27.92],'navojoa':[-109.44,27.07],
+    'chihuahua':[-106.07,28.63],'ciudad juarez':[-106.49,31.74],'juarez':[-106.49,31.74],
+    'delicias':[-105.47,28.19],'cuauhtemoc':[-106.87,28.40],'parral':[-105.67,26.93],
+    'culiacan':[-107.39,24.81],'mazatlan':[-106.41,23.25],'los mochis':[-108.99,25.79],
+    'guasave':[-108.47,25.57],'durango':[-104.67,24.03],'gomez palacio':[-103.50,25.56],
+    'torreon':[-103.41,25.54],'saltillo':[-101.00,25.42],'monterrey':[-100.32,25.69],
+    'san nicolas de los garza':[-100.30,25.74],'guadalupe':[-100.26,25.68],'apodaca':[-100.19,25.78],
+    'santa catarina':[-100.46,25.67],'reynosa':[-98.28,26.08],'matamoros':[-97.50,25.87],
+    'nuevo laredo':[-99.51,27.48],'tampico':[-97.86,22.22],'ciudad victoria':[-99.14,23.74],
+    'zacatecas':[-102.58,22.77],'fresnillo':[-102.87,23.17],'aguascalientes':[-102.29,21.88],
+    'san luis potosi':[-100.98,22.16],'leon':[-101.68,21.12],'guanajuato':[-101.26,21.02],
+    'irapuato':[-101.36,20.67],'celaya':[-100.81,20.52],'salamanca':[-101.20,20.57],
+    'queretaro':[-100.39,20.59],'santiago de queretaro':[-100.39,20.59],'pachuca':[-98.74,20.12],
+    'pachuca de soto':[-98.74,20.12],'toluca':[-99.66,19.28],'metepec':[-99.60,19.25],
+    'ciudad de mexico':[-99.13,19.43],'mexico city':[-99.13,19.43],'cdmx':[-99.13,19.43],
+    'ecatepec':[-99.05,19.60],'naucalpan':[-99.24,19.48],'nezahualcoyotl':[-99.01,19.40],
+    'tlalnepantla':[-99.19,19.54],'chimalhuacan':[-98.95,19.42],'cuernavaca':[-99.23,18.92],
+    'puebla':[-98.20,19.04],'tlaxcala':[-98.24,19.31],'xalapa':[-96.93,19.54],
+    'veracruz':[-96.13,19.19],'coatzacoalcos':[-94.42,18.15],'poza rica':[-97.46,20.53],
+    'guadalajara':[-103.35,20.67],'zapopan':[-103.39,20.72],'tlaquepaque':[-103.31,20.64],
+    'tonala':[-103.24,20.62],'puerto vallarta':[-105.23,20.65],'tepic':[-104.89,21.51],
+    'colima':[-103.72,19.24],'manzanillo':[-104.32,19.05],'morelia':[-101.19,19.71],
+    'uruapan':[-102.06,19.42],'zamora':[-102.28,19.98],'acapulco':[-99.82,16.86],
+    'chilpancingo':[-99.50,17.55],'oaxaca':[-96.72,17.07],'oaxaca de juarez':[-96.72,17.07],
+    'tuxtla gutierrez':[-93.12,16.75],'tapachula':[-92.26,14.91],'san cristobal de las casas':[-92.64,16.74],
+    'villahermosa':[-92.92,17.99],'merida':[-89.62,20.97],'campeche':[-90.53,19.84],
+    'cancun':[-86.85,21.16],'playa del carmen':[-87.07,20.63],'chetumal':[-88.30,18.50],
+    'cozumel':[-86.95,20.42],'tulum':[-87.43,20.21],
+    /* USA */
+    'san diego':[-117.16,32.72],'los angeles':[-118.24,34.05],'san francisco':[-122.42,37.77],
+    'san jose':[-121.89,37.34],'fresno':[-119.79,36.74],'sacramento':[-121.49,38.58],
+    'riverside':[-117.40,33.95],'san bernardino':[-117.29,34.11],'anaheim':[-117.91,33.84],
+    'long beach':[-118.19,33.77],'bakersfield':[-119.02,35.37],'stockton':[-121.29,37.96],
+    'phoenix':[-112.07,33.45],'tucson':[-110.97,32.22],'mesa':[-111.83,33.42],
+    'las vegas':[-115.14,36.17],'reno':[-119.81,39.53],'salt lake city':[-111.89,40.76],
+    'denver':[-104.99,39.74],'albuquerque':[-106.65,35.08],'el paso':[-106.49,31.76],
+    'houston':[-95.37,29.76],'dallas':[-96.80,32.78],'fort worth':[-97.33,32.76],
+    'austin':[-97.74,30.27],'san antonio':[-98.49,29.42],'oklahoma city':[-97.52,35.47],
+    'kansas city':[-94.58,39.10],'st louis':[-90.20,38.63],'saint louis':[-90.20,38.63],
+    'chicago':[-87.63,41.88],'milwaukee':[-87.91,43.04],'minneapolis':[-93.27,44.98],
+    'detroit':[-83.05,42.33],'cleveland':[-81.69,41.50],'columbus':[-83.00,39.96],
+    'indianapolis':[-86.16,39.77],'nashville':[-86.78,36.16],'memphis':[-90.05,35.15],
+    'atlanta':[-84.39,33.75],'charlotte':[-80.84,35.23],'raleigh':[-78.64,35.78],
+    'orlando':[-81.38,28.54],'miami':[-80.19,25.76],'tampa':[-82.46,27.95],
+    'jacksonville':[-81.66,30.33],'new orleans':[-90.07,29.95],'new york':[-74.01,40.71],
+    'new york city':[-74.01,40.71],'philadelphia':[-75.16,39.95],'boston':[-71.06,42.36],
+    'washington':[-77.04,38.91],'baltimore':[-76.61,39.29],'pittsburgh':[-79.99,40.44],
+    'buffalo':[-78.88,42.89],'seattle':[-122.33,47.61],'portland':[-122.68,45.52],
+    'spokane':[-117.43,47.66],'boise':[-116.20,43.62],'anchorage':[-149.90,61.22],
+    'honolulu':[-157.86,21.31],'omaha':[-95.93,41.26],'wichita':[-97.34,37.69],
+    'tulsa':[-95.99,36.15],'little rock':[-92.29,34.75],'birmingham':[-86.80,33.52],
+    'louisville':[-85.76,38.25],'richmond':[-77.44,37.54],'virginia beach':[-75.98,36.85],
+    /* Canadá */
+    'toronto':[-79.38,43.65],'ottawa':[-75.70,45.42],'montreal':[-73.57,45.50],
+    'vancouver':[-123.12,49.28],'calgary':[-114.07,51.05],'edmonton':[-113.49,53.55],
+    'winnipeg':[-97.14,49.90],'quebec city':[-71.21,46.81],'hamilton':[-79.87,43.26],
+    'kitchener':[-80.49,43.45],'london':[-81.25,42.98],'victoria':[-123.37,48.43],
+    'halifax':[-63.57,44.65],'regina':[-104.62,50.45],'saskatoon':[-106.67,52.13],
+    'mississauga':[-79.64,43.59],'brampton':[-79.76,43.73],'surrey':[-122.85,49.19],
+    'laval':[-73.75,45.61],'gatineau':[-75.70,45.48],'kelowna':[-119.50,49.89],
+    /* Colombia */
+    'bogota':[-74.08,4.71],'medellin':[-75.56,6.24],'cali':[-76.53,3.42],
+    'barranquilla':[-74.85,11.00],'cartagena':[-75.51,10.42],'cucuta':[-72.51,7.89],
+    'bucaramanga':[-73.12,7.12],'pereira':[-75.69,4.81],'santa marta':[-74.21,11.24],
+    'ibague':[-75.23,4.44],'pasto':[-77.28,1.21],'manizales':[-75.52,5.07],
+    'neiva':[-75.28,2.93],'villavicencio':[-73.63,4.14],'armenia':[-75.68,4.53],
+    'valledupar':[-73.25,10.46],'monteria':[-75.88,8.75],'sincelejo':[-75.40,9.30],
+    'popayan':[-76.61,2.44],'tunja':[-73.37,5.54],
+    /* Otros frecuentes */
+    'guatemala city':[-90.51,14.63],'guatemala':[-90.51,14.63],'san salvador':[-89.22,13.69],
+    'tegucigalpa':[-87.21,14.08],'managua':[-86.24,12.11],'san jose de costa rica':[-84.09,9.93],
+    'panama city':[-79.52,8.98],'la habana':[-82.37,23.11],'havana':[-82.37,23.11],
+    'santo domingo':[-69.93,18.49],'san juan':[-66.45,18.47],'caracas':[-66.90,10.48],
+    'quito':[-78.52,-0.18],'guayaquil':[-79.89,-2.19],'lima':[-77.04,-12.05],
+    'santiago':[-70.67,-33.45],'buenos aires':[-58.38,-34.60],'montevideo':[-56.16,-34.90],
+    'asuncion':[-57.63,-25.26],'la paz bolivia':[-68.15,-16.49],'sao paulo':[-46.63,-23.55],
+    'rio de janeiro':[-43.21,-22.91],'madrid':[-3.70,40.42],'barcelona':[2.17,41.39],
+    'london uk':[-0.13,51.51],'paris':[2.35,48.86],'berlin':[13.40,52.52],
+    'rome':[12.50,41.89],'lisbon':[-9.14,38.72],'amsterdam':[4.90,52.37],
+    'tokyo':[139.69,35.69],'seoul':[126.98,37.57],'beijing':[116.40,39.90],
+    'shanghai':[121.47,31.23],'mumbai':[72.88,19.08],'delhi':[77.21,28.61],
+    'istanbul':[28.98,41.01],'sydney':[151.21,-33.87],'melbourne':[144.96,-37.81]
   };
   var COORD_PAIS = {
-    'mexico':[30,56],'méxico':[30,56],'united states':[34,27],'estados unidos':[34,27],'usa':[34,27],
-    'canada':[32,12],'canadá':[32,12],'colombia':[38,80],'argentina':[40,94],'spain':[89,30],
-    'españa':[89,30],'guatemala':[35,72],'chile':[34,92],'peru':[33,85],'perú':[33,85],
-    'venezuela':[44,76],'ecuador':[34,81],'brazil':[50,88],'brasil':[50,88],'honduras':[37,71],
-    'el salvador':[36,73],'nicaragua':[38,74],'costa rica':[39,76],'panama':[41,77],'panamá':[41,77],
-    'cuba':[50,52],'dominican republic':[55,56],'república dominicana':[55,56],'puerto rico':[58,57],
-    'united kingdom':[86,20],'germany':[90,22],'france':[88,26],'italy':[92,30],'portugal':[86,31],
-    'netherlands':[89,21],'japan':[97,34],'south korea':[95,36],'india':[94,48],'turkey':[94,34],
-    'türkiye':[94,34],'australia':[96,92],'russia':[94,12],'china':[95,36]
+    'mexico':[-102.55,23.95],'united states':[-98.58,39.83],'estados unidos':[-98.58,39.83],
+    'usa':[-98.58,39.83],'canada':[-106.35,56.13],'colombia':[-74.30,4.57],
+    'argentina':[-63.62,-38.42],'spain':[-3.75,40.46],'espana':[-3.75,40.46],
+    'guatemala':[-90.51,15.50],'chile':[-71.54,-35.68],'peru':[-75.02,-9.19],
+    'venezuela':[-66.59,6.42],'ecuador':[-78.18,-1.83],'brazil':[-51.93,-14.24],
+    'brasil':[-51.93,-14.24],'honduras':[-86.24,15.20],'el salvador':[-88.90,13.79],
+    'nicaragua':[-85.21,12.87],'costa rica':[-83.75,9.75],'panama':[-80.78,8.54],
+    'cuba':[-77.78,21.52],'dominican republic':[-70.16,18.74],'republica dominicana':[-70.16,18.74],
+    'puerto rico':[-66.59,18.22],'bolivia':[-63.59,-16.29],'paraguay':[-58.44,-23.44],
+    'uruguay':[-55.77,-32.52],'united kingdom':[-3.44,55.38],'germany':[10.45,51.17],
+    'france':[2.21,46.23],'italy':[12.57,41.87],'portugal':[-8.22,39.40],
+    'netherlands':[5.29,52.13],'japan':[138.25,36.20],'south korea':[127.77,36.50],
+    'india':[78.96,21.13],'turkey':[35.24,38.96],'turkiye':[35.24,38.96],
+    'australia':[133.78,-25.27],'russia':[105.32,61.52],'china':[104.20,35.86]
   };
   function sinAcentos(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
-  function coordDe(nombre, esCiudad) {
-    var k = sinAcentos(nombre);
-    var dic = esCiudad ? COORD_CIUDAD : COORD_PAIS;
-    if (dic[k]) return dic[k];
-    if (esCiudad && COORD_PAIS[k]) return COORD_PAIS[k];
-    return null;
+  function coordCiudad(nombre) {
+    var k = sinAcentos(nombre).replace(/\s+/g, ' ');
+    if (COORD_CIUDAD[k]) return COORD_CIUDAD[k];
+    k = k.replace(/^(ciudad de|municipio de|heroica|nueva|nuevo)\s+/, '');
+    return COORD_CIUDAD[k] || null;
   }
-  function mapaHTML(ciudades, paises, totalVisitas) {
-    var puntos = [], sinPunto = 0;
-    function agregarPunto(nombre, n, esCiudad) {
-      var c = coordDe(nombre, esCiudad);
-      if (!c) { sinPunto += n; return; }
-      var pct = totalVisitas ? (n / totalVisitas) * 100 : 0;
-      var tam = Math.max(7, Math.min(22, 6 + Math.sqrt(pct) * 3.4));
-      puntos.push({ nombre: nombre, n: n, pct: pct, x: c[0], y: c[1], tam: tam });
+  function coordPais(nombre) { return COORD_PAIS[sinAcentos(nombre)] || null; }
+  function esPais(nombre, lista) { return lista.indexOf(sinAcentos(nombre)) >= 0; }
+  function colorPais(pais) {
+    var k = sinAcentos(pais);
+    if (k === 'mexico') return '#2dd4bf';
+    if (k === 'united states' || k === 'estados unidos' || k === 'usa') return '#56aaff';
+    if (k === 'canada') return '#ff5c5c';
+    if (k === 'colombia') return '#ffbe50';
+    return '#aa70ff';
+  }
+  /* Siluetas continentales aproximadas (lon/lat) para el punteado real */
+  var VGMD_TIERRA = [
+    [[-168,66],[-155,71],[-140,70],[-128,70],[-115,68],[-100,69],[-90,69],[-82,66],[-86,61],[-82,56],[-76,52],[-66,50],[-60,46],[-66,44],[-70,42],[-74,39],[-76,35],[-80,32],[-81,25],[-84,30],[-89,29],[-94,29],[-97,26],[-99,27],[-104,29],[-106,32],[-111,32],[-115,33],[-117,33],[-121,35],[-124,42],[-124,48],[-130,55],[-140,60],[-152,60],[-162,61],[-168,66]],
+    [[-117,33],[-114,32],[-111,32],[-108,32],[-106,32],[-104,29],[-101,28],[-99,27],[-97,26],[-97,22],[-94,19],[-91,19],[-90,21],[-87,21],[-88,16],[-92,15],[-95,16],[-97,16],[-100,17],[-102,18],[-105,20],[-107,23],[-110,24],[-112,29],[-115,31],[-117,33]],
+    [[-92,15],[-88,16],[-83,15],[-79,9],[-77,8],[-80,8],[-83,9],[-86,13],[-90,14],[-92,15]],
+    [[-79,9],[-72,12],[-64,10],[-55,6],[-50,0],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-27],[-54,-34],[-58,-39],[-65,-41],[-67,-46],[-69,-52],[-71,-54],[-74,-50],[-73,-42],[-72,-32],[-70,-20],[-70,-18],[-75,-15],[-79,-8],[-81,-4],[-80,1],[-77,4],[-79,9]],
+    [[-10,36],[-9,43],[-5,48],[0,50],[5,53],[8,55],[10,57],[18,56],[20,54],[24,58],[28,60],[30,65],[32,70],[45,68],[50,60],[45,52],[38,48],[30,46],[28,41],[23,36],[19,40],[15,38],[12,44],[7,44],[3,42],[0,39],[-2,37],[-6,36],[-10,36]],
+    [[-6,35],[10,37],[20,32],[32,31],[35,28],[38,22],[43,12],[48,11],[51,10],[48,0],[42,-8],[40,-16],[36,-22],[33,-27],[27,-34],[20,-35],[17,-29],[14,-20],[12,-12],[9,-2],[9,4],[0,6],[-8,5],[-13,8],[-17,15],[-16,24],[-10,31],[-6,35]],
+    [[32,70],[50,68],[70,72],[95,76],[120,73],[145,72],[165,70],[178,65],[170,60],[160,55],[150,50],[142,45],[140,38],[132,35],[127,38],[122,31],[120,25],[112,22],[109,15],[106,9],[103,5],[100,8],[98,14],[94,18],[89,22],[85,19],[80,13],[77,8],[73,18],[68,23],[61,25],[57,27],[52,29],[48,30],[44,29],[43,36],[38,42],[35,48],[38,55],[45,60],[40,66],[32,70]],
+    [[113,-22],[114,-30],[118,-35],[126,-32],[132,-32],[136,-35],[140,-38],[146,-39],[150,-37],[153,-30],[153,-24],[149,-20],[143,-13],[142,-11],[137,-15],[136,-12],[132,-11],[126,-14],[121,-17],[116,-20],[113,-22]],
+    [[-85,23],[-80,23],[-75,20],[-74,20],[-77,21],[-82,22],[-85,23]]
+  ];
+  var VGMD_MX = [
+    [[-117,32.5],[-114.8,32.6],[-111,31.8],[-108.2,31.8],[-106.4,31.8],[-104.9,29.3],[-102.9,29.3],[-101.4,29.8],[-99.5,27.5],[-99.1,26],[-97.2,26],[-97.2,24],[-97.8,22],[-97.2,20],[-96.2,19],[-94.5,18.6],[-92.5,18.6],[-91.8,18.8],[-90.7,19.8],[-90.4,21.5],[-88,21.5],[-87,21.2],[-87.8,18.5],[-88.3,17.8],[-88.9,15.9],[-92.2,15],[-94,16.1],[-95,15.8],[-97,15.8],[-99.9,16.8],[-102,17.9],[-104.9,19.3],[-105.3,20.5],[-105.6,22.5],[-108,23.5],[-110.9,24.5],[-112,29],[-114.8,30.5],[-116.9,32.5],[-117,32.5]],
+    [[-117,32.5],[-114.8,31],[-114.5,29],[-113.5,27],[-112,25.5],[-110,23],[-109.9,22.9],[-111,24.5],[-112.5,27],[-114,29.5],[-116,31.5],[-117,32.5]]
+  ];
+  function vgmdDentro(x, y, poli) {
+    var dentro = false, j = poli.length - 1, i, xi, yi, xj, yj;
+    for (i = 0; i < poli.length; i++) {
+      xi = poli[i][0]; yi = poli[i][1]; xj = poli[j][0]; yj = poli[j][1];
+      if (((yi > y) !== (yj > y)) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dentro = !dentro;
+      j = i;
     }
-    ciudades.filas.forEach(function (f) {
-      if (f.nombre === 'Sin dato') { sinPunto += f.n; return; }
-      agregarPunto(f.nombre.split(',')[0].trim(), f.n, true);
+    return dentro;
+  }
+  var vgmdCachePuntos = {};
+  function vgmdPunteado(polis, lon0, lon1, lat0, lat1, paso, W, H, clave) {
+    if (vgmdCachePuntos[clave]) return vgmdCachePuntos[clave];
+    var d = '', lon, lat, x, y, p;
+    for (lat = lat1; lat >= lat0; lat -= paso) {
+      for (lon = lon0; lon <= lon1; lon += paso) {
+        for (p = 0; p < polis.length; p++) {
+          if (vgmdDentro(lon, lat, polis[p])) {
+            x = (lon - lon0) / (lon1 - lon0) * W;
+            y = (lat1 - lat) / (lat1 - lat0) * H;
+            d += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'h.01';
+            break;
+          }
+        }
+      }
+    }
+    vgmdCachePuntos[clave] = d;
+    return d;
+  }
+  function vgmdEtiquetas(puntos, W, H, maxEtiquetas) {
+    var ocupadas = [], salida = [];
+    puntos.slice(0, maxEtiquetas).forEach(function (pt) {
+      var texto = pt.etiqueta + ' ' + pct1(pt.pct);
+      var w = Math.min(W - 8, texto.length * 6.6 + 20), h = 21;
+      var candidatos = [
+        [pt.x + pt.r + 6, pt.y - h / 2], [pt.x - pt.r - 6 - w, pt.y - h / 2],
+        [pt.x - w / 2, pt.y - pt.r - h - 6], [pt.x - w / 2, pt.y + pt.r + 6],
+        [pt.x + pt.r + 6, pt.y - h - 8], [pt.x - pt.r - 6 - w, pt.y + 8],
+        [pt.x + pt.r + 6, pt.y + 8], [pt.x - pt.r - 6 - w, pt.y - h - 8]
+      ];
+      for (var i = 0; i < candidatos.length; i++) {
+        var x = Math.max(4, Math.min(W - w - 4, candidatos[i][0]));
+        var y = Math.max(4, Math.min(H - h - 4, candidatos[i][1]));
+        var choca = ocupadas.some(function (o) {
+          return x < o.x + o.w + 4 && x + w + 4 > o.x && y < o.y + o.h + 4 && y + h + 4 > o.y;
+        });
+        if (!choca) {
+          ocupadas.push({ x: x, y: y, w: w, h: h });
+          salida.push('<g class="vgmd-pill"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) +
+            '" width="' + w.toFixed(1) + '" height="' + h + '" rx="10.5" style="stroke:' + pt.color + '"/>' +
+            '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + 14.5).toFixed(1) + '">' + esc(texto) + '</text></g>');
+          break;
+        }
+      }
     });
-    if (!puntos.length) {
-      paises.filas.forEach(function (f) {
-        if (f.nombre !== 'Sin dato') agregarPunto(f.nombre, f.n, false);
-      });
-    }
-    puntos.sort(function (a, b) { return b.n - a.n; });
-    var html = puntos.map(function (pt, i) {
-      var lab = i < 6
-        ? '<span class="vgab-ptlab" style="left:' + pt.x + '%;top:' + pt.y + '%">' + esc(pt.nombre) +
-          '<small>' + esc(pct1(pt.pct)) + '</small></span>' : '';
-      return '<span class="vgab-pt' + (i === 0 ? ' vgab-pt-top' : '') + '" title="' + esc(pt.nombre) + ': ' +
-        numero(pt.n) + ' visitas" style="left:' + pt.x + '%;top:' + pt.y + '%;width:' + pt.tam.toFixed(0) +
-        'px;height:' + pt.tam.toFixed(0) + 'px"></span>' + lab;
-    }).join('');
-    if (!puntos.length) {
-      html = '<p class="vgab-hint" style="padding:18px">Sin ciudades/países con posición conocida en este rango; ' +
-        'la lista de al lado trae el detalle sin inventar puntos.</p>';
-    }
-    return '<div class="vgab-map" role="img" aria-label="Mapa aproximado de visitas">' + html +
-      '<span class="vgab-mapnote">Ubicación aproximada por IP · ciudad/región/país' +
-      (sinPunto ? ' · ' + numero(sinPunto) + ' visitas sin punto (ciudad sin coordenada o sin dato)' : '') +
-      '</span></div>';
+    return salida.join('');
   }
+  function vgmdPuntosSVG(puntos) {
+    return puntos.map(function (pt) {
+      return '<circle class="vgmd-halo" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) +
+        '" r="' + (pt.r * 1.9).toFixed(1) + '" style="fill:' + pt.color + '"/>' +
+        '<circle class="vgmd-pt' + (pt.esPais ? ' vgmd-pt-pais' : '') + '" cx="' + pt.x.toFixed(1) +
+        '" cy="' + pt.y.toFixed(1) + '" r="' + pt.r.toFixed(1) + '" style="fill:' + pt.color + '">' +
+        '<title>' + esc(pt.titulo) + ': ' + numero(pt.n) + ' visitas (' + esc(pct1(pt.pct)) + ')</title></circle>';
+    }).join('');
+  }
+  function geoHTML(visitas, totalVisitas) {
+    var porCiudad = {}, porPais = {}, sinCiudadPorPais = {}, sinDato = 0, sinCiudad = 0;
+    (visitas || []).forEach(function (r) {
+      var ciudad = String(r.city || '').trim();
+      var region = String(r.region || '').trim();
+      var pais = String(r.country || '').trim();
+      if (pais) porPais[pais] = (porPais[pais] || 0) + 1;
+      if (!ciudad) {
+        sinCiudad++;
+        if (pais) sinCiudadPorPais[pais] = (sinCiudadPorPais[pais] || 0) + 1;
+        else sinDato++;
+        return;
+      }
+      var k = ciudad + '|' + region + '|' + pais;
+      if (!porCiudad[k]) porCiudad[k] = { nombre: ciudad, region: region, pais: pais, n: 0 };
+      porCiudad[k].n++;
+    });
+    var ciudades = Object.keys(porCiudad).map(function (k) { return porCiudad[k]; })
+      .sort(function (a, b) { return b.n - a.n || a.nombre.localeCompare(b.nombre); });
+    var paises = Object.keys(porPais).map(function (k) { return { nombre: k, n: porPais[k] }; })
+      .sort(function (a, b) { return b.n - a.n || a.nombre.localeCompare(b.nombre); });
+    var pct = function (n) { return totalVisitas ? (n / totalVisitas) * 100 : 0; };
+    var radio = function (n, max) { return Math.max(4, Math.min(max, 3.6 + Math.sqrt(pct(n)) * 1.55)); };
 
-   
+    /* Mundial: ciudades conocidas + respaldo por país (ciudad desconocida, país conocido) */
+    var W = 1000, H = 400;
+    var projMundo = function (lon, lat) {
+      return [(lon + 180) / 360 * W, (82 - lat) / 140 * H];
+    };
+    var puntosMundo = [], representadas = 0;
+    ciudades.forEach(function (c) {
+      var co = coordCiudad(c.nombre);
+      if (!co) return;
+      var xy = projMundo(co[0], co[1]);
+      representadas += c.n;
+      puntosMundo.push({ x: xy[0], y: xy[1], r: radio(c.n, 13), n: c.n, pct: pct(c.n),
+        color: colorPais(c.pais), etiqueta: c.nombre,
+        titulo: c.nombre + (c.pais ? ', ' + c.pais : '') });
+    });
+    Object.keys(sinCiudadPorPais).forEach(function (pais) {
+      var co = coordPais(pais);
+      if (!co) return;
+      var n = sinCiudadPorPais[pais], xy = projMundo(co[0], co[1]);
+      representadas += n;
+      puntosMundo.push({ x: xy[0], y: xy[1], r: radio(n, 10), n: n, pct: pct(n), esPais: true,
+        color: colorPais(pais), etiqueta: pais, titulo: pais + ' (sin ciudad)' });
+    });
+    ciudades.forEach(function (c) {
+      if (coordCiudad(c.nombre)) return;
+      var co = coordPais(c.pais);
+      if (!co) return;
+      var xy = projMundo(co[0], co[1]);
+      representadas += c.n;
+      puntosMundo.push({ x: xy[0], y: xy[1], r: radio(c.n, 10), n: c.n, pct: pct(c.n), esPais: true,
+        color: colorPais(c.pais), etiqueta: c.nombre,
+        titulo: c.nombre + ', ' + c.pais + ' (punto aproximado del país)' });
+    });
+    puntosMundo.sort(function (a, b) { return b.n - a.n; });
+    var sinPunto = Math.max(0, totalVisitas - representadas);
+    var mx0 = projMundo(-119, 34), mx1 = projMundo(-86, 14);
+    var mundo = '<div class="vgmd-panel vgmd-mundo"><div class="vgmd-titulo">Mapa mundial de visitas</div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa mundial aproximado de visitas">' +
+      '<path class="vgmd-tierra" d="' + vgmdPunteado(VGMD_TIERRA, -180, 180, -58, 82, 2.4, W, H, 'mundo') + '"/>' +
+      '<rect class="vgmd-zoomrect" x="' + mx0[0].toFixed(1) + '" y="' + mx0[1].toFixed(1) +
+      '" width="' + (mx1[0] - mx0[0]).toFixed(1) + '" height="' + (mx1[1] - mx0[1]).toFixed(1) + '" rx="8"/>' +
+      vgmdPuntosSVG(puntosMundo) + vgmdEtiquetas(puntosMundo, W, H, 7) + '</svg>' +
+      (puntosMundo.length ? '' : '<p class="vgab-hint vgmd-vacio">Sin ciudades/países con posición conocida en este rango; las listas traen el detalle sin inventar puntos.</p>') +
+      '</div>';
+
+    /* Zoom México: solo ciudades mexicanas conocidas */
+    var ZW = 520, ZH = 330;
+    var projMX = function (lon, lat) {
+      return [(lon + 118) / 32 * ZW, (33 - lat) / 19 * ZH];
+    };
+    var puntosMX = [];
+    ciudades.forEach(function (c) {
+      if (!esPais(c.pais, ['mexico']) && c.pais) return;
+      var co = coordCiudad(c.nombre);
+      if (!co || co[0] < -118 || co[0] > -86 || co[1] < 14 || co[1] > 33) return;
+      var xy = projMX(co[0], co[1]);
+      puntosMX.push({ x: xy[0], y: xy[1], r: radio(c.n, 12), n: c.n, pct: pct(c.n),
+        color: '#2dd4bf', etiqueta: c.nombre, titulo: c.nombre + ', México' });
+    });
+    puntosMX.sort(function (a, b) { return b.n - a.n; });
+    var zoom = '<div class="vgmd-panel vgmd-zoom"><div class="vgmd-titulo vgmd-titulo-mint">Zoom México</div>' +
+      '<svg viewBox="0 0 ' + ZW + ' ' + ZH + '" role="img" aria-label="Zoom de México con ciudades de visitas">' +
+      '<path class="vgmd-tierra" d="' + vgmdPunteado(VGMD_MX, -118, -86, 14, 33, 0.55, ZW, ZH, 'mx') + '"/>' +
+      vgmdPuntosSVG(puntosMX) + vgmdEtiquetas(puntosMX, ZW, ZH, 6) + '</svg>' +
+      (puntosMX.length ? '' : '<p class="vgab-hint vgmd-vacio">Sin ciudades mexicanas con posición conocida en este rango.</p>') +
+      '</div>';
+
+    /* Top países con bandera y % */
+    var topPaises = paises.slice(0, 6);
+    var otrosPaises = paises.slice(6).reduce(function (a, f) { return a + f.n; }, 0);
+    var maxPais = topPaises.length ? topPaises[0].n : 1;
+    var filasPaises = topPaises.map(function (f) {
+      var color = colorPais(f.nombre);
+      return '<div class="vgmd-fila"><span class="vgmd-flag">' + esc(bandera(f.nombre) || '🌐') + '</span>' +
+        '<div class="vgmd-fila-main"><div class="vgmd-fila-top"><span>' + esc(f.nombre) + '</span>' +
+        '<b style="color:' + color + '">' + esc(pct1(pct(f.n))) + '</b></div>' +
+        '<div class="vgmd-bar"><i style="width:' + Math.max(2, Math.round(f.n / maxPais * 100)) +
+        '%;background:' + color + '"></i></div>' +
+        '<div class="vgmd-meta">' + numero(f.n) + ' visitas</div></div></div>';
+    }).join('');
+    if (otrosPaises) {
+      filasPaises += '<div class="vgmd-fila"><span class="vgmd-flag">🌐</span>' +
+        '<div class="vgmd-fila-main"><div class="vgmd-fila-top"><span>Otros países</span>' +
+        '<b style="color:#aa70ff">' + esc(pct1(pct(otrosPaises))) + '</b></div>' +
+        '<div class="vgmd-meta">' + numero(otrosPaises) + ' visitas</div></div></div>';
+    }
+    if (!filasPaises) filasPaises = '<p class="vgab-hint">Sin países registrados en este rango.</p>';
+    var panelPaises = '<div class="vgmd-panel"><div class="vgmd-titulo">Top países</div>' + filasPaises + '</div>';
+
+    /* Top ciudades + sin dato honesto */
+    var topCiudades = ciudades.slice(0, 6);
+    var filasCiudades = topCiudades.map(function (c) {
+      var color = colorPais(c.pais);
+      var meta = [c.region, c.pais].filter(Boolean).join(' · ');
+      return '<div class="vgmd-fila"><span class="vgmd-dot" style="background:' + color + '"></span>' +
+        '<div class="vgmd-fila-main"><div class="vgmd-fila-top"><span>' + esc(c.nombre) + '</span>' +
+        '<b style="color:' + color + '">' + esc(pct1(pct(c.n))) + '</b></div>' +
+        (meta ? '<div class="vgmd-meta">' + esc(meta) + ' · ' + numero(c.n) + ' visitas</div>'
+              : '<div class="vgmd-meta">' + numero(c.n) + ' visitas</div>') + '</div></div>';
+    }).join('');
+    if (!filasCiudades) filasCiudades = '<p class="vgab-hint">Sin ciudades registradas en este rango.</p>';
+    if (sinCiudad || sinPunto) {
+      filasCiudades += '<div class="vgmd-sindato"><div class="vgmd-fila-top"><span>Sin dato</span>' +
+        '<b>' + numero(Math.max(sinCiudad, sinPunto)) + ' visitas</b></div>' +
+        '<div class="vgmd-meta">Sin ciudad/coordenada · no se inventa punto' +
+        (sinDato && sinDato !== Math.max(sinCiudad, sinPunto) ? ' · ' + numero(sinDato) + ' sin país' : '') +
+        '</div></div>';
+    }
+    var panelCiudades = '<div class="vgmd-panel"><div class="vgmd-titulo">Top ciudades</div>' + filasCiudades + '</div>';
+
+    return '<div class="vgmd">' + mundo +
+      '<div class="vgmd-abajo">' + zoom + panelPaises + panelCiudades + '</div>' +
+      '<p class="vgmd-nota">Ubicación aproximada por IP · tamaño del punto = visitas · ' +
+      'punto hueco = país sin ciudad exacta' +
+      (sinPunto ? ' · ' + numero(sinPunto) + ' visitas sin punto (sin dato)' : '') + '</p></div>';
+  }
   function seccionDeItem(i, o) {
     i = i || {}; o = o || {};
     var source = sinAcentos(o.source || '');
@@ -74008,11 +74311,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       esc(rg.etiqueta.toLowerCase()) + ' · ubicación aproximada por IP</p></div>' +
       (topPais ? '<span class="vgab-live"><span class="vgab-dot"></span>' + esc(topPais.nombre.toUpperCase()) + ' ' +
         esc(pct1(paises.total ? topPais.n / paises.total * 100 : 0)) + ' DE VISITAS</span>' : '') + '</div>' +
-      '<div class="vgab-grid vgab-geo" style="margin-top:10px">' +
-      '<div><div class="vgab-label">Países</div>' + filasHTML(paises, { bandera: true }) + '</div>' +
-      '<div><div class="vgab-label">Ciudades top</div>' + filasHTML(ciudades, { meta: function (f) { return f.meta || ''; } }) + '</div>' +
-      '<div class="vgab-mapwrap"><div class="vgab-label" style="margin-bottom:8px">Mapa de visitas</div>' +
-      mapaHTML(ciudades, paises, act.nVisitas) + '</div></div></div></section>';
+      geoHTML(act.visitas, act.nVisitas) + '</div></section>';
 
     html += '<section class="vgab-grid vgab-cols2">' +
       '<div class="vgab-card"><h3>Embudo de compra</h3><p class="vgab-hint">Dónde se pierde la gente, de la visita al pago · ' +
@@ -74323,7 +74622,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
       rangos: rangos, agregar: agregar, agrupar: agrupar, bandera: bandera,
       origenDe: origenDe, nombreSeccion: nombreSeccion, esPagado: esPagado,
       pintarDatos: pintarDatos, cargar: cargar, state: state,
-      mapaHTML: mapaHTML, coordDe: coordDe, ingresosPorSeccion: ingresosPorSeccion,
+      geoHTML: geoHTML, coordCiudad: coordCiudad, coordPais: coordPais, ingresosPorSeccion: ingresosPorSeccion,
       seccionDeItem: seccionDeItem, exportarCSV: exportarCSV, comparativaHTML: comparativaHTML
     }
   };
