@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xbox Cuentas · Vessel Games</title>
+<meta name="description" content="Juegos de Xbox 360, Xbox Clásico, Xbox One y Xbox Series en cuenta nueva, solo para ti. Compra mínima $200 MXN por cuenta.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://store-images.s-microsoft.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* v23: mismo aspecto que Xbox Cuentas actual en Prueba1 (clases y valores
+   tomados del servido: topbar Moderna B, chips, sidebar lateral, banner G
+   v14, aviso $200, buscador interno, bloques vgxr y tarjetas vg-tr-card).
+   Solo cambia la tecnología: página ligera + API paginada por bloques. */
+:root{--bg:#08090F;--bg2:#0C1018;--panel:#101C36;--card:#12141D;--card2:#171B26;
+--line:rgba(122,92,255,.18);--text:#F7F3EA;--muted:#A7ACBA;--brand:#19E6C1;
+--brand2:#8B5CF6;--buy:#21C66B;--hot:#8B5CF6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;
+background:radial-gradient(circle at 10% -6%,rgba(25,230,193,.12),transparent 30%),
+radial-gradient(circle at top left,rgba(139,92,246,.18),transparent 35%),var(--bg)}
+a{color:inherit}button{font:inherit}
+/* ---------- barra superior (Moderna B) ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,10,18,.92);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav{max-width:none;margin:auto;padding:10px 22px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.brand img.vg-header-icon{height:52px;width:auto;object-fit:contain;filter:drop-shadow(0 0 18px rgba(139,92,246,.4))}
+.vg-brand-text{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;line-height:1.05}
+.vg-brand-l1{color:#fff;font-size:20px;font-weight:900;letter-spacing:.04em}
+.vg-brand-l2{font-size:20px;font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#a855f7,#2ee6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vg-brand-text::after{content:"TU PRÓXIMA PARTIDA EMPIEZA AQUÍ";flex:0 0 100%;order:3;display:block;font-size:10px;font-weight:700;letter-spacing:.06em;color:#a0aabe;white-space:nowrap;line-height:1.15;text-transform:uppercase}
+.searchbar{height:48px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);max-width:720px;width:100%;justify-self:center}
+.searchbar input{width:100%;background:transparent;border:0;outline:0;color:var(--text);font-size:1rem;font-family:inherit}
+.searchbar input::placeholder{color:#778099}
+.nav-actions{display:flex;gap:14px;align-items:center}
+.vg-redes-grupo{display:flex;gap:8px;align-items:center}
+.vg-redes-grupo a{width:34px;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:999px;display:grid;place-items:center;color:#c7cede;text-decoration:none}
+.vg-redes-grupo a:hover{color:#fff;border-color:rgba(139,92,246,.55)}
+.vg-redes-grupo svg{width:16px;height:16px;display:block}
+.vg-currency-toggle{display:inline-flex;align-items:center;gap:10px}
+.vg-currency-option{padding:4px 0;border:0;background:transparent;color:#8b93a7;font-size:.82rem;font-weight:800;letter-spacing:.03em;cursor:pointer}
+.vg-currency-option.active{color:#fff;border-bottom:2px solid var(--brand)}
+.pill{border:0;background:transparent;color:#e5e9f5;font-weight:700;font-size:.875rem;cursor:pointer;position:relative;padding:6px 2px;text-decoration:none;white-space:nowrap}
+.pill:hover{color:#fff}
+.cart-count{position:absolute;right:-14px;top:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--brand);color:#04140f;font-size:.68rem;font-weight:900;display:grid;place-items:center}
+.category-nav{background:rgba(5,7,15,.92);border-bottom:1px solid rgba(255,255,255,.06)}
+.category-row{display:flex;gap:6px;padding:6px 22px;overflow-x:auto;scrollbar-width:none}
+.category-row::-webkit-scrollbar{display:none}
+.cat-btn{border:1px solid transparent;background:transparent;color:#c7cede;white-space:nowrap;padding:8px 12px;font-size:.85rem;font-weight:800;border-radius:999px;cursor:pointer;text-decoration:none;text-transform:uppercase;letter-spacing:.03em}
+.category-row .cat-btn:hover,.category-row .cat-btn.active{color:#fff;background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.4)}
+/* ---------- layout / sidebar ---------- */
+.wrap{width:100%;margin:0 auto;padding:16px 22px 60px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
+.vg-side-col{min-width:0}
+.sidebar{position:sticky;top:128px;padding:16px;border-right:1px solid rgba(255,255,255,.08);background:transparent}
+.side-title{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8b93a7;font-weight:900;margin:0 0 10px}
+.side-list{display:grid;gap:2px;margin-bottom:18px}
+.side-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid transparent;background:transparent;color:var(--muted);text-align:left;padding:9px 11px;border-radius:10px;font-weight:800;font-size:.9rem;cursor:pointer;text-decoration:none}
+.side-item:hover,.side-item.active{color:var(--text);background:rgba(255,255,255,.06);border-color:var(--line)}
+.side-item>span{color:#fff;font-weight:900;font-size:.82rem}
+.vg-lat-grupo{margin:0 0 6px;border:0}
+.vg-lat-grupo>summary{cursor:pointer;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fa0bd;padding:8px 8px 6px;list-style:none;border-radius:8px}
+.vg-lat-grupo>summary::-webkit-details-marker{display:none}
+.vg-lat-grupo>summary:after{content:" ▾";color:#8fa0bd}
+.vg-lat-grupo:not([open])>summary:after{content:" ▸"}
+.vg-lat-fila{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-size:.86rem;padding:7px 8px;border-radius:8px;border:0;background:transparent;color:#c6d0e2;cursor:pointer}
+.vg-lat-fila:hover{background:#16233f;color:#fff}
+.vg-lat-fila.on{background:#1c2c4e;color:#fff;font-weight:700}
+.vg-lat-dot{width:14px;height:14px;border-radius:50%;border:2px solid #55648a;display:inline-block;margin-right:8px;vertical-align:-2px;flex:0 0 auto}
+.vg-lat-fila.on .vg-lat-dot{border-color:#19e6c1;background:#19e6c1}
+.vg-lat-cnt{color:#8fa0bd;font-size:.8rem;font-weight:600}
+.vg-lat-fila.on .vg-lat-cnt{color:#19e6c1}
+.vg-lat-limpiar{display:block;width:100%;margin:10px 0 0;padding:8px;text-align:center;background:none;border:0;color:#19e6c1;font-size:.82rem;font-weight:700;cursor:pointer}
+/* ---------- banner G fusionado ---------- */
+#sectionHero{position:relative}
+.vgsv-banner{position:relative;display:flex;align-items:center;gap:18px;min-height:300px;padding:34px 330px 30px 8px;isolation:isolate;
+--vgsv-bg:linear-gradient(100deg,#7c3aed 0%,#3b1470 48%,#150826 90%);--vgsv-glow:rgba(196,181,253,.6);--vgsv-accent:#2dd4bf;--vgsv-symbols:'✕ ○ △ □ ✕'}
+.vgsv-banner::before{content:"";position:absolute;right:-40px;top:50%;width:460px;height:460px;transform:translateY(-50%);background:radial-gradient(50% 50% at 50% 50%,var(--vgsv-glow),transparent 70%);opacity:.55;filter:blur(28px);z-index:0;pointer-events:none}
+.vgsv-text{position:relative;z-index:2;min-width:0}
+.vgsv-title{margin:0 0 14px;color:#fff;font-size:clamp(44px,5.4vw,68px);line-height:1.02;font-weight:900;letter-spacing:.01em}
+.vgsv-spec{color:rgba(235,235,248,.94);font-size:19px;line-height:1.5;font-weight:500;max-width:720px}
+.vgsv-line{margin:20px 0 0;color:var(--vgsv-accent);font-size:17px;font-weight:800;line-height:1.55}
+.vgsv-benefits{margin:14px 0 0;color:#5eead4;font-size:16.5px;font-weight:800;line-height:1.55}
+.vgsv-fig{position:absolute;right:26px;bottom:18px;z-index:2;height:252px;width:270px;display:flex;align-items:flex-end;justify-content:center}
+.vgsv-fig::before{content:"";position:absolute;left:50%;bottom:-12px;width:84%;height:26px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.82),rgba(0,0,0,.42) 54%,transparent 76%);border-radius:50%;filter:blur(4px);z-index:0}
+.vgsv-smoke{position:absolute;left:50%;bottom:-16px;width:320px;height:56px;transform:translateX(-50%);z-index:0;pointer-events:none;opacity:.5;filter:blur(16px);
+background:radial-gradient(38% 62% at 24% 70%,rgba(76,29,149,.34),transparent 72%),radial-gradient(44% 66% at 52% 62%,rgba(46,16,84,.42),transparent 74%),radial-gradient(38% 60% at 79% 70%,rgba(76,29,149,.3),transparent 72%),radial-gradient(58% 46% at 50% 90%,rgba(0,0,0,.5),transparent 78%)}
+.vgsv-fig img{position:relative;z-index:1;height:252px;width:auto;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));animation:vgsvFloat 4.4s ease-in-out infinite}
+@keyframes vgsvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.vgsv-fig img{animation:none}}
+/* ---------- aviso $200 ---------- */
+#vgMinimoCuentas{display:block;position:relative;z-index:3;border-left:7px solid #ef4444;margin:6px 0 22px;padding:2px 0 2px 16px;max-width:760px}
+#vgMinimoCuentas strong{display:block;color:#ff453a;font-size:clamp(25px,3.1vw,36px);font-weight:950;line-height:1.12;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 22px rgba(239,68,68,.45)}
+#vgMinimoCuentas span{display:block;margin-top:7px;color:#fecaca;font-size:17.5px;font-weight:750;line-height:1.45}
+/* ---------- encabezado + herramientas ---------- */
+.market-head{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:24px 0 16px}
+.market-head h2{font-size:clamp(1.7rem,4vw,3.2rem);letter-spacing:-.04em;margin:0;text-transform:uppercase}
+#productsSubtitle{color:var(--muted);margin:6px 0 0;font-weight:600}
+.tools{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+#vgBtnFiltros{display:none;align-items:center;gap:6px;border:1px solid var(--line);background:#111522;color:var(--text);border-radius:999px;padding:11px 16px;font-weight:800;cursor:pointer}
+#sortSelect{min-width:210px;min-height:46px;border:1px solid rgba(255,255,255,.14);background:#0d1120;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+#sortSelect:hover{border-color:rgba(139,92,246,.55)}
+/* ---------- buscador interno ---------- */
+#vgBuscadorXbox{border:1px solid rgba(25,230,193,.20);border-radius:16px;padding:12px;margin:0 0 14px;background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(25,230,193,.08))}
+.vg-bx-fila{display:flex;gap:10px;align-items:flex-end}
+.vg-bx-icono{color:#19e6c1;padding-bottom:14px}
+.vg-bx-campo{flex:1 1 auto;min-width:0}
+#vgBuscadorXbox label{display:block;margin:0 0 5px;color:#e9eefc;font-size:13px;font-weight:900}
+#vgBuscadorXboxInput{box-sizing:border-box;width:100%;min-height:48px;border:1.5px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(255,255,255,.07);color:#fff;padding:11px 14px;font-size:16px;font-weight:700;outline:none;font-family:inherit}
+#vgBuscadorXboxInput::placeholder{color:#9aa7c2;font-weight:600}
+#vgBuscadorXboxInput:focus{border-color:#19e6c1;box-shadow:0 0 0 3px rgba(25,230,193,.22)}
+#vgBuscadorXboxLimpiar{flex:0 0 auto;min-height:48px;border:1px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(255,255,255,.07);color:#e9eefc;padding:10px 14px;font-size:13px;font-weight:900;cursor:pointer}
+#vgBuscadorXboxLimpiar[hidden]{display:none!important}
+#vgBuscadorXboxEstado{margin:9px 2px 0;color:#aeb9d2;font-size:12.5px;font-weight:700;line-height:1.45}
+#vgBuscadorXboxEstado strong{color:#19e6c1}
+/* ---------- rejilla y tarjetas ---------- */
+#productsGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
+.card{background:linear-gradient(180deg,rgba(25,30,47,.95),rgba(14,17,28,.96));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 42px rgba(0,0,0,.26);transition:.22s;position:relative;display:flex;flex-direction:column;height:100%}
+.card:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.45)}
+.imgbox{position:relative;aspect-ratio:3/4;background:#070b15;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.07)}
+.vgxr-fondo{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(18px) brightness(.42) saturate(1.05);transform:scale(1.2);z-index:0}
+.imgbox img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;padding:0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover .imgbox img{transform:scale(1.055)}
+.card-badge{position:absolute;top:10px;left:10px;z-index:3;font-size:.75rem;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);border-radius:999px;padding:6px 9px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;color:#eef4ff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.card-badge.hot{color:#ffe6c6;background:linear-gradient(135deg,rgba(255,180,92,.28),rgba(255,180,92,.12));border-color:rgba(255,180,92,.24)}
+.card-badge.ready{color:#c6fff6;background:rgba(25,230,193,.10);border-color:rgba(25,230,193,.27)}
+.vg-tr-360,.vg-tr-clasico{outline:2px solid #8b5cf6;outline-offset:-2px}
+.vg-tr-360 .card-badge,.vg-tr-clasico .card-badge{background:#8b5cf6;color:#fff}
+.info{padding:14px;display:flex;flex-direction:column;flex:1}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:.66rem;text-transform:uppercase;letter-spacing:.02em;color:#c7fff5;border:1px solid rgba(25,230,193,.25);background:rgba(25,230,193,.08);border-radius:999px;padding:4px 7px;font-weight:900;white-space:nowrap}
+.vg-entrega{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.06em;white-space:nowrap;color:#19e6c1;border:1px solid rgba(25,230,193,.45);background:rgba(25,230,193,.10);border-radius:999px;padding:3px 7px}
+.card h3{margin:0 0 8px;font-size:1.125rem;line-height:1.22;min-height:40px}
+.desc{color:#9aa3c0;font-size:.75rem;line-height:1.45;min-height:34px;margin:0 0 12px}
+.price-line{background:#0b1220;border:1px solid #22304a;border-radius:14px;padding:10px 14px}
+.price-line .from{color:#8b93a5;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+.price-line .price{color:#fff;font-size:1.25rem;font-weight:800}
+.vg-tr-mx{display:block;font-size:.8rem;color:#9aa3b2;text-decoration:line-through;margin-top:2px}
+.option-count{display:block;margin-top:6px;color:#8b93a5;font-size:.75rem;font-weight:700}
+.premium-actions{display:grid;grid-template-columns:1fr 52px;gap:10px;margin-top:auto;padding-top:14px}
+.detail-btn{border-radius:16px;padding:12px;background:rgba(139,92,246,.18);color:#fff;font-weight:900;cursor:pointer;border:1px solid rgba(139,92,246,.28)}
+.detail-btn:hover{background:linear-gradient(135deg,rgba(139,92,246,.80),rgba(25,230,193,.32))}
+.quick-add-btn{display:grid;place-items:center;border:1px solid rgba(25,230,193,.30);background:rgba(25,230,193,.075);color:#dffff9;border-radius:16px;cursor:pointer;font-size:1.25rem;font-weight:900}
+/* ---------- bloques por plataforma ---------- */
+.vgxr-bloque{grid-column:1/-1;min-width:0;margin:4px 0 22px}
+.vgxr-bloque-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:2px 2px 10px}
+.vgxr-bloque-head h3{margin:0;font-size:1.15rem;font-weight:800;color:#fff;letter-spacing:-.01em;min-height:0}
+.vgxr-bloque-n{color:#8b93a5;font-size:.85rem;font-weight:700}
+.vgxr-bloque-acciones{margin-left:auto;display:flex;align-items:center;gap:8px}
+.vgxr-flecha{width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9f2;font-size:1rem;line-height:1;cursor:pointer;padding:0 0 2px}
+.vgxr-bloque-todos{background:none;border:1px solid rgba(25,230,193,.45);color:#19e6c1;border-radius:999px;padding:7px 14px;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.vgxr-fila{display:flex;gap:12px;overflow-x:auto;min-width:0;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#productsGrid .vgxr-fila .vgxr-card{flex:0 0 200px;width:200px;max-width:200px;scroll-snap-align:start}
+.vg-tr-mas{grid-column:1/-1;margin:18px 0 6px;padding:14px 20px;border:1px solid rgba(139,92,246,.6);border-radius:14px;background:rgba(139,92,246,.14);color:#e9e4ff;font-size:1rem;font-weight:800;cursor:pointer}
+.vgxr-vacio{grid-column:1/-1;border:1px dashed rgba(255,255,255,.18);border-radius:20px;padding:36px;text-align:center;color:#c8d0e8}
+.vg-skeleton-card{border-radius:22px;min-height:360px;background:linear-gradient(100deg,#10172a 40%,#1a2440 50%,#10172a 60%);background-size:200% 100%;animation:vgs 1.2s infinite}
+@keyframes vgs{to{background-position:-200% 0}}
+/* ---------- ficha ---------- */
+.vgxr-ficha{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,14,.82);backdrop-filter:blur(6px)}
+.vgxr-ficha.vgxr-ver{display:flex}
+.vgxr-ficha-caja{width:min(760px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:280px 1fr;background:#0e1220;border:1px solid rgba(255,255,255,.10);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);position:relative}
+.vgxr-ficha-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.55);color:#fff;font-size:1.25rem;cursor:pointer;z-index:4}
+.vgxr-ficha-foto{position:relative;min-height:340px;overflow:hidden;background:#070b15;border-right:1px solid rgba(255,255,255,.08)}
+.vgxr-ficha-fondo{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(20px) brightness(.4);transform:scale(1.2)}
+.vgxr-ficha-foto img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;padding:16px;display:block}
+.vgxr-ficha-cuerpo{padding:26px 26px 24px;display:flex;flex-direction:column;gap:12px}
+.vgxr-ficha-tag{align-self:flex-start;border:1px solid rgba(25,230,193,.35);background:rgba(25,230,193,.10);color:#bffff5;border-radius:999px;padding:6px 12px;font-size:.75rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.vgxr-ficha-cuerpo h3{margin:0;color:#fff;font-size:1.5rem;line-height:1.15;min-height:0}
+.vgxr-ficha-desc{margin:0;color:#a9b2cf;font-size:.9375rem;line-height:1.5;min-height:0}
+.vgxr-ficha-precio{color:#fff;font-size:1.75rem;font-weight:900}
+.vgxr-ficha-precio .vg-tr-mx{display:inline;margin-left:8px;font-size:.9rem}
+.vgxr-ficha-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.vgxr-ficha-btns button{flex:1 1 160px;border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:.9375rem;cursor:pointer}
+.vgxr-ficha-comprar{color:#04140f;background:linear-gradient(135deg,#19e6c1,#12b98f)}
+.vgxr-ficha-carrito{color:#e8ecff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)!important}
+.vgxr-ficha-nota{color:#8b93b0;font-size:.8125rem;line-height:1.45}
+body.vgxr-abierto{overflow:hidden}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);opacity:0;background:#0e1a2e;border:1px solid #19e6c1;color:#fff;padding:13px 18px;border-radius:16px;transition:.25s;z-index:10001;max-width:92vw;text-align:center;font-weight:700}
+.toast.ver{transform:translateX(-50%);opacity:1}
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);background:transparent}
+.vg-clean-footer{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.vg-clean-footer b{display:block;color:#F7F3EA;font-size:1.125rem;margin-bottom:5px}
+.vg-clean-footer p{margin:0;color:#A7ACBA;line-height:1.45;font-size:.875rem}
+.vg-footer-payments{margin-top:12px}
+.vg-footer-payments-label{display:block;font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#8b93a7;margin-bottom:8px}
+.vg-footer-payment-badges{display:flex;gap:8px;flex-wrap:wrap}
+.vg-pay-badge{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:800;color:#e6e9f2}
+.vg-clean-footer-links{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.vg-clean-footer-links a{color:#F2E6D1;text-decoration:none;border:1px solid rgba(214,168,79,.14);background:rgba(255,255,255,.03);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.875rem}
+.vg-footer-bottom{max-width:1480px;margin:18px auto 0;padding:16px 0 6px;border-top:1px solid rgba(255,255,255,.07);color:#7b8399;font-size:.75rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* ---------- barra inferior móvil ---------- */
+.vg-appbar{display:none}
+@media(max-width:1180px){#productsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:980px){
+ .layout{grid-template-columns:1fr;gap:14px}
+ .vg-side-col{display:none}
+ body.vg-movil-filtros .vg-side-col{display:block;position:fixed;inset:0;z-index:9000;background:rgba(4,7,14,.7)}
+ body.vg-movil-filtros .sidebar{position:absolute;left:0;top:0;bottom:0;width:min(320px,88vw);overflow:auto;background:#0b0e1a;border-right:1px solid rgba(255,255,255,.10);padding:16px}
+ #vgBtnFiltros{display:inline-flex}
+ .nav{grid-template-columns:auto 1fr auto;gap:12px}
+ .searchbar{max-width:none}
+}
+@media(max-width:760px){
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+ .nav{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand redes" "search search";gap:8px 6px;padding:10px 10px 8px}
+ .brand{grid-area:brand;gap:6px}.brand img.vg-header-icon{height:40px}
+ .vg-brand-l1,.vg-brand-l2{font-size:16px}
+ .nav-actions{grid-area:redes;justify-self:end;gap:7px}
+ .nav-actions .pill,.nav-actions .vg-currency-toggle{display:none}
+ .vg-redes-grupo a{width:31px;height:31px}
+ .searchbar{grid-area:search;height:46px;border-radius:12px}
+ .category-row{padding:6px 10px}
+ .wrap{padding:14px 12px 40px}
+ .vgsv-banner{min-height:236px;padding:22px 168px 20px 4px}
+ .vgsv-banner::before{width:300px;height:300px;right:-70px}
+ .vgsv-title{font-size:34px;margin-bottom:10px}
+ .vgsv-spec{font-size:14.5px;line-height:1.45}
+ .vgsv-line{font-size:13.5px;margin-top:14px}
+ .vgsv-benefits{font-size:13.5px;margin-top:10px}
+ .vgsv-fig{right:2px;bottom:12px;height:190px;width:160px}
+ .vgsv-fig img{height:190px}
+ .vgsv-smoke{width:196px;height:46px;bottom:-12px}
+ #vgMinimoCuentas{margin:4px 0 18px;padding-left:12px;border-left-width:6px;max-width:100%}
+ #vgMinimoCuentas strong{font-size:21px}
+ #vgMinimoCuentas span{font-size:14.5px;margin-top:5px}
+ .market-head{grid-template-columns:1fr;gap:10px;margin:18px 0 12px}
+ .tools{justify-content:stretch}.tools #sortSelect{flex:1;min-width:0}
+ #vgBuscadorXbox{padding:10px;border-radius:14px}
+ .vg-bx-icono{display:none}
+ #productsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #productsGrid .vgxr-fila .vgxr-card{flex-basis:168px;width:168px;max-width:168px}
+ .info{padding:12px}.card h3{font-size:.95rem}
+ .vgxr-ficha{padding:0}
+ .vgxr-ficha-caja{grid-template-columns:1fr;width:100%;max-height:100vh;height:100%;border-radius:0;align-content:start}
+ .vgxr-ficha-foto{min-height:230px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
+ .vgxr-ficha-cuerpo{padding:18px 16px 26px}
+ .vg-clean-footer{grid-template-columns:1fr}
+ .vg-clean-footer-links{justify-content:flex-start}
+ footer{padding-bottom:96px}
+ .vg-appbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(8,10,18,.97);border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -10px 30px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
+ .vg-appbar a,.vg-appbar button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#94a3b8;font-size:.68rem;font-weight:800;text-decoration:none;padding:6px 2px;position:relative;cursor:pointer}
+ .vg-appbar .vg-appbar-activo{color:#19e6c1}
+ .vg-appbar svg{width:21px;height:21px}
+ .vg-appbar .cart-count{right:calc(50% - 22px);top:0}
+}
+@media(max-width:480px){.vg-brand-text::after{display:none}}
+@media(max-width:400px){
+ .vgsv-banner{padding-right:156px}.vgsv-title{font-size:30px}.vgsv-fig{width:148px}
+ #productsGrid .vgxr-fila .vgxr-card{flex-basis:150px;width:150px;max-width:150px}
+ .vgxr-bloque-head h3{font-size:1.02rem}
+}
+@media(max-width:380px){.brand img.vg-header-icon{height:34px}.vg-brand-l1,.vg-brand-l2{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="nav">
+    <a class="brand" href="/" aria-label="Vessel Games">
+      <img class="vg-header-icon" src="header-vesselito.webp" alt="" aria-hidden="true" decoding="async" width="135" height="96">
+      <span class="vg-brand-text" aria-hidden="true"><span class="vg-brand-l1">VESSEL</span><span class="vg-brand-l2">GAMES</span></span>
+    </a>
+    <label class="searchbar"><span aria-hidden="true">🔎</span>
+      <input id="globalSearch" type="search" aria-label="Buscar en el catálogo" placeholder="Buscar juegos, cuentas, software, monedas...">
+    </label>
+    <div class="nav-actions">
+      <div class="vg-redes-grupo">
+        <a href="https://www.facebook.com/profile.php?id=61597737472247" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
+        <a href="https://www.instagram.com/vesselgamesmx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="https://www.tiktok.com/@vesselgamesmx" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.9-.5-3.9-1.3v6.2c0 3.4-2.4 5.5-5.4 5.5A5.3 5.3 0 0 1 5.8 14c0-3 2.4-5.3 5.6-5.2v3.1c-1.4-.2-2.6.7-2.6 2.1 0 1.3 1 2.2 2.3 2.2 1.4 0 2.4-1 2.4-2.7V3h3.1z"/></svg></a>
+      </div>
+      <div class="vg-currency-toggle" aria-label="Cambiar moneda">
+        <button class="vg-currency-option active" type="button">MXN</button>
+        <button class="vg-currency-option" type="button" title="La conversión vive en la tienda">USD</button>
+      </div>
+      <a class="pill" href="/">Mi cuenta</a>
+      <a class="pill" href="/">♥ Favoritos</a>
+      <a class="pill" href="/" id="cartBtn">🛒 Carrito <span class="cart-count" id="cartCount">0</span></a>
+    </div>
+  </div>
+  <div class="category-nav"><div class="category-row" id="catRow"></div></div>
+</header>
+
+<main class="wrap" id="marketView">
+  <div class="layout">
+    <div class="vg-side-col" id="sideCol">
+      <aside class="sidebar">
+        <div class="side-title">Secciones</div>
+        <div class="side-list" id="sideList"></div>
+        <div id="vgLatA2">
+          <details class="vg-lat-grupo" open><summary>Plataforma</summary>
+            <div class="vg-lat-filas" id="latPlat"></div>
+          </details>
+          <details class="vg-lat-grupo" open><summary>Orden</summary>
+            <div class="vg-lat-filas" id="latOrden"></div>
+          </details>
+          <button type="button" class="vg-lat-limpiar" id="latLimpiar">Limpiar filtros</button>
+        </div>
+      </aside>
+    </div>
+    <div style="min-width:0">
+      <div id="sectionHero">
+        <div class="vgsv-banner" data-vgsv-cat="retro">
+          <div class="vgsv-text">
+            <h2 class="vgsv-title">XBOX CUENTAS</h2>
+            <div class="vgsv-spec"><span>Juegos de Xbox 360, Xbox Clásico, Xbox One y Xbox Series en cuenta nueva, solo para ti.</span><br><span id="specDatos">Cargando juegos…</span></div>
+            <p class="vgsv-line">Xbox 360 · Xbox Clásico · Xbox One · Xbox Series</p>
+            <p class="vgsv-benefits">✓ Cuenta nueva, solo para ti</p>
+          </div>
+          <div class="vgsv-fig"><div class="vgsv-smoke"></div><img alt="Vesselito" src="vesselito-xbox.webp" width="193" height="252"></div>
+        </div>
+      </div>
+      <div id="vgMinimoCuentas" role="note"><strong>⚠ COMPRA MÍNIMA $200 MXN POR CUENTA</strong><span>Agrega juegos hasta llegar a $200 para completar tu compra.</span></div>
+      <div class="market-head">
+        <div><h2 id="productsTitle">Juegos Xbox Cuentas</h2><p id="productsSubtitle">Cargando catálogo…</p></div>
+        <div class="tools">
+          <button type="button" id="vgBtnFiltros" aria-expanded="false">Filtros</button>
+          <select id="sortSelect" aria-label="Ordenar">
+            <option value="default">Orden recomendado</option>
+            <option value="priceAsc">Precio menor</option>
+            <option value="priceDesc">Precio mayor</option>
+            <option value="name">Nombre A-Z</option>
+          </select>
+        </div>
+      </div>
+      <div id="vgBuscadorXbox">
+        <div class="vg-bx-fila">
+          <span class="vg-bx-icono" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span>
+          <div class="vg-bx-campo">
+            <label for="vgBuscadorXboxInput">Buscar en Xbox Cuentas</label>
+            <input id="vgBuscadorXboxInput" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Escribe el nombre del juego…">
+          </div>
+          <button id="vgBuscadorXboxLimpiar" type="button" hidden>Limpiar</button>
+        </div>
+        <p id="vgBuscadorXboxEstado" role="status" aria-live="polite"></p>
+      </div>
+      <div class="grid" id="productsGrid"></div>
+      <div class="empty" id="emptyState" style="display:none">No encontré productos con esa búsqueda.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="vg-clean-footer">
+    <div>
+      <b>Vessel Games</b>
+      <p>Catálogo digital premium · Atención por chat en el sitio · Entrega estimada de 20 minutos a 2 horas según flujo de pedidos.</p>
+      <div class="vg-footer-payments">
+        <span class="vg-footer-payments-label">Métodos de pago aceptados</span>
+        <div class="vg-footer-payment-badges"><span class="vg-pay-badge">BBVA</span><span class="vg-pay-badge">Spin by OXXO</span><span class="vg-pay-badge">Binance Pay</span></div>
+      </div>
+    </div>
+    <div class="vg-clean-footer-links">
+      <a href="/">Cotizar</a><a href="/#condiciones-servicio">Condiciones</a><a href="/?seccion=all">Catálogo</a>
+    </div>
+  </div>
+  <div class="vg-footer-bottom">
+    <span>© <span id="vgFooterYear"></span> Vessel Games. Todos los derechos reservados.</span>
+    <span>·</span><span>Productos digitales · Sin devoluciones una vez entregados y activados.</span>
+  </div>
+</footer>
+
+<nav class="vg-appbar" aria-label="Accesos">
+  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Inicio</a>
+  <a href="/?seccion=coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>COINS</a>
+  <a href="/xbox-cuentas.html" class="vg-appbar-activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18.5" cy="14" r="1" fill="currentColor"/></svg>Xbox Cuentas</a>
+  <a href="/" id="appCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>Carrito<span class="cart-count" id="cartCountMovil">0</span></a>
+  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Mi cuenta</a>
+</nav>
+
+<div class="vgxr-ficha" id="vgxrFicha">
+  <div class="vgxr-ficha-caja" role="dialog" aria-modal="true" aria-labelledby="vgxrNombre">
+    <button class="vgxr-ficha-x" type="button" aria-label="Cerrar">×</button>
+    <div class="vgxr-ficha-foto"><span class="vgxr-ficha-fondo"></span><img alt=""></div>
+    <div class="vgxr-ficha-cuerpo">
+      <span class="vgxr-ficha-tag"></span>
+      <h3 id="vgxrNombre"></h3>
+      <p class="vgxr-ficha-desc">Los juegos que elijas se agregan a una cuenta nueva y completa. La cuenta será solo tuya: podrás cambiar la contraseña y agregar tu correo o número de recuperación.</p>
+      <div class="vgxr-ficha-precio"></div>
+      <div class="vgxr-ficha-btns">
+        <button class="vgxr-ficha-comprar" type="button">Comprar ahora</button>
+        <button class="vgxr-ficha-carrito" type="button">Agregar al carrito</button>
+      </div>
+      <p class="vgxr-ficha-nota"></p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* Datos SIEMPRE de la API (misma tabla automática vg_xbox_tr): esta página
+   no trae juegos ni precios fijos. Conteos, "desde", bloques y tarjetas se
+   pintan con lo que responda el servidor en cada visita. */
+var SECCIONES=[
+ {id:'all',label:'Todos',href:'/?seccion=all'},
+ {id:'gaming',label:'COINS',href:'/?seccion=coins'},
+ {id:'fortnite',label:'Fortnite',href:'/?seccion=fortnite'},
+ {id:'xbox',label:'Xbox One / Series',href:'/?seccion=xbox-one-series'},
+ {id:'retro',label:'Xbox Cuentas',href:'/xbox-cuentas.html'},
+ {id:'streaming',label:'Streaming',href:'/?seccion=streaming'},
+ {id:'software',label:'Software',href:'/?seccion=software'},
+ {id:'actas',label:'Actas Gob',href:'/?seccion=actas-gob'},
+ {id:'redes',label:'Redes',href:'/?seccion=redes'}
+];
+var PLATS=[['all','Todos'],['retro','Retro'],['Xbox 360','Xbox 360'],['Clásico','Xbox Clásico'],
+ ['Xbox One','Xbox One'],['Xbox Series','Xbox Series'],['Xbox One / Series','Xbox One / Series']];
+var NOMBRE_BLOQUE={'Xbox 360':'Xbox 360','Clásico':'Xbox Clásico','Xbox One':'Xbox One',
+ 'Xbox Series':'Xbox Series','Xbox One / Series':'Xbox One / Series'};
+var ORDENES=[['default','Recomendado'],['priceAsc','Menor precio'],['priceDesc','Mayor precio'],['name','Nombre A–Z']];
+var estado={plataforma:'all',q:'',orden:'default',pagina:1,total:0,conteos:null,desde:null,
+ cargando:false,fin:false,seq:0,mostrados:0};
+var grid=document.getElementById('productsGrid');
+var porSlug={};
+function esc(s){return String(s==null?'':s).replace(/[&<>'"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]})}
+function fmt(n){return Number(n||0).toLocaleString('es-MX')}
+function money(n){return '$'+fmt(Math.round(Number(n||0)))+' MXN'}
+function portada(u){
+ u=String(u||'portada.png');
+ if(u.indexOf('store-images.s-microsoft.com/image/')>=0&&u.indexOf('?')<0)u+='?w=480&format=jpg';
+ return u;
+}
+function esBloques(){return estado.plataforma==='all'&&!estado.q&&estado.orden==='default'}
+/* ---- barra de secciones y sidebar ---- */
+function pintarSecciones(){
+ document.getElementById('catRow').innerHTML=SECCIONES.map(function(s){
+  return '<a class="cat-btn'+(s.id==='retro'?' active':'')+'" href="'+s.href+'">'+esc(s.label)+'</a>';
+ }).join('');
+ document.getElementById('sideList').innerHTML=SECCIONES.map(function(s){
+  var n=s.id==='retro'&&estado.conteos?'<span>'+fmt(estado.total)+'</span>':'<span>·</span>';
+  return '<a class="side-item'+(s.id==='retro'?' active':'')+'" href="'+s.href+'">'+esc(s.label)+n+'</a>';
+ }).join('');
+}
+function conteoPlat(id){
+ if(!estado.conteos)return null;
+ if(id==='all')return estado.total;
+ if(id==='retro')return (estado.conteos['Xbox 360']||0)+(estado.conteos['Clásico']||0);
+ return estado.conteos[id]||0;
+}
+function pintarLateral(){
+ document.getElementById('latPlat').innerHTML=PLATS.map(function(p){
+  var n=conteoPlat(p[0]);
+  return '<button type="button" class="vg-lat-fila'+(estado.plataforma===p[0]?' on':'')+'" data-plat="'+esc(p[0])+'">'+
+   '<span><span class="vg-lat-dot"></span>'+esc(p[1])+'</span>'+
+   (n!=null?'<span class="vg-lat-cnt">'+fmt(n)+'</span>':'')+'</button>';
+ }).join('');
+ document.getElementById('latOrden').innerHTML=ORDENES.map(function(o){
+  return '<button type="button" class="vg-lat-fila'+(estado.orden===o[0]?' on':'')+'" data-orden="'+o[0]+'">'+
+   '<span><span class="vg-lat-dot"></span>'+o[1]+'</span></button>';
+ }).join('');
+}
+function pintarEncabezado(){
+ var sub=document.getElementById('productsSubtitle');
+ var datos=document.getElementById('specDatos');
+ if(estado.conteos){
+  sub.textContent=fmt(estado.total)+' juegos en cuenta nueva';
+  datos.textContent=fmt(estado.total)+' juegos'+(estado.desde?' · Desde '+money(estado.desde):'')+' · Xbox 360 y Clásico primero';
+ }
+ var est=document.getElementById('vgBuscadorXboxEstado');
+ if(estado.q){
+  est.innerHTML='Resultados para <strong>'+esc(estado.q)+'</strong>: '+fmt(estado.total)+' juegos en Xbox Cuentas.';
+ }else if(estado.conteos){
+  est.innerHTML='Mostrando <strong>'+fmt(estado.mostrados)+'</strong> de '+fmt(estado.total)+' juegos en cuenta nueva.';
+ }
+}
+/* ---- tarjetas (mismo HTML que tarjetaTR actual) ---- */
+function tarjetaTR(g){
+ var img=portada(g.image);
+ var clase=g.platform==='Xbox 360'?' vg-tr-360':(g.platform==='Clásico'?' vg-tr-clasico':'');
+ return '<article class="card vgxr-card vg-tr-card'+clase+'">'+
+  '<div class="imgbox">'+
+   '<span class="card-badge '+(g.platform==='Xbox 360'?'ready':'hot')+'">'+esc(g.platform)+'</span>'+
+   '<span class="vgxr-fondo" style="background-image:url(&quot;'+esc(img)+'&quot;)"></span>'+
+   '<img decoding="async" loading="lazy" width="640" height="360" src="'+esc(img)+'" alt="'+esc(g.title)+'" referrerpolicy="no-referrer" data-vgxr-id="'+esc(g.slug)+'">'+
+  '</div>'+
+  '<div class="info">'+
+   '<div class="meta"><span class="tag">Xbox Cuentas</span><span class="vg-entrega">SE ENTREGA EN CUENTA NUEVA</span></div>'+
+   '<h3>'+esc(g.title)+'</h3>'+
+   '<p class="desc">'+esc(g.platform)+' · se entrega en una cuenta nueva y completa, solo tuya.</p>'+
+   '<div class="price-line"><div>'+
+    '<div class="from">Precio</div>'+
+    '<div class="price">'+esc(money(g.venta_mxn))+'</div>'+
+    (Number(g.mx)>0?'<span class="vg-tr-mx">'+esc(money(g.mx))+'</span>':'')+
+    '<small class="option-count">1 juego · cuenta nueva</small>'+
+   '</div></div>'+
+   '<div class="premium-actions">'+
+    '<button class="detail-btn" type="button" data-ver="'+esc(g.slug)+'">Ver juego</button>'+
+    '<button class="quick-add-btn" type="button" title="Agregar al carrito" aria-label="Agregar '+esc(g.title)+' al carrito" data-add="'+esc(g.slug)+'">+</button>'+
+   '</div>'+
+  '</div></article>';
+}
+function skeleton(n){
+ var h='';for(var i=0;i<n;i++)h+='<div class="vg-skeleton-card"></div>';
+ grid.innerHTML=h;
+}
+function registrar(juegos){(juegos||[]).forEach(function(g){porSlug[g.slug]=g})}
+/* ---- carga desde API ---- */
+function pedir(qs){
+ return fetch('/api/catalogo-retro-tr?'+qs,{headers:{Accept:'application/json'}})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+}
+function cargarBloques(){
+ var seq=++estado.seq;estado.cargando=true;
+ var porBloque=window.innerWidth<981?5:12;
+ pedir('parte=bloques&por_bloque='+porBloque).then(function(d){
+  if(seq!==estado.seq)return;
+  estado.total=Number(d.total||0);estado.conteos=d.por_plataforma||{};estado.desde=d.desde_mxn;
+  estado.mostrados=0;
+  grid.innerHTML=(d.bloques||[]).filter(function(b){return b.juegos&&b.juegos.length}).map(function(b){
+   registrar(b.juegos);estado.mostrados+=b.juegos.length;
+   return '<section class="vgxr-bloque" data-platform="'+esc(b.plataforma)+'">'+
+    '<div class="vgxr-bloque-head"><h3>'+esc(NOMBRE_BLOQUE[b.plataforma]||b.plataforma)+'</h3>'+
+    '<span class="vgxr-bloque-n">'+fmt(b.total)+' juegos</span>'+
+    '<span class="vgxr-bloque-acciones">'+
+     '<button type="button" class="vgxr-flecha" aria-label="Anterior" data-fila="-1">‹</button>'+
+     '<button type="button" class="vgxr-flecha" aria-label="Siguiente" data-fila="1">›</button>'+
+     '<button type="button" class="vgxr-bloque-todos" data-todos="'+esc(b.plataforma)+'">Ver todos</button>'+
+    '</span></div>'+
+    '<div class="vgxr-fila">'+b.juegos.map(tarjetaTR).join('')+'</div></section>';
+  }).join('')||'<div class="vgxr-vacio"><b>Cargando juegos de Xbox Cuentas…</b></div>';
+  pintarSecciones();pintarLateral();pintarEncabezado();
+ }).catch(function(){ if(seq===estado.seq)errorCarga(); })
+ .finally(function(){if(seq===estado.seq)estado.cargando=false});
+}
+function cargarLista(reemplaza){
+ var seq=++estado.seq;estado.cargando=true;
+ var qs=new URLSearchParams({parte:'pagina',pagina:String(estado.pagina),por_pagina:'24',orden:estado.orden});
+ if(estado.q)qs.set('busqueda',estado.q);
+ if(estado.plataforma!=='all')qs.set('plataforma',estado.plataforma);
+ pedir(qs.toString()).then(function(d){
+  if(seq!==estado.seq)return;
+  estado.total=Number(d.total||0);
+  registrar(d.juegos);
+  var html=(d.juegos||[]).map(tarjetaTR).join('');
+  var mas=grid.querySelector('.vg-tr-mas');if(mas)mas.remove();
+  if(reemplaza){grid.innerHTML=html;estado.mostrados=(d.juegos||[]).length}
+  else{grid.insertAdjacentHTML('beforeend',html);estado.mostrados+=(d.juegos||[]).length}
+  if(!estado.mostrados){
+   grid.innerHTML='<div class="vgxr-vacio"><b>No encontré juegos en Xbox Cuentas.</b>'+
+    '<p style="margin:6px 0 0">'+(estado.q?'Prueba con otro nombre o limpia la búsqueda. La compra mínima sigue siendo $200 MXN por cuenta.':'Ajusta los filtros o toca "Todos".')+'</p></div>';
+  }else if(estado.mostrados<estado.total){
+   grid.insertAdjacentHTML('beforeend',
+    '<button type="button" class="vg-tr-mas" id="vgTRMas">Ver más juegos ('+fmt(estado.total-estado.mostrados)+' restantes)</button>');
+   document.getElementById('vgTRMas').addEventListener('click',function(){
+    estado.pagina++;cargarLista(false);
+   });
+  }
+  estado.fin=estado.mostrados>=estado.total;
+  pintarLateral();pintarEncabezado();
+ }).catch(function(){ if(seq===estado.seq)errorCarga(); })
+ .finally(function(){if(seq===estado.seq)estado.cargando=false});
+}
+function errorCarga(){
+ grid.innerHTML='<div class="vgxr-vacio"><b>No pude cargar los juegos de Xbox Cuentas</b><br>Revisa tu conexión e inténtalo de nuevo.<br>'+
+  '<button type="button" id="vgTRErrorReintentar" class="vg-tr-mas" style="margin-top:12px">Intentar de nuevo</button></div>';
+ document.getElementById('vgTRErrorReintentar').addEventListener('click',reiniciar);
+}
+function reiniciar(){
+ estado.pagina=1;estado.fin=false;skeleton(12);
+ if(esBloques())cargarBloques();else cargarLista(true);
+ pintarLateral();
+}
+/* ---- carrito: misma llave y formato itemTR de la tienda ---- */
+function carrito(){try{var a=JSON.parse(localStorage.getItem('vg_cart_v2')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function guardarCarrito(a){try{localStorage.setItem('vg_cart_v2',JSON.stringify(a))}catch(e){}pintarCarrito()}
+function pintarCarrito(){
+ var n=carrito().length;
+ document.getElementById('cartCount').textContent=n;
+ document.getElementById('cartCountMovil').textContent=n;
+}
+function totalCuentas(){return carrito().filter(function(i){return i&&i.vg_tr}).reduce(function(t,i){return t+Number(i.price||0)},0)}
+var toastT=null;
+function toast(msg){
+ var t=document.getElementById('toast');t.textContent=msg;t.classList.add('ver');
+ clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('ver')},3400);
+}
+function agregar(g){
+ var c=carrito();
+ c.push({title:'Cuenta Nueva · '+g.title,
+  option:g.platform+' · cuenta nueva · '+money(g.venta_mxn),
+  price:Number(g.venta_mxn||0),image:g.image||'portada.png',vg_tr:true,tr_slugs:[g.slug]});
+ guardarCarrito(c);
+ var falta=200-totalCuentas();
+ toast(falta>0?('Agregado al carrito. Te faltan '+money(falta)+' para la compra mínima de $200 MXN.')
+              :('Agregado al carrito. Ya completaste la compra mínima de $200 MXN.'));
+}
+function comprar(g){
+ if(Number(g.venta_mxn||0)>=200){
+  var c=carrito();
+  c.push({title:'Cuenta Nueva · '+g.title,
+   option:g.platform+' · cuenta nueva · '+money(g.venta_mxn),
+   price:Number(g.venta_mxn||0),image:g.image||'portada.png',vg_tr:true,tr_slugs:[g.slug]});
+  guardarCarrito(c);
+  toast('Agregado. Abre tu carrito en la tienda para pagar.');
+  setTimeout(function(){location.href='/'},900);
+ }else{
+  agregar(g);
+ }
+}
+/* ---- ficha ---- */
+var abierto=null;
+function abrirFicha(g){
+ abierto=g;
+ var f=document.getElementById('vgxrFicha'),img=portada(g.image);
+ var foto=f.querySelector('.vgxr-ficha-foto img');foto.src=img;foto.alt=g.title;
+ f.querySelector('.vgxr-ficha-fondo').style.backgroundImage='url("'+img+'")';
+ f.querySelector('.vgxr-ficha-tag').textContent=g.platform+' · Cuenta nueva';
+ f.querySelector('#vgxrNombre').textContent=g.title;
+ f.querySelector('.vgxr-ficha-precio').innerHTML=esc(money(g.venta_mxn))+
+  (Number(g.mx)>0?' <span class="vg-tr-mx">'+esc(money(g.mx))+'</span>':'');
+ f.querySelector('.vgxr-ficha-nota').textContent=Number(g.venta_mxn||0)>=200
+  ?'Juegos para cuenta nueva. El precio que ves ya incluye la ganancia.'
+  :'Compra mínima $200 MXN por cuenta. Agrega este juego al carrito y completa $200 para comprar.';
+ f.classList.add('vgxr-ver');document.body.classList.add('vgxr-abierto');
+}
+function cerrarFicha(){
+ document.getElementById('vgxrFicha').classList.remove('vgxr-ver');
+ document.body.classList.remove('vgxr-abierto');abierto=null;
+}
+document.querySelector('.vgxr-ficha-x').addEventListener('click',cerrarFicha);
+document.getElementById('vgxrFicha').addEventListener('click',function(e){if(e.target===this)cerrarFicha()});
+document.querySelector('.vgxr-ficha-comprar').addEventListener('click',function(){if(abierto){var g=abierto;cerrarFicha();comprar(g)}});
+document.querySelector('.vgxr-ficha-carrito').addEventListener('click',function(){if(abierto){var g=abierto;cerrarFicha();agregar(g)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrarFicha()});
+/* ---- eventos ---- */
+grid.addEventListener('click',function(e){
+ var b;
+ if((b=e.target.closest('[data-add]'))){var g=porSlug[b.getAttribute('data-add')];if(g)agregar(g);return}
+ if((b=e.target.closest('[data-ver]'))){var g2=porSlug[b.getAttribute('data-ver')];if(g2)abrirFicha(g2);return}
+ if((b=e.target.closest('[data-todos]'))){
+  estado.plataforma=b.getAttribute('data-todos');cerrarFiltrosMovil();reiniciar();
+  document.getElementById('productsTitle').scrollIntoView({behavior:'smooth'});return;
+ }
+ if((b=e.target.closest('[data-fila]'))){
+  var fila=b.closest('.vgxr-bloque').querySelector('.vgxr-fila');
+  fila.scrollBy({left:Number(b.getAttribute('data-fila'))*Math.max(200,fila.clientWidth*0.8),behavior:'smooth'});
+ }
+});
+document.getElementById('latPlat').addEventListener('click',function(e){
+ var b=e.target.closest('[data-plat]');if(!b)return;
+ estado.plataforma=b.getAttribute('data-plat');cerrarFiltrosMovil();reiniciar();
+});
+function fijarOrden(v){
+ estado.orden=v;document.getElementById('sortSelect').value=v;reiniciar();
+}
+document.getElementById('latOrden').addEventListener('click',function(e){
+ var b=e.target.closest('[data-orden]');if(!b)return;
+ cerrarFiltrosMovil();fijarOrden(b.getAttribute('data-orden'));
+});
+document.getElementById('sortSelect').addEventListener('change',function(e){fijarOrden(e.target.value)});
+document.getElementById('latLimpiar').addEventListener('click',function(){
+ estado.plataforma='all';estado.q='';
+ document.getElementById('vgBuscadorXboxInput').value='';
+ document.getElementById('globalSearch').value='';
+ document.getElementById('vgBuscadorXboxLimpiar').hidden=true;
+ cerrarFiltrosMovil();fijarOrden('default');
+});
+var debounce=null;
+function buscar(q){
+ clearTimeout(debounce);
+ debounce=setTimeout(function(){
+  estado.q=String(q||'').trim();
+  document.getElementById('vgBuscadorXboxLimpiar').hidden=!estado.q;
+  reiniciar();
+ },300);
+}
+document.getElementById('vgBuscadorXboxInput').addEventListener('input',function(e){
+ document.getElementById('globalSearch').value=e.target.value;buscar(e.target.value);
+});
+document.getElementById('globalSearch').addEventListener('input',function(e){
+ document.getElementById('vgBuscadorXboxInput').value=e.target.value;buscar(e.target.value);
+});
+document.getElementById('vgBuscadorXboxLimpiar').addEventListener('click',function(){
+ document.getElementById('vgBuscadorXboxInput').value='';
+ document.getElementById('globalSearch').value='';
+ this.hidden=true;estado.q='';reiniciar();
+});
+function cerrarFiltrosMovil(){document.body.classList.remove('vg-movil-filtros')}
+document.getElementById('vgBtnFiltros').addEventListener('click',function(){
+ document.body.classList.toggle('vg-movil-filtros');
+});
+document.getElementById('sideCol').addEventListener('click',function(e){
+ if(e.target===this)cerrarFiltrosMovil();
+});
+/* ---- arranque: lee ?busqueda= de enlaces compartidos ---- */
+document.getElementById('vgFooterYear').textContent=new Date().getFullYear();
+try{
+ var q0=new URLSearchParams(location.search).get('busqueda')||'';
+ if(q0){
+  estado.q=q0;
+  document.getElementById('vgBuscadorXboxInput').value=q0;
+  document.getElementById('vgBuscadorXboxLimpiar').hidden=false;
+ }
+}catch(e){}
+pintarSecciones();pintarLateral();pintarCarrito();skeleton(12);
+if(esBloques())cargarBloques();else cargarLista(true);
+</script>
+</body>
+</html>
