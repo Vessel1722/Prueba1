@@ -76023,15 +76023,19 @@ else window.addEventListener('load',function(){setTimeout(ejecutar,300)});
  window.__vgInicioCuentasV19Fijar=fijar;
 })();
 </script>
-<!-- Vista previa Prueba1 (2026-12-15, v2): SOLO 2 tarjetas rotando en la tarjeta grande de
+<!-- Vista previa Prueba1 (2026-12-15, v3): SOLO 2 tarjetas rotando en la tarjeta grande de
      promocion, iniciando con GTA VI en codigo $1,350 y luego Office 365 12 meses $120.
      Miguel aprobo el 2026-12-15 dejar solo estas 2 (salen Xbox Cuentas, Fortnite, CODPoints y
      Game Pass de la rotacion) y la imagen nueva de Office (logo grande con iconos y marca de
-     agua de Vesselito, incrustada como data URI 1280x669). No escribe en Supabase: reemplaza la
-     lista de heroes en la respuesta de /api/contenido-inicio?fresco=1 que ya consume el
-     carrusel (la llamada del panel admin no se toca); si la API falla, el respaldo tambien son
-     solo estas 2. El clic en cada tarjeta abre DIRECTO la ventana de pago (openPaymentModal,
-     mismo mecanismo que Game Pass/COINS) con precio cerrado de oferta; no enlazan a ninguna
+     agua de Vesselito, incrustada como data URI 1280x669). No escribe en Supabase.
+     v2 solo interceptaba fetch para /api/contenido-inicio?fresco=1 y en el Chrome de Miguel
+     no gano (siguio la rotacion vieja de 4), aunque en navegador limpio si se vieron las 2.
+     v3 conserva esa intercepcion (la llamada del panel admin no se toca) y ademas impone las
+     2 ofertas en el DOM de #vgkCarousel con observador guardado: si un repintado tardio
+     restaura la lista vieja, vuelve a dejar solo GTA VI + Office, escribiendo unicamente
+     cuando el DOM difiere (sin ciclos de reescritura; tope de imposiciones).
+     El clic en cada tarjeta abre DIRECTO la ventana de pago (openPaymentModal, mismo
+     mecanismo que Game Pass/COINS) con precio cerrado de oferta; no enlazan a ninguna
      seccion y el producto Office 365 de Software ($285) no se toca.
      Al aprobarse produccion se insertan las filas en vg_inicio_contenido (tipo heroe) y este
      modulo se retira o se adapta. -->
@@ -76041,8 +76045,8 @@ else window.addEventListener('load',function(){setTimeout(ejecutar,300)});
 <script id="vg-heroe-gtavi-office-js">
 (function () {
   'use strict';
-  if (window.__vgHeroeGtaviOfficeV2) return;
-  window.__vgHeroeGtaviOfficeV2 = true;
+  if (window.__vgHeroeGtaviOfficeV3) return;
+  window.__vgHeroeGtaviOfficeV3 = true;
 
   var IMG_GTAVI = 'https://store-images.s-microsoft.com/image/apps.10970.14542422611289128.2df5f2de-8c5b-4180-adca-60031b66133a.93ecce0f-760d-4053-a23e-0e34f779e4c7?w=1280&h=720&format=jpg';
   /* Imagen de Office aprobada por Miguel (logo grande + iconos + marca de agua Vesselito),
@@ -76144,6 +76148,169 @@ else window.addEventListener('load',function(){setTimeout(ejecutar,300)});
       return respuestaJSON({ heroes: NUEVOS }, 200);
     });
   };
+
+  /* ---------- Imposicion en el DOM (v3) ----------
+     La intercepcion de fetch no siempre gana (en el Chrome de Miguel siguio
+     la rotacion vieja de 4). Esto impone las 2 ofertas en #vgkCarousel:
+     si los slides no son exactamente [GTA VI, Office 365] en ese orden, se
+     reconstruyen con la misma plantilla que usa pintarHeroes() del carrusel.
+     El estado interno del carrusel puede seguir con 4 heroes: su
+     temporizador/flechas avanzan modulo 4 y en los indices 2/3 ningun slide
+     queda activo; el observador corrige eso a la otra oferta. Solo se
+     escribe cuando el DOM esta mal, asi que no hay ciclo de reescritura:
+     tras imponer/corregir, la siguiente revision encuentra todo correcto y
+     no toca nada. Tope de imposiciones por si otro modulo repinta en bucle. */
+  var TITULOS_OK = ['Grand Theft Auto VI', 'Office 365'];
+  var PRECIOS_OK = ['$1,350 MXN', '$120 MXN'];
+  var imposiciones = 0;
+  var ultimoActivo = 0;
+  var carObservado = null;
+  var obsCarrusel = null;
+  var obsCuerpo = null;
+  var revisionPendiente = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function esCorrecto(car) {
+    var slides = car.querySelectorAll('.vgk-slide');
+    if (slides.length !== 2) return false;
+    if (car.querySelectorAll('[data-vgk-dot]').length !== 2) return false;
+    for (var i = 0; i < 2; i++) {
+      var h3 = slides[i].querySelector('h3');
+      if (!h3 || String(h3.textContent || '').trim() !== TITULOS_OK[i]) return false;
+      if (String(slides[i].textContent || '').indexOf(PRECIOS_OK[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  /* Misma plantilla de pintarHeroes(): fondo difuminado + imagen, degradado,
+     kicker, titulo, subtitulo, boton, flechas y puntos. GTA VI activo. */
+  function htmlOfertas() {
+    var slides = NUEVOS.map(function (h, i) {
+      var img = h.imagen;
+      var fondo =
+        '<div class="vgk-slide-bg" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' +
+        '<div class="vgk-slide-img vgk-kenburns" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>';
+      return '<div class="vgk-slide' + (i === 0 ? ' vgk-on' : '') + '" data-vgk-hero="' + i + '">' + fondo +
+        '<div class="vgk-slide-grad"></div>' +
+        '<div class="vgk-slide-txt"><span class="vgk-kicker">★ Promoción</span>' +
+        '<h3>' + esc(h.titulo) + '</h3><p>' + esc(h.subtitulo || '') + '</p>' +
+        '<span class="vgk-btn">Ver promoción</span></div></div>';
+    }).join('');
+    return slides +
+      '<button class="vgk-car-arrow vgk-prev" type="button" aria-label="Anterior">‹</button>' +
+      '<button class="vgk-car-arrow vgk-next" type="button" aria-label="Siguiente">›</button>' +
+      '<div class="vgk-car-dots">' + NUEVOS.map(function (h, i) {
+        return '<button type="button" data-vgk-dot="' + i + '" class="' + (i === 0 ? 'vgk-on' : '') +
+          '" aria-label="Ir a ' + esc(h.titulo) + '"><i></i></button>';
+      }).join('') + '</div>';
+  }
+
+  function barraPunto(car, indice) {
+    var dots = car.querySelectorAll('[data-vgk-dot]');
+    for (var j = 0; j < dots.length; j++) {
+      var bar = dots[j].querySelector('i');
+      if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
+    }
+    var activo = dots[indice] && dots[indice].querySelector('i');
+    if (activo) {
+      void activo.offsetWidth;
+      activo.style.transition = 'width 5.6s linear';
+      activo.style.width = '100%';
+    }
+  }
+
+  function imponer(car) {
+    imposiciones++;
+    car.innerHTML = htmlOfertas();
+    ultimoActivo = 0;
+    barraPunto(car, 0);
+  }
+
+  /* Si el carrusel avanzo a un indice 2/3 de su lista vieja, ningun slide
+     queda activo: toca la otra oferta (siguiente si veniamos de Office,
+     anterior si veniamos de GTA VI; el temporizador nunca salta de GTA VI
+     a un indice invalido, eso solo pasa con flecha/swipe hacia atras). */
+  function corregirActivo(car) {
+    var slides = car.querySelectorAll('.vgk-slide');
+    var dots = car.querySelectorAll('[data-vgk-dot]');
+    if (slides.length !== 2) return;
+    var activo = -1;
+    for (var i = 0; i < 2; i++) {
+      if (slides[i].classList.contains('vgk-on')) activo = i;
+    }
+    if (activo !== -1) { ultimoActivo = activo; return; }
+    var destino = ultimoActivo === 1 ? 0 : 1;
+    for (var j = 0; j < 2; j++) {
+      slides[j].classList.toggle('vgk-on', j === destino);
+      if (dots[j]) dots[j].classList.toggle('vgk-on', j === destino);
+    }
+    barraPunto(car, destino);
+    ultimoActivo = destino;
+  }
+
+  function detenerObservadores() {
+    if (obsCarrusel) { obsCarrusel.disconnect(); obsCarrusel = null; }
+    if (obsCuerpo) { obsCuerpo.disconnect(); obsCuerpo = null; }
+    carObservado = null;
+  }
+
+  function revisar() {
+    var car = document.querySelector('#vgkCarousel');
+    if (!car) return;
+    if (car !== carObservado) {
+      /* Carrusel recien creado o reemplazado: observar este nodo. */
+      if (obsCarrusel) obsCarrusel.disconnect();
+      if (obsCuerpo) { obsCuerpo.disconnect(); obsCuerpo = null; }
+      carObservado = car;
+      if (typeof MutationObserver === 'function') {
+        obsCarrusel = new MutationObserver(programarRevision);
+        obsCarrusel.observe(car, {
+          childList: true, subtree: true,
+          attributes: true, attributeFilter: ['class']
+        });
+      }
+    }
+    if (!car.querySelector('.vgk-slide')) return; /* aun sin pintar */
+    if (!esCorrecto(car)) {
+      if (imposiciones >= 8) {
+        if (window.console && console.warn) {
+          console.warn('[Vessel] Ofertas heroe: otro modulo repinta el carrusel en bucle; se deja de imponer.');
+        }
+        detenerObservadores();
+        return;
+      }
+      imponer(car);
+    } else {
+      corregirActivo(car);
+    }
+  }
+
+  function programarRevision() {
+    if (revisionPendiente) return;
+    revisionPendiente = true;
+    setTimeout(function () {
+      revisionPendiente = false;
+      try { revisar(); } catch (e) {}
+    }, 0);
+  }
+
+  /* Hasta que el carrusel exista se observa el cuerpo; despues solo el
+     carrusel. Las revisiones programadas cubren reemplazos del nodo. */
+  if (typeof MutationObserver === 'function' && document.body) {
+    obsCuerpo = new MutationObserver(programarRevision);
+    obsCuerpo.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', programarRevision);
+  }
+  [0, 400, 1200, 3000, 6000].forEach(function (ms) {
+    setTimeout(programarRevision, ms);
+  });
+  programarRevision();
 })();
 </script>
 
