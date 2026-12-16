@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Xbox Cuentas · Vessel Games</title>
+<title>Vessel Games | Marketplace Digital Premium</title>
 <meta name="description" content="Juegos de Xbox 360, Xbox Clásico, Xbox One y Xbox Series en cuenta nueva, solo para ti. Compra mínima $200 MXN por cuenta.">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://store-images.s-microsoft.com">
@@ -286,41 +286,250 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
 }
 @media(max-width:380px){.brand img.vg-header-icon{height:34px}.vg-brand-l1,.vg-brand-l2{font-size:14px}}
 </style>
+<style id="vg-header-v31">
+/* v31 header identico index: base ganadora + limpio-v5 + Moderna B verbatim */
+html body header.topbar{position:sticky!important;top:0!important;z-index:60!important;background:rgba(5,7,15,.92)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+html body header.topbar .nav{max-width:1600px!important;margin:0 auto!important;padding:10px 22px!important;display:grid!important;grid-template-columns:325px minmax(0,1fr) auto!important;gap:18px!important;align-items:center!important}
+html body header.topbar .nav .searchbar{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;display:flex!important;align-items:center!important;gap:10px!important;overflow:hidden!important}
+html body header.topbar .nav .searchbar .vg-srch-ico{flex:0 0 auto!important;width:20px!important;height:20px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body header.topbar .nav .searchbar .vg-srch-ico svg{display:block!important}
+html body header.topbar .nav .searchbar input{height:100%!important;min-width:0!important;flex:1 1 auto!important;background:transparent!important;border:0!important;outline:0!important;color:#F7F3EA!important;font-family:inherit!important}
+html body header.topbar .nav .searchbar .vg-srch-kbd{flex:0 0 auto!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:6px!important;padding:3px 7px!important;font-size:11px!important;color:#aab2c8!important;white-space:nowrap!important}
+@media(max-width:900px){html body header.topbar .nav .searchbar .vg-srch-kbd{display:none!important}}
+html body header.topbar .nav .nav-actions{display:flex!important;align-items:center!important;position:relative!important}
+html body header.topbar .nav .nav-actions .pill{position:relative!important;text-decoration:none!important}
+html body header.topbar .nav .nav-actions #vg-account-btn{text-decoration:none!important;position:relative!important}
+#vg-account-btn .vg-ab-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#19e6c1);display:grid;place-items:center;font-size:.75rem;font-weight:900;color:#07080f;flex-shrink:0}
+#vg-account-btn .vg-ab-avatar svg{width:60%;height:60%;display:block}
+html body header.topbar .category-nav{position:static!important;top:auto!important;background:rgba(5,7,15,.92)!important;border-bottom:1px solid rgba(255,255,255,.06)!important;border-top:1px solid rgba(255,255,255,.05)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+html body header.topbar .category-nav::-webkit-scrollbar{display:none!important}
+html body header.topbar .category-row{max-width:none!important;margin:0!important;padding:6px 22px!important;gap:6px!important;justify-content:flex-start!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;overflow:visible!important}
+html body header.topbar .category-row .cat-btn{display:inline-flex!important;align-items:center!important;gap:6px!important;border:1px solid transparent!important;background:transparent!important;color:#c7cede!important;white-space:nowrap!important;padding:8px 12px!important;font-size:.85rem!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.07em!important;border-radius:16px!important;cursor:pointer!important;text-decoration:none!important;transition:.2s!important;flex:0 0 auto!important}
+html body header.topbar .category-row .cat-btn:hover,html body header.topbar .category-row .cat-btn.active{color:#fff!important;background:rgba(139,92,246,.16)!important;border-color:rgba(139,92,246,.4)!important}
+html body .sidebar .side-item{display:block!important;padding:9px 11px!important;font-size:.9rem!important;border-radius:10px!important;font-weight:900!important}
+html body .sidebar .side-item svg{vertical-align:-3px!important}
+html body .sidebar .side-item>span{color:#fff!important;font-weight:900!important}
+@media(max-width:760px){
+ html body header.topbar .nav{padding:10px 10px 8px!important}
+ html body header.topbar .category-row{padding:6px 10px!important}
+ html body .vg-appbar a{font-size:.72rem!important;font-weight:800!important;gap:3px!important;min-height:52px!important;padding:5px 2px 3px!important;border-radius:14px!important;color:#a8b0c2!important}
+ html body .vg-appbar svg{width:23px!important;height:23px!important;stroke:currentColor!important;fill:none!important}
+ html body .vg-appbar .vg-appbar-badge{position:absolute!important;top:2px!important;right:calc(50% - 22px)!important;min-width:18px!important;height:18px!important;padding:0 5px!important;display:grid!important;place-items:center!important;border-radius:999px!important;background:#19e6c1!important;color:#03110e!important;font-size:.68rem!important;font-weight:900!important;font-style:normal!important;line-height:1!important}
+ html body .vg-appbar .vg-appbar-badge[hidden]{display:none!important}
+}
+
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;column-gap:.32em!important;row-gap:3px!important;max-width:none!important;overflow:visible!important;white-space:nowrap!important;line-height:1!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{display:inline-block!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;line-height:1!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text::after{content:"TU PRÓXIMA PARTIDA EMPIEZA AQUÍ"!important;flex:0 0 100%!important;order:3!important;display:block!important;font-size:10px!important;font-weight:700!important;letter-spacing:.06em!important;color:#a0aabe!important;white-space:nowrap!important;line-height:1.15!important;text-transform:uppercase!important}
+html body.vg-light .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text::after{color:#475569!important}
+@media(min-width:761px){
+html body .topbar .nav{grid-template-columns:325px 1fr auto!important;padding-top:8px!important;padding-bottom:8px!important}
+html body .topbar .nav>a.brand.vg-brand-v2{gap:10px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body .topbar .nav>a.brand.vg-brand-v2 img.vg-header-icon{height:56px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{font-size:23px!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+html body .topbar .nav{grid-template-columns:262px 1fr auto!important}
+html body .topbar .nav>a.brand.vg-brand-v2{gap:8px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 img.vg-header-icon{height:48px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{font-size:19px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text::after{font-size:8.5px!important;letter-spacing:.02em!important}
+}
+@media(max-width:760px){
+html body .topbar .nav>a.brand.vg-brand-v2{gap:7px!important;overflow:visible!important}
+html body .topbar .nav>a.brand.vg-brand-v2 img.vg-header-icon{height:44px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{font-size:18px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text::after{font-size:8.5px!important;letter-spacing:.02em!important}
+}
+@media(max-width:480px){
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-text::after{display:none!important;content:none!important}
+}
+@media(min-width:381px) and (max-width:480px){
+html body .topbar .nav>a.brand.vg-brand-v2{gap:6px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 img.vg-header-icon{height:40px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{font-size:16px!important}
+html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-actions .cart-pill,html body .topbar .nav .nav-actions #vgMobileMenuBtn{width:37px!important;min-width:37px!important;height:37px!important;min-height:37px!important;flex-basis:37px!important}
+}
+@media(max-width:380px){
+html body .topbar .nav>a.brand.vg-brand-v2{gap:5px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 img.vg-header-icon{height:34px!important}
+html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l1,html body .topbar .nav>a.brand.vg-brand-v2 .vg-brand-l2{font-size:14px!important}
+html body .topbar .nav .nav-actions{gap:4px!important}
+html body .topbar .nav .nav-actions #vg-account-btn,html body .topbar .nav .nav-actions .cart-pill,html body .topbar .nav .nav-actions #vgMobileMenuBtn{width:37px!important;min-width:37px!important;height:37px!important;min-height:37px!important;flex-basis:37px!important}
+}
+
+
+  /* ===== Moderna B: aire, buscador ancho, redes monocromo, accesos sin caja ===== */
+  html body header.topbar{box-shadow:none!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+  html body header.topbar .nav .searchbar{height:46px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;background:rgba(255,255,255,.03)!important;box-shadow:none!important;padding:0 8px 0 14px!important}
+  html body header.topbar .nav .searchbar:focus-within{border-color:rgba(25,230,193,.55)!important;box-shadow:0 0 0 3px rgba(25,230,193,.12)!important}
+  html body header.topbar .nav .searchbar .vg-srch-ico{color:#8b93a7!important}
+  html body header.topbar .nav .searchbar input{font-size:.95rem!important}
+  html body header.topbar .nav .searchbar input::placeholder{color:#7c8499!important}
+  html body header.topbar .nav .searchbar .vg-srch-kbd{border-color:rgba(255,255,255,.12)!important;color:#8b93a7!important;background:transparent!important}
+
+  html body header.topbar .nav .nav-actions{gap:20px!important;align-items:center!important}
+
+  /* Redes: circulos monocromo, se pintan con la marca al pasar/tocar */
+  html body header.topbar .nav .vg-redes-grupo{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+  html body header.topbar .nav .vg-redes-grupo a{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.26)!important;background:transparent!important;color:#a8b0c2!important;text-decoration:none!important;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease!important}
+  html body header.topbar .nav .vg-redes-grupo a:hover,html body header.topbar .nav .vg-redes-grupo a:focus-visible,html body header.topbar .nav .vg-redes-grupo a:active{color:#fff!important;transform:translateY(-1px)!important;outline:none!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb{font-weight:900!important;font-size:1.1rem!important;font-family:Arial,sans-serif!important;line-height:1!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-fb:active{background:#1877f2!important;border-color:#1877f2!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig svg{display:block!important;stroke:currentColor!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig svg circle:last-child{fill:currentColor!important;stroke:none!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-ig:active{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)!important;border-color:transparent!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt svg{display:block!important;fill:currentColor!important}
+  html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:hover,html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:focus-visible,html body header.topbar .nav .vg-redes-grupo a.vg-redes-tt:active{background:#000!important;border-color:rgba(255,255,255,.5)!important;box-shadow:2px 2px 0 rgba(254,44,85,.75),-2px -2px 0 rgba(37,244,238,.75)!important}
+
+  /* Moneda sin caja: MXN USD como texto */
+  html body header.topbar .nav .nav-actions .vg-currency-toggle{display:inline-flex!important;align-items:center!important;gap:10px!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option{height:auto!important;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8b93a7!important;font-size:.82rem!important;font-weight:800!important;letter-spacing:.03em!important;cursor:pointer!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option:hover{color:#fff!important;background:transparent!important}
+  html body header.topbar .nav .nav-actions .vg-currency-option.active{color:#fff!important;background:transparent!important;box-shadow:none!important}
+
+  /* Cuenta / Favoritos / Carrito / menu: texto sin caja */
+  html body header.topbar .nav .nav-actions #vg-account-btn,html body header.topbar .nav .nav-actions .cart-pill,html body header.topbar .nav .nav-actions #vgMobileMenuBtn{display:inline-flex!important;align-items:center!important;gap:7px!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;flex:0 0 auto!important;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#a8b0c2!important;font-size:.9rem!important;font-weight:700!important;white-space:nowrap!important;cursor:pointer!important;transform:none!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn{color:#e5e9f5!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn:hover,html body header.topbar .nav .nav-actions .cart-pill:hover,html body header.topbar .nav .nav-actions #vgMobileMenuBtn:hover{color:#fff!important;background:transparent!important;border-color:transparent!important;transform:none!important}
+  html body header.topbar .nav .nav-actions #vg-account-btn .vg-ab-avatar{width:26px!important;height:26px!important;flex:0 0 26px!important}
+  html body header.topbar .nav .nav-actions .vg-user-greeting{background:transparent!important;border:0!important;box-shadow:none!important;color:#e5e9f5!important;font-size:.9rem!important;font-weight:700!important}
+  html body header.topbar .nav .nav-actions .cart-count{position:absolute!important;right:-14px!important;top:-8px!important;min-width:18px!important;height:18px!important;font-size:.68rem!important}
+
+  /* Tema claro */
+  html body.vg-light header.topbar{border-bottom-color:rgba(15,23,42,.09)!important}
+  html body.vg-light header.topbar .nav .searchbar{border-color:rgba(15,23,42,.16)!important;background:rgba(15,23,42,.03)!important}
+  html body.vg-light header.topbar .nav .vg-redes-grupo a{border-color:rgba(15,23,42,.28)!important;color:#64748b!important}
+  html body.vg-light header.topbar .nav .vg-redes-grupo a:hover,html body.vg-light header.topbar .nav .vg-redes-grupo a:focus-visible,html body.vg-light header.topbar .nav .vg-redes-grupo a:active{color:#fff!important}
+  html body.vg-light header.topbar .nav .nav-actions .vg-currency-option{color:#94a3b8!important}
+  html body.vg-light header.topbar .nav .nav-actions .vg-currency-option:hover,html body.vg-light header.topbar .nav .nav-actions .vg-currency-option.active{color:#0f172a!important}
+  html body.vg-light header.topbar .nav .nav-actions #vg-account-btn{color:#0f172a!important}
+  html body.vg-light header.topbar .nav .nav-actions .cart-pill,html body.vg-light header.topbar .nav .nav-actions #vgMobileMenuBtn{color:#64748b!important}
+  html body.vg-light header.topbar .nav .nav-actions .cart-pill:hover,html body.vg-light header.topbar .nav .nav-actions #vgMobileMenuBtn:hover{color:#0f172a!important}
+
+  @media(min-width:761px){
+    html body header.topbar .nav .nav-actions #vgMobileMenuBtn{display:none!important}
+  }
+
+  /* Tablet: aire justo, accesos solo icono si no caben con texto */
+  @media(min-width:761px) and (max-width:1180px){
+    html body header.topbar .nav .nav-actions{gap:13px!important}
+    html body header.topbar .nav .vg-redes-grupo a{width:30px!important;height:30px!important;flex-basis:30px!important}
+    html body header.topbar .nav .nav-actions #vg-account-btn,html body header.topbar .nav .nav-actions .cart-pill{font-size:.85rem!important}
+  }
+  @media(min-width:761px) and (max-width:980px){
+    html body header.topbar .nav .nav-actions{gap:11px!important}
+    html body header.topbar .nav .nav-actions #vgAbLabel{display:none!important}
+    html body header.topbar .nav .nav-actions .cart-pill{font-size:0!important}
+    html body header.topbar .nav .nav-actions #vgFavNavBtn::before{content:"\2665"!important;font-size:1.05rem!important;color:#ff6b8a!important}
+    html body header.topbar .nav .nav-actions .cart-pill:not(#vgFavNavBtn)::before{content:"\1F6D2"!important;font-size:1rem!important}
+    html body header.topbar .nav .nav-actions .cart-count{font-size:.68rem!important}
+  }
+
+  /* Movil B tipo app: arriba logo intacto + redes + buscador; moneda en Mi cuenta;
+     fuera la fila de accesos (cuenta/favoritos/carrito/menu van a la barra inferior) */
+  .vg-appbar{display:none}
+  @media(max-width:760px){
+    html body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+    html body header.topbar .nav{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand redes" "search search"!important;gap:8px 6px!important;padding:10px 10px 8px!important;align-items:center!important}
+    html body header.topbar .nav .vg-redes-grupo{grid-area:redes!important;justify-self:end!important;gap:7px!important}
+    html body header.topbar .nav .vg-redes-grupo a{width:31px!important;height:31px!important;flex-basis:31px!important}
+    html body header.topbar .nav .searchbar{grid-area:search!important;height:46px!important;border-radius:12px!important}
+    html body header.topbar .nav .nav-actions{display:none!important}
+    /* Moneda fuera de la barra movil: vive en Mi cuenta (eleccion de Miguel).
+       La fila de categorias queda limpia, sin boton flotante ni en flujo. */
+    html body header.topbar .category-nav .vg-currency-toggle{display:none!important}
+    /* Barra inferior tipo app (z-index bajo los modales: cede ante compra/pago/paneles) */
+    html body .vg-mobile-bottom-nav{display:none!important}
+    html body .vg-appbar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:70!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:2px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:rgba(8,10,18,.97)!important;border-top:1px solid rgba(255,255,255,.09)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;transition:transform .22s ease,opacity .22s ease!important}
+    html body .vg-appbar.vg-appbar-oculta{transform:translateY(115%)!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+    html body .vg-appbar button{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:52px!important;padding:5px 2px 3px!important;border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;color:#a8b0c2!important;font-size:.72rem!important;font-weight:800!important;line-height:1.1!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+    html body .vg-appbar button svg{display:block!important;stroke:currentColor!important;fill:none!important}
+    html body .vg-appbar button.vg-appbar-activo{color:#19e6c1!important}
+    html body .vg-appbar button:active{color:#fff!important}
+    html body .vg-appbar .vg-appbar-badge{position:absolute!important;top:2px!important;right:calc(50% - 22px)!important;min-width:18px!important;height:18px!important;padding:0 5px!important;display:grid!important;place-items:center!important;border-radius:999px!important;background:#19e6c1!important;color:#03110e!important;font-size:.68rem!important;font-weight:900!important;font-style:normal!important;line-height:1!important}
+    html body .vg-appbar .vg-appbar-badge[hidden]{display:none!important}
+    /* Flotantes por encima de la barra, sin taparla */
+    html body #vg-btt{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+    html body .floating-whatsapp{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  }
+  @media(max-width:380px){
+    html body header.topbar .nav .vg-redes-grupo a{width:29px!important;height:29px!important;flex-basis:29px!important}
+    html body .vg-appbar button{font-size:.68rem!important}
+  }
+  html body.vg-light .vg-appbar{background:rgba(255,255,255,.97)!important;border-top-color:rgba(15,23,42,.10)!important}
+  html body.vg-light .vg-appbar button{color:#64748b!important}
+  html body.vg-light .vg-appbar button.vg-appbar-activo{color:#0d9488!important}
+
+  /* Selector de moneda en Mi cuenta / acceso: segmentado claro, misma conversion */
+  .vg-moneda-cuenta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .vg-moneda-cuenta .vg-moneda-txt b{display:block;font-size:.98rem}
+  .vg-moneda-cuenta .vg-moneda-txt small{display:block;color:#94a3b8;font-size:.8rem;margin-top:2px}
+  .vg-moneda-seg{display:inline-flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.04)}
+  .vg-moneda-seg .vg-currency-option{border:0;border-radius:999px;background:transparent;color:#8b93a7;font-weight:900;font-size:.85rem;letter-spacing:.03em;padding:9px 20px;cursor:pointer;min-height:40px}
+  .vg-moneda-seg .vg-currency-option.active{background:#7c3aed;color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+  .vg-moneda-auth{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09)}
+  html body.vg-light .vg-moneda-seg{border-color:rgba(15,23,42,.16);background:rgba(15,23,42,.04)}
+  html body.vg-light .vg-moneda-seg .vg-currency-option{color:#64748b}
+  html body.vg-light .vg-moneda-seg .vg-currency-option.active{color:#fff}
+
+</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="nav">
-    <a class="brand" href="/" aria-label="Vessel Games">
-      <img class="vg-header-icon" src="header-vesselito.webp?v=27" fetchpriority="high" alt="" aria-hidden="true" decoding="async" width="135" height="96">
-      <span class="vg-brand-text" aria-hidden="true"><span class="vg-brand-l1">VESSEL</span><span class="vg-brand-l2">GAMES</span></span>
-    </a>
-    <label class="searchbar"><span aria-hidden="true">🔎</span>
-      <input id="globalSearch" type="search" aria-label="Buscar en el catálogo" placeholder="Buscar juegos, cuentas, software, monedas...">
-    </label>
-    <div class="nav-actions">
-      <div class="vg-redes-grupo">
-        <a href="https://www.facebook.com/profile.php?id=61597737472247" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
-        <a href="https://www.instagram.com/vesselgamesmx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
-        <a href="https://www.tiktok.com/@vesselgamesmx" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.9-.5-3.9-1.3v6.2c0 3.4-2.4 5.5-5.4 5.5A5.3 5.3 0 0 1 5.8 14c0-3 2.4-5.3 5.6-5.2v3.1c-1.4-.2-2.6.7-2.6 2.1 0 1.3 1 2.2 2.3 2.2 1.4 0 2.4-1 2.4-2.7V3h3.1z"/></svg></a>
-      </div>
-      <div class="vg-currency-toggle" aria-label="Cambiar moneda">
-        <button class="vg-currency-option active" type="button">MXN</button>
-        <button class="vg-currency-option" type="button" title="La conversión vive en la tienda">USD</button>
-      </div>
-      <a class="pill" href="/">Mi cuenta</a>
-      <a class="pill" href="/">♥ Favoritos</a>
-      <a class="pill" href="/" id="cartBtn">🛒 Carrito <span class="cart-count" id="cartCount">0</span></a>
-    </div>
-  </div>
-  <div class="category-nav"><div class="category-row" id="catRow"><a class="cat-btn" href="/?seccion=all&desde=cuentas">Todos</a><a class="cat-btn" href="/?seccion=coins&desde=cuentas">COINS</a><a class="cat-btn" href="/?seccion=fortnite&desde=cuentas">Fortnite</a><a class="cat-btn" href="/?seccion=xbox-one-series&desde=cuentas">Xbox One / Series</a><a class="cat-btn active" href="/xbox-cuentas.html">Xbox Cuentas</a><a class="cat-btn" href="/?seccion=streaming&desde=cuentas">Streaming</a><a class="cat-btn" href="/?seccion=software&desde=cuentas">Software</a><a class="cat-btn" href="/?seccion=actas-gob&desde=cuentas">Actas Gob</a><a class="cat-btn" href="/?seccion=redes&desde=cuentas">Redes</a></div></div>
+<div class="nav">
+<a class="brand vg-brand-limpio vg-brand-v2" href="/" aria-label="Vessel Games"><img class="vg-header-icon" alt="" aria-hidden="true" decoding="async" fetchpriority="high" width="471" height="336" src="header-vesselito.webp?v=27"><span class="vg-brand-text" aria-hidden="true"><span class="vg-brand-l1">VESSEL</span><span class="vg-brand-l2">GAMES</span></span></a>
+<label class="searchbar"><span class="vg-srch-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span> <input id="globalSearch" type="search" aria-label="Buscar en el catálogo" placeholder="Buscar juegos, cuentas, software, monedas..."><span class="vg-srch-kbd" aria-hidden="true">Ctrl K</span></label>
+<div class="nav-actions"><div id="vgRedesGrupo" class="vg-redes-grupo"><a class="vg-redes-fb" data-vg-red="facebook" href="https://www.facebook.com/profile.php?id=61597737472247" target="_blank" rel="noopener" aria-label="Facebook de Vessel Games" title="Facebook">f</a><a class="vg-redes-ig" data-vg-red="instagram" href="https://www.instagram.com/vesselgamesmx/" target="_blank" rel="noopener" aria-label="Instagram de Vessel Games" title="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a><a class="vg-redes-tt" data-vg-red="tiktok" href="https://www.tiktok.com/@vesselgamesmx" target="_blank" rel="noopener" aria-label="TikTok de Vessel Games" title="TikTok"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-3V3h3.1z"/></svg></a></div>
+<div aria-label="Cambiar moneda" class="vg-currency-toggle" id="vgCurrencyToggle">
+<button class="vg-currency-option active" data-currency="MXN" type="button">MXN</button>
+<button class="vg-currency-option" data-currency="USD" type="button">USD</button>
+</div>
+<a id="vg-account-btn" href="/" title="Iniciar sesión o crear tu cuenta"><span class="vg-ab-avatar vg-ab-anon" id="vgAbAvatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="vgAbLabel">Entrar</span></a>
+<a class="pill cart-pill" id="vgFavNavBtn" href="/" title="Mis favoritos">♥ Favoritos <span class="cart-count" id="vgFavCount">0</span></a>
+<a class="pill cart-pill" href="/" id="cartBtn">Carrito <span class="cart-count" id="cartCount">0</span></a></div>
+</div>
+<div class="category-nav"><div class="category-row" id="catRow"><a class="cat-btn" data-seccion="inicio" href="/?seccion=inicio&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v10h16V9"/><path d="M9 21v-6h6v6"/></svg> Todos</a><a class="cat-btn" data-seccion="coins" href="/?seccion=coins&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg> COINS</a><a class="cat-btn" data-seccion="fortnite" href="/?seccion=fortnite&desde=cuentas"> Fortnite</a><a class="cat-btn" data-seccion="xbox" href="/?seccion=xbox&desde=cuentas"> Xbox One / Series</a><a class="cat-btn active" data-seccion="xbox-cuentas" href="/xbox-cuentas.html"> Xbox Cuentas</a><a class="cat-btn" data-seccion="streaming" href="/?seccion=streaming&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Streaming</a><a class="cat-btn" data-seccion="software" href="/?seccion=software&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg> Software</a><a class="cat-btn" data-seccion="actas-gob" href="/?seccion=actas-gob&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Actas Gob</a><a class="cat-btn" data-seccion="redes" href="/?seccion=redes&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Redes</a></div></div>
 </header>
+<script id="vg-header-v31-sesion">
+/* Misma fuente local que el index: sesion Supabase vg_sb_auth y/o sesion
+   unificada vg_auth_session_v1/vg_pro_session_v2. Sin sesion: Entrar con
+   icono anonimo (vg-tienda-movil-v42); con sesion: inicial + nombre.
+   Corre sincrono tras el header: sin destello Mi cuenta -> Entrar. */
+(function(){
+ function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+ var sb=leer('vg_sb_auth');
+ var conSb=!!(sb&&(sb.access_token||(sb.currentSession&&sb.currentSession.access_token)));
+ var u=leer('vg_auth_session_v1')||leer('vg_pro_session_v2')||leer('vg_pro_session')||leer('vg_user');
+ var nombre=(u&&(u.name||u.nombre))||'';
+ if(conSb||nombre){
+  var av=document.getElementById('vgAbAvatar'),lbl=document.getElementById('vgAbLabel'),btn=document.getElementById('vg-account-btn');
+  if(av){av.classList.remove('vg-ab-anon');av.textContent=(nombre||'M').charAt(0).toUpperCase();}
+  if(lbl)lbl.textContent=nombre||'Mi cuenta';var al=document.getElementById('appCuentaLabel');if(al)al.textContent=nombre?'Cuenta':'Entrar';
+  if(btn)btn.title='Ver mi cuenta';
+ }
+ try{
+  var favs=JSON.parse(localStorage.getItem('vg_favorites_v1')||'[]');
+  var fc=document.getElementById('vgFavCount');
+  if(fc&&Array.isArray(favs))fc.textContent=String(favs.length);
+  var moneda=localStorage.getItem('vg_currency')==='USD'?'USD':'MXN';
+  document.querySelectorAll('#vgCurrencyToggle .vg-currency-option').forEach(function(b){
+   b.classList.toggle('active',b.getAttribute('data-currency')===moneda);
+   b.addEventListener('click',function(){
+    try{localStorage.setItem('vg_currency',b.getAttribute('data-currency'))}catch(e){}
+    document.querySelectorAll('#vgCurrencyToggle .vg-currency-option').forEach(function(x){x.classList.toggle('active',x===b)});
+   });
+  });
+ }catch(e){}
+})();
+</script>
 
 <main class="wrap" id="marketView">
   <div class="layout">
     <div class="vg-side-col" id="sideCol">
       <aside class="sidebar">
         <div class="side-title">Secciones</div>
-        <div class="side-list" id="sideList"><a class="side-item" href="/?seccion=all&desde=cuentas">Todos</a><a class="side-item" href="/?seccion=coins&desde=cuentas">COINS</a><a class="side-item" href="/?seccion=fortnite&desde=cuentas">Fortnite</a><a class="side-item" href="/?seccion=xbox-one-series&desde=cuentas">Xbox One / Series</a><a class="side-item active" href="/xbox-cuentas.html">Xbox Cuentas</a><a class="side-item" href="/?seccion=streaming&desde=cuentas">Streaming</a><a class="side-item" href="/?seccion=software&desde=cuentas">Software</a><a class="side-item" href="/?seccion=actas-gob&desde=cuentas">Actas Gob</a><a class="side-item" href="/?seccion=redes&desde=cuentas">Redes</a></div>
+        <div class="side-list" id="sideList"><a class="side-item" data-seccion="inicio" href="/?seccion=inicio&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v10h16V9"/><path d="M9 21v-6h6v6"/></svg> Todos</a><a class="side-item" data-seccion="coins" href="/?seccion=coins&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg> COINS</a><a class="side-item" data-seccion="fortnite" href="/?seccion=fortnite&desde=cuentas"> Fortnite</a><a class="side-item" data-seccion="xbox" href="/?seccion=xbox&desde=cuentas"> Xbox One / Series</a><a class="side-item active" data-seccion="xbox-cuentas" href="/xbox-cuentas.html"> Xbox Cuentas<span id="sideCountCuentas" style="float:right;color:var(--soft)"></span></a><a class="side-item" data-seccion="streaming" href="/?seccion=streaming&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Streaming</a><a class="side-item" data-seccion="software" href="/?seccion=software&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg> Software</a><a class="side-item" data-seccion="actas-gob" href="/?seccion=actas-gob&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Actas Gob</a><a class="side-item" data-seccion="redes" href="/?seccion=redes&desde=cuentas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Redes</a></div>
         <div id="vgLatA2">
           <details class="vg-lat-grupo" open><summary>Plataforma</summary>
             <div class="vg-lat-filas" id="latPlat"></div>
@@ -385,7 +594,7 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
       </div>
     </div>
     <div class="vg-clean-footer-links">
-      <a href="/">Cotizar</a><a href="/#condiciones-servicio">Condiciones</a><a href="/?seccion=all&desde=cuentas">Catálogo</a>
+      <a href="/">Cotizar</a><a href="/#condiciones-servicio">Condiciones</a><a href="/?seccion=inicio&desde=cuentas">Catálogo</a>
     </div>
   </div>
   <div class="vg-footer-bottom">
@@ -394,13 +603,28 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
   </div>
 </footer>
 
-<nav class="vg-appbar" aria-label="Accesos">
-  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Inicio</a>
-  <a href="/?seccion=coins&desde=cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>COINS</a>
-  <a href="/xbox-cuentas.html" class="vg-appbar-activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18.5" cy="14" r="1" fill="currentColor"/></svg>Xbox Cuentas</a>
-  <a href="/" id="appCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>Carrito<span class="cart-count" id="cartCountMovil">0</span></a>
-  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Mi cuenta</a>
+<nav class="vg-appbar" id="vgAppBar" aria-label="Accesos">
+  <a href="/"><svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Inicio</a>
+  <button type="button" id="appBuscar"><svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Buscar</button>
+  <a href="/"><svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2z"/></svg>Favoritos<i class="vg-appbar-badge" id="vgAppFavBadge" hidden>0</i></a>
+  <a href="/" id="appCart"><svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Carrito<i class="vg-appbar-badge" id="vgAppCartBadge" hidden>0</i></a>
+  <a href="/" id="appCuenta"><svg width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.5 1.5 8 5"/></svg><span id="appCuentaLabel">Entrar</span></a>
 </nav>
+<script id="vg-appbar-v31">
+(function(){
+ try{
+  var sb=JSON.parse(localStorage.getItem('vg_sb_auth')||'null');
+  var u=JSON.parse(localStorage.getItem('vg_auth_session_v1')||localStorage.getItem('vg_pro_session_v2')||'null');
+  var con=!!((sb&&(sb.access_token||(sb.currentSession&&sb.currentSession.access_token)))||(u&&(u.name||u.nombre)));
+  var al=document.getElementById('appCuentaLabel'); if(al)al.textContent=con?'Cuenta':'Entrar';
+  var favs=JSON.parse(localStorage.getItem('vg_favorites_v1')||'[]');
+  var fb=document.getElementById('vgAppFavBadge');
+  if(fb&&Array.isArray(favs)){fb.textContent=String(favs.length);fb.hidden=!(favs.length>0);}
+ }catch(e){}
+ var ab=document.getElementById('appBuscar');
+ if(ab)ab.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});var gs=document.getElementById('globalSearch');if(gs)setTimeout(function(){gs.focus()},250);});
+})();
+</script>
 
 <div class="vgxr-ficha" id="vgxrFicha">
   <div class="vgxr-ficha-caja" role="dialog" aria-modal="true" aria-labelledby="vgxrNombre">
@@ -427,15 +651,15 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
    no trae juegos ni precios fijos. Conteos, "desde", bloques y tarjetas se
    pintan con lo que responda el servidor en cada visita. */
 var SECCIONES=[
- {id:'all',label:'Todos',href:'/?seccion=all&desde=cuentas'},
- {id:'gaming',label:'COINS',href:'/?seccion=coins&desde=cuentas'},
- {id:'fortnite',label:'Fortnite',href:'/?seccion=fortnite&desde=cuentas'},
- {id:'xbox',label:'Xbox One / Series',href:'/?seccion=xbox-one-series&desde=cuentas'},
- {id:'retro',label:'Xbox Cuentas',href:'/xbox-cuentas.html'},
- {id:'streaming',label:'Streaming',href:'/?seccion=streaming&desde=cuentas'},
- {id:'software',label:'Software',href:'/?seccion=software&desde=cuentas'},
- {id:'actas',label:'Actas Gob',href:'/?seccion=actas-gob&desde=cuentas'},
- {id:'redes',label:'Redes',href:'/?seccion=redes&desde=cuentas'}
+ {id:'all',label:'Todos',href:'/?seccion=inicio&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v10h16V9"/><path d="M9 21v-6h6v6"/></svg>'},
+ {id:'gaming',label:'COINS',href:'/?seccion=coins&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>'},
+ {id:'fortnite',label:'Fortnite',href:'/?seccion=fortnite&desde=cuentas',icon:''},
+ {id:'xbox',label:'Xbox One / Series',href:'/?seccion=xbox&desde=cuentas',icon:''},
+ {id:'retro',label:'Xbox Cuentas',href:'/xbox-cuentas.html',icon:''},
+ {id:'streaming',label:'Streaming',href:'/?seccion=streaming&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'},
+ {id:'software',label:'Software',href:'/?seccion=software&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>'},
+ {id:'actas',label:'Actas Gob',href:'/?seccion=actas-gob&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'},
+ {id:'redes',label:'Redes',href:'/?seccion=redes&desde=cuentas',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'}
 ];
 var PLATS=[['all','Todos'],['retro','Retro'],['Xbox 360','Xbox 360'],['Clásico','Xbox Clásico'],
  ['Xbox One','Xbox One'],['Xbox Series','Xbox Series'],['Xbox One / Series','Xbox One / Series']];
@@ -467,11 +691,11 @@ function esBloques(){return estado.plataforma==='all'&&!estado.q&&estado.orden==
 /* ---- barra de secciones y sidebar ---- */
 function pintarSecciones(){
  document.getElementById('catRow').innerHTML=SECCIONES.map(function(s){
-  return '<a class="cat-btn'+(s.id==='retro'?' active':'')+'" href="'+s.href+'">'+esc(s.label)+'</a>';
+  return '<a class="cat-btn'+(s.id==='retro'?' active':'')+'" data-seccion="'+(s.id==='retro'?'xbox-cuentas':s.href.split('seccion=')[1].split('&')[0])+'" href="'+s.href+'">'+(s.icon||'')+' '+esc(s.label)+'</a>';
  }).join('');
  document.getElementById('sideList').innerHTML=SECCIONES.map(function(s){
-  var n=s.id==='retro'&&estado.totalCatalogo?'<span>'+fmt(estado.totalCatalogo)+'</span>':'';
-  return '<a class="side-item'+(s.id==='retro'?' active':'')+'" href="'+s.href+'">'+esc(s.label)+n+'</a>';
+  var n=s.id==='retro'&&estado.totalCatalogo?'<span style="float:right;color:var(--soft)">'+fmt(estado.totalCatalogo)+'</span>':'';
+  return '<a class="side-item'+(s.id==='retro'?' active':'')+'" data-seccion="'+(s.id==='retro'?'xbox-cuentas':s.href.split('seccion=')[1].split('&')[0])+'" href="'+s.href+'">'+(s.icon||'')+' '+esc(s.label)+n+'</a>';
  }).join('');
 }
 function conteoPlat(id){
@@ -825,7 +1049,7 @@ function pintarBotonesCarrito(){
 function pintarCarrito(){
  var c=carrito();
  document.getElementById('cartCount').textContent=c.length;
- document.getElementById('cartCountMovil').textContent=c.length;
+ var _ab=document.getElementById('vgAppCartBadge');_ab.textContent=c.length;_ab.hidden=!(c.length>0);
  pintarBotonesCarrito();
  var nota=document.querySelector('#vgMinimoCuentas span');
  if(nota){
