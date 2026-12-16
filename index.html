@@ -6,13 +6,25 @@ if(window.__vg35Early)return;window.__vg35Early=true;
 try{var _sec=(new URLSearchParams(location.search).get('seccion')||'').toLowerCase();
 if(['xbox-cuentas','retro','xbox-retro','cuentas'].indexOf(_sec)>=0){
  document.documentElement.classList.add('vg37-directo');
+ var _limpia=function(u){try{var x=new URL(u,location.href);
+  var sc=(x.searchParams.get('seccion')||'').toLowerCase();
+  if(['xbox-cuentas','retro','xbox-retro','cuentas'].indexOf(sc)>=0){
+   x.searchParams.set('seccion','xbox-cuentas');
+   if(/^#(?:catalogo\/|xbox-retro$|retro$|cuentas$)/.test(x.hash))x.hash='';}
+  return x.pathname+x.search+x.hash;}catch(e){return u;}};
+ try{history.replaceState(null,'',_limpia(location.href));}catch(e){}
+ ['pushState','replaceState'].forEach(function(m){
+  var orig=history[m];if(!orig||orig.__vg41)return;
+  var env=function(st,t,u){return orig.call(history,st,t,
+   u==null?u:_limpia(u));};
+  env.__vg41=true;history[m]=env;});
  var _st=document.createElement('style');_st.id='vg37-directo-css';
- _st.textContent='html.vg37-directo #productsGrid{visibility:hidden!important}'+
+ _st.textContent='html.vg37-directo main{visibility:hidden!important;min-height:70vh}'+
  'html.vg37-directo #productsGrid .card:not(.vg35-card),'+
  'html.vg37-directo .vg-tr-grid,html.vg37-directo #vgRetroGrid,'+
  'html.vg37-directo .vg-gp-xbox-card,html.vg37-directo #emptyState'+
  '{display:none!important}';
- setTimeout(function(){document.documentElement.classList.remove('vg37-directo');},4000);
+ setTimeout(function(){document.documentElement.classList.remove('vg37-directo');},10000);
  (document.head||document.documentElement).appendChild(_st);}}catch(e){}
 var nativo=window.fetch, subyacente=nativo;
 function vacio(){var txt=JSON.stringify({juegos:[],total:0,parcial:true,v34:true});
@@ -27473,12 +27485,25 @@ html body .service-carousel-card .imgbox > img{
    
   var conSesion = null;
 
+  function nombreLocal(){
+    var claves=['vg_auth_session_v1','vg_pro_session_v2','vg_pro_session','vg_user'];
+    for(var i=0;i<claves.length;i++){
+      try{var o=JSON.parse(localStorage.getItem(claves[i])||'null');
+        if(o&&(o.name||o.customer_name||o.client_name))
+          return String(o.name||o.customer_name||o.client_name).trim();
+      }catch(e){}
+    }
+    return '';
+  }
+
   function pintarCuenta(){
     var av  = document.getElementById('vgAbAvatar');
     var btn = document.getElementById('vg-account-btn');
     var lbl = document.getElementById('vgAbLabel');
     if(!av || !btn) return;
 
+    var _nom=nombreLocal();
+    if(_nom) conSesion=true;
     if(conSesion === false){
       if(!av.querySelector('svg')) av.innerHTML = ICONO_CUENTA;
       av.classList.add('vg-ab-anon');
@@ -27488,8 +27513,13 @@ html body .service-carousel-card .imgbox > img{
     }else if(conSesion === true){
       av.classList.remove('vg-ab-anon');
       btn.classList.remove('vg-sin-sesion');
-       
       if(av.querySelector('svg')) av.innerHTML = '';
+      if(_nom){
+        if(lbl && (lbl.textContent==='Entrar'||lbl.textContent==='Mi cuenta'||!lbl.textContent))
+          lbl.textContent=_nom;
+        if(!av.textContent) av.textContent=_nom.charAt(0).toUpperCase();
+        btn.title='Ver mi cuenta';
+      }
     }
   }
 
@@ -27498,7 +27528,7 @@ html body .service-carousel-card .imgbox > img{
     if(!c){ return; }
     try{
       var s = await c.auth.getSession();
-      conSesion = !!(s && s.data && s.data.session);
+      conSesion = !!((s && s.data && s.data.session) || nombreLocal());
     }catch(e){ return; }
     pintarCuenta();
   }
@@ -27512,7 +27542,7 @@ html body .service-carousel-card .imgbox > img{
 
     if(c && c.auth && c.auth.onAuthStateChange){
       c.auth.onAuthStateChange(function(ev, sess){
-        conSesion = !!sess;
+        conSesion = !!(sess || nombreLocal());
         pintarCuenta();
       });
     }
