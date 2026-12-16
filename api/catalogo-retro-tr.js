@@ -393,7 +393,7 @@ async function responderPagina(req, res, raiz, clave, fresco) {
     parte: String(q.parte || '') === 'bloques' ? 'bloques' : 'pagina',
     porBloque: Math.max(4, Math.min(12, parseInt(q.por_bloque, 10) || 12)),
     pagina: Math.max(1, Math.min(1000, parseInt(q.pagina, 10) || 1)),
-    porPagina: Math.max(12, Math.min(30, parseInt(q.por_pagina, 10) || 24)),
+    porPagina: Math.max(4, Math.min(30, parseInt(q.por_pagina, 10) || 24)), /* V28: tandas de bloque 6/4 */
     plataforma: (PLATAFORMAS_BLOQUES.includes(platRaw) || platRaw === 'retro') ? platRaw : '',
     busqueda: limpiarBusqueda(q.busqueda),
     orden: ORDENES_PAGINA[String(q.orden || '')] ? String(q.orden) : 'default',
