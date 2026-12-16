@@ -1,4 +1,19 @@
 /* GET /api/catalogo-retro-tr
+ *   (sin parámetros) completo · ?parte=primera · ?fresco=1   [modos de siempre]
+ *   ?parte=bloques&por_bloque=12                             [v24 ligera]
+ *   ?parte=pagina&pagina=1&por_pagina=24&busqueda=halo
+ *     &plataforma=Xbox%20Series|retro&orden=default|priceAsc|priceDesc|name
+ *     &precio_max=300                                        [v24 ligera]
+ *
+ * V24 (15 dic): la API paginada de la página ligera v23 se fusionó AQUÍ,
+ * dentro de esta misma función, para no crear una función nueva y no
+ * pasar el límite de 12 funciones de Vercel Hobby. Los modos viejos
+ * (completo, parte=primera, fresco, memoria/X-VG-Cache) quedan intactos;
+ * los modos nuevos leen en vivo la misma tabla automática vg_xbox_tr
+ * (status=active) que edita el panel / actualiza el proceso de precios,
+ * con la misma caché acotada (CDN s-maxage=900 + memoria TTL 15 min).
+ * El cliente ligero nunca baja los ~9,630 juegos: bloques = 12 por
+ * plataforma, página = 24 por vez. Solo precio final MXN.
  *
  * Catálogo Xbox Cuentas (cuenta nueva). Solo pesos a la vista; el precio
  * en liras NO viaja al cliente.
@@ -207,12 +222,145 @@ function ponerCache(res, fresco) {
   res.setHeader('Vercel-CDN-Cache-Control', valor);
 }
 
+
+/* ===== V24 ligera: modos parte=bloques / parte=pagina =====
+   Orden de bloques igual a la sección actual (Series antes de One/Series);
+   distinto al orden de PLATAFORMAS de la primera parte, que no se toca. */
+const PLATAFORMAS_BLOQUES = ['Xbox 360', 'Clásico', 'Xbox One', 'Xbox Series', 'Xbox One / Series'];
+const ORDENES_PAGINA = {
+  default: 'title.asc',
+  priceAsc: 'venta_mxn.asc,title.asc',
+  priceDesc: 'venta_mxn.desc,title.asc',
+  name: 'title.asc',
+  titulo: 'title.asc',
+  'precio-asc': 'venta_mxn.asc,title.asc',
+  'precio-desc': 'venta_mxn.desc,title.asc',
+};
+const cachePagina = new Map(); // llave -> {datos,t}
+const enVueloPagina = new Map();
+const MAX_CACHE_PAGINA = 200;
+
+function limpiarBusqueda(q) {
+  return String(q || '').replace(/[%_,()*\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+
+function filtroPlataforma(p) {
+  if (!p) return '';
+  if (p === 'retro') return '&or=(platform.eq.Xbox%20360,platform.eq.Cl%C3%A1sico)';
+  return '&platform=eq.' + encodeURIComponent(p);
+}
+
+async function consultarPagina(raiz, clave, qs) {
+  const r = await fetch(`${raiz}/rest/v1/vg_xbox_tr?select=${CAMPOS}&status=eq.active${qs}`, {
+    headers: Object.assign({ Prefer: 'count=exact' }, cabeceras(clave)),
+  });
+  if (!r.ok) throw new Error('Supabase ' + r.status);
+  const juegos = await r.json();
+  const rango = r.headers.get('content-range') || '';
+  const total = Number(String(rango).split('/')[1]);
+  return { juegos, total: Number.isFinite(total) ? total : juegos.length };
+}
+
+async function generarPagina(raiz, clave, p) {
+  if (p.parte === 'bloques') {
+    const partes = await Promise.all(PLATAFORMAS_BLOQUES.map((plat) =>
+      consultarPagina(raiz, clave,
+        `&order=title.asc&offset=0&limit=${p.porBloque}` + filtroPlataforma(plat))));
+    const porPlataforma = {};
+    const bloques = PLATAFORMAS_BLOQUES.map((plat, i) => {
+      porPlataforma[plat] = partes[i].total;
+      return { plataforma: plat, total: partes[i].total, juegos: partes[i].juegos };
+    });
+    const total = PLATAFORMAS_BLOQUES.reduce((t, plat) => t + porPlataforma[plat], 0);
+    let desde = null;
+    try {
+      const min = await consultarPagina(raiz, clave, '&order=venta_mxn.asc&offset=0&limit=1');
+      if (min.juegos[0]) desde = Number(min.juegos[0].venta_mxn || 0) || null;
+    } catch (e) { /* el "desde" es decorativo; no tumba la respuesta */ }
+    return { bloques, total, por_plataforma: porPlataforma, desde_mxn: desde };
+  }
+  const desde = (p.pagina - 1) * p.porPagina;
+  let qs = `&order=${ORDENES_PAGINA[p.orden]}&offset=${desde}&limit=${p.porPagina}`;
+  qs += filtroPlataforma(p.plataforma);
+  if (p.busqueda) qs += `&title=ilike.${encodeURIComponent('*' + p.busqueda + '*')}`;
+  if (p.precioMax > 0) qs += `&venta_mxn=lte.${p.precioMax}`;
+  const d = await consultarPagina(raiz, clave, qs);
+  return {
+    juegos: d.juegos,
+    total: d.total,
+    pagina: p.pagina,
+    por_pagina: p.porPagina,
+    paginas: Math.max(1, Math.ceil(d.total / p.porPagina)),
+  };
+}
+
+async function responderPagina(req, res, raiz, clave, fresco) {
+  const q = req.query || {};
+  const platRaw = String(q.plataforma || '');
+  const p = {
+    parte: String(q.parte || '') === 'bloques' ? 'bloques' : 'pagina',
+    porBloque: Math.max(4, Math.min(12, parseInt(q.por_bloque, 10) || 12)),
+    pagina: Math.max(1, Math.min(1000, parseInt(q.pagina, 10) || 1)),
+    porPagina: Math.max(12, Math.min(30, parseInt(q.por_pagina, 10) || 24)),
+    plataforma: (PLATAFORMAS_BLOQUES.includes(platRaw) || platRaw === 'retro') ? platRaw : '',
+    busqueda: limpiarBusqueda(q.busqueda),
+    orden: ORDENES_PAGINA[String(q.orden || '')] ? String(q.orden) : 'default',
+    precioMax: Math.max(0, Math.min(100000, parseInt(q.precio_max, 10) || 0)),
+  };
+  const llave = JSON.stringify(p);
+  const hit = cachePagina.get(llave);
+  let datos = null;
+  let estado = 'generado';
+
+  const generar = () => {
+    if (!enVueloPagina.has(llave)) {
+      const prom = generarPagina(raiz, clave, p)
+        .then((d) => {
+          cachePagina.set(llave, { datos: d, t: Date.now() });
+          while (cachePagina.size > MAX_CACHE_PAGINA) {
+            cachePagina.delete(cachePagina.keys().next().value);
+          }
+          return d;
+        })
+        .finally(() => enVueloPagina.delete(llave));
+      enVueloPagina.set(llave, prom);
+    }
+    return enVueloPagina.get(llave);
+  };
+
+  try {
+    if (fresco) { datos = await generar(); estado = 'fresco'; }
+    else if (hit && Date.now() - hit.t < TTL_MS) { datos = hit.datos; estado = 'memoria'; }
+    else if (hit) { datos = hit.datos; estado = 'stale'; generar().catch(() => {}); }
+    else datos = await generar();
+  } catch (e) {
+    if (hit && !fresco) { datos = hit.datos; estado = 'stale'; }
+    else {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(502).json({ error: 'No hay catálogo Cuenta Nueva disponible.' });
+    }
+  }
+
+  ponerCache(res, fresco);
+  res.setHeader('X-VG-Cache', estado);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.status(200).json(Object.assign({}, datos, {
+    minimo_mxn: 200,
+    fuente: 'supabase:vg_xbox_tr',
+  }));
+}
+
 module.exports = async (req, res) => {
   const q = req.query || {};
   const fresco = String(q.fresco || '') === '1';
   const primera = String(q.parte || '') === 'primera';
   const raiz = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const clave = String(process.env.SUPABASE_ANON_KEY || '').trim().replace(/^["']|["']$/g, '');
+
+  /* V24: modos ligeros dentro de esta misma función (sin función nueva). */
+  if (String(q.parte || '') === 'bloques' || String(q.parte || '') === 'pagina') {
+    return responderPagina(req, res, raiz, clave, fresco);
+  }
 
   const tcP = tipoCambio();
   let entrada = null;
