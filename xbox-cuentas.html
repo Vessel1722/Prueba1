@@ -469,26 +469,43 @@ function textoContexto(){
  else if(estado.orden==='name')partes.push('ordenado por nombre A-Z');
  return partes.join(' · ');
 }
+/* Conteo de la vista actual: el subtítulo superior y el spec del banner
+   muestran el mismo número que la sección (filtro/búsqueda), no siempre
+   el total del catálogo. Vista general = total dinámico de la API.
+   Mientras carga una búsqueda/orden se devuelve null para no mostrar el
+   conteo anterior; un filtro de plataforma ya se conoce por conteos. */
+function conteoVista(){
+ if(!estado.q&&estado.plataforma!=='all'){
+  var n=conteoPlat(estado.plataforma);
+  if(n!=null)return n;
+ }
+ if(estado.plataforma==='all'&&!estado.q&&estado.orden==='default'){
+  return estado.totalCatalogo||null;
+ }
+ return estado.cargando?null:estado.total;
+}
 function pintarEncabezado(){
  var sub=document.getElementById('productsSubtitle');
  var datos=document.getElementById('specDatos');
  var contexto=textoContexto();
  var filtrado=!!estado.q||estado.plataforma!=='all'||estado.orden!=='default';
- if(estado.totalCatalogo){
+ var conteo=conteoVista();
+ if(conteo!=null){
   var desde=(estado.plataforma==='all'&&!estado.q&&estado.desde)?' · Desde '+money(estado.desde):'';
-  datos.textContent=fmt(estado.totalCatalogo)+' juegos'+desde+(contexto?' · '+contexto:'');
- }else if(contexto){
-  datos.textContent=contexto;
+  datos.textContent=fmt(conteo)+' juegos'+desde+(contexto?' · '+contexto:'');
+ }else{
+  datos.textContent='Cargando juegos…'+(contexto?' · '+contexto:'');
  }
- if(filtrado){
-  sub.textContent=estado.cargando?('Cargando juegos · '+contexto)
-   :(fmt(estado.total)+' juegos en cuenta nueva'+(contexto?' · '+contexto:''));
- }else if(estado.totalCatalogo){
-  sub.textContent=fmt(estado.totalCatalogo)+' juegos en cuenta nueva';
+ if(conteo!=null){
+  sub.textContent=fmt(conteo)+' juegos en cuenta nueva'+(filtrado&&contexto?' · '+contexto:'');
+ }else{
+  sub.textContent='Cargando juegos'+(contexto?' · '+contexto:'');
  }
  var est=document.getElementById('vgBuscadorXboxEstado');
  if(estado.q){
-  est.innerHTML='Resultados para <strong>'+esc(estado.q)+'</strong>: '+fmt(estado.total)+' juegos en Xbox Cuentas.';
+  est.innerHTML=conteo==null
+   ?'Buscando <strong>'+esc(estado.q)+'</strong> en Xbox Cuentas…'
+   :'Resultados para <strong>'+esc(estado.q)+'</strong>: '+fmt(conteo)+' juegos en Xbox Cuentas.';
  }else if(estado.conteos||estado.total){
   est.innerHTML='Mostrando <strong>'+fmt(estado.mostrados)+'</strong> de '+fmt(estado.total)+' juegos en cuenta nueva.';
  }
