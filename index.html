@@ -46032,12 +46032,12 @@ html body footer{padding-bottom:84px !important}
    
   var POR_DEFECTO = {
     cinta: [
-      'Entrega inmediata', 'Precios en MXN', 'Xbox Cuentas: 1,583 juegos',
+      'Entrega inmediata', 'Precios en MXN', 'Xbox Cuentas: juegos en cuenta nueva',
       'Fortnite: 485 artículos', 'Nunca pagas más que el precio de México',
       'Atención directa en la página'
     ],
     heroes: [
-      { titulo: 'Xbox Cuentas', subtitulo: '1,583 juegos en cuenta nueva desde $20 MXN', enlace: 'retro', imagen: '' },
+      { titulo: 'Xbox Cuentas', subtitulo: 'Juegos en cuenta nueva desde $20 MXN', enlace: 'xbox-cuentas', imagen: '' },
       { titulo: 'Fortnite', subtitulo: 'Skins, lotes y pases desde $24 MXN', enlace: 'fortnite', imagen: '' },
       { titulo: 'CODPoints de Warzone', subtitulo: 'Recarga tu cuenta desde $200 MXN \u00b7 2,400 CP', enlace: 'gaming', imagen: '' },
       { titulo: 'Game Pass', subtitulo: 'Game Pass Ultimate desde $270 MXN', enlace: 'gaming', imagen: '' }
@@ -46634,8 +46634,7 @@ html body footer{padding-bottom:84px !important}
     { t: 'Fortnite', d: 'Skins, lotes, bailes, picos y música', ir: 'fortnite', img: 0, ico: '🪂' },
     { t: 'Free Fire', d: 'Diamantes desde $195 MXN', ir: 1, img: 1, ico: '💎' },
     { t: 'Warzone', d: 'CODPoints para Xbox', ir: 2, img: 2, ico: '🎯' },
-    { t: 'Xbox Cuentas', d: '1,583 juegos en cuenta nueva', ir: 'retro', img: 5, ico: '🆕' },
-    { t: 'Xbox Retro', d: 'Los clásicos: Xbox 360 y Clásico en cuenta nueva', ir: 'retro', filtro: 'retro', img: 0, ico: '📀' },
+    { t: 'Xbox Cuentas', d: 'Juegos en cuenta nueva', ir: 'xbox-cuentas', img: 5, ico: '🆕' },
     { t: 'Streaming', d: 'Netflix, Disney+, MAX, Prime Video…', ir: 'streaming', img: 8, ico: '▶' },
     { t: 'Software', d: 'Office, ChatGPT Plus, Canva, Adobe…', ir: 'software', img: 33, ico: '💻' },
     { t: 'Actas Gob', d: 'Actas de nacimiento por estado', ir: 'actas', img: 54, ico: '📄' },
@@ -54004,13 +54003,13 @@ html, body{overflow-x:clip !important;}
       '<div class="vg-or-media" style="background-image:url(&quot;' + esc(GEARS_IMG) + '&quot;)">' +
         '<span>CUENTA NUEVA · XBOX 360</span></div>' +
       '<div class="vg-or-body">' +
-        '<span class="vg-or-tag">XBOX RETRO · 1,583 JUEGOS</span>' +
-        '<h3>Oferta Xbox Retro</h3>' +
+        '<span class="vg-or-tag">XBOX CUENTAS</span>' +
+        '<h3>Oferta Xbox Cuentas</h3>' +
         '<p><b>' + esc(GEARS_TITLE) + '</b> en cuenta nueva desde <b>' + fmtMXN(GEARS_PRICE) + '</b>. ' +
-          'Arma tu combo con 1,583 juegos de Xbox 360 y clásicos: elige los que quieras y paga en cuenta nueva.</p>' +
+          'Arma tu combo con juegos de Xbox 360 y clásicos: elige los que quieras y paga en cuenta nueva.</p>' +
         '<div class="vg-or-feat"><span class="vg-or-price" id="vgAudH3Feat">' + esc(GEARS_TITLE) + ' · ' + fmtMXN(GEARS_PRICE) + '</span>' +
           '<small>En cuenta nueva</small>' +
-          '<button type="button" class="vg-or-buy" id="vgAudH3Buy">Ver oferta Xbox Retro</button></div>' +
+          '<button type="button" class="vg-or-buy" id="vgAudH3Buy">Ver oferta Xbox Cuentas</button></div>' +
         '<div class="vg-or-min">COMPRA MÍNIMA $200 MXN POR CUENTA · Arma tu combo hasta llegar a $200</div>' +
         '<div class="vg-or-links">' +
           '<a id="vgAudH3Ver" role="button" tabindex="0">Ver todos los juegos →</a>' +
@@ -75970,6 +75969,57 @@ else window.addEventListener('load',function(){setTimeout(ejecutar,300)});
  window.__vgSeccionesVesselitoPaint=paint;
 })();
 
+</script>
+
+<script id="vg-inicio-cuentas-v19-script">
+(function(){
+ if(window.__vgInicioCuentasV19) return; window.__vgInicioCuentasV19=true;
+ var total=null;
+ function fmt(n){return Number(n).toLocaleString('es-MX');}
+ function fijar(){
+  var home=document.getElementById('homeView')||document;
+  // Fuera tarjeta duplicada Xbox Retro en Todo/inicio
+  home.querySelectorAll('#vgkTiles button,#vgkCatPanel button').forEach(function(b){
+    var t=(b.querySelector('b')?b.querySelector('b').textContent:b.textContent||'').trim();
+    if(/^Xbox Retro$/i.test(t)){ b.remove(); return; }
+    if(/^Xbox Cuentas$/i.test(t)){ b.setAttribute('data-vgk-ir','xbox-cuentas'); b.removeAttribute('data-vgk-filtro-seccion'); }
+  });
+  // Links viejos visibles en inicio -> nuevo fijo
+  home.querySelectorAll('a[href*="seccion=retro"],[data-vgk-ir="retro"]').forEach(function(a){
+    if(a.href) a.href=a.href.replace('seccion=retro','seccion=xbox-cuentas');
+    if(a.getAttribute&&a.getAttribute('data-vgk-ir')==='retro') a.setAttribute('data-vgk-ir','xbox-cuentas');
+  });
+  // Nombre y conteo dinámico en textos visibles del inicio (cinta/heroes/oferta de DB)
+  var walker=document.createTreeWalker(home,NodeFilter.SHOW_TEXT);
+  var nodos=[]; while(walker.nextNode()) nodos.push(walker.currentNode);
+  nodos.forEach(function(n){
+    var t=n.textContent;
+    if(/Xbox Retro/i.test(t)) t=t.replace(/Xbox Retro/gi,'Xbox Cuentas');
+    if(total) t=t.replace(/1,583|\u2063/g, fmt(total));
+    else t=t.replace(/1,583/g, '\u2063');
+    t=t.replace(/\s{2,}/g,' ').replace(/:\s+juegos/,': juegos');
+    if(t!==n.textContent) n.textContent=t;
+  });
+ }
+ function pedirTotal(){
+  fetch('/api/catalogo-retro-tr?parte=primera',{headers:{Accept:'application/json'}})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(d){ if(d&&Number(d.total)>0){ total=Number(d.total); window.__vgCuentasTotal=total; fijar(); } })
+   .catch(function(){});
+ }
+ function boot(){
+  fijar(); pedirTotal();
+  var home=document.getElementById('homeView');
+  if(home&&typeof MutationObserver==='function'){
+    var pendiente=false;
+    new MutationObserver(function(){ if(pendiente)return; pendiente=true; setTimeout(function(){pendiente=false;fijar();},60); })
+      .observe(home,{childList:true,subtree:true});
+  }
+  [400,1200,3000].forEach(function(ms){setTimeout(fijar,ms);});
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+ window.__vgInicioCuentasV19Fijar=fijar;
+})();
 </script>
 </body>
 </html>
