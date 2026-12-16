@@ -1,6 +1,6 @@
 /* GET /api/catalogo-retro-tr
  *   (sin parámetros) completo · ?parte=primera · ?fresco=1   [modos de siempre]
- *   ?parte=bloques&por_bloque=12                             [v24 ligera]
+ *   ?parte=bloques&por_bloque=6                              [v24/v27 ligera]
  *   ?parte=pagina&pagina=1&por_pagina=24&busqueda=halo
  *     &plataforma=Xbox%20Series|retro&orden=default|priceAsc|priceDesc|name
  *     &precio_max=300                                        [v24 ligera]
@@ -12,8 +12,15 @@
  * los modos nuevos leen en vivo la misma tabla automática vg_xbox_tr
  * (status=active) que edita el panel / actualiza el proceso de precios,
  * con la misma caché acotada (CDN s-maxage=900 + memoria TTL 15 min).
- * El cliente ligero nunca baja los ~9,630 juegos: bloques = 12 por
- * plataforma, página = 24 por vez. Solo precio final MXN.
+ * El cliente ligero nunca baja los ~9,630 juegos: bloques = 6 PC / 4
+ * móvil por plataforma, página = 12 por vez. Solo precio final MXN.
+ *
+ * V27 fluidez: bloques hace las 5 plataformas + precio mínimo en UNA
+ * tanda paralela (antes el mínimo era una 6ª consulta secuencial), la
+ * caché de bloques es canónica (una sola entrada sirve por_bloque 4..12,
+ * PC y móvil comparten memoria), si el catálogo completo ya está en
+ * memoria los modos ligeros se derivan de ahí sin tocar Supabase, se
+ * piden menos campos y el navegador cachea 30 s (CDN sigue 900 s).
  *
  * Catálogo Xbox Cuentas (cuenta nueva). Solo pesos a la vista; el precio
  * en liras NO viaja al cliente.
@@ -210,13 +217,18 @@ async function tipoCambio() {
   ]);
 }
 
-function ponerCache(res, fresco) {
+function ponerCache(res, fresco, ligera) {
   if (fresco) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
     return;
   }
-  const valor = 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400';
+  /* V27: modos ligeros con 30 s de caché en el navegador (volver a la
+     sección no revalida contra Vercel); la actualización automática se
+     refleja en ≤30 s + revalidación en fondo. CDN igual que siempre. */
+  const valor = ligera
+    ? 'public, max-age=30, s-maxage=900, stale-while-revalidate=86400'
+    : 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400';
   res.setHeader('Cache-Control', valor);
   res.setHeader('CDN-Cache-Control', valor);
   res.setHeader('Vercel-CDN-Cache-Control', valor);
@@ -236,6 +248,7 @@ const ORDENES_PAGINA = {
   'precio-asc': 'venta_mxn.asc,title.asc',
   'precio-desc': 'venta_mxn.desc,title.asc',
 };
+const CAMPOS_LIGERA = 'slug,title,platform,image,mx,venta_mxn';
 const cachePagina = new Map(); // llave -> {datos,t}
 const enVueloPagina = new Map();
 const MAX_CACHE_PAGINA = 200;
@@ -251,11 +264,11 @@ function filtroPlataforma(p) {
 }
 
 async function consultarPagina(raiz, clave, qs) {
-  const r = await fetch(`${raiz}/rest/v1/vg_xbox_tr?select=${CAMPOS}&status=eq.active${qs}`, {
+  const r = await fetch(`${raiz}/rest/v1/vg_xbox_tr?select=${CAMPOS_LIGERA}&status=eq.active${qs}`, {
     headers: Object.assign({ Prefer: 'count=exact' }, cabeceras(clave)),
   });
   if (!r.ok) throw new Error('Supabase ' + r.status);
-  const juegos = await r.json();
+  const juegos = (await r.json()).map(juegoLigero);
   const rango = r.headers.get('content-range') || '';
   const total = Number(String(rango).split('/')[1]);
   return { juegos, total: Number.isFinite(total) ? total : juegos.length };
@@ -263,20 +276,25 @@ async function consultarPagina(raiz, clave, qs) {
 
 async function generarPagina(raiz, clave, p) {
   if (p.parte === 'bloques') {
-    const partes = await Promise.all(PLATAFORMAS_BLOQUES.map((plat) =>
+    /* V27: las 5 plataformas Y el precio mínimo en una sola tanda
+       paralela (antes el mínimo esperaba a las 5: una vuelta extra).
+       Se genera canónico con 12 por bloque y la respuesta se recorta a
+       por_bloque: PC (6) y móvil (4) comparten la misma caché. */
+    const pedidos = PLATAFORMAS_BLOQUES.map((plat) =>
       consultarPagina(raiz, clave,
-        `&order=title.asc&offset=0&limit=${p.porBloque}` + filtroPlataforma(plat))));
+        '&order=title.asc&offset=0&limit=12' + filtroPlataforma(plat)));
+    pedidos.push(consultarPagina(raiz, clave, '&order=venta_mxn.asc&offset=0&limit=1')
+      .catch(() => null)); // el "desde" es decorativo; no tumba la respuesta
+    const partes = await Promise.all(pedidos);
+    const min = partes.pop();
     const porPlataforma = {};
     const bloques = PLATAFORMAS_BLOQUES.map((plat, i) => {
       porPlataforma[plat] = partes[i].total;
       return { plataforma: plat, total: partes[i].total, juegos: partes[i].juegos };
     });
     const total = PLATAFORMAS_BLOQUES.reduce((t, plat) => t + porPlataforma[plat], 0);
-    let desde = null;
-    try {
-      const min = await consultarPagina(raiz, clave, '&order=venta_mxn.asc&offset=0&limit=1');
-      if (min.juegos[0]) desde = Number(min.juegos[0].venta_mxn || 0) || null;
-    } catch (e) { /* el "desde" es decorativo; no tumba la respuesta */ }
+    const desde = (min && min.juegos[0])
+      ? (Number(min.juegos[0].venta_mxn || 0) || null) : null;
     return { bloques, total, por_plataforma: porPlataforma, desde_mxn: desde };
   }
   const desde = (p.pagina - 1) * p.porPagina;
@@ -294,6 +312,80 @@ async function generarPagina(raiz, clave, p) {
   };
 }
 
+/* V27: si el catálogo completo ya vive en memoria (la sección actual o
+   un ?fresco lo calentaron), bloques/pagina se derivan de ahí al
+   instante, sin 6 consultas a Supabase. Solo si la fuente es Supabase
+   (nunca del respaldo local) y con los mismos campos ligeros. */
+function juegoLigero(j) {
+  return {
+    slug: j.slug, title: j.title, platform: j.platform,
+    image: j.image || null, mx: j.mx, venta_mxn: j.venta_mxn,
+  };
+}
+function sinAcentos(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function derivarLigera(p) {
+  const completo = cache.completo;
+  if (!completo || completo.fuente !== 'supabase' || !completo.juegos.length) return null;
+  const juegos = completo.juegos;
+  if (p.parte === 'bloques') {
+    const porPlataforma = {};
+    const bloques = PLATAFORMAS_BLOQUES.map((plat) => {
+      const dePlat = juegos.filter((j) => j.platform === plat);
+      porPlataforma[plat] = dePlat.length;
+      return {
+        plataforma: plat, total: dePlat.length,
+        juegos: dePlat.slice(0, 12).map(juegoLigero),
+      };
+    });
+    let desde = null;
+    for (const j of juegos) {
+      const v = Number(j.venta_mxn || 0);
+      if (v > 0 && (desde === null || v < desde)) desde = v;
+    }
+    return { bloques, total: juegos.length, por_plataforma: porPlataforma, desde_mxn: desde };
+  }
+  let rows = juegos;
+  if (p.plataforma === 'retro') {
+    rows = rows.filter((j) => j.platform === 'Xbox 360' || j.platform === 'Clásico');
+  } else if (p.plataforma) {
+    rows = rows.filter((j) => j.platform === p.plataforma);
+  }
+  if (p.busqueda) {
+    const term = sinAcentos(p.busqueda);
+    rows = rows.filter((j) => sinAcentos(j.title).includes(term));
+  }
+  if (p.precioMax > 0) rows = rows.filter((j) => Number(j.venta_mxn || 0) <= p.precioMax);
+  const porTitulo = (a, b) => String(a.title).localeCompare(String(b.title), 'es');
+  rows = rows.slice();
+  if (p.orden === 'priceAsc' || p.orden === 'precio-asc') {
+    rows.sort((a, b) => (a.venta_mxn - b.venta_mxn) || porTitulo(a, b));
+  } else if (p.orden === 'priceDesc' || p.orden === 'precio-desc') {
+    rows.sort((a, b) => (b.venta_mxn - a.venta_mxn) || porTitulo(a, b));
+  } else {
+    rows.sort(porTitulo);
+  }
+  const desde = (p.pagina - 1) * p.porPagina;
+  return {
+    juegos: rows.slice(desde, desde + p.porPagina).map(juegoLigero),
+    total: rows.length,
+    pagina: p.pagina,
+    por_pagina: p.porPagina,
+    paginas: Math.max(1, Math.ceil(rows.length / p.porPagina)),
+  };
+}
+
+/* Recorta la respuesta canónica de bloques a lo pedido (6 PC / 4 móvil). */
+function recortarBloques(datos, p) {
+  if (p.parte !== 'bloques' || !datos || !datos.bloques) return datos;
+  return Object.assign({}, datos, {
+    bloques: datos.bloques.map((b) => Object.assign({}, b, {
+      juegos: b.juegos.slice(0, p.porBloque),
+    })),
+  });
+}
+
 async function responderPagina(req, res, raiz, clave, fresco) {
   const q = req.query || {};
   const platRaw = String(q.plataforma || '');
@@ -307,21 +399,37 @@ async function responderPagina(req, res, raiz, clave, fresco) {
     orden: ORDENES_PAGINA[String(q.orden || '')] ? String(q.orden) : 'default',
     precioMax: Math.max(0, Math.min(100000, parseInt(q.precio_max, 10) || 0)),
   };
-  const llave = JSON.stringify(p);
+  /* V27: bloques comparte una sola entrada canónica para PC y móvil. */
+  const llave = p.parte === 'bloques' ? 'bloques' : JSON.stringify(p);
   const hit = cachePagina.get(llave);
   let datos = null;
   let estado = 'generado';
 
+  const guardar = (d, t) => {
+    cachePagina.set(llave, { datos: d, t: t || Date.now() });
+    while (cachePagina.size > MAX_CACHE_PAGINA) {
+      cachePagina.delete(cachePagina.keys().next().value);
+    }
+    return d;
+  };
   const generar = () => {
     if (!enVueloPagina.has(llave)) {
+      /* V27: derivado del completo en memoria = respuesta inmediata.
+         La entrada hereda la edad del completo para vencer con él; si
+         está vencido se refresca en fondo y se re-deriva al llegar. */
+      const derivado = fresco ? null : derivarLigera(p);
+      if (derivado) {
+        const tCompleto = cache.completo.t;
+        if (!vigente(cache.completo)) {
+          generarCompleto(raiz, clave).then(() => {
+            const nuevo = derivarLigera(p);
+            if (nuevo) guardar(nuevo, cache.completo.t);
+          }).catch(() => {});
+        }
+        return Promise.resolve(guardar(derivado, tCompleto));
+      }
       const prom = generarPagina(raiz, clave, p)
-        .then((d) => {
-          cachePagina.set(llave, { datos: d, t: Date.now() });
-          while (cachePagina.size > MAX_CACHE_PAGINA) {
-            cachePagina.delete(cachePagina.keys().next().value);
-          }
-          return d;
-        })
+        .then((d) => guardar(d))
         .finally(() => enVueloPagina.delete(llave));
       enVueloPagina.set(llave, prom);
     }
@@ -332,7 +440,12 @@ async function responderPagina(req, res, raiz, clave, fresco) {
     if (fresco) { datos = await generar(); estado = 'fresco'; }
     else if (hit && Date.now() - hit.t < TTL_MS) { datos = hit.datos; estado = 'memoria'; }
     else if (hit) { datos = hit.datos; estado = 'stale'; generar().catch(() => {}); }
-    else datos = await generar();
+    else {
+      datos = await generar();
+      if (cache.completo && cache.completo.fuente === 'supabase') {
+        estado = vigente(cache.completo) ? 'memoria' : 'stale';
+      }
+    }
   } catch (e) {
     if (hit && !fresco) { datos = hit.datos; estado = 'stale'; }
     else {
@@ -341,10 +454,10 @@ async function responderPagina(req, res, raiz, clave, fresco) {
     }
   }
 
-  ponerCache(res, fresco);
+  ponerCache(res, fresco, true);
   res.setHeader('X-VG-Cache', estado);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  return res.status(200).json(Object.assign({}, datos, {
+  return res.status(200).json(Object.assign({}, recortarBloques(datos, p), {
     minimo_mxn: 200,
     fuente: 'supabase:vg_xbox_tr',
   }));
