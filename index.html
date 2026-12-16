@@ -1,7 +1,66 @@
 <!DOCTYPE html>
 
 <html lang="es">
-<head><script id="vg-cuentas-interna-v35-early">(function(){'use strict';
+<head><script id="vg-juego-early-v45">
+(function(){'use strict';if(window.__vg45Early)return;window.__vg45Early=true;
+/* v45: ?juego=<slug> se perdía antes de que cargara el catálogo Xbox.
+   Escritores viejos (sincronizarUrl de vg-fix-retro-url-v2 con su captura
+   inmediata y reafirmados a 0/150/400/900/1600 ms, ponerUrl, cleanHomeUrl)
+   reescriben la URL a ?seccion=xbox o / sin el parámetro, y cuando el
+   catálogo por fin llega (7-10 s medidos) ya no hay slug que abrir.
+   Este early corre en <head>, antes que todos ellos: captura el slug y
+   envuelve pushState/replaceState para que ninguna reescritura dentro de
+   la sección Xbox (o a la raíz) lo tire mientras la ficha está pendiente
+   o abierta. Navegar a otra sección, buscar o cerrar la ficha libera. */
+try{
+ var slug0=new URLSearchParams(location.search).get('juego');
+ if(slug0)window.__vg45JuegoPendiente=String(slug0).trim();
+}catch(e){}
+window.__vg45JuegoLibre=false;
+function proteger(u){
+ if(u==null||window.__vg45JuegoLibre)return u;
+ try{
+  var actual=new URL(location.href);
+  var slug=actual.searchParams.get('juego')||window.__vg45JuegoPendiente;
+  if(!slug)return u;
+  var destino=new URL(u,location.href);
+  if(destino.origin!==actual.origin||destino.pathname!==actual.pathname)return u;
+  var sec=(destino.searchParams.get('seccion')||'').toLowerCase();
+  if(sec&&sec!=='xbox'&&sec!=='xbox-one-series')return u;
+  if(destino.searchParams.get('juego'))return u;
+  destino.searchParams.set('seccion','xbox');
+  destino.searchParams.set('juego',slug);
+  return destino.pathname+destino.search+destino.hash;
+ }catch(e){return u}
+}
+['pushState','replaceState'].forEach(function(m){
+ var orig=history[m];if(!orig||orig.__vg45)return;
+ var env=function(st,t,u){return orig.call(history,st,t,proteger(u))};
+ env.__vg45=true;history[m]=env;
+});
+/* intención del cliente: cambiar de sección, buscar o cerrar la ficha
+   cancela la protección para no secuestrar su navegación */
+document.addEventListener('click',function(ev){
+ try{
+  var t=ev.target;
+  if(t.closest&&t.closest('#productModal .x,#productModal .modal-close,#productModal [data-close]')){
+   window.__vg45JuegoLibre=true;window.__vg45JuegoPendiente=null;return;
+  }
+  if(window.__vg45JuegoPendiente&&t.closest&&
+     t.closest('[data-cat],.cat-btn,#homeTiles a,header a,nav a,.vg-chip,[data-link]')){
+   window.__vg45JuegoLibre=true;window.__vg45JuegoPendiente=null;
+  }
+ }catch(e){}
+},true);
+document.addEventListener('input',function(ev){
+ if(window.__vg45JuegoPendiente&&ev.target&&
+    (ev.target.id==='vgBuscadorXboxInput'||ev.target.id==='globalSearch')){
+  window.__vg45JuegoLibre=true;window.__vg45JuegoPendiente=null;
+ }
+},true);
+})();
+
+</script><script id="vg-cuentas-interna-v35-early">(function(){'use strict';
 if(window.__vg35Early)return;window.__vg35Early=true;
 try{var _sec=(new URLSearchParams(location.search).get('seccion')||'').toLowerCase();
 if(['xbox-cuentas','retro','xbox-retro','cuentas'].indexOf(_sec)>=0){
@@ -77601,6 +77660,189 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else arrancar44();
 window.__vg44={aplicarCoins:aplicarCoins44,gp:gp44,resetPrecio:resetPrecio,
  precioMaxActual:precioMaxActual,abrirFicha:abrirFicha44,guardias:guardias44};
+})();
+
+</script>
+
+<script id="vg-tienda-bugs-v45">
+(function(){'use strict';if(window.__vgTiendaBugsV45)return;window.__vgTiendaBugsV45=true;
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function norm(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+function seguro(fn){try{return fn()}catch(e){}}
+function seccionActual(){try{if(window.activeCategory)return String(window.activeCategory)}catch(e){}
+ var s=new URLSearchParams(location.search).get('seccion')||'all';
+ return s==='xbox-one-series'?'xbox':s}
+/* ===== 1) Game Pass en Xbox: hay TRES nodos y v44 solo tapaba dos.
+   Las tarjetas .vg-gp-xbox-card (vg-gp-seccion-js, se reinyectan con
+   MutationObserver en cada repintado de la rejilla) y además el banner
+   #vgGpBanner de vg-coins-v6, que pintarBannerGP() mete antes de
+   #productsGrid en CADA renderProducts/showSection de Xbox sin mirar
+   búsqueda ni precio: ese era el que seguía visible con Halo, Hasta
+   $100 y 0 resultados. Como ambos escritores recrean el nodo (outerHTML
+   / insertAdjacentHTML), tapar el nodo no basta: la clase va en <html>
+   y el CSS gana a cualquier re-inyección sin flash. El observer en la
+   rejilla reaplica el detalle por precio antes de pintar. ===== */
+function topePrecio(){var m=Infinity;
+ try{if(typeof vgPriceMax==='number'&&isFinite(vgPriceMax))m=Math.min(m,vgPriceMax)}catch(e){}
+ if(typeof window.vgPriceMax==='number'&&isFinite(window.vgPriceMax))m=Math.min(m,window.vgPriceMax);
+ var inp=$('#vgPrecioMax');if(inp&&inp.value!=='')m=Math.min(m,Number(inp.value));
+ return m}
+function pisoPrecio(){var m=0;
+ try{if(typeof vgPriceMin==='number'&&isFinite(vgPriceMin))m=Math.max(m,vgPriceMin)}catch(e){}
+ var inp=$('#vgPrecioMin');if(inp&&inp.value!=='')m=Math.max(m,Number(inp.value)||0);
+ return m}
+function precioNodo(el){var ms=String(el.textContent).match(/\$\s*([\d,]+)/g)||[];
+ var precios=ms.map(function(x){return Number(x.replace(/[^\d]/g,''))}).filter(function(p){return p>0});
+ return precios.length?Math.min.apply(null,precios):0}
+function gpOk45(el,q,min,max,plat,gen){
+ if(plat&&plat!=='todos'&&plat!=='all'&&!/one.*series|series.*one/i.test(plat))return false;
+ if(gen&&gen!=='todos'&&gen!=='all')return false;
+ var precio=precioNodo(el);
+ if(precio&&(precio<min||precio>max))return false;
+ if(q){var texto=norm(el.textContent)+' game pass ultimate xbox codigo';
+  var tokens=q.split(/\s+/).filter(Boolean);
+  for(var i=0;i<tokens.length;i++)if(texto.indexOf(tokens[i])<0)return false}
+ return true}
+function gp45(){
+ var nodos=$$('#vgGpBanner,.vg-gp-banner,#productsGrid .vg-gp-xbox-card');
+ if(seccionActual()!=='xbox'){document.documentElement.classList.remove('vg45-gp-fuera');return}
+ var q=norm(($('#vgBuscadorXboxInput')&&$('#vgBuscadorXboxInput').value)||
+            ($('#globalSearch')&&$('#globalSearch').value));
+ var min=pisoPrecio(),max=topePrecio();
+ var platFila=$('#vgLatA2 [data-vg-lat="platx"].on');
+ var plat=platFila?platFila.getAttribute('data-v'):'todos';
+ var genFila=$('#vgLatA2 [data-vg-lat="gen"].on');
+ var gen=genFila?genFila.getAttribute('data-v'):'todos';
+ var algunoOk=false;
+ nodos.forEach(function(el){
+  var ok=gpOk45(el,q,min,max,plat,gen);
+  if(ok){algunoOk=true;el.classList.remove('vg44-gp-oculta');
+   el.style.removeProperty('display')}
+  else el.style.setProperty('display','none','important')});
+ /* si ningún Game Pass pasa el filtro, la clase en <html> tapa también
+    los nodos que los escritores viejos recreen después */
+ document.documentElement.classList.toggle('vg45-gp-fuera',!algunoOk);
+}
+var obs45=null,obsGrid45=null;
+function vigilar45(){
+ var grid=$('#productsGrid');if(!grid||typeof MutationObserver!=='function')return;
+ if(obs45&&obsGrid45===grid)return;
+ if(obs45)obs45.disconnect();
+ obs45=new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+   var added=muts[i].addedNodes;
+   for(var j=0;j<added.length;j++){var n=added[j];
+    if(n.nodeType===1&&(n.id==='vgGpBanner'||
+       (n.classList&&(n.classList.contains('vg-gp-xbox-card')||n.classList.contains('vg-gp-banner')))||
+       (n.querySelector&&n.querySelector('.vg-gp-xbox-card,#vgGpBanner')))){
+     seguro(gp45);return}}}
+ });
+ obs45.observe(grid,{childList:true});
+ if(grid.parentNode)obs45.observe(grid.parentNode,{childList:true});
+ obsGrid45=grid;
+}
+document.addEventListener('input',function(ev){
+ if(['globalSearch','vgPrecioMin','vgPrecioMax','vgBuscadorXboxInput'].indexOf(ev.target.id)>=0)
+  [0,150,450].forEach(function(ms){setTimeout(function(){seguro(gp45)},ms)})},true);
+document.addEventListener('click',function(ev){
+ if(ev.target.closest&&ev.target.closest('#vgLatA2 [data-vg-lat],.vg-paso2-chip,.vg-filter-chip,[data-cat],.cat-btn'))
+  [0,150,450,1000].forEach(function(ms){setTimeout(function(){seguro(gp45);seguro(vigilar45)},ms)})},true);
+/* ===== 2) Ficha directa ?juego= / ?seccion=xbox&juego= : el early en
+   <head> protege el parámetro; aquí se abre en cuanto el catálogo
+   llega, sin depender de que la URL sobreviva (slug capturado) ni de
+   una sola fuente de juegos. ===== */
+function juegos45(){var listas=[];
+ seguro(function(){if(typeof window.vgXboxTodos==='function')listas.push(window.vgXboxTodos()||[])});
+ seguro(function(){if(window.vgXBoxCurrentState)listas.push(window.vgXBoxCurrentState.games||[])});
+ seguro(function(){if(typeof window.vgXboxJuegos==='function')listas.push(window.vgXboxJuegos()||[])});
+ for(var i=0;i<listas.length;i++)if(listas[i].length)return listas[i];
+ return[]}
+var ficha45={slug:null,intentos:0,abierta:false,terminado:false};
+function liberar45(){window.__vg45JuegoLibre=true;window.__vg45JuegoPendiente=null;ficha45.terminado=true}
+function abrirPedido45(){
+ if(ficha45.terminado)return;
+ var slug=new URLSearchParams(location.search).get('juego')||window.__vg45JuegoPendiente;
+ if(!slug){ficha45.terminado=true;return}
+ ficha45.slug=String(slug).trim();
+ var modal=$('#productModal');
+ if(modal&&modal.classList.contains('active')&&ficha45.abierta)return;
+ if(seccionActual()!=='xbox'&&window.showSection&&ficha45.intentos%8===0)
+  seguro(function(){window.showSection('xbox')});
+ if(window.loadXboxGames&&ficha45.intentos%25===0)
+  seguro(function(){window.loadXboxGames()});
+ var g=juegos45().filter(function(x){return String(x.slug||'')===ficha45.slug})[0];
+ if(g){
+  if(window.__vg44&&window.__vg44.abrirFicha){
+   seguro(function(){window.__vg44.abrirFicha(g)});
+   ficha45.abierta=true;
+   /* la URL queda canónica con juego= aunque haya entrado sin seccion */
+   seguro(function(){history.replaceState({},'','/?seccion=xbox&juego='+encodeURIComponent(ficha45.slug))});
+   return;
+  }
+ }
+ ficha45.intentos++;
+ var cargado=false;
+ seguro(function(){cargado=typeof window.vgXboxCargado==='function'&&window.vgXboxCargado()});
+ if(cargado&&juegos45().length&&ficha45.intentos>20){
+  /* slug que no existe en el catálogo ya cargado: no secuestrar la URL */
+  liberar45();
+  seguro(function(){history.replaceState({},'','/?seccion=xbox')});
+  return;
+ }
+ if(ficha45.intentos<225)setTimeout(abrirPedido45,400);
+ else liberar45();
+}
+/* cerrar la ficha libera la protección (el early ya la libera al clic
+   en la X; esto cubre backdrop, Escape y botón atrás) */
+var modalEstuvoActivo=false,cierre45En=0,clickTarjeta45En=0;
+document.addEventListener('click',function(ev){
+ if(ev.target.closest&&ev.target.closest('.vg-xbox-game-card:not(.vg-gp-xbox-card)'))
+  clickTarjeta45En=Date.now();
+ if(ficha45.abierta&&((ev.target.closest&&
+     ev.target.closest('#productModal .x,#productModal .modal-close,#productModal [data-close]'))||
+     ev.target.id==='productModal')){
+  cierre45En=Date.now();liberar45();
+ }
+},true);
+document.addEventListener('keydown',function(ev){
+ if(ev.key==='Escape'&&ficha45.abierta){cierre45En=Date.now();liberar45()}
+},true);
+function vigilarCierre45(){
+ var modal=$('#productModal');if(!modal)return;
+ var activo=modal.classList.contains('active');
+ if(activo&&ficha45.abierta)modalEstuvoActivo=true;
+ if(!activo&&modalEstuvoActivo){modalEstuvoActivo=false;
+  if(!cierre45En)cierre45En=Date.now();liberar45()}
+ /* la cadena de reintentos de v44 (abrirJuegoPedido) puede reabrir la
+    ficha recién cerrada porque el slug seguía en la URL cuando la
+    encontró: se vuelve a cerrar salvo clic legítimo en una tarjeta */
+ if(activo&&cierre45En&&Date.now()-cierre45En<5000&&clickTarjeta45En<cierre45En){
+  modal.classList.remove('active');modal.setAttribute('aria-hidden','true');
+  seguro(function(){history.replaceState({},'','/?seccion=xbox')});
+ }
+}
+window.addEventListener('popstate',function(){
+ setTimeout(function(){
+  var slug=new URLSearchParams(location.search).get('juego');
+  if(slug&&slug!==ficha45.slug){
+   ficha45={slug:null,intentos:0,abierta:false,terminado:false};
+   window.__vg45JuegoLibre=false;window.__vg45JuegoPendiente=slug;
+   abrirPedido45();
+  }else if(!slug&&ficha45.abierta){liberar45()}
+ },200)});
+var estilo=document.createElement('style');estilo.id='vg-tienda-bugs-v45-css';
+estilo.textContent='html.vg45-gp-fuera #vgGpBanner,'+
+'html.vg45-gp-fuera .vg-gp-banner,'+
+'html.vg45-gp-fuera #productsGrid .vg-gp-xbox-card{display:none!important}';
+document.head.appendChild(estilo);
+function guardias45(){seguro(vigilar45);seguro(gp45);seguro(vigilarCierre45)}
+function arrancar45(){guardias45();abrirPedido45();
+ setInterval(guardias45,800);
+ setInterval(function(){seguro(vigilarCierre45)},250);
+ [300,1000,2500,6000].forEach(function(ms){setTimeout(guardias45,ms)})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar45);
+else arrancar45();
+window.__vg45={gp:gp45,abrirPedido:abrirPedido45,guardias:guardias45};
 })();
 
 </script>
