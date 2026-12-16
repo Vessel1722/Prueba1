@@ -3,6 +3,63 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"/>
+<script id="vg-cuentas-ligera-v29-early">
+(function(){'use strict';
+/* V29: Xbox Cuentas vive en página ligera. Redirige antes de parsear el
+   index pesado y manda toda entrada de la sección directo a ella. */
+var ALIAS={'xbox-cuentas':1,'retro':1,'xbox-retro':1,'cuentas':1};
+function destino(params){
+  var q=new URLSearchParams();
+  var b=params&&(params.get('busqueda')||params.get('q')||params.get('buscar')||params.get('search'));
+  if(b)q.set('busqueda',b);
+  var p=params&&params.get('plataforma'); if(p)q.set('plataforma',p);
+  var s=q.toString(); return '/xbox-cuentas.html'+(s?'?'+s:'');
+}
+window.__vgCuentasLigeraDestino=destino;
+try{
+  var params=new URLSearchParams(location.search);
+  var sec=String(params.get('seccion')||'').toLowerCase();
+  var esPanel=params.has('admin')||params.has('panel')||/admin|panel/i.test(location.hash||'');
+  if(ALIAS[sec]&&!esPanel&&!params.has('producto')){
+    location.replace(destino(params)); return;
+  }
+}catch(e){}
+function esAdmin(el){
+  return !!(el&&el.closest&&el.closest('#vgAdminModal,#vg17Admin,[id*="Admin"],[id*="admin"],.vg-admin,.vg-admin-tools,[class*="admin-panel"]'));
+}
+function esEntradaCuentas(el){
+  if(!el||!el.closest)return null;
+  var t=el.closest('[data-seccion="xbox-cuentas"],[data-seccion="retro"],[data-link*="seccion=xbox-cuentas"],[data-link*="seccion=retro"],[data-vgk-ir="xbox-cuentas"],[data-vgk-ir="retro"],[data-vgk-ir="xbox-retro"],a[href*="seccion=xbox-cuentas"],a[href*="seccion=retro"],a[href*="seccion=xbox-retro"]');
+  if(t&&!esAdmin(t))return t;
+  return null;
+}
+document.addEventListener('click',function(ev){
+  var t=esEntradaCuentas(ev.target);
+  if(!t)return;
+  ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+  location.href=destino(null);
+},true);
+function fijarLinks(root){
+  try{
+    (root||document).querySelectorAll('a[href*="seccion=xbox-cuentas"],a[href*="seccion=retro"],a[href*="seccion=xbox-retro"]').forEach(function(a){
+      if(!esAdmin(a))a.setAttribute('href','/xbox-cuentas.html');
+    });
+    (root||document).querySelectorAll('[data-link*="seccion=xbox-cuentas"],[data-link*="seccion=retro"],[data-link*="seccion=xbox-retro"]').forEach(function(el){
+      if(!esAdmin(el))el.setAttribute('data-link','/xbox-cuentas.html');
+    });
+  }catch(e){}
+}
+window.__vgCuentasLigeraFijarLinks=fijarLinks;
+document.addEventListener('DOMContentLoaded',function(){
+  fijarLinks(document);
+  try{
+    var mo=new MutationObserver(function(){fijarLinks(document)});
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+    setTimeout(function(){mo.disconnect()},15000);
+  }catch(e){}
+});
+})();
+</script>
 <script id="vg-perf-v2-early">
 (function(){'use strict';if(window.__vgPerfV2)return;window.__vgPerfV2=true;
 /* V16 Xbox Cuentas fluida: primera parte instantánea + completo en fondo; caché IndexedDB.
@@ -10429,9 +10486,9 @@ window.vgProofPick=function(fuente){
     function catInfo(id){ return CATEGORIES.find(c=>c.id===id)||CATEGORIES[0]; }
     function init(){ renderNav(); renderHome(); renderProducts(); }
     function renderNav(){
-      const SLUG18={retro:'xbox-cuentas',gaming:'coins',actas:'actas-gob',all:'inicio'}; const html=CATEGORIES.map(c=>`<button class="cat-btn ${activeCategory===c.id?'active':''}" data-seccion="${SLUG18[c.id]||c.id}" data-link="?seccion=${SLUG18[c.id]||c.id}" onclick="showSection('${c.id}')">${c.icon} ${c.label}</button>`).join('');
+      const SLUG18={retro:'xbox-cuentas',gaming:'coins',actas:'actas-gob',all:'inicio'}; const html=CATEGORIES.map(c=>c.id==='retro'?`<button class="cat-btn" data-seccion="xbox-cuentas" data-link="/xbox-cuentas.html" onclick="location.href='/xbox-cuentas.html'">${c.icon} ${c.label}</button>`:`<button class="cat-btn ${activeCategory===c.id?'active':''}" data-seccion="${SLUG18[c.id]||c.id}" data-link="?seccion=${SLUG18[c.id]||c.id}" onclick="showSection('${c.id}')">${c.icon} ${c.label}</button>`).join('');
       catRow.innerHTML=html;
-      sideList.innerHTML=CATEGORIES.map(c=>`<button class="side-item ${activeCategory===c.id?'active':''}" data-seccion="${SLUG18[c.id]||c.id}" data-link="?seccion=${SLUG18[c.id]||c.id}" onclick="showSection('${c.id}')">${c.icon} ${c.label} <span style="float:right;color:var(--soft)">${c.id==='all'?SERVICES.length:SERVICES.filter(s=>s.category===c.id).length}</span></button>`).join('');
+      sideList.innerHTML=CATEGORIES.map(c=>c.id==='retro'?`<button class="side-item" data-seccion="xbox-cuentas" data-link="/xbox-cuentas.html" onclick="location.href='/xbox-cuentas.html'">${c.icon} ${c.label} <span style="float:right;color:var(--soft)">${SERVICES.filter(s=>s.category===c.id).length}</span></button>`:`<button class="side-item ${activeCategory===c.id?'active':''}" data-seccion="${SLUG18[c.id]||c.id}" data-link="?seccion=${SLUG18[c.id]||c.id}" onclick="showSection('${c.id}')">${c.icon} ${c.label} <span style="float:right;color:var(--soft)">${c.id==='all'?SERVICES.length:SERVICES.filter(s=>s.category===c.id).length}</span></button>`).join('');
     }
     
 
@@ -14777,7 +14834,7 @@ setTimeout(()=>{ensureSections();bindTabs();renderSettings();},600);
   function productUrl(product){
     return rootUrl() + productPath(product);
   }
-  function retroPath(){ return '?seccion=xbox-cuentas'; }
+  function retroPath(){ return '/xbox-cuentas.html'; }
   function retroUrl(){ return rootUrl() + retroPath(); }
   function setRoute(path){
     if(!path || routingNow) return;
@@ -27994,7 +28051,7 @@ html body .service-carousel-card .imgbox > img{
               qs('#vg17Client.active') || qs('#vgAdminModal.active'));
   }
 
-  function enlaceDeSeccion(cat){ var SL={retro:'xbox-cuentas',gaming:'coins',actas:'actas-gob',all:'inicio'}; return window.vgBaseUrl() + '/?seccion=' + encodeURIComponent(SL[cat] || cat || 'inicio'); }
+  function enlaceDeSeccion(cat){ if(cat==='retro'||cat==='xbox-cuentas') return window.vgBaseUrl() + '/xbox-cuentas.html'; var SL={gaming:'coins',actas:'actas-gob',all:'inicio'}; return window.vgBaseUrl() + '/?seccion=' + encodeURIComponent(SL[cat] || cat || 'inicio'); }
 
   
 
@@ -46117,7 +46174,8 @@ html body footer{padding-bottom:84px !important}
       return;
     }
     var d = String(dest);
-    var ALIAS = { 'xbox-cuentas': 'retro', cuentas: 'retro', 'xbox-retro': 'retro', coins: 'gaming', 'actas-gob': 'actas', 'xbox-one-series': 'xbox', inicio: 'all', todos: 'all' };
+    if (d === 'xbox-cuentas' || d === 'retro' || d === 'xbox-retro' || d === 'cuentas') { location.href = '/xbox-cuentas.html'; return; }
+    var ALIAS = { coins: 'gaming', 'actas-gob': 'actas', 'xbox-one-series': 'xbox', inicio: 'all', todos: 'all' };
     if (ALIAS[d]) d = ALIAS[d];
     if (d === 'cotizar') {
       if (typeof window.vgOpenCotizar === 'function') window.vgOpenCotizar();
@@ -75293,7 +75351,7 @@ html body #paymentModal .vgco .vgk-confianza > div:nth-child(4){display:none !im
     });
   }
   window.vgCopyRetroLink=function(){
-    var url=location.origin+location.pathname+'?seccion=xbox-cuentas';
+    var url=location.origin+'/xbox-cuentas.html';
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         if(typeof window.showToast==='function') window.showToast('Link copiado','Link directo de Xbox Cuentas copiado.');
@@ -75988,7 +76046,7 @@ else window.addEventListener('load',function(){setTimeout(ejecutar,300)});
   });
   // Links viejos visibles en inicio -> nuevo fijo
   home.querySelectorAll('a[href*="seccion=retro"],[data-vgk-ir="retro"]').forEach(function(a){
-    if(a.href) a.href=a.href.replace('seccion=retro','seccion=xbox-cuentas');
+    if(a.href) a.href='/xbox-cuentas.html';
     if(a.getAttribute&&a.getAttribute('data-vgk-ir')==='retro') a.setAttribute('data-vgk-ir','xbox-cuentas');
   });
   // Nombre y conteo dinámico en textos visibles del inicio (cinta/heroes/oferta de DB)
