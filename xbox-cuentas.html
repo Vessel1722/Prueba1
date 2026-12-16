@@ -25,8 +25,16 @@
  window.__vgPrimera.catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap">
+<style id="vg-transicion-v30">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vgfade30 .18s ease both}
+::view-transition-new(root){animation:vgfade30 .18s ease reverse both}
+@keyframes vgfade30{to{opacity:0}}
+main.wrap{animation:vgentra30 .18s ease both}
+@keyframes vgentra30{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){main.wrap{animation:none}}
+</style>
 <style>
 /* v23: mismo aspecto que Xbox Cuentas actual en Prueba1 (clases y valores
    tomados del servido: topbar Moderna B, chips, sidebar lateral, banner G
@@ -304,7 +312,7 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
       <a class="pill" href="/" id="cartBtn">🛒 Carrito <span class="cart-count" id="cartCount">0</span></a>
     </div>
   </div>
-  <div class="category-nav"><div class="category-row" id="catRow"></div></div>
+  <div class="category-nav"><div class="category-row" id="catRow"><a class="cat-btn" href="/?seccion=all&desde=cuentas">Todos</a><a class="cat-btn" href="/?seccion=coins&desde=cuentas">COINS</a><a class="cat-btn" href="/?seccion=fortnite&desde=cuentas">Fortnite</a><a class="cat-btn" href="/?seccion=xbox-one-series&desde=cuentas">Xbox One / Series</a><a class="cat-btn active" href="/xbox-cuentas.html">Xbox Cuentas</a><a class="cat-btn" href="/?seccion=streaming&desde=cuentas">Streaming</a><a class="cat-btn" href="/?seccion=software&desde=cuentas">Software</a><a class="cat-btn" href="/?seccion=actas-gob&desde=cuentas">Actas Gob</a><a class="cat-btn" href="/?seccion=redes&desde=cuentas">Redes</a></div></div>
 </header>
 
 <main class="wrap" id="marketView">
@@ -312,7 +320,7 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
     <div class="vg-side-col" id="sideCol">
       <aside class="sidebar">
         <div class="side-title">Secciones</div>
-        <div class="side-list" id="sideList"></div>
+        <div class="side-list" id="sideList"><a class="side-item" href="/?seccion=all&desde=cuentas">Todos</a><a class="side-item" href="/?seccion=coins&desde=cuentas">COINS</a><a class="side-item" href="/?seccion=fortnite&desde=cuentas">Fortnite</a><a class="side-item" href="/?seccion=xbox-one-series&desde=cuentas">Xbox One / Series</a><a class="side-item active" href="/xbox-cuentas.html">Xbox Cuentas</a><a class="side-item" href="/?seccion=streaming&desde=cuentas">Streaming</a><a class="side-item" href="/?seccion=software&desde=cuentas">Software</a><a class="side-item" href="/?seccion=actas-gob&desde=cuentas">Actas Gob</a><a class="side-item" href="/?seccion=redes&desde=cuentas">Redes</a></div>
         <div id="vgLatA2">
           <details class="vg-lat-grupo" open><summary>Plataforma</summary>
             <div class="vg-lat-filas" id="latPlat"></div>
@@ -377,7 +385,7 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
       </div>
     </div>
     <div class="vg-clean-footer-links">
-      <a href="/">Cotizar</a><a href="/#condiciones-servicio">Condiciones</a><a href="/?seccion=all">Catálogo</a>
+      <a href="/">Cotizar</a><a href="/#condiciones-servicio">Condiciones</a><a href="/?seccion=all&desde=cuentas">Catálogo</a>
     </div>
   </div>
   <div class="vg-footer-bottom">
@@ -388,7 +396,7 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
 
 <nav class="vg-appbar" aria-label="Accesos">
   <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Inicio</a>
-  <a href="/?seccion=coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>COINS</a>
+  <a href="/?seccion=coins&desde=cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>COINS</a>
   <a href="/xbox-cuentas.html" class="vg-appbar-activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18.5" cy="14" r="1" fill="currentColor"/></svg>Xbox Cuentas</a>
   <a href="/" id="appCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>Carrito<span class="cart-count" id="cartCountMovil">0</span></a>
   <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Mi cuenta</a>
@@ -419,15 +427,15 @@ footer{border-top:1px solid var(--line);padding:32px 22px;color:var(--muted);bac
    no trae juegos ni precios fijos. Conteos, "desde", bloques y tarjetas se
    pintan con lo que responda el servidor en cada visita. */
 var SECCIONES=[
- {id:'all',label:'Todos',href:'/?seccion=all'},
- {id:'gaming',label:'COINS',href:'/?seccion=coins'},
- {id:'fortnite',label:'Fortnite',href:'/?seccion=fortnite'},
- {id:'xbox',label:'Xbox One / Series',href:'/?seccion=xbox-one-series'},
+ {id:'all',label:'Todos',href:'/?seccion=all&desde=cuentas'},
+ {id:'gaming',label:'COINS',href:'/?seccion=coins&desde=cuentas'},
+ {id:'fortnite',label:'Fortnite',href:'/?seccion=fortnite&desde=cuentas'},
+ {id:'xbox',label:'Xbox One / Series',href:'/?seccion=xbox-one-series&desde=cuentas'},
  {id:'retro',label:'Xbox Cuentas',href:'/xbox-cuentas.html'},
- {id:'streaming',label:'Streaming',href:'/?seccion=streaming'},
- {id:'software',label:'Software',href:'/?seccion=software'},
- {id:'actas',label:'Actas Gob',href:'/?seccion=actas-gob'},
- {id:'redes',label:'Redes',href:'/?seccion=redes'}
+ {id:'streaming',label:'Streaming',href:'/?seccion=streaming&desde=cuentas'},
+ {id:'software',label:'Software',href:'/?seccion=software&desde=cuentas'},
+ {id:'actas',label:'Actas Gob',href:'/?seccion=actas-gob&desde=cuentas'},
+ {id:'redes',label:'Redes',href:'/?seccion=redes&desde=cuentas'}
 ];
 var PLATS=[['all','Todos'],['retro','Retro'],['Xbox 360','Xbox 360'],['Clásico','Xbox Clásico'],
  ['Xbox One','Xbox One'],['Xbox Series','Xbox Series'],['Xbox One / Series','Xbox One / Series']];
@@ -985,6 +993,37 @@ try{
 }catch(e){}
 pintarSecciones();pintarLateral();pintarCarrito();skeleton(6);
 if(esBloques())cargarBloques();else cargarLista(true);
+</script>
+<script id="vg-transicion-v30">
+(function(){'use strict';
+/* V30: salir a otra sección se siente cambio interno: marca para que el
+   index salte su pantalla de carga y prefetch del index en idle/hover. */
+var pre=false;
+function prefetchIndex(){
+  if(pre)return; pre=true;
+  try{var l=document.createElement('link');l.rel='prefetch';
+      l.href='/';l.as='document';document.head.appendChild(l);}catch(e){}
+}
+window.__vgPrefetchIndex=prefetchIndex;
+function idle(){ if('requestIdleCallback' in window)
+  window.requestIdleCallback(prefetchIndex,{timeout:4000});
+  else setTimeout(prefetchIndex,2500); }
+if(document.readyState==='complete')idle();
+else window.addEventListener('load',idle,{once:true});
+document.addEventListener('pointerover',function(ev){
+  var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
+  if(a)prefetchIndex();
+},true);
+document.addEventListener('touchstart',function(ev){
+  var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
+  if(a)prefetchIndex();
+},{capture:true,passive:true});
+document.addEventListener('click',function(ev){
+  var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="/?"],a[href="/"]');
+  if(!a)return;
+  try{sessionStorage.setItem('vg_desde_cuentas','1');}catch(e){}
+},true);
+})();
 </script>
 </body>
 </html>

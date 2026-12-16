@@ -60,6 +60,54 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
+<style id="vg-transicion-v30">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vgfade30 .18s ease both}
+::view-transition-new(root){animation:vgfade30 .18s ease reverse both}
+@keyframes vgfade30{to{opacity:0}}
+html.vg-sin-carga #vgPageLoader{display:none!important}
+</style>
+<script id="vg-transicion-v30-early">
+(function(){'use strict';
+/* V30: volver desde Xbox Cuentas ligera se siente cambio de sección,
+   no inicio nuevo: sin pantalla de carga con %, sección pedida directo. */
+try{
+  var params=new URLSearchParams(location.search);
+  var marca=false;
+  try{marca=sessionStorage.getItem('vg_desde_cuentas')==='1';
+      if(marca)sessionStorage.removeItem('vg_desde_cuentas');}catch(e){}
+  if(params.get('desde')==='cuentas'||marca){
+    document.documentElement.classList.add('vg-sin-carga');
+    window.__vgSinCarga=true;
+    if(params.has('desde')){
+      params.delete('desde');
+      var qs=params.toString();
+      history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+    }
+  }
+}catch(e){}
+/* Prefetch de la página ligera en idle y al acercarse al chip: el clic
+   a Xbox Cuentas ya trae el HTML en caché del navegador. */
+var pre=false;
+function prefetchCuentas(){
+  if(pre)return; pre=true;
+  try{var l=document.createElement('link');l.rel='prefetch';
+      l.href='/xbox-cuentas.html';l.as='document';
+      document.head.appendChild(l);}catch(e){}
+}
+window.__vgPrefetchCuentas=prefetchCuentas;
+function idle(){ if('requestIdleCallback' in window)
+  window.requestIdleCallback(prefetchCuentas,{timeout:4000});
+  else setTimeout(prefetchCuentas,2500); }
+if(document.readyState==='complete')idle();
+else window.addEventListener('load',idle,{once:true});
+document.addEventListener('pointerover',function(ev){
+  var t=ev.target&&ev.target.closest&&ev.target.closest(
+   '[data-seccion="xbox-cuentas"],[data-seccion="retro"],a[href="/xbox-cuentas.html"],[data-link="/xbox-cuentas.html"]');
+  if(t)prefetchCuentas();
+},true);
+})();
+</script>
 <script id="vg-perf-v2-early">
 (function(){'use strict';if(window.__vgPerfV2)return;window.__vgPerfV2=true;
 /* V16 Xbox Cuentas fluida: primera parte instantánea + completo en fondo; caché IndexedDB.
