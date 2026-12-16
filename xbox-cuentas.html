@@ -168,6 +168,7 @@ background:radial-gradient(38% 62% at 24% 70%,rgba(76,29,149,.34),transparent 72
 .vgxr-bloque-head h3{margin:0;font-size:1.15rem;font-weight:800;color:#fff;letter-spacing:-.01em;min-height:0}
 .vgxr-bloque-n{color:#8b93a5;font-size:.85rem;font-weight:700}
 .vgxr-bloque-acciones{margin-left:auto;display:flex;align-items:center;gap:8px}
+.vgxr-flecha:disabled{opacity:.35;cursor:default}
 .vgxr-flecha{width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9f2;font-size:1rem;line-height:1;cursor:pointer;padding:0 0 2px}
 .vgxr-bloque-todos{background:none;border:1px solid rgba(25,230,193,.45);color:#19e6c1;border-radius:999px;padding:7px 14px;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap}
 .vgxr-fila{display:flex;gap:12px;overflow-x:auto;min-width:0;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -594,6 +595,48 @@ function pedir(qs){
    navegador no descarga ~60 portadas ni pinta 60 tarjetas de golpe.
    El diseño final es el mismo; "Ver todos" y flechas siguen igual. */
 var bloquesPendientes={},observadorBloques=null;
+/* V28: estado por bloque para flechas. Cada bloque guarda su página
+   actual y caché de tandas ya vistas; Siguiente/Anterior piden SOLO la
+   tanda de esa plataforma a la API paginada (6 PC / 4 móvil), sin
+   cargar el catálogo completo. */
+var estadoBloques={};
+function pintarFlechas(sec){
+ var eb=estadoBloques[sec.getAttribute('data-platform')];if(!eb)return;
+ var paginas=Math.max(1,Math.ceil(eb.total/eb.porBloque));
+ sec.querySelectorAll('[data-fila]').forEach(function(b){
+  var dir=Number(b.getAttribute('data-fila'));
+  b.disabled=eb.cargando||(dir<0?eb.pagina<=1:eb.pagina>=paginas);
+ });
+}
+function pintarTanda(sec,juegos){
+ registrar(juegos);
+ sec.querySelector('.vgxr-fila').innerHTML=juegos.map(function(g,i){
+  return tarjetaTR(g,6+i);
+ }).join('');
+ pintarBotonesCarrito();pintarFlechas(sec);
+}
+function moverBloque(sec,dir){
+ var plat=sec.getAttribute('data-platform'),eb=estadoBloques[plat];
+ if(!eb||eb.cargando)return;
+ materializarBloque(sec);
+ var paginas=Math.max(1,Math.ceil(eb.total/eb.porBloque));
+ var destino=eb.pagina+dir;
+ if(destino<1||destino>paginas){pintarFlechas(sec);return}
+ if(eb.cache[destino]){
+  eb.pagina=destino;pintarTanda(sec,eb.cache[destino]);return;
+ }
+ eb.cargando=true;pintarFlechas(sec);
+ var qs=new URLSearchParams({parte:'pagina',pagina:String(destino),
+  por_pagina:String(eb.porBloque),plataforma:plat,orden:'default'});
+ pedir(qs.toString()).then(function(d){
+  var juegos=d.juegos||[];
+  if(!juegos.length)return;
+  eb.cache[destino]=juegos;eb.pagina=destino;
+  if(d.total)eb.total=Number(d.total);
+  pintarTanda(sec,juegos);
+ }).catch(function(){toast('No pude cargar más juegos de este bloque. Inténtalo de nuevo.')})
+ .finally(function(){eb.cargando=false;pintarFlechas(sec)});
+}
 function materializarBloque(sec){
  var plat=sec.getAttribute('data-platform'),b=bloquesPendientes[plat];
  if(!b)return;
@@ -603,7 +646,7 @@ function materializarBloque(sec){
   return tarjetaTR(g,6+i);
  }).join('');
  estado.mostrados+=b.juegos.length;
- pintarEncabezado();
+ pintarEncabezado();pintarFlechas(sec);
 }
 function vigilarBloques(){
  var pendientes=grid.querySelectorAll('.vgxr-bloque[data-pendiente]');
@@ -633,8 +676,12 @@ function cargarBloques(){
  pedir('parte=bloques&por_bloque='+porBloque).then(function(d){
   if(seq!==estado.seq)return;
   estado.total=Number(d.total||0);estado.totalCatalogo=estado.total;estado.conteos=d.por_plataforma||{};estado.desde=d.desde_mxn;
-  estado.mostrados=0;bloquesPendientes={};
+  estado.mostrados=0;bloquesPendientes={};estadoBloques={};
   var bloques=(d.bloques||[]).filter(function(b){return b.juegos&&b.juegos.length});
+  bloques.forEach(function(b){
+   estadoBloques[b.plataforma]={pagina:1,total:Number(b.total||0),
+    porBloque:porBloque,cargando:false,cache:{1:b.juegos}};
+  });
   grid.innerHTML=bloques.map(function(b,bi){
    registrar(b.juegos);
    var fila;
@@ -649,7 +696,7 @@ function cargarBloques(){
     '<div class="vgxr-bloque-head"><h3>'+esc(NOMBRE_BLOQUE[b.plataforma]||b.plataforma)+'</h3>'+
     '<span class="vgxr-bloque-n">'+fmt(b.total)+' juegos</span>'+
     '<span class="vgxr-bloque-acciones">'+
-     '<button type="button" class="vgxr-flecha" aria-label="Anterior" data-fila="-1">‹</button>'+
+      '<button type="button" class="vgxr-flecha" aria-label="Anterior" data-fila="-1" disabled>‹</button>'+
      '<button type="button" class="vgxr-flecha" aria-label="Siguiente" data-fila="1">›</button>'+
      '<button type="button" class="vgxr-bloque-todos" data-todos="'+esc(b.plataforma)+'">Ver todos</button>'+
     '</span></div>'+
@@ -657,6 +704,7 @@ function cargarBloques(){
   }).join('')||'<div class="vgxr-vacio"><b>Cargando juegos de Xbox Cuentas…</b></div>';
   grid.removeAttribute('aria-busy');
   pintarSecciones();pintarLateral();pintarEncabezado();vigilarBloques();
+  grid.querySelectorAll('.vgxr-bloque').forEach(pintarFlechas);
  }).catch(function(){ if(seq===estado.seq)errorCarga(); })
  .finally(function(){if(seq===estado.seq){estado.cargando=false;pintarEncabezado()}});
 }
@@ -697,7 +745,7 @@ function errorCarga(){
  document.getElementById('vgTRErrorReintentar').addEventListener('click',reiniciar);
 }
 function reiniciar(){
- estado.pagina=1;estado.fin=false;bloquesPendientes={};
+ estado.pagina=1;estado.fin=false;bloquesPendientes={};estadoBloques={};
  if(observadorBloques)observadorBloques.disconnect();
  skeleton(6);
  if(esBloques())cargarBloques();else cargarLista(true);
@@ -876,9 +924,7 @@ grid.addEventListener('click',function(e){
   document.getElementById('productsTitle').scrollIntoView({behavior:'smooth'});return;
  }
  if((b=e.target.closest('[data-fila]'))){
-  materializarBloque(b.closest('.vgxr-bloque'));
-  var fila=b.closest('.vgxr-bloque').querySelector('.vgxr-fila');
-  fila.scrollBy({left:Number(b.getAttribute('data-fila'))*Math.max(200,fila.clientWidth*0.8),behavior:'smooth'});
+  moverBloque(b.closest('.vgxr-bloque'),Number(b.getAttribute('data-fila')));
  }
 });
 document.getElementById('latPlat').addEventListener('click',function(e){
