@@ -46027,7 +46027,7 @@ html body footer{padding-bottom:84px !important}
   if (window.__vgInicioKinguinV1) return;
   window.__vgInicioKinguinV1 = true;
 
-  var SECCIONES = { all: 1, gaming: 1, streaming: 1, software: 1, actas: 1, redes: 1, fortnite: 1, xbox: 1, retro: 1 };
+  var SECCIONES = { all: 1, gaming: 1, streaming: 1, software: 1, actas: 1, redes: 1, fortnite: 1, xbox: 1, retro: 1, 'xbox-cuentas': 1, coins: 1, 'actas-gob': 1, 'xbox-one-series': 1 };
 
    
   var POR_DEFECTO = {
@@ -46117,6 +46117,8 @@ html body footer{padding-bottom:84px !important}
       return;
     }
     var d = String(dest);
+    var ALIAS = { 'xbox-cuentas': 'retro', cuentas: 'retro', 'xbox-retro': 'retro', coins: 'gaming', 'actas-gob': 'actas', 'xbox-one-series': 'xbox', inicio: 'all', todos: 'all' };
+    if (ALIAS[d]) d = ALIAS[d];
     if (d === 'cotizar') {
       if (typeof window.vgOpenCotizar === 'function') window.vgOpenCotizar();
       return;
