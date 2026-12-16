@@ -76998,5 +76998,274 @@ else setTimeout(arranque,50);
 })();
 </script>
 
+
+<script id="vg-tienda-bugs-v42">
+(function(){'use strict';if(window.__vgTiendaBugsV42)return;window.__vgTiendaBugsV42=true;
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function norm(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+function dinero(n){return '$'+Number(n||0).toLocaleString('es-MX')+' MXN'}
+function seccionActual(){try{if(window.activeCategory)return String(window.activeCategory)}catch(e){}var q=new URLSearchParams(location.search).get('seccion');return q||'all'}
+var SLUG={gaming:'coins',coins:'coins',streaming:'streaming',software:'software',actas:'actas-gob','actas-gob':'actas-gob',redes:'redes',xbox:'xbox','xbox-one-series':'xbox','xbox-cuentas':'xbox-cuentas',retro:'xbox-cuentas',fortnite:'fortnite'};
+function restaurarUrlSeccion(){var sec=seccionActual(),slug=SLUG[sec];var destino=slug?('/?seccion='+slug):'/';if(location.pathname+location.search!==destino)history.replaceState({},'',destino)}
+/* Fetch con timeout solo APIs propias de catálogo: un cuelgue ya no es infinito */
+var fetchPrevio=window.fetch;
+if(fetchPrevio&&!fetchPrevio.__vg42){var fetch42=function(input,init){var url='';try{url=typeof input==='string'?input:String((input&&input.url)||'')}catch(e){}
+ if(!/\/api\/(catalogo-retro-tr|catalogo-xbox|contenido-inicio|gamepass-precios|precio)(\?|$)/.test(url))return fetchPrevio.apply(this,arguments);
+ init=init||{};if(init.signal||typeof AbortController==='undefined')return fetchPrevio.call(this,input,init);
+ var ctl=new AbortController(),opts={};Object.keys(init).forEach(function(k){opts[k]=init[k]});opts.signal=ctl.signal;
+ var t=setTimeout(function(){ctl.abort()},9000);
+ return fetchPrevio.call(this,input,opts).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})};
+ fetch42.__vg42=true;window.fetch=fetch42}
+/* ---------- Xbox One/Series códigos: carga paginada REST, primera página ya ---------- */
+var xboxEnVuelo=null;
+function plataformaCanonica(p){p=String(p||'').replace(/\s+/g,' ').trim();if(/one.*series|series.*one/i.test(p))return'Xbox One / Series';if(/series/i.test(p))return'Xbox Series';if(/one/i.test(p))return'Xbox One';return p||'Xbox One / Series'}
+function normalizarXbox(g){return{id:g.id,title:g.title||'Juego Xbox',platform:plataformaCanonica(g.platform),price:Number(g.price||0),image:g.image||'',status:g.status||'active',edicion:g.edicion||'',precio_lista:Number(g.precio_lista||0),orden:Number(g.orden||0),slug:g.slug||'',generos:String(g.generos||'')}}
+function repintarXbox(){try{if(seccionActual()==='xbox'&&window.renderProducts)window.renderProducts()}catch(e){}
+ try{if(window.vgLatA2Render)window.vgLatA2Render()}catch(e){}
+ try{if(window.vgBuscadorXboxActualizar)window.vgBuscadorXboxActualizar()}catch(e){}
+ var m=$('#vgXboxCurrentModal');if(m&&m.classList.contains('active')&&window.renderXboxCurrentGames)try{window.renderXboxCurrentGames()}catch(e){}}
+function pedirXbox(offset,conTotal){var raiz=String(window.VG_SUPABASE_URL||'').replace(/\/+$/,''),clave=String(window.VG_SUPABASE_ANON_KEY||'');
+ if(!raiz||!clave)return Promise.reject(new Error('sin config'));
+ var cols='id,title,platform,price,image,status,edicion,precio_lista,orden,slug,generos';
+ var url=raiz+'/rest/v1/vg_xbox_games?select='+cols+'&status=eq.active&order=orden.asc,title.asc&limit=1000&offset='+offset;
+ var ctl=typeof AbortController!=='undefined'?new AbortController():null,t=ctl?setTimeout(function(){ctl.abort()},8000):null;
+ var headers={apikey:clave,Authorization:'Bearer '+clave,Accept:'application/json'};if(conTotal)headers.Prefer='count=exact';
+ return fetchPrevio(url,{headers:headers,signal:ctl?ctl.signal:undefined}).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error('REST '+r.status);
+  var total=0,cr=r.headers&&r.headers.get?r.headers.get('content-range'):'';if(cr&&cr.indexOf('/')>=0)total=Number(cr.split('/')[1])||0;
+  return r.json().then(function(filas){return{filas:Array.isArray(filas)?filas:[],total:total}})})}
+function cargarXbox42(completo){var st=window.vgXBoxCurrentState;if(!st)return Promise.resolve();
+ if(xboxEnVuelo)return xboxEnVuelo;if(!completo&&st.loaded&&st.cargadoOk)return Promise.resolve();
+ document.body.classList.add('vg42-xbox-cargando');
+ xboxEnVuelo=pedirXbox(0,true).then(function(p0){st.games=p0.filas.map(normalizarXbox);repintarXbox();
+  var resto=[];for(var o=1000;o<p0.total;o+=1000)resto.push(pedirXbox(o,false));
+  return Promise.all(resto).then(function(paginas){paginas.forEach(function(p){st.games=st.games.concat(p.filas.map(normalizarXbox))})})})
+ .catch(function(){return window.fetch('/api/catalogo-xbox',{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error('api');return r.json()}).then(function(j){if(!j||!Array.isArray(j.juegos))throw new Error('api');st.games=j.juegos.map(normalizarXbox)})})
+ .then(function(){var vistos={},limpios=[];st.games.forEach(function(g){var k=String(g.id||g.slug);if(!vistos[k]){vistos[k]=1;limpios.push(g)}});st.games=limpios;st.loaded=true;st.cargadoOk=limpios.length>0;document.body.classList.remove('vg42-xbox-cargando');repintarXbox();rescateInicio()})
+ .catch(function(){st.loaded=true;st.cargadoOk=false;document.body.classList.remove('vg42-xbox-cargando');
+  var grid=$('#productsGrid');if(grid&&seccionActual()==='xbox')grid.innerHTML='<div class="vg42-error">No pude cargar el catálogo de Xbox. <button type="button" id="vg42XboxReintentar">Intentar de nuevo</button></div>';
+  var b=$('#vg42XboxReintentar');if(b)b.onclick=function(){st.loaded=false;cargarXbox42(true)};repintarXbox()})
+ .then(function(){xboxEnVuelo=null},function(){xboxEnVuelo=null});
+ return xboxEnVuelo}
+window.loadXboxGames=cargarXbox42;window.vg42CargarXbox=cargarXbox42;
+if(window.vgXboxTarjeta&&!window.vgXboxTarjeta.__vg42){var tarjetaPrevia=window.vgXboxTarjeta;var tarjeta42=function(g){var html=tarjetaPrevia(g);
+ return html.replace('<article class="vg-xbox-game-card">','<article class="vg-xbox-game-card" data-vg42-xbox-id="'+esc(g.id)+'" tabindex="0" role="button" aria-label="Ver ficha de '+esc(g.title)+'">')};
+ tarjeta42.__vg42=true;window.vgXboxTarjeta=tarjeta42}
+function restaurarBotonesFicha(){$$('#productModal .modal-actions .primary').forEach(function(b){b.style.display='';b.removeAttribute('data-vg38-oculto');if(b.id==='vg37FichaBtn'){b.id='';b.removeAttribute('onclick')}})}
+function fichaXbox(id){var st=window.vgXBoxCurrentState,g=st&&(st.games||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!g)return;
+ restaurarBotonesFicha();var modal=$('#productModal');if(!modal)return;
+ var img=$('#modalImage'),box=$('#modalImageBox');if(img){img.src=g.image||'portada.png';img.alt=g.title}if(box)box.style.backgroundImage=g.image?('url("'+g.image+'")'):'';
+ var t=$('#modalTitle');if(t)t.textContent=g.title;var cat=$('#modalCat');if(cat)cat.textContent=g.platform+' · SE ENTREGA EN CÓDIGO';
+ var desc=$('#modalDesc');if(desc)desc.textContent=(g.edicion&&!/^standard$/i.test(g.edicion)?g.edicion+' · ':'')+(g.generos||'Juego digital para Xbox.');
+ var opts=$('#modalOptions');if(opts)opts.innerHTML='<div class="vg42-ficha-precio"><b>'+dinero(g.price)+'</b>'+(g.precio_lista>g.price?' <s>'+dinero(g.precio_lista)+'</s>':'')+'</div>';
+ $$('#productModal .vg-gallery-prev,#productModal .vg-gallery-next,#productModal .vg-gallery-dots').forEach(function(el){el.style.display='none'});
+ var primarios=$$('#productModal .modal-actions .primary');
+ if(primarios[0]){primarios[0].textContent='Comprar ahora';primarios[0].onclick=function(){if(window.closeModal)window.closeModal();if(window.buyXboxCurrentGame)window.buyXboxCurrentGame(g.id)}}
+ if(primarios[1]){primarios[1].textContent='+ Agregar al carrito';primarios[1].onclick=function(){agregarCodigoCarrito(g)}}
+ modal.classList.add('active');modal.setAttribute('aria-hidden','false')}
+function agregarCodigoCarrito(g){var clave='vg_cart_v2',cart=[];try{cart=JSON.parse(localStorage.getItem(clave)||'[]')}catch(e){}
+ if(!cart.some(function(x){return String(x.xbox_game_id||'')===String(g.id)}))cart.push({id:'xbox-'+g.id,title:g.title,option:g.platform+' · Código',price:Number(g.price||0),image:g.image,xbox_game_id:g.id,slug:g.slug,qty:1});
+ try{localStorage.setItem(clave,JSON.stringify(cart))}catch(e){}
+ try{window.cart=cart;if(window.renderCart)window.renderCart();if(window.updateCartCount)window.updateCartCount()}catch(e){}sincronizarBadges();
+ if(window.showToast)window.showToast('Agregado al carrito')}
+document.addEventListener('click',function(ev){var card=ev.target.closest&&ev.target.closest('.vg-xbox-game-card');if(!card||card.classList.contains('vg-gp-xbox-card'))return;
+ if(ev.target.closest('button,a'))return;var id=card.getAttribute('data-vg42-xbox-id');
+ if(!id){var b=card.querySelector('[onclick*="buyXboxCurrentGame"]');var m=b&&String(b.getAttribute('onclick')).match(/buyXboxCurrentGame\('([^']+)'\)/);id=m&&m[1]}
+ if(id){ev.preventDefault();fichaXbox(id)}},true);
+/* ---------- Badges accesibles + notificación con cierre ---------- */
+function conteoCarrito(){var n=0;try{var c=JSON.parse(localStorage.getItem('vg_cart_v2')||'[]');if(Array.isArray(c))n=c.reduce(function(a,x){return a+Number(x.qty||x.cantidad||1)},0)}catch(e){}
+ if(!n){var el=$('#cartCount');n=el?Number(el.textContent)||0:0}return n}
+function sincronizarBadges(){var n=conteoCarrito();
+ ['#cartCount','#vgAppCartBadge','#vgMobileCartCount'].forEach(function(sel){var el=$(sel);if(el){el.textContent=String(n);el.setAttribute('aria-hidden','true');if(el.id!=='cartCount')el.hidden=n===0}});
+ $$('.cart-pill,#vgAppBar [data-vg-app="carrito"],#vgAppBar button').forEach(function(b){if(/carrito/i.test(b.textContent||'')||b.querySelector('#vgAppCartBadge'))b.setAttribute('aria-label','Carrito, '+n+(n===1?' producto':' productos'))});
+ var toast=$('#vgToast');if(toast){toast.setAttribute('role','status');toast.setAttribute('aria-live','polite')}}
+function cuidarNotificaciones(){['#vg10Push','#vg17Alert'].forEach(function(sel){var el=$(sel);if(!el)return;el.setAttribute('role','alert');
+ if(!el.querySelector('.vg42-notif-x')){var x=document.createElement('button');x.type='button';x.className='vg42-notif-x';x.textContent='×';x.setAttribute('aria-label','Cerrar notificación');
+  x.onclick=function(ev){ev.stopPropagation();el.classList.remove('show');el.style.display='none'};el.appendChild(x)}
+ var visible=el.classList.contains('show')||(el.style.display&&el.style.display!=='none'&&el.offsetParent);
+ if(visible&&!el.__vg42Timer)el.__vg42Timer=setTimeout(function(){el.classList.remove('show');el.style.display='none';el.__vg42Timer=null},10000)})}
+/* ---------- Filtros: no heredar entre secciones, limpiar sin salir ---------- */
+var ultimaSeccion=seccionActual();
+function resetFiltros(){try{window.vgPriceMin=null;window.vgPriceMax=Infinity}catch(e){}
+ ['#vgPrecioMin','#vgPrecioMax'].forEach(function(sel){var i=$(sel);if(i)i.value=''});
+ $$('.vg-paso2-chip,.vg-lat-chip').forEach(function(c){c.classList.remove('active','vg-on','on')});
+ var sort=$('#sortSelect');if(sort)sort.value='default';
+ var redes=$('#vgRedesSearch');if(redes)redes.value='';var refill=$('#vgRedesRefillOnly');if(refill)refill.checked=false;
+ var global=$('#globalSearch');if(global)global.value=''}
+function limpiarRedesResiduo(){document.body.classList.remove('vg-redes-on');var w=$('#vgRedesWrap');if(w)w.style.display='none';
+ $$('.vg-redes-hero2').forEach(function(el){el.style.display='none'});var g=$('#productsGrid');if(g&&g.style.display==='none')g.style.display=''}
+function envolverSecciones(){['showSection','showHome'].forEach(function(nombre){var previa=window[nombre];if(typeof previa!=='function'||previa.__vg42)return;
+ var envuelta=function(cat){var destino=nombre==='showHome'?'all':String(cat||'all');
+  if(destino!==ultimaSeccion){resetFiltros();if(destino!=='redes')limpiarRedesResiduo();ultimaSeccion=destino}
+  var r=previa.apply(this,arguments);
+  setTimeout(function(){ultimaSeccion=seccionActual();if(ultimaSeccion!=='redes')limpiarRedesResiduo();if(ultimaSeccion==='actas')actasEntrar();aplicarSeccion()},80);
+  return r};envuelta.__vg42=true;window[nombre]=envuelta})}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#vgLimpiarFiltros,#vgLatA2Limpiar,.vg-paso2-limpiar');
+ if(b){ev.preventDefault();ev.stopPropagation();resetFiltros();if(window.renderProducts)window.renderProducts();setTimeout(aplicarSeccion,60)}},true);
+window.addEventListener('popstate',function(){setTimeout(function(){var sec=seccionActual();if(sec!=='redes')limpiarRedesResiduo();
+ if(sec==='redes'){var i=$('#vgRedesSearch');if(i&&i.value)i.dispatchEvent(new Event('input',{bubbles:true}))}
+ var modal=$('#productModal');if(modal&&modal.classList.contains('active')&&!new URLSearchParams(location.search).get('producto')){modal.classList.remove('active');restaurarBotonesFicha()}},250)});
+/* Escape por capas + cerrar ficha conserva sección */
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;
+ var pago=$('#paymentModal'),carrito=$('#cartModal'),ficha=$('#productModal'),redes=$('#vgRedesConfigModal');
+ var abierto=function(el){return el&&(el.classList.contains('active')||el.classList.contains('show')||(el.style.display&&el.style.display!=='none'))};
+ if(abierto(redes)){ev.preventDefault();ev.stopPropagation();redes.classList.remove('active');redes.style.display='none';return}
+ if(abierto(pago)){ev.preventDefault();ev.stopPropagation();if(window.closePaymentModal)window.closePaymentModal();else pago.classList.remove('active');return}
+ if(abierto(carrito)){ev.preventDefault();ev.stopPropagation();if(window.closeCart)window.closeCart();else carrito.classList.remove('active');return}
+ if(abierto(ficha)){ev.preventDefault();ev.stopPropagation();ficha.classList.remove('active');restaurarBotonesFicha();setTimeout(restaurarUrlSeccion,50);return}
+ var panel=$('#searchResultsPanel');if(abierto(panel)){ev.preventDefault();panel.style.display='none'}},true);
+document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('#productModal .x,#productModal [data-close],#productModal .modal-close');
+ if(x)setTimeout(function(){restaurarBotonesFicha();restaurarUrlSeccion()},60)},true);
+if(window.openProduct&&!window.openProduct.__vg42){var openPrevio=window.openProduct;var open42=function(){restaurarBotonesFicha();return openPrevio.apply(this,arguments)};open42.__vg42=true;window.openProduct=open42}
+/* ---------- Inicio: rescate ofertas/cuentas, hero sincronizado, reco quieto, ticker ---------- */
+function tarjetaInicio(o){return '<article class="vgk-card" data-vg42-clave="'+esc(o.clave)+'"><div class="vgk-media" data-vgk-ver="'+esc(o.clave)+'">'+
+ (o.imagen?'<img loading="lazy" decoding="async" src="'+esc(o.imagen)+'" alt="'+esc(o.titulo)+'">':'')+'</div><div class="vgk-info"><span class="vgk-tag">'+esc(o.tag)+'</span><h3 data-vgk-ver="'+esc(o.clave)+'">'+esc(o.titulo)+'</h3><p class="vgk-sub">'+esc(o.sub)+'</p>'+
+ '<div class="vgk-pricebar"><span class="vgk-price">'+dinero(o.precio)+'</span>'+(o.lista>o.precio?'<span class="vgk-mx">'+dinero(o.lista)+'</span>':'')+
+ '<button class="vgk-add" type="button" aria-label="Agregar '+esc(o.titulo)+' al carrito" data-vgk-add="'+esc(o.clave)+'">+</button></div></div></article>'}
+var rescateHecho={};
+function rescateInicio(){var go=$('#vgkGridOfertas'),gt=$('#vgkGridTR');
+ if(go&&/Cargando/.test(go.textContent)&&!rescateHecho.ofertas){rescateHecho.ofertas=1;
+  cargarXbox42().then(function(){var juegos=(window.vgXboxJuegos?window.vgXboxJuegos():[]).filter(function(g){return g.price>0&&g.price<=300})
+   .sort(function(a,b){return a.price-b.price||String(a.title).localeCompare(String(b.title),'es')}).slice(0,12);
+   if(juegos.length&&/Cargando/.test(go.textContent))go.innerHTML=juegos.map(function(g){return tarjetaInicio({clave:'cod:'+g.slug,titulo:g.title,sub:'Código para Xbox One / Series · se entrega en código.',precio:g.price,lista:g.precio_lista,imagen:g.image,tag:'Xbox One / Series'})}).join('');
+   else if(!juegos.length)go.innerHTML='<div class="vgk-empty">No pude cargar las ofertas. <button class="vgk-btn" type="button" onclick="location.reload()">Intentar de nuevo</button></div>'})}
+ if(gt&&/Cargando/.test(gt.textContent)&&!rescateHecho.tr){rescateHecho.tr=1;
+  window.fetch('/api/catalogo-retro-tr?parte=pagina&limite=12&orden=priceAsc',{headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(j){
+   var juegos=(j&&j.juegos)||[];if(juegos.length&&/Cargando/.test(gt.textContent))gt.innerHTML=juegos.map(function(g){return tarjetaInicio({clave:'tr:'+g.slug,titulo:g.title,sub:g.platform+' · se entrega en una cuenta nueva y completa, solo tuya.',precio:g.venta_mxn,lista:g.mx,imagen:g.image,tag:'Xbox Cuentas'})}).join('');
+   else if(!juegos.length)gt.innerHTML='<div class="vgk-empty">No pude cargar Xbox Cuentas. <button class="vgk-btn" type="button" onclick="location.reload()">Intentar de nuevo</button></div>'})
+  .catch(function(){gt.innerHTML='<div class="vgk-empty">No pude cargar Xbox Cuentas. <button class="vgk-btn" type="button" onclick="location.reload()">Intentar de nuevo</button></div>'})}}
+var heroIdx=0,heroTimer=null;
+function heroPintar(idx){var car=$('#vgkCarousel');if(!car)return;var slides=$$('.vgk-slide',car),dots=$$('[data-vgk-dot]',car);if(slides.length!==2)return;
+ heroIdx=((idx%2)+2)%2;slides.forEach(function(s,i){s.classList.toggle('vgk-on',i===heroIdx)});
+ dots.forEach(function(d,i){d.classList.toggle('vgk-on',i===heroIdx);var bar=d.querySelector('i');if(bar){bar.style.transition='none';bar.style.width='0%'}});
+ var bar=dots[heroIdx]&&dots[heroIdx].querySelector('i');if(bar){void bar.offsetWidth;bar.style.transition='width 5.6s linear';bar.style.width='100%'}
+ var sub=slides[1]&&slides[1].querySelector('p');if(sub&&sub.textContent.indexOf('solo en esta promoción')<0)sub.textContent=sub.textContent.replace('$120 MXN','$120 MXN · solo en esta promoción')}
+function heroArrancar(){var car=$('#vgkCarousel');if(!car||$$('.vgk-slide',car).length!==2)return;
+ try{car.dispatchEvent(new MouseEvent('mouseenter',{bubbles:true}))}catch(e){}
+ if(heroTimer)clearInterval(heroTimer);heroPintar(heroIdx);
+ heroTimer=setInterval(function(){if(!document.hidden)heroPintar(heroIdx+1)},5600)}
+window.addEventListener('click',function(ev){var car=ev.target.closest&&ev.target.closest('#vgkCarousel');if(!car)return;
+ var flecha=ev.target.closest('.vgk-car-arrow'),punto=ev.target.closest('[data-vgk-dot]'),slide=ev.target.closest('.vgk-slide');
+ if(flecha){ev.preventDefault();ev.stopPropagation();heroPintar(heroIdx+(flecha.classList.contains('vgk-prev')?-1:1));heroArrancar();return}
+ if(punto){ev.preventDefault();ev.stopPropagation();heroPintar(Number(punto.getAttribute('data-vgk-dot'))||0);heroArrancar();return}
+ if(slide){var titulo=norm(slide.querySelector('h3')&&slide.querySelector('h3').textContent);var orden=null;
+  if(titulo.indexOf('grand theft auto vi')>=0)orden={items:[{title:'Grand Theft Auto VI',option:'Xbox Series X|S · Código',price:1350,oferta:'gtavi-heroe'}],total:1350,source:'oferta-heroe'};
+  if(titulo.indexOf('office 365')>=0)orden={items:[{title:'Office 365',option:'12 meses · Correo y contraseña · solo en esta promoción',price:120,oferta:'office365-heroe'}],total:120,source:'oferta-heroe'};
+  if(orden&&window.openPaymentModal){ev.preventDefault();ev.stopPropagation();window.openPaymentModal(JSON.parse(JSON.stringify(orden)))}}},true);
+window.addEventListener('mouseleave',function(ev){if(ev.target&&ev.target.id==='vgkCarousel')ev.stopPropagation()},true);
+var recoFoto='';
+function recoQuieto(){var reco=$('#vgkReco');if(!reco)return;
+ $$('.vgk-card',reco).forEach(function(c){if(norm(c.textContent).indexOf('office 365')>=0)c.remove()});
+ if(!recoFoto&&reco.innerHTML.trim())recoFoto=reco.innerHTML;
+ else if(recoFoto&&reco.innerHTML!==recoFoto&&!reco.contains(document.activeElement))reco.innerHTML=recoFoto;
+ reco.style.opacity='1'}
+function tickerFortnite(){var cinta=$('#vgkCinta');if(!cinta)return;var total=0;try{total=window.vgfnTotal?Number(window.vgfnTotal()):0}catch(e){}
+ $$('span',cinta).forEach(function(s){if(/Fortnite:\s*\d+/.test(s.textContent))s.textContent=s.textContent.replace(/Fortnite:\s*\d+\s*artículos/,total>0?('Fortnite: '+total+' artículos'):'Fortnite: tienda de hoy')})}
+/* ---------- COINS / Streaming / Software ---------- */
+function precioServicio(s){var ops=(s&&s.options)||[];var precios=ops.map(function(o){return Number(o.price||0)}).filter(function(p){return p>0});return precios.length?Math.min.apply(null,precios):0}
+function servicioPorId(id){return (window.SERVICES||[]).filter(function(s){return String(s.id)===String(id)})[0]}
+function aplicarCoins(){if(seccionActual()!=='gaming')return;var banners=$$('.vg-coins-banner[data-vgcoins-banner]');if(!banners.length)return;
+ var q=norm($('#globalSearch')&&$('#globalSearch').value);var min=Number($('#vgPrecioMin')&&$('#vgPrecioMin').value)||0;
+ var maxRaw=$('#vgPrecioMax')&&$('#vgPrecioMax').value;var max=maxRaw===''?Infinity:Number(maxRaw);
+ var sort=$('#sortSelect')&&$('#sortSelect').value;
+ var datos=banners.map(function(b,i){var s=servicioPorId(b.getAttribute('data-vgcoins-banner'));return{el:b,i:i,s:s,precio:precioServicio(s),texto:norm((s&&s.title)+' '+(s&&s.description)+' '+b.textContent)}});
+ datos.forEach(function(d){var ok=(!q||d.texto.indexOf(q)>=0)&&d.precio>=min&&d.precio<=max;d.el.style.display=ok?'':'none'});
+ if(sort==='priceAsc'||sort==='priceDesc'||sort==='name'){var padre=banners[0].parentNode;
+  datos.slice().sort(function(a,b){return sort==='name'?String(a.s&&a.s.title).localeCompare(String(b.s&&b.s.title),'es'):(sort==='priceAsc'?a.precio-b.precio:b.precio-a.precio)})
+  .forEach(function(d){padre.appendChild(d.el)})}
+ var vacio=$('#emptyState');if(vacio)vacio.style.display=datos.some(function(d){return d.el.style.display!=='none'})?'none':''}
+function aplicarGenerica(){var sec=seccionActual();if(sec!=='streaming'&&sec!=='software')return;
+ var grid=$('#productsGrid');if(!grid)return;var cards=$$('.card',grid);var sort=$('#sortSelect')&&$('#sortSelect').value;
+ cards.forEach(function(c,i){if(!c.__vg42Orden)c.__vg42Orden=i+1;c.setAttribute('tabindex','0');c.setAttribute('role','button')});
+ if(sort==='priceAsc'||sort==='priceDesc'||sort==='name'||sort==='default'){
+  var precio=function(c){var m=String(c.textContent).match(/\$\s*([\d,]+)/);return m?Number(m[1].replace(/,/g,'')):0};
+  cards.slice().sort(function(a,b){if(sort==='default')return a.__vg42Orden-b.__vg42Orden;
+   if(sort==='name')return String(a.textContent).localeCompare(String(b.textContent),'es');
+   return sort==='priceAsc'?precio(a)-precio(b):precio(b)-precio(a)}).forEach(function(c){grid.appendChild(c)})}}
+document.addEventListener('click',function(ev){var sec=seccionActual();if(sec!=='streaming'&&sec!=='software')return;
+ var card=ev.target.closest&&ev.target.closest('#productsGrid .card');if(!card||ev.target.closest('button,a,input,select'))return;
+ var btn=card.querySelector('.detail-btn');if(btn)btn.click()},true);
+document.addEventListener('input',function(ev){if(ev.target.id==='globalSearch'||ev.target.id==='vgPrecioMin'||ev.target.id==='vgPrecioMax')setTimeout(aplicarSeccion,80)},true);
+document.addEventListener('change',function(ev){if(ev.target.id==='sortSelect')setTimeout(aplicarSeccion,80)},true);
+document.addEventListener('click',function(ev){var chip=ev.target.closest&&ev.target.closest('.vg-paso2-chip');
+ if(chip&&seccionActual()==='gaming'){setTimeout(aplicarCoins,120)}},true);
+/* Buscador global: Robux/seguidores llevan a su sección */
+if(window.openSearchResultProduct&&!window.openSearchResultProduct.__vg42){var buscarPrevio=window.openSearchResultProduct;
+ var buscar42=function(id){var n=Number(id);var monedas=[1,2,9500001,3,4,9500022,9500025];
+  if(monedas.indexOf(n)>=0&&window.showSection){window.showSection('gaming');setTimeout(function(){var b=$('[data-vgcoins-banner="'+n+'"]');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},250);return}
+  if(n>=9501001&&n<=9501052&&window.showSection){window.showSection('redes');setTimeout(function(){var fila=$('.vg-redes-row[data-legacy="'+n+'"]');if(fila)fila.click()},350);return}
+  return buscarPrevio.apply(this,arguments)};buscar42.__vg42=true;window.openSearchResultProduct=buscar42}
+function panelRobux(){var panel=$('#searchResultsPanel'),q=norm($('#globalSearch')&&$('#globalSearch').value);
+ if(panel&&q==='robux'&&/sin coincidencias/i.test(panel.textContent)){panel.innerHTML='<button type="button" class="vg42-resultado" id="vg42Robux">Robux para Roblox · COINS</button>';
+  var b=$('#vg42Robux');if(b)b.onclick=function(){if(window.openSearchResultProduct)window.openSearchResultProduct(4)}}}
+/* ---------- Actas ---------- */
+var actasEntrado=false;
+function actasEntrar(){if(seccionActual()!=='actas'&&seccionActual()!=='actas-gob')return;
+ var buscar=$('#vgA200Buscar');if(buscar&&buscar.value)return;
+ var todos=$('#vgA200Grupos [data-g="todos"]');if(todos&&!todos.classList.contains('vg-a138-on'))todos.click();actasEntrado=true;actasEncabezado()}
+function actasEncabezado(){var n=$$('.vg-a200-card').filter(function(c){return c.offsetParent||c.style.display!=='none'}).length;
+ $$('#productsTitle,#vgA200Cuenta,.vg-a200-head,.vg-a138-head').forEach(function(el){if(/GRUPO\s*\(\d+\)/i.test(el.textContent))el.textContent=el.textContent.replace(/GRUPO\s*\(\d+\)/i,'RESULTADOS ('+n+')')});
+ var cuenta=$('#vgA200Cuenta');if(cuenta&&cuenta.textContent.indexOf(String(n))<0)cuenta.textContent=n+(n===1?' trámite':' trámites')}
+document.addEventListener('input',function(ev){if(ev.target.id!=='vgA200Buscar')return;
+ setTimeout(function(){var q=ev.target.value.trim();var todos=$('#vgA200Grupos [data-g="todos"]');
+  if(q&&todos&&!todos.classList.contains('vg-a138-on'))todos.click();actasEncabezado()},120)},true);
+function sesionLocal42(){var claves=['vg_auth_session_v1','vg_pro_session_v2','vg_pro_session','vg_user'];
+ for(var i=0;i<claves.length;i++){try{var o=JSON.parse(localStorage.getItem(claves[i])||'null');if(o&&(o.id||o.email))return o}catch(e){}}return null}
+if(window.vgActasNuevoComprar&&!window.vgActasNuevoComprar.__vg42){var actasPrevio=window.vgActasNuevoComprar;
+ var actas42=function(idx){var r=actasPrevio.apply(this,arguments);
+  if(sesionLocal42()){[300,900,1800].forEach(function(ms){setTimeout(function(){if(!sesionLocal42())return;
+   var modal=$('#paymentModal'),candado=$('#vgPagoCandado');
+   if(modal)modal.classList.remove('vg-pago-bloqueado');if(candado)candado.style.display='none'},ms)})}
+  return r};actas42.__vg42=true;window.vgActasNuevoComprar=actas42}
+/* ---------- Redes: sinónimos, gramática, estado ---------- */
+var redesQ='';
+document.addEventListener('input',function(ev){if(ev.target.id!=='vgRedesSearch')return;redesQ=norm(ev.target.value);
+ if(/seguidores|subs|suscriptores/.test(redesQ)){var plat=redesQ.replace(/seguidores|subs|suscriptores/g,'').trim();
+  if(ev.target.value!==plat){ev.target.value=plat}}
+ setTimeout(redesAplicar,90)},true);
+function redesAplicar(){if(seccionActual()!=='redes')return;
+ if(/seguidores|subs|suscriptores/.test(redesQ)){var visibles=0;
+  $$('.vg-redes-row').forEach(function(fila){var ok=/seguidores|subs|suscriptores/.test(norm(fila.textContent));fila.style.display=ok?'':'none';if(ok)visibles++});
+  var cuenta=$('#vgRedesCount')||$$('*').filter(function(el){return /de 52 servicios/.test(el.textContent)&&el.children.length===0})[0];
+  if(cuenta)cuenta.textContent=visibles+' de 52 servicios'}
+ $$('*').forEach(function(el){if(el.children.length===0&&/1 servicios/.test(el.textContent))el.textContent=el.textContent.replace(/1 servicios/g,'1 servicio')})}
+/* ---------- Cuentas: flecha, mínimo en ficha/modal y guard de pago ---------- */
+function totalCuentasCarrito(){try{var c=JSON.parse(localStorage.getItem('vg_cart_v2')||'[]');
+ return c.filter(function(x){return x.vg_tr||x.tr_slug||x.tr_slugs}).reduce(function(a,x){return a+Number(x.price||0)*Number(x.qty||1)},0)}catch(e){return 0}}
+function notaMinimo(){var total=totalCuentasCarrito();if(total<=0)return;
+ var falta=Math.max(0,200-total);var texto=falta>0?('Compra mínima $200 en Xbox Cuentas · Llevas '+dinero(total)+' · Te faltan '+dinero(falta)):'Compra mínima de $200 en Xbox Cuentas cumplida';
+ [['#cartModal','#vg42MinimoCarrito'],['#productModal','#vg42MinimoFicha']].forEach(function(par){var modal=$(par[0]);if(!modal||!modal.classList.contains('active'))return;
+  var nota=$(par[1]);if(!nota){nota=document.createElement('div');nota.id=par[1].slice(1);nota.className='vg42-minimo';modal.appendChild(nota)}
+  if(nota.textContent!==texto)nota.textContent=texto})}
+if(window.vg37Ficha&&!window.vg37Ficha.__vg42){var fichaPrevia=window.vg37Ficha;var ficha42=function(el){var r=fichaPrevia.apply(this,arguments);
+ setTimeout(function(){$$('#productModal .vg-gallery-prev,#productModal .vg-gallery-next,#productModal .vg-gallery-dots').forEach(function(x){x.style.display='none'});
+  var img=$('#modalImage');if(img&&window.vgSetGallery)try{window.vgSetGallery([img.src])}catch(e){}notaMinimo()},60);return r};
+ ficha42.__vg42=true;window.vg37Ficha=ficha42}
+if(window.openPaymentModal&&!window.openPaymentModal.__vg42){var pagoPrevio=window.openPaymentModal;
+ var pago42=function(orden){var total=totalCuentasCarrito();
+  var items=(orden&&orden.items)||[];var traeCuentas=items.some(function(x){return x.vg_tr||x.tr_slug||x.tr_slugs});
+  if(total>0&&total<200&&(traeCuentas||seccionActual()==='xbox-cuentas'||seccionActual()==='retro')){
+   if(window.showToast)window.showToast('Te faltan '+dinero(200-total)+' para la compra mínima de $200 en Xbox Cuentas');
+   if(window.openCart)window.openCart();setTimeout(notaMinimo,80);return false}
+  return pagoPrevio.apply(this,arguments)};pago42.__vg42=true;window.openPaymentModal=pago42}
+/* GP destacado respeta búsqueda/precio en Xbox */
+function gpRespetarFiltro(){if(seccionActual()!=='xbox')return;var q=norm(($('#vgBuscadorXboxInput')&&$('#vgBuscadorXboxInput').value)||($('#globalSearch')&&$('#globalSearch').value));
+ var maxRaw=$('#vgPrecioMax')&&$('#vgPrecioMax').value;var max=maxRaw===''?Infinity:Number(maxRaw);
+ $$('.vg-gp-xbox-card').forEach(function(card){var m=String(card.textContent).match(/\$\s*([\d,]+)/);var precio=m?Number(m[1].replace(/,/g,'')):0;
+  var ok=(!q||/game pass|xbox/.test(q))&&precio<=max;card.style.display=ok?'':'none'})}
+function aplicarSeccion(){aplicarCoins();aplicarGenerica();redesAplicar();gpRespetarFiltro();if(seccionActual()==='actas'||seccionActual()==='actas-gob')actasEncabezado()}
+var estilo=document.createElement('style');estilo.id='vg-tienda-bugs-v42-css';
+estilo.textContent='#offersShowcase{opacity:1!important}.vg42-error,.vg42-minimo{padding:14px;margin:12px;border:1px solid #f43f5e;border-radius:12px;color:#fecdd3;background:rgba(244,63,94,.12);font-weight:700}.vg42-notif-x{margin-left:10px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer}.vg42-resultado{display:block;width:100%;text-align:left;padding:12px;background:transparent;color:inherit;border:0;cursor:pointer}body.vg42-xbox-cargando .vg-gp-xbox-card{display:none!important}.vg-xbox-game-card{content-visibility:auto}';
+document.head.appendChild(estilo);
+function arrancar(){envolverSecciones();sincronizarBadges();cuidarNotificaciones();rescateInicio();heroArrancar();recoQuieto();tickerFortnite();aplicarSeccion();actasEntrar();
+ if(seccionActual()==='xbox')cargarXbox42();
+ [600,1500,3500,7000].forEach(function(ms){setTimeout(function(){envolverSecciones();rescateInicio();heroArrancar();aplicarSeccion();actasEntrar()},ms)});
+ setInterval(function(){sincronizarBadges();cuidarNotificaciones();tickerFortnite();recoQuieto();panelRobux();notaMinimo();gpRespetarFiltro();
+  var car=$('#vgkCarousel');if(car&&$$('.vgk-slide',car).length===2){var activos=$$('.vgk-slide.vgk-on',car);
+   if(activos.length!==1||$$('.vgk-slide',car).indexOf(activos[0])!==heroIdx)heroPintar(heroIdx)}},700)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
+window.__vg42={cargarXbox:cargarXbox42,heroPintar:heroPintar,sincronizarBadges:sincronizarBadges,totalCuentas:totalCuentasCarrito,aplicarCoins:aplicarCoins};
+})();
+</script>
 </body>
 </html>
