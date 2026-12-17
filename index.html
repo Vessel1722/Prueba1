@@ -79687,5 +79687,1478 @@ window.__vg46Ui={aplicar:aplicar46,reconciliarUrl:reconciliarUrl46,verificarAdmi
 })();
 
 </script>
+<script id="vg-tienda-bugs-v47-checkout">
+/* =====================================================================
+   vg-tienda-bugs-v47-checkout (PARCIAL, sin desplegar)
+   Integración: pegar como ÚLTIMO <script> antes del ÚLTIMO </body>,
+   después de vg-tienda-bugs-v46-ui. Sin función Vercel nueva, sin API
+   nueva. NUNCA envuelve window.fetch (es un accessor con guardia de
+   vg-cuentas-interna-v35-early: envolverlo recursa).
+   Alcance: SOLO estos dos defectos. No toca Redes, ficha, conteos,
+   precios ni ningún otro arreglo v46.
+   ---------------------------------------------------------------------
+   1) Botón «+» de Ofertas destacadas (clave cod:<slug>): el handler
+      viejo alAgregar() de vg-inicio-kinguin-v1 llama
+      buyXboxCurrentGame(id), que abre el checkout directo (y al
+      activarse #paymentModal, vg-pago-referencia-js-v64 genera la
+      referencia VG-XXXX) sin meter nada al carrito. Aquí el clic se
+      intercepta en captura, solo para [data-vgk-add^="cod:"], y se
+      agrega al carrito real (vg_cart_v2) con la misma forma que
+      agregarCodigo44 de la ficha: {id:'xbox-<id>', title,
+      option:'<plataforma> · Código', price, image, xbox_game_id,
+      slug, qty:1}, sin duplicar. Sin checkout, sin referencia.
+      El botón refleja el carrito real: «+» / «✓» sincronizado.
+   2) Actas «Elegir»: en v46 la confirmación previa nunca corrió
+      porque modulo-precios.js y modulo-actas.js comparten la guardia
+      window.__vgTiendaBugsV46 y precios va primero en el build: el
+      IIFE de actas retorna de inmediato. Este módulo usa guardia y
+      exportación propias (__vgTiendaBugsV47Checkout / __vg47Checkout)
+      y envuelve openPaymentModal: toda orden directa de Actas
+      (product_id 54, source != 'carrito', sin confirmar) abre primero
+      #vg47ActasConfirm; la referencia solo nace tras confirmar, al
+      activarse el pago. Cancelar no crea pedido ni referencia.
+      Al confirmar se marca también __vg46Confirmado para que, si un
+      día se arregla la guardia v46, no haya doble confirmación.
+      Textos de entrega consistentes: la estimación se lee de la
+      fuente de la sección (#vgA200Nota/#vgA138Nota, «Entrega
+      estimada: 3 a 8 horas») y se usa en la confirmación y en el
+      checkout, donde el resumen decía «Entrega: Inmediata»
+      (resumenHTML, vg-checkout) y el bloque de horario «entre 20
+      minutos y 2 horas» (vg-pago-referencia-js-v64) para todo pedido.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV47Checkout) return;
+  window.__vgTiendaBugsV47Checkout = true;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dinero(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN';
+  }
+  /* El carrito real es el `let cart` global del script base (lo leen
+     renderCart/elCarrito/saveCart); vg_cart_v2 es su persistencia.
+     Agregar solo a localStorage/window.cart no se ve en el cajón y el
+     próximo saveCart() lo borra (así le pasa a agregarCodigo44). */
+  function carritoLexico() {
+    return seguro(function () {
+      /* eslint-disable-next-line no-undef */
+      return (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart : null;
+    }) || null;
+  }
+  function carrito() {
+    var lex = carritoLexico();
+    if (lex && lex.length) return lex;
+    try {
+      var c = JSON.parse(localStorage.getItem('vg_cart_v2') || '[]');
+      if (Array.isArray(c) && c.length) return c;
+    } catch (e) {}
+    return lex || (Array.isArray(window.cart) ? window.cart : []);
+  }
+  function toast(titulo, sub) {
+    if (typeof window.showToast === 'function') {
+      seguro(function () { window.showToast(titulo, sub || ''); });
+    }
+  }
+
+  /* ============ 1) «+» de Ofertas (cod:) agrega al carrito real ============ */
+  function juegosCodigo() {
+    var listas = [];
+    if (window.vgXBoxCurrentState && Array.isArray(window.vgXBoxCurrentState.games)) {
+      listas.push(window.vgXBoxCurrentState.games);
+    }
+    ['vgXboxTodos', 'vgXboxJuegos'].forEach(function (nombre) {
+      var lista = seguro(function () {
+        return typeof window[nombre] === 'function' ? window[nombre]() : null;
+      });
+      if (Array.isArray(lista)) listas.push(lista);
+    });
+    return listas;
+  }
+  function juegoPorSlug(slug) {
+    var listas = juegosCodigo();
+    for (var i = 0; i < listas.length; i++) {
+      for (var j = 0; j < listas[i].length; j++) {
+        if (String(listas[i][j].slug || '') === slug) return listas[i][j];
+      }
+    }
+    return null;
+  }
+  function enCarritoCodigo(g) {
+    return carrito().some(function (it) {
+      return it && String(it.xbox_game_id || '') === String(g.id);
+    });
+  }
+  function agregarCodigo(g) {
+    if (enCarritoCodigo(g)) return false;
+    var lista = carrito().slice();
+    lista.push({
+      id: 'xbox-' + g.id,
+      title: g.title,
+      option: (g.platform || 'Xbox One / Series') + ' · Código',
+      price: Number(g.price || 0),
+      image: g.image || '',
+      xbox_game_id: g.id,
+      slug: g.slug || '',
+      qty: 1
+    });
+    /* Sincronizar el carrito léxico real (en sitio, misma referencia),
+       window.cart y la persistencia. Sin despachar vg-cart-changed:
+       su oyente llama saveCart() y no hace falta re-guardar. */
+    var lex = carritoLexico();
+    if (lex) {
+      lex.length = 0;
+      lista.forEach(function (it) { lex.push(it); });
+      window.cart = lex;
+    } else {
+      window.cart = lista;
+    }
+    try { localStorage.setItem('vg_cart_v2', JSON.stringify(lista)); } catch (e) {}
+    seguro(function () {
+      if (typeof window.renderCart === 'function') window.renderCart();
+      if (typeof window.updateCartCount === 'function') window.updateCartCount();
+    });
+    return true;
+  }
+  function sincronizarBotonesMas() {
+    $$('[data-vgk-add^="cod:"]').forEach(function (btn) {
+      var slug = String(btn.getAttribute('data-vgk-add') || '').slice(4);
+      var g = juegoPorSlug(slug);
+      var dentro = !!(g && enCarritoCodigo(g));
+      var texto = dentro ? '✓' : '+';
+      if (btn.textContent !== texto) btn.textContent = texto;
+      if (btn.classList.contains('vg47-agregado') !== dentro) {
+        btn.classList.toggle('vg47-agregado', dentro);
+      }
+      var titulo = g ? g.title
+        : ((btn.closest('.vgk-card') || {}).querySelector
+            ? ((btn.closest('.vgk-card').querySelector('h3') || {}).textContent || '')
+            : '');
+      var aria = dentro
+        ? (titulo + ' ya está en tu carrito')
+        : ('Agregar ' + titulo + ' al carrito');
+      if (btn.getAttribute('aria-label') !== aria) {
+        btn.setAttribute('aria-label', aria);
+      }
+      var tit = dentro ? 'Ya está en tu carrito' : 'Agregar al carrito';
+      if (btn.title !== tit) btn.title = tit;
+    });
+  }
+  function agregarDesdeBoton(btn, intentos) {
+    var slug = String(btn.getAttribute('data-vgk-add') || '').slice(4);
+    var g = juegoPorSlug(slug);
+    if (!g) {
+      /* Ofertas puede pintar antes de que el estado Xbox cargue: se
+         pide la carga y se reintenta acotado. Nunca se cae al checkout. */
+      if (intentos === 0 && typeof window.loadXboxGames === 'function') {
+        seguro(function () { window.loadXboxGames(); });
+      }
+      /* El estado Xbox carga paginado (1000 -> total): la oferta puede
+         pintar antes de que su juego entre al estado. Reintento acotado
+         de 20 s; el clic queda pendiente, nunca cae al checkout. */
+      if (intentos < 40) {
+        setTimeout(function () { agregarDesdeBoton(btn, intentos + 1); }, 500);
+      } else {
+        toast('No se pudo agregar', 'El juego aún no cargó. Inténtalo de nuevo.');
+      }
+      return;
+    }
+    if (agregarCodigo(g)) {
+      toast('Agregado al carrito', g.title + ' · ' + dinero(g.price));
+    } else {
+      toast('Ya está en tu carrito', g.title);
+    }
+    sincronizarBotonesMas();
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var btn = t.closest('[data-vgk-add^="cod:"]');
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    agregarDesdeBoton(btn, 0);
+  }, true);
+
+  /* ============ 2) Actas: confirmación previa + entrega consistente ============ */
+  /* Fuente de la sección: la nota que pinta vg-actas-catalogo-js-v200
+     (#vgA200Nota) o el legacy v138 (#vgA138Nota). Si la sección aún no
+     pintó, el respaldo es el mismo texto de esa fuente en el código. */
+  var ENTREGA_ACTAS_RESPALDO = '3 a 8 horas';
+  function entregaActas() {
+    var nota = document.getElementById('vgA200Nota') ||
+               document.getElementById('vgA138Nota');
+    if (nota) {
+      var m = String(nota.textContent || '')
+        .match(/entrega estimada:\s*([^.·]+)/i);
+      if (m && m[1].trim()) return m[1].trim();
+    }
+    return ENTREGA_ACTAS_RESPALDO;
+  }
+  function esItemActas(it) {
+    if (!it) return false;
+    if (Number(it.product_id) === 54) return true;
+    return /tr[áa]mites legales de actas/i.test(String(it.title || ''));
+  }
+  function ordenTraeActas(order) {
+    return !!order && Array.isArray(order.items) &&
+      order.items.some(esItemActas);
+  }
+  function esOrdenActasDirecta(order) {
+    if (!order || order.__vg47Confirmado || order.__vg46Confirmado) return false;
+    if (order.source === 'carrito') return false;
+    var items = order.items || [];
+    return items.length > 0 && items.every(esItemActas);
+  }
+
+  var actasPendiente = null;
+  function cerrarConfirmActas() {
+    actasPendiente = null;
+    var m = document.getElementById('vg47ActasConfirm');
+    if (m) m.classList.remove('active');
+  }
+  function css47() {
+    if (document.getElementById('vg-tienda-bugs-v47-checkout-css')) return;
+    var st = document.createElement('style');
+    st.id = 'vg-tienda-bugs-v47-checkout-css';
+    st.textContent =
+      '#vg47ActasConfirm{position:fixed;inset:0;z-index:10050;display:none;' +
+      'align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72)}' +
+      '#vg47ActasConfirm.active{display:flex}' +
+      '.vg47-card{position:relative;width:100%;max-width:520px;max-height:92vh;' +
+      'overflow-y:auto;background:#0f172a;border:1px solid #334155;' +
+      'border-radius:16px 16px 0 0;padding:20px;color:#e7e7f2}' +
+      '@media(min-width:760px){#vg47ActasConfirm{align-items:center}' +
+      '.vg47-card{border-radius:16px}}' +
+      '.vg47-x{position:absolute;top:10px;right:12px;background:none;border:0;' +
+      'color:#94a3b8;font-size:26px;cursor:pointer}' +
+      '.vg47-eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;' +
+      'text-transform:uppercase;color:#a78bfa}' +
+      '.vg47-card h3{margin:6px 32px 4px 0;font-size:20px;line-height:1.25}' +
+      '.vg47-precio{font-size:26px;font-weight:900;margin:10px 0 2px}' +
+      '.vg47-nota{font-size:13px;color:#aeb9d4;line-height:1.55;margin:8px 0}' +
+      '.vg47-clon{border:1px solid #f59e0b;color:#fcd34d;border-radius:10px;' +
+      'padding:10px 12px;font-size:13px;margin:10px 0}' +
+      '.vg47-ok{width:100%;padding:14px;border:0;border-radius:11px;' +
+      'background:#16a34a;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}' +
+      '.vg47-cancel{width:100%;padding:12px;margin-top:8px;border-radius:11px;' +
+      'border:1px solid #475569;background:transparent;color:#fff;font-weight:700;cursor:pointer}' +
+      '.vgk-add.vg47-agregado{background:#16a34a!important;color:#fff!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function mostrarConfirmActas(order) {
+    css47();
+    actasPendiente = order;
+    var items = order.items || [];
+    var nombre = items.map(function (it) {
+      return String(it.option || it.title || 'Trámite GOB');
+    }).join(' + ');
+    var total = Number(order.total != null ? order.total
+      : items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0));
+    var esClon = /\bCLON\b/i.test(nombre);
+    var m = document.getElementById('vg47ActasConfirm');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'vg47ActasConfirm';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (ev) {
+        if (ev.target === m) cerrarConfirmActas();
+      });
+    }
+    m.innerHTML =
+      '<div class="vg47-card" role="dialog" aria-modal="true" ' +
+      'aria-label="Confirmar trámite de Actas Gob">' +
+      '<button type="button" class="vg47-x" data-vg47="cancelar" aria-label="Cerrar">×</button>' +
+      '<div class="vg47-eyebrow">Actas Gob · Confirma tu trámite</div>' +
+      '<h3>' + esc(nombre) + '</h3>' +
+      '<div class="vg47-precio">' + esc(dinero(total)) + '</div>' +
+      '<p class="vg47-nota"><b>Entrega estimada: ' + esc(entregaActas()) + '.</b> ' +
+      'Trámite sujeto a validación · sin reembolso una vez iniciado.</p>' +
+      (esClon
+        ? '<div class="vg47-clon">Este trámite está marcado como ' +
+          '<b>No oficial</b> (CLON): no sirve como documento oficial.</div>'
+        : '') +
+      '<p class="vg47-nota">Todavía no se genera ningún pedido ni ' +
+      'referencia de pago. Al confirmar verás los métodos de pago.</p>' +
+      '<button type="button" class="vg47-ok" data-vg47="confirmar">' +
+      'Confirmar y ver métodos de pago · ' + esc(dinero(total)) + '</button>' +
+      '<button type="button" class="vg47-cancel" data-vg47="cancelar">' +
+      'Cancelar, seguir viendo trámites</button>' +
+      '</div>';
+    m.querySelector('[data-vg47="confirmar"]').onclick = function () {
+      var orden = actasPendiente;
+      cerrarConfirmActas();
+      if (!orden) return;
+      orden.__vg47Confirmado = true;
+      orden.__vg46Confirmado = true; /* anti doble confirmación si v46 revive */
+      ultimaOrden = orden;
+      /* Cadena completa actual (candado incluido); la detección salta
+         por el flag de confirmado y recién ahí nace la referencia. */
+      if (typeof window.openPaymentModal === 'function') {
+        window.openPaymentModal(orden);
+      }
+    };
+    $$('[data-vg47="cancelar"]', m).forEach(function (b) {
+      b.onclick = cerrarConfirmActas;
+    });
+    m.classList.add('active');
+    var ok = m.querySelector('[data-vg47="confirmar"]');
+    if (ok && ok.focus) seguro(function () { ok.focus(); });
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') cerrarConfirmActas();
+  }, true);
+
+  /* Entrega consistente dentro del checkout ya abierto (solo si la
+     orden trae Actas; el resto de pedidos no se toca). */
+  var ultimaOrden = null;
+  function corregirEntregaCheckout() {
+    var modal = document.getElementById('paymentModal');
+    if (!modal || !modal.classList.contains('active')) return;
+    var orden = ultimaOrden || window.pendingPaymentOrder;
+    if (!ordenTraeActas(orden)) return;
+    var entrega = entregaActas();
+    $$('.vgk-entrega b', modal).forEach(function (b) {
+      if (b.textContent !== entrega) b.textContent = entrega;
+    });
+    $$('.vgref-hora p', modal).forEach(function (p) {
+      var t = String(p.textContent || '');
+      if (/20 minutos y 2 horas|entrega inmediata/i.test(t)) {
+        p.textContent = t.replace(
+          /Normalmente entre 20 minutos y 2 horas\.?/i,
+          'Entrega estimada del trámite: ' + entrega + '.')
+          .replace(/entrega inmediata/i, 'entrega estimada: ' + entrega);
+      }
+    });
+  }
+
+  function envolverPago() {
+    if (typeof window.openPaymentModal !== 'function') return false;
+    if (window.openPaymentModal.__vg47Checkout) return true;
+    var anterior = window.openPaymentModal;
+    var envuelta = function (order) {
+      if (esOrdenActasDirecta(order)) {
+        var conf46 = document.getElementById('vg46ActasConfirm');
+        if (conf46 && conf46.classList.contains('active')) return false;
+        mostrarConfirmActas(order);
+        return false;
+      }
+      ultimaOrden = order || ultimaOrden;
+      var r = anterior.apply(this, arguments);
+      [80, 400, 1000].forEach(function (ms) {
+        setTimeout(corregirEntregaCheckout, ms);
+      });
+      return r;
+    };
+    /* Copiar flags ajenos evita guerras de re-envoltura (redes, candado);
+       si alguien reemplaza la función y nos saca de la cadena, el flag
+       propio desaparece y el intervalo re-envuelve. */
+    Object.keys(anterior).forEach(function (k) { envuelta[k] = anterior[k]; });
+    envuelta.__vg47Checkout = true;
+    window.openPaymentModal = envuelta;
+    return true;
+  }
+
+  /* ================= Arranque / guardias acotadas ================= */
+  function arrancar() {
+    css47();
+    seguro(envolverPago);
+    seguro(sincronizarBotonesMas);
+    [400, 1200, 3000, 6000].forEach(function (ms) {
+      setTimeout(function () {
+        seguro(envolverPago);
+        seguro(sincronizarBotonesMas);
+        seguro(corregirEntregaCheckout);
+      }, ms);
+    });
+    setInterval(function () {
+      seguro(envolverPago);
+      seguro(sincronizarBotonesMas);
+      seguro(corregirEntregaCheckout);
+    }, 900);
+  }
+  document.addEventListener('vg-cart-changed', function () {
+    setTimeout(sincronizarBotonesMas, 30);
+  });
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key === 'vg_cart_v2') sincronizarBotonesMas();
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar, { once: true });
+  } else {
+    arrancar();
+  }
+
+  window.__vg47Checkout = {
+    esOrdenActasDirecta: esOrdenActasDirecta,
+    entregaActas: entregaActas,
+    sincronizarBotonesMas: sincronizarBotonesMas
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v47-filtros">
+/* vg-tienda-bugs-v47 (SOLO filtros, parcial, SIN desplegar)
+   Integración: pegar como ÚLTIMO <script> antes del ÚLTIMO </body>,
+   después de los 4 módulos v46. Sin función Vercel nueva, sin cambio
+   de API/DB, cero POST y NUNCA envuelve window.fetch (accessor con
+   guardia de vg35-early): solo hace GET a la API existente.
+
+   Defectos que ataca (ver README.md con evidencia y conteos reales):
+   3) COINS «Hasta $100» dejaba la parrilla vacía pese a Halo desde
+      $70: el Rango ($100–$300 / input mínimo) dejaba un mínimo
+      heredado y el lateral «Hasta» no lo limpiaba; la intersección
+      [100,100] no contiene ninguna moneda. El lateral de precio en
+      COINS ahora es autoritativo (limpia el Rango) y un mínimo
+      mayor que el máximo se autocorrige.
+   4) Plataforma inclusiva en ambas secciones Xbox: «Xbox One» y
+      «Xbox Series» incluyen «Xbox One / Series» (que sigue como
+      filtro exacto propio).
+      - Códigos: v46 aliasaba solo en vgXboxPlataforma/Genero/
+        renderProducts; el repintado directo de precio
+        (vgApplyPriceFilter -> pintar() a los 20 ms) y el scroll
+        volvían al filtro exacto (Series+Hasta $300: 210 en vez de
+        596), el modal Xbox One/Series nunca se aliasó (379 exactos)
+        y la fila lateral One/Series desaparecía al contar con el
+        alias puesto. Aquí se verifica el total pintado contra el
+        esperado inclusivo y se repinta por la vía aliasada de v46,
+        se aliasa el modal y los conteos laterales/de género son
+        facetados (cada dimensión cuenta bajo las demás).
+      - Cuentas: el filtro era exacto en servidor
+        (?plataforma=Xbox Series = 1,545, sin los 7,197 One/Series).
+        Sin tocar la API: se lee el flujo sin plataforma (con
+        búsqueda/precio/orden del servidor) y se filtra en cliente
+        por plataforma inclusiva, paginando con cursor; el total y
+        los conteos laterales salen de consultas facetadas por
+        plataforma con la misma búsqueda/precio. */
+(function () {
+  'use strict';
+  if (window.__vg47Filtros) return;
+  window.__vg47Filtros = true;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function seguro(fn) { try { return fn(); } catch (e) {} }
+  function fmt(n) { return Number(n || 0).toLocaleString('es-MX'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(v) {
+    return String(v || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function seccion() {
+    var s = String(window.activeCategory || '');
+    if (s) return s;
+    s = new URLSearchParams(location.search).get('seccion') || 'all';
+    return { coins: 'gaming', 'actas-gob': 'actas', 'xbox-one-series': 'xbox',
+      inicio: 'all', todos: 'all', retro: 'xbox-cuentas' }[s] || s;
+  }
+  function ponerTexto(el, txt) {
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+
+  var estilo = document.createElement('style');
+  estilo.id = 'vg47-filtros-css';
+  estilo.textContent =
+    '.vg47-oculto{display:none!important}' +
+    /* conteos facetados en nodo propio: v46/lateral reescriben
+       .vg-lat-cnt y el <b> de Cuentas con totales exactos en su
+       intervalo; esos nodos quedan ocultos y manda .vg47-cnt */
+    '#vgLatA2 [data-vg-lat="platx"] .vg-lat-cnt,' +
+    '#vgLatA2 [data-vg-lat="gen"] .vg-lat-cnt,' +
+    '#vgLatA2 [data-vg-lat="plat"] .vg-lat-cnt{display:none!important}' +
+    '.vg-lat-fila .vg47-cnt{color:#8fa0bd;font-size:.8rem;font-weight:600}' +
+    '.vg-lat-fila.on .vg47-cnt{color:#19e6c1}' +
+    '#vg35Plat .vg35-plat b{display:none!important}' +
+    '#vg35Plat .vg35-plat .vg47-cntb{float:right;opacity:.75;font-weight:600}' +
+    /* tarjetas Cuentas desde la 13ª: misma pinta que .vg35-card sin
+       disparar la guardia de vg35 (restaura su HTML si hay >12
+       .vg35-card o ninguna) */
+    '#productsGrid .vg47-card .premium-actions{grid-template-columns:1fr!important}' +
+    '#productsGrid .vg47-card .meta{flex-wrap:nowrap!important;margin-bottom:6px!important}' +
+    '#productsGrid .vg47-card h3{clear:both}' +
+    '#productsGrid .vg47-card .tag{font-size:.55rem!important;padding:3px 6px!important}' +
+    '#productsGrid.vg-list-view .vg47-card{height:112px!important;min-height:112px!important;max-height:112px!important;overflow:hidden!important;flex-direction:row!important}' +
+    '#productsGrid.vg-list-view .vg47-card .imgbox{width:112px!important;height:112px!important;flex:0 0 112px!important;aspect-ratio:auto!important}' +
+    '#productsGrid.vg-list-view .vg47-card .imgbox img{width:100%!important;height:100%!important;object-fit:cover!important}' +
+    '#productsGrid.vg-list-view .vg47-card .info{min-width:0!important;overflow:hidden!important}' +
+    '#productsGrid.vg-list-view .vg47-card h3{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;white-space:normal!important}' +
+    '@media (max-width:640px){#productsGrid.vg-list-view .vg47-card{height:96px!important;min-height:96px!important;max-height:96px!important}' +
+    '#productsGrid.vg-list-view .vg47-card .imgbox{width:96px!important;height:96px!important;flex-basis:96px!important}}';
+  document.head.appendChild(estilo);
+
+  /* ---------- estado de precio compartido (lateral vs Rango) ---------- */
+  function lexMin() {
+    try { return (typeof vgPriceMin === 'number' && isFinite(vgPriceMin)) ? vgPriceMin : null; }
+    catch (e) { return null; }
+  }
+  function lexMax() {
+    try { return (typeof vgPriceMax === 'number' && isFinite(vgPriceMax)) ? vgPriceMax : null; }
+    catch (e) { return null; }
+  }
+  function inpVal(id) {
+    var i = document.getElementById(id);
+    if (!i || i.value === '') return null;
+    var n = Number(i.value);
+    return isFinite(n) ? n : null;
+  }
+  function minPrecio() {
+    var m = 0, a = lexMin(), b = inpVal('vgPrecioMin');
+    if (a !== null) m = Math.max(m, a);
+    if (b !== null) m = Math.max(m, b);
+    return m;
+  }
+  function maxPrecio() {
+    var m = Infinity;
+    if (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) {
+      m = Math.min(m, window.vgPriceMax);
+    }
+    var a = lexMax(), b = inpVal('vgPrecioMax');
+    if (a !== null) m = Math.min(m, a);
+    if (b !== null) m = Math.min(m, b);
+    return m;
+  }
+  function limpiarRango() {
+    seguro(function () { vgPriceMin = null; });
+    seguro(function () { vgPriceMax = null; });
+    ['vgPrecioMin', 'vgPrecioMax'].forEach(function (id) {
+      var i = document.getElementById(id);
+      if (i && i.value !== '') i.value = '';
+    });
+    $$('.vg-paso2-chip.active').forEach(function (c) { c.classList.remove('active'); });
+  }
+  function limpiarMinimo() {
+    seguro(function () { vgPriceMin = null; });
+    var i = document.getElementById('vgPrecioMin');
+    if (i && i.value !== '') i.value = '';
+    $$('.vg-paso2-chip.active').forEach(function (c) { c.classList.remove('active'); });
+  }
+
+  /* ================= 3) COINS: Hasta $100 nunca vacío por mínimo heredado */
+  function minServicio(s) {
+    var ops = (s && s.options) || [], min = null;
+    ops.forEach(function (o) {
+      var p = Number(o && o.price || 0);
+      if (p > 0 && (min === null || p < min)) min = p;
+    });
+    return min;
+  }
+  function precioTexto(txt) {
+    var ms = String(txt || '').match(/\$\s*([\d,]+)/g) || [];
+    return ms.length ? Number(ms[ms.length - 1].replace(/[^0-9]/g, '')) : null;
+  }
+  function aplicarCoins47() {
+    if (seccion() !== 'gaming') return;
+    var banners = $$('.vg-coins-banner[data-vgcoins-banner]');
+    if (!banners.length) return;
+    var min = minPrecio(), max = maxPrecio();
+    if (min > max) { /* intersección imposible: manda el «Hasta» */
+      limpiarMinimo();
+      min = 0;
+    }
+    var q = norm($('#globalSearch') && $('#globalSearch').value);
+    var alguno = false;
+    banners.forEach(function (b) {
+      var s = (window.SERVICES || []).filter(function (x) {
+        return String(x.id) === String(b.getAttribute('data-vgcoins-banner'));
+      })[0];
+      var precio = s ? minServicio(s) : null;
+      if (precio === null) {
+        var mb = String(b.textContent).match(/Desde\s*\$\s*([\d,]+)/i);
+        precio = mb ? Number(mb[1].replace(/,/g, '')) : null;
+      }
+      var texto = norm((s && s.title) + ' ' + (s && s.description) + ' ' + b.textContent);
+      var ok = precio !== null && precio >= min && precio <= max &&
+        (!q || q.split(/\s+/).every(function (w) { return texto.indexOf(w) >= 0; }));
+      b.classList.toggle('vg47-oculto', !ok);
+      if (ok) {
+        alguno = true;
+        b.classList.remove('vg46-oculto');
+        if (b.style.display === 'none') b.style.display = '';
+      }
+      $$('.vg-coins-pack,.vg-coins-packx,.vg-coins-packf,.vg-coins-packh,' +
+         '.vg-coins-packr,.vg-coins-pf-row', b).forEach(function (pack) {
+        var pp = precioTexto(pack.textContent);
+        if (pp === null) return;
+        var okPack = ok && pp >= min && pp <= max;
+        pack.classList.toggle('vg47-oculto', !okPack);
+        if (okPack) {
+          pack.classList.remove('vg46-oculto');
+          if (pack.style.display === 'none') pack.style.display = '';
+        }
+      });
+    });
+    var vacio = $('#emptyState');
+    if (vacio) {
+      var disp = alguno ? 'none' : 'block';
+      if (vacio.style.display !== disp) vacio.style.display = disp;
+    }
+    /* lateral de precio coherente con el estado real */
+    $$('#vgLatA2 [data-vg-lat="precio"]').forEach(function (fila) {
+      var v = fila.getAttribute('data-v');
+      var on = min === 0 && ((v === 'all' && max === Infinity) ||
+        (v !== 'all' && Number(v) === max));
+      if (fila.classList.contains('on') !== on) fila.classList.toggle('on', on);
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest) return;
+    var fila = ev.target.closest('#vgLatA2 [data-vg-lat="precio"]');
+    if (fila && seccion() === 'gaming') {
+      /* «Hasta $X» / «Todos los precios» manda: fuera el Rango
+         heredado (mínimo e inputs) antes de que el lateral aplique */
+      limpiarRango();
+      var v = fila.getAttribute('data-v');
+      var n = v === 'all' ? Infinity : Number(v);
+      seguro(function () { window.vgPriceMax = n; });
+      seguro(function () { vgPriceMax = isFinite(n) ? n : null; });
+      [0, 150, 500].forEach(function (ms) {
+        setTimeout(function () { seguro(aplicarCoins47); }, ms);
+      });
+      return;
+    }
+    if (ev.target.closest('.vg-paso2-chip') && seccion() === 'gaming') {
+      [0, 150, 500].forEach(function (ms) {
+        setTimeout(function () { seguro(aplicarCoins47); }, ms);
+      });
+    }
+  }, true);
+  document.addEventListener('input', function (ev) {
+    if (seccion() === 'gaming' &&
+        ['globalSearch', 'vgPrecioMin', 'vgPrecioMax'].indexOf(ev.target.id) >= 0) {
+      [0, 200].forEach(function (ms) {
+        setTimeout(function () { seguro(aplicarCoins47); }, ms);
+      });
+    }
+  }, true);
+
+  /* ================= 4a) Xbox códigos: inclusivo + conteos facetados ==== */
+  function platDe(j) { return String((j && j.platform) || 'Xbox One / Series'); }
+  function platIncluye(plat, j) {
+    var p = platDe(j);
+    if (!plat || plat === 'todos' || plat === 'all') return true;
+    if (plat === 'Xbox One') return p === 'Xbox One' || p === 'Xbox One / Series';
+    if (plat === 'Xbox Series') return p === 'Xbox Series' || p === 'Xbox One / Series';
+    return p === plat; /* Xbox One / Series exacto */
+  }
+  function juegosCodigos() {
+    var lista = [];
+    seguro(function () { if (window.vgXboxJuegos) lista = window.vgXboxJuegos() || []; });
+    if (!lista.length) {
+      seguro(function () { lista = (window.vgXBoxCurrentState || {}).games || []; });
+    }
+    return lista.filter(function (j) { return j && String(j.status || 'active') === 'active'; });
+  }
+  function platActivaCodigos() {
+    var p = 'todos';
+    seguro(function () { p = window.vgXboxPlataformaActiva() || 'todos'; });
+    return p;
+  }
+  function genActivoCodigos() {
+    var g = 'todos';
+    seguro(function () { g = window.vgXboxGeneroActivo() || 'todos'; });
+    return g;
+  }
+  function consultaCodigos() {
+    var caja = document.getElementById('vgBuscadorXbox');
+    var inp = document.getElementById('vgBuscadorXboxInput');
+    if (caja && inp && caja.getAttribute('data-seccion') === 'xbox' && inp.value.trim()) {
+      return inp.value.trim();
+    }
+    var gs = document.getElementById('globalSearch');
+    return gs ? gs.value.trim() : '';
+  }
+  function precioOkCodigos(j) {
+    /* misma semántica que ordenados(): tope del chip/ventana Y rango paso2 */
+    var tope = Infinity;
+    if (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax)) {
+      tope = window.vgPriceMax;
+    } else {
+      var chip = document.querySelector('.vg-filter-bar .vg-filter-chip.active');
+      var v = chip && chip.getAttribute('data-price');
+      if (v && v !== 'all' && Number(v) > 0) tope = Number(v);
+    }
+    var precio = Number(j.price || 0);
+    if (precio > tope) return false;
+    if (window.vgPaso2EnRango && !window.vgPaso2EnRango(precio)) return false;
+    return true;
+  }
+  function filtrarCodigos(opts) {
+    /* opts: {plat, gen} ; precio y búsqueda siempre aplican */
+    var lista = juegosCodigos().filter(function (j) {
+      if (!platIncluye(opts.plat, j)) return false;
+      if (opts.gen && opts.gen !== 'todos' &&
+          String(j.generos || '').indexOf(opts.gen) < 0) return false;
+      return precioOkCodigos(j);
+    });
+    var q = consultaCodigos();
+    if (q) {
+      if (window.vgBuscar) {
+        lista = window.vgBuscar.buscar(lista, q, function (j) {
+          return { titulo: j.title || '',
+            texto: [j.edicion, j.platform].filter(Boolean).join(' ') };
+        }, null, { sinAflojar: true });
+      } else {
+        var qn = norm(q);
+        lista = lista.filter(function (j) {
+          return norm([j.title, j.edicion, j.platform].join(' ')).indexOf(qn) >= 0;
+        });
+      }
+      if (typeof window.vgBuscadorXboxCoincideEstricto === 'function') {
+        lista = lista.filter(function (j) {
+          return window.vgBuscadorXboxCoincideEstricto(
+            [j.title, j.edicion].filter(Boolean).join(' '), q);
+        });
+      }
+    }
+    return lista;
+  }
+  function conteosCodigos() {
+    if (seccion() !== 'xbox') return;
+    var juegos = juegosCodigos();
+    if (!juegos.length) return;
+    var plat = platActivaCodigos(), gen = genActivoCodigos();
+    /* plataforma: cuenta bajo género+precio+búsqueda (sin plataforma) */
+    var basePlat = filtrarCodigos({ plat: 'todos', gen: gen });
+    var conteoPlat = {
+      'todos': basePlat.length,
+      'Xbox One': basePlat.filter(function (j) { return platIncluye('Xbox One', j); }).length,
+      'Xbox Series': basePlat.filter(function (j) { return platIncluye('Xbox Series', j); }).length,
+      'Xbox One / Series': basePlat.filter(function (j) { return platDe(j) === 'Xbox One / Series'; }).length
+    };
+    /* género: cuenta bajo plataforma inclusiva+precio+búsqueda */
+    var baseGen = filtrarCodigos({ plat: plat, gen: 'todos' });
+    /* resucitar filas que el conteo con alias de v46 hizo desaparecer */
+    asegurarFilasPlatx();
+    $$('#vgLatA2 [data-vg-lat="platx"]').forEach(function (fila) {
+      var v = fila.getAttribute('data-v');
+      if (conteoPlat[v] == null) return;
+      ponerCntLat(fila, conteoPlat[v]);
+      if (v === 'Xbox One' || v === 'Xbox Series') etiquetarIncl(fila, v);
+      if (fila.classList.contains('on') !== (v === plat)) {
+        fila.classList.toggle('on', v === plat);
+      }
+    });
+    $$('#vgLatA2 [data-vg-lat="gen"]').forEach(function (fila) {
+      var v = fila.getAttribute('data-v');
+      var n = v === 'todos' ? baseGen.length
+        : baseGen.filter(function (j) {
+            return String(j.generos || '').indexOf(v) >= 0;
+          }).length;
+      ponerCntLat(fila, n);
+      if (fila.classList.contains('on') !== (v === gen)) {
+        fila.classList.toggle('on', v === gen);
+      }
+    });
+  }
+  function ponerCntLat(fila, n) {
+    var cnt = fila.querySelector('.vg47-cnt');
+    if (!cnt) {
+      cnt = document.createElement('span');
+      cnt.className = 'vg47-cnt';
+      fila.appendChild(cnt);
+    }
+    ponerTexto(cnt, fmt(n));
+  }
+  function etiquetarIncl(fila, v) {
+    var etiqueta = fila.querySelector('span');
+    if (!etiqueta || etiqueta.textContent.indexOf('incl.') >= 0) return;
+    var dot = etiqueta.querySelector('.vg-lat-dot');
+    etiqueta.textContent = '';
+    if (dot) etiqueta.appendChild(dot);
+    etiqueta.appendChild(document.createTextNode(v + ' (incl. One/Series)'));
+  }
+  function asegurarFilasPlatx() {
+    var filas = $$('#vgLatA2 [data-vg-lat="platx"]');
+    if (!filas.length) return;
+    var cont = filas[0].parentNode;
+    var orden = ['todos', 'Xbox One', 'Xbox Series', 'Xbox One / Series'];
+    orden.forEach(function (v, i) {
+      var existe = filas.filter(function (f) {
+        return f.getAttribute('data-v') === v;
+      })[0];
+      if (existe) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vg-lat-fila';
+      b.setAttribute('data-vg-lat', 'platx');
+      b.setAttribute('data-v', v);
+      var etiqueta = v === 'todos' ? 'Todos'
+        : (v === 'Xbox One' || v === 'Xbox Series')
+          ? v + ' (incl. One/Series)' : v;
+      b.innerHTML = '<span><span class="vg-lat-dot"></span>' + esc(etiqueta) +
+        '</span><span class="vg47-cnt"></span>';
+      var ref = cont.children[i] || null;
+      cont.insertBefore(b, ref);
+      filas.push(b);
+    });
+  }
+  /* géneros del lateral: mismos nombres de siempre, conteo facetado */
+  function envolverGeneros() {
+    if (typeof window.vgXboxGeneros !== 'function' ||
+        window.vgXboxGeneros.__vg47) return;
+    var orig = window.vgXboxGeneros;
+    var nueva = function () {
+      var lista = orig.apply(this, arguments) || [];
+      if (seccion() !== 'xbox' || !juegosCodigos().length) return lista;
+      var base = filtrarCodigos({ plat: platActivaCodigos(), gen: 'todos' });
+      return lista.map(function (g) {
+        return { nombre: g.nombre,
+          n: base.filter(function (j) {
+            return String(j.generos || '').indexOf(g.nombre) >= 0;
+          }).length };
+      });
+    };
+    nueva.__vg47 = true;
+    window.vgXboxGeneros = nueva;
+  }
+  /* repintados directos (precio/scroll) vuelven al exacto: si el total
+     pintado no es el inclusivo esperado, repintar por vgXboxPlataforma
+     (vía aliasada de v46) y restaurar los mostrados con «Ver más» */
+  var ultimaFirmaCodigos = '';
+  function verificarTotalCodigos() {
+    if (seccion() !== 'xbox') return;
+    var plat = platActivaCodigos();
+    if (plat !== 'Xbox One' && plat !== 'Xbox Series') return;
+    var busq = window.__vgXboxBusqueda;
+    if (!busq || busq.cargando || !juegosCodigos().length) return;
+    var esperado = filtrarCodigos({ plat: plat, gen: genActivoCodigos() }).length;
+    if (busq.total === esperado) return;
+    var firma = [plat, genActivoCodigos(), consultaCodigos(),
+      minPrecio(), maxPrecio(), esperado, busq.total].join('|');
+    if (firma === ultimaFirmaCodigos) return;
+    ultimaFirmaCodigos = firma;
+    var visiblesAntes = busq.visibles || 48;
+    seguro(function () { window.vgXboxPlataforma(plat); });
+    var intentos = 0;
+    while (intentos++ < 20 && window.__vgXboxBusqueda &&
+           window.__vgXboxBusqueda.visibles < visiblesAntes &&
+           window.__vgXboxBusqueda.visibles < window.__vgXboxBusqueda.total) {
+      var mas = document.getElementById('vgX91Mas');
+      if (!mas || mas.style.display === 'none') break;
+      mas.click();
+    }
+    setTimeout(function () { seguro(conteosCodigos); }, 80);
+  }
+  /* modal Xbox One/Series: mismo criterio inclusivo */
+  function envolverModalXbox() {
+    var sel = document.getElementById('vgXboxCurrentPlatform');
+    if (sel) {
+      Array.prototype.forEach.call(sel.options, function (o) {
+        if ((o.value === 'Xbox One' || o.value === 'Xbox Series') &&
+            o.textContent.indexOf('incl.') < 0) {
+          o.textContent = o.value + ' (incl. One/Series)';
+        }
+      });
+    }
+    if (typeof window.renderXboxCurrentGames !== 'function' ||
+        window.renderXboxCurrentGames.__vg47) return;
+    var orig = window.renderXboxCurrentGames;
+    var nueva = function () {
+      var s = document.getElementById('vgXboxCurrentPlatform');
+      var pf = s ? s.value : 'all';
+      if (pf !== 'Xbox One' && pf !== 'Xbox Series') {
+        return orig.apply(this, arguments);
+      }
+      var cambiados = [];
+      juegosCodigos().forEach(function (j) {
+        if (platDe(j) === 'Xbox One / Series') {
+          j.platform = pf;
+          cambiados.push(j);
+        }
+      });
+      try { return orig.apply(this, arguments); }
+      finally {
+        cambiados.forEach(function (j) { j.platform = 'Xbox One / Series'; });
+      }
+    };
+    nueva.__vg47 = true;
+    window.renderXboxCurrentGames = nueva;
+  }
+
+  /* ================= 4b) Xbox Cuentas: inclusivo sin tocar la API ====== */
+  var PLATS_CUENTAS = ['Xbox 360', 'Clásico', 'Xbox One', 'Xbox Series',
+    'Xbox One / Series'];
+  var conteosCache = {}; /* clave q|min|max -> {por:{}, total} */
+  var conteosEnVuelo = {};
+  function enCuentas() {
+    var s = seccion();
+    return s === 'xbox-cuentas' || s === 'retro';
+  }
+  function filtrosCuentasDOM() {
+    var inp = document.getElementById('vg35Buscar');
+    var gs = document.getElementById('globalSearch');
+    var q = inp && inp.value.trim() ? inp.value.trim()
+      : (gs ? gs.value.trim() : '');
+    var mn = inpVal('vg37Min'), mx = inpVal('vg37Max');
+    var sel = document.getElementById('sortSelect');
+    return { q: q, min: mn && mn > 0 ? mn : 0, max: mx && mx > 0 ? mx : 0,
+      orden: sel ? sel.value : 'default' };
+  }
+  function qsCuentas(f, extra) {
+    var qs = extra || '';
+    if (f.q) qs += '&busqueda=' + encodeURIComponent(f.q);
+    if (f.min > 0) qs += '&precio_min=' + f.min;
+    if (f.max > 0) qs += '&precio_max=' + f.max;
+    return qs;
+  }
+  function pedirJson(qs) {
+    return fetch('/api/catalogo-retro-tr?' + qs,
+      { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function pedirConteosCuentas(f) {
+    var clave = [f.q, f.min, f.max].join('|');
+    var enCache = conteosCache[clave];
+    if (enCache && !(enCache.fallo && Date.now() - enCache.fallo > 30000)) {
+      return Promise.resolve(enCache.fallo ? null : enCache);
+    }
+    if (conteosEnVuelo[clave]) return conteosEnVuelo[clave];
+    var promesa;
+    if (!f.q && !f.min && !f.max) {
+      promesa = pedirJson('parte=bloques&por_bloque=1').then(function (j) {
+        return { por: j.por_plataforma || {}, total: Number(j.total || 0) };
+      });
+    } else {
+      /* facetado: total por plataforma con la misma búsqueda/precio */
+      promesa = Promise.all(PLATS_CUENTAS.map(function (p) {
+        return pedirJson(qsCuentas(f,
+          'parte=pagina&pagina=1&por_pagina=1&plataforma=' +
+          encodeURIComponent(p)))
+          .then(function (j) { return [p, Number(j.total || 0)]; })
+          .catch(function () { return [p, null]; });
+      })).then(function (pares) {
+        var por = {}, total = 0, completo = true;
+        pares.forEach(function (par) {
+          if (par[1] === null) { completo = false; return; }
+          por[par[0]] = par[1];
+          total += par[1];
+        });
+        return completo ? { por: por, total: total } : null;
+      });
+    }
+    conteosEnVuelo[clave] = promesa.then(function (datos) {
+      delete conteosEnVuelo[clave];
+      /* cachear también el 0 legítimo (sin resultados): si no, cada
+         guardia repite las 5 consultas facetadas */
+      if (datos && datos.por) conteosCache[clave] = datos;
+      else conteosCache[clave] = { por: {}, total: 0, fallo: Date.now() };
+      return datos;
+    }, function () {
+      delete conteosEnVuelo[clave];
+      conteosCache[clave] = { por: {}, total: 0, fallo: Date.now() };
+      return null;
+    });
+    return conteosEnVuelo[clave];
+  }
+  function conteoInclusivoCuentas(datos, plat) {
+    if (!datos) return null;
+    var por = datos.por, ambos = Number(por['Xbox One / Series'] || 0);
+    if (plat === 'all') return datos.total;
+    if (plat === 'retro') {
+      return Number(por['Xbox 360'] || 0) + Number(por['Clásico'] || 0);
+    }
+    if (plat === 'Xbox One') return Number(por['Xbox One'] || 0) + ambos;
+    if (plat === 'Xbox Series') return Number(por['Xbox Series'] || 0) + ambos;
+    return por[plat] == null ? null : Number(por[plat]);
+  }
+  var ETIQUETAS_CUENTAS = {
+    'all': 'Todos', 'Xbox 360': 'Xbox 360', 'Clásico': 'Xbox Clásico',
+    'Xbox One': 'Xbox One (incl. One/Series)',
+    'Xbox Series': 'Xbox Series X|S (incl. One/Series)',
+    'Xbox One / Series': 'Xbox One/Series',
+    'retro': 'Retro (360+Clásico)'
+  };
+  function pintarConteosCuentas() {
+    var botones = $$('#vg35Plat .vg35-plat');
+    var filasLat = $$('#vgLatA2 [data-vg-lat="plat"]');
+    if (!botones.length && !filasLat.length) return;
+    var f = enCuentas() ? filtrosCuentasDOM() : { q: '', min: 0, max: 0 };
+    var clave = [f.q, f.min, f.max].join('|');
+    var datos = conteosCache[clave];
+    if (datos && datos.fallo) {
+      if (Date.now() - datos.fallo <= 30000) return;
+      delete conteosCache[clave];
+      datos = null;
+    }
+    if (!datos) {
+      pedirConteosCuentas(f).then(function () {
+        seguro(pintarConteosCuentas);
+      });
+      return;
+    }
+    botones.forEach(function (b) {
+      var v = b.getAttribute('data-plat');
+      var n = conteoInclusivoCuentas(datos, v);
+      if (n === null || !ETIQUETAS_CUENTAS[v]) return;
+      var html = esc(ETIQUETAS_CUENTAS[v]) +
+        '<span class="vg47-cntb">' + fmt(n) + '</span>';
+      if (b.innerHTML !== html) b.innerHTML = html;
+      if (modoCuentas && b.classList.contains('on') !== (v === modoCuentas.plat)) {
+        b.classList.toggle('on', v === modoCuentas.plat);
+      }
+    });
+    filasLat.forEach(function (fila) {
+      var v = fila.getAttribute('data-v');
+      var n = conteoInclusivoCuentas(datos, v);
+      if (n === null) return;
+      ponerCntLat(fila, n);
+      if (v === 'Xbox One' || v === 'Xbox Series') etiquetarIncl(fila, v);
+    });
+  }
+
+  /* modo inclusivo One/Series: flujo sin plataforma + filtro cliente */
+  var modoCuentas = null;
+  function img320(u) {
+    if (!u) return 'portada.png';
+    if (u.indexOf('store-images.s-microsoft.com') >= 0) {
+      return u.split('?')[0] + '?w=320&format=jpg';
+    }
+    return u;
+  }
+  function enCarritoCuentas(slug) {
+    try {
+      var c = JSON.parse(localStorage.getItem('vg_cart_v2') || '[]');
+      return c.some(function (it) {
+        return it && it.vg_tr && Array.isArray(it.tr_slugs) &&
+          it.tr_slugs.indexOf(slug) >= 0;
+      });
+    } catch (e) { return false; }
+  }
+  function tarjetaCuentas(g, indice) {
+    var dentro = enCarritoCuentas(g.slug);
+    var clase = indice < 12 ? 'card vg35-card' : 'card vg47-card';
+    return '<article class="' + clase + '"><div class="imgbox" data-g="' +
+      esc(JSON.stringify(g)) +
+      '" onclick="window.vg37Ficha(this)" style="cursor:pointer"><img decoding="async" loading="lazy" src="' +
+      esc(img320(g.image)) + '" alt="' + esc(g.title) +
+      '" referrerpolicy="no-referrer" onerror="this.src=\'portada.png\'"></div><div class="info">' +
+      '<div class="meta"><span class="tag">' + esc(g.platform) + '</span></div><h3 data-g="' +
+      esc(JSON.stringify(g)) +
+      '" onclick="window.vg37Ficha(this)" style="cursor:pointer">' + esc(g.title) + '</h3>' +
+      '<span class="vg35-entrega">SE ENTREGA EN CUENTA NUEVA</span>' +
+      '<div class="price-line"><div><div class="price">$' +
+      fmt(g.venta_mxn) + ' MXN</div></div></div>' +
+      '<div class="premium-actions"><button class="detail-btn" type="button" data-g="' +
+      esc(JSON.stringify(g)) + '" onclick="window.vg35Toggle(this)">' +
+      (dentro ? '✓ Agregado · Quitar' : '+ Agregar') + '</button></div></div></article>';
+  }
+  function pintarModoCuentas() {
+    if (!modoCuentas) return;
+    var grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    var visibles = modoCuentas.buffer.slice(0, modoCuentas.mostrados);
+    var html;
+    if (!visibles.length && !modoCuentas.cargando) {
+      /* dummy oculto: sin ninguna .vg35-card la guardia de vg35
+         restauraría su lista anterior */
+      html = '<article class="card vg35-card" style="display:none" aria-hidden="true"></article>' +
+        '<p style="padding:14px">Sin resultados.</p>';
+    } else {
+      html = visibles.map(tarjetaCuentas).join('');
+    }
+    if (grid.innerHTML !== html) grid.innerHTML = html;
+    modoCuentas.html = grid.innerHTML;
+    var sub = document.getElementById('productsSubtitle');
+    if (sub && modoCuentas.total !== null) {
+      ponerTexto(sub, fmt(modoCuentas.total) + ' juegos en cuenta nueva' +
+        (modoCuentas.f.q ? ' · Resultados para “' + modoCuentas.f.q + '”' : ''));
+    }
+    var viejoMas = document.getElementById('vg35Mas');
+    if (viejoMas) viejoMas.remove();
+    var mas = document.getElementById('vg47Mas');
+    var quedan = modoCuentas.total === null ||
+      modoCuentas.mostrados < modoCuentas.total;
+    if (quedan && visibles.length) {
+      if (!mas) {
+        mas = document.createElement('button');
+        mas.type = 'button';
+        mas.id = 'vg47Mas';
+        mas.className = 'vg35-mas';
+        mas.textContent = 'Cargar más juegos';
+        mas.addEventListener('click', function () { cargarMasCuentas(); });
+        grid.insertAdjacentElement('afterend', mas);
+      }
+    } else if (mas) mas.remove();
+    seguro(pintarConteosCuentas);
+  }
+  function llenarBufferCuentas(gen) {
+    /* trae páginas del flujo sin plataforma hasta tener otra tanda */
+    var m = modoCuentas;
+    if (!m || gen !== m.gen) return Promise.resolve();
+    if (m.buffer.length >= m.mostrados + 12 || m.agotado) {
+      return Promise.resolve();
+    }
+    var qs = qsCuentas(m.f, 'parte=pagina&pagina=' + m.pagina +
+      '&por_pagina=30&orden=' + encodeURIComponent(m.f.orden || 'default'));
+    return pedirJson(qs).then(function (j) {
+      if (!modoCuentas || gen !== modoCuentas.gen) return;
+      var juegos = j.juegos || [];
+      juegos.forEach(function (g) {
+        if (platIncluye(m.plat, g) && !m.vistos[g.slug]) {
+          m.vistos[g.slug] = 1;
+          m.buffer.push(g);
+        }
+      });
+      m.pagina++;
+      if (!juegos.length || m.pagina > Number(j.paginas || 1)) m.agotado = true;
+      return llenarBufferCuentas(gen);
+    });
+  }
+  function cargarModoCuentas() {
+    var m = modoCuentas;
+    if (!m) return;
+    var gen = ++m.gen;
+    m.pagina = 1;
+    m.buffer = [];
+    m.vistos = {};
+    m.mostrados = 0;
+    m.agotado = false;
+    m.cargando = true;
+    var grid = document.getElementById('productsGrid');
+    if (grid && !grid.querySelector('.vg35-card,.vg47-card')) {
+      grid.innerHTML = '<article class="card vg35-card" style="display:none" aria-hidden="true"></article>' +
+        '<p style="padding:14px">Cargando juegos…</p>';
+      m.html = grid.innerHTML;
+    }
+    var viejoMas = document.getElementById('vg35Mas');
+    if (viejoMas) viejoMas.remove();
+    pedirConteosCuentas(m.f).then(function (datos) {
+      if (!modoCuentas || gen !== modoCuentas.gen) return;
+      m.total = conteoInclusivoCuentas(datos, m.plat);
+      seguro(pintarConteosCuentas);
+    });
+    llenarBufferCuentas(gen).then(function () {
+      if (!modoCuentas || gen !== modoCuentas.gen) return;
+      m.cargando = false;
+      m.mostrados = Math.min(12, m.buffer.length);
+      if (m.total === null && m.agotado) m.total = m.buffer.length;
+      pintarModoCuentas();
+    }).catch(function () {
+      if (!modoCuentas || gen !== modoCuentas.gen) return;
+      m.cargando = false;
+      var g2 = document.getElementById('productsGrid');
+      if (g2) {
+        g2.innerHTML = '<article class="card vg35-card" style="display:none" aria-hidden="true"></article>' +
+          '<p style="padding:14px">No cargó el catálogo. ' +
+          '<button type="button" id="vg47Reintentar">Reintentar</button></p>';
+        m.html = g2.innerHTML;
+        var rb = document.getElementById('vg47Reintentar');
+        if (rb) rb.addEventListener('click', cargarModoCuentas);
+      }
+    });
+  }
+  function cargarMasCuentas() {
+    var m = modoCuentas;
+    if (!m || m.cargando) return;
+    var gen = m.gen;
+    m.cargando = true;
+    llenarBufferCuentas(gen).then(function () {
+      if (!modoCuentas || gen !== modoCuentas.gen) return;
+      m.cargando = false;
+      m.mostrados = Math.min(m.mostrados + 12, m.buffer.length);
+      pintarModoCuentas();
+    }).catch(function () { if (modoCuentas) modoCuentas.cargando = false; });
+  }
+  function entrarModoCuentas(plat) {
+    modoCuentas = { plat: plat, f: filtrosCuentasDOM(), pagina: 1,
+      buffer: [], vistos: {}, mostrados: 0, total: null, gen: 0,
+      cargando: false, agotado: false, html: '' };
+    $$('#vg35Plat .vg35-plat').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-plat') === plat);
+    });
+    cargarModoCuentas();
+  }
+  function salirModoCuentas() {
+    if (!modoCuentas) return;
+    modoCuentas = null;
+    var mas = document.getElementById('vg47Mas');
+    if (mas) mas.remove();
+  }
+  function recargarModoCuentas() {
+    if (!modoCuentas) return;
+    modoCuentas.f = filtrosCuentasDOM();
+    modoCuentas.total = null;
+    cargarModoCuentas();
+  }
+  var debCuentas = null;
+  function recargarModoCuentasDeb() {
+    clearTimeout(debCuentas);
+    debCuentas = setTimeout(recargarModoCuentas, 320);
+  }
+
+  /* clics de plataforma Cuentas: One/Series inclusivos los lleva v47;
+     el resto sigue por vg35 (exactos) */
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest) return;
+    var b = ev.target.closest('#vg35Plat .vg35-plat');
+    if (b) {
+      var plat = b.getAttribute('data-plat');
+      if (plat === 'Xbox One' || plat === 'Xbox Series') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        entrarModoCuentas(plat);
+      } else {
+        salirModoCuentas();
+        setTimeout(function () { seguro(pintarConteosCuentas); }, 400);
+      }
+      return;
+    }
+    if (!enCuentas()) return;
+    /* lateral Precio en Cuentas: sincronizar con vg37 (antes no
+       filtraba: vgApplyPriceFilter repintaba con el precio viejo) */
+    var filaPrecio = ev.target.closest('#vgLatA2 [data-vg-lat="precio"]');
+    if (filaPrecio) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var v = filaPrecio.getAttribute('data-v');
+      var inpMin = document.getElementById('vg37Min');
+      var inpMax = document.getElementById('vg37Max');
+      if (inpMin) inpMin.value = '';
+      if (inpMax) inpMax.value = v === 'all' ? '' : v;
+      $$('#vgLatA2 [data-vg-lat="precio"]').forEach(function (f) {
+        f.classList.toggle('on', f === filaPrecio);
+      });
+      if (modoCuentas) recargarModoCuentas();
+      else if (inpMax) inpMax.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(function () { seguro(pintarConteosCuentas); }, 500);
+      return;
+    }
+    var chip = ev.target.closest('.vg-paso2-chip');
+    if (chip) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var cMin = chip.getAttribute('data-min'), cMax = chip.getAttribute('data-max');
+      var iMin = document.getElementById('vg37Min');
+      var iMax = document.getElementById('vg37Max');
+      var yaActivo = chip.classList.contains('active');
+      $$('.vg-paso2-chip.active').forEach(function (c) { c.classList.remove('active'); });
+      if (iMin) iMin.value = yaActivo ? '' : (cMin || '');
+      if (iMax) iMax.value = yaActivo ? '' : (cMax || '');
+      if (!yaActivo) chip.classList.add('active');
+      if (modoCuentas) recargarModoCuentas();
+      else if (iMax) iMax.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(function () { seguro(pintarConteosCuentas); }, 500);
+      return;
+    }
+    var filaOrden = ev.target.closest('#vgLatA2 [data-vg-lat="orden"]');
+    if (filaOrden && modoCuentas) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var sel = document.getElementById('sortSelect');
+      if (sel) sel.value = filaOrden.getAttribute('data-v');
+      $$('#vgLatA2 [data-vg-lat="orden"]').forEach(function (f) {
+        f.classList.toggle('on', f === filaOrden);
+      });
+      recargarModoCuentas();
+    }
+  }, true);
+  document.addEventListener('input', function (ev) {
+    if (!enCuentas()) return;
+    if (ev.target.id === 'vg35Buscar' && modoCuentas) {
+      ev.stopPropagation(); /* que vg35 no pinte el exacto encima */
+      var gs = document.getElementById('globalSearch');
+      if (gs) gs.value = ev.target.value;
+      recargarModoCuentasDeb();
+    } else if (ev.target.id === 'globalSearch' && modoCuentas) {
+      var inp = document.getElementById('vg35Buscar');
+      if (inp) inp.value = ev.target.value;
+      recargarModoCuentasDeb();
+    } else if (ev.target.id === 'vg35Buscar' || ev.target.id === 'globalSearch') {
+      setTimeout(function () { seguro(pintarConteosCuentas); }, 700);
+    }
+  }, true);
+  document.addEventListener('change', function (ev) {
+    if (!enCuentas()) return;
+    if ((ev.target.id === 'vg37Min' || ev.target.id === 'vg37Max')) {
+      if (modoCuentas) {
+        ev.stopPropagation();
+        recargarModoCuentas();
+      } else {
+        setTimeout(function () { seguro(pintarConteosCuentas); }, 500);
+      }
+    } else if (ev.target.id === 'sortSelect' && modoCuentas) {
+      ev.stopPropagation();
+      recargarModoCuentas();
+    }
+  }, true);
+  /* vgxrFiltrar programático (lateral viejo): mismo criterio */
+  function envolverVgxr() {
+    if (typeof window.vgxrFiltrar !== 'function' ||
+        window.vgxrFiltrar.__vg47) return;
+    var orig = window.vgxrFiltrar;
+    var nueva = function (p) {
+      if (enCuentas() && (p === 'Xbox One' || p === 'Xbox Series')) {
+        entrarModoCuentas(p);
+        return;
+      }
+      salirModoCuentas();
+      return orig.apply(this, arguments);
+    };
+    nueva.__vg47 = true;
+    window.vgxrFiltrar = nueva;
+  }
+
+  /* ================= guardias ======================================== */
+  var aplicando47 = false;
+  function guardias47() {
+    if (aplicando47) return;
+    aplicando47 = true;
+    seguro(envolverGeneros);
+    seguro(envolverModalXbox);
+    seguro(envolverVgxr);
+    var sec = seccion();
+    if (sec === 'gaming') seguro(aplicarCoins47);
+    else if (sec === 'xbox') {
+      seguro(conteosCodigos);
+      seguro(verificarTotalCodigos);
+    }
+    if (enCuentas()) {
+      seguro(pintarConteosCuentas);
+      if (modoCuentas && !modoCuentas.cargando) {
+        var grid = document.getElementById('productsGrid');
+        if (grid && modoCuentas.html && grid.innerHTML !== modoCuentas.html) {
+          /* un escritor viejo pintó encima: reponer la lista inclusiva */
+          seguro(pintarModoCuentas);
+        }
+      }
+    } else if (modoCuentas) {
+      salirModoCuentas();
+    }
+    aplicando47 = false;
+  }
+  var pendiente47 = null;
+  function programar47() {
+    if (pendiente47) return;
+    pendiente47 = setTimeout(function () {
+      pendiente47 = null;
+      guardias47();
+    }, 140);
+  }
+  seguro(function () {
+    new MutationObserver(programar47)
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest &&
+        ev.target.closest('#vgLatA2 [data-vg-lat],.vg-paso2-chip,' +
+          '[data-seccion],.cat-btn,#vgX91Mas,.vg35-plat')) {
+      [120, 450, 1000].forEach(function (ms) { setTimeout(guardias47, ms); });
+    }
+  }, true);
+  document.addEventListener('input', function (ev) {
+    if (['globalSearch', 'vgPrecioMin', 'vgPrecioMax',
+         'vgBuscadorXboxInput', 'vg35Buscar'].indexOf(ev.target.id) >= 0) {
+      [150, 500].forEach(function (ms) { setTimeout(guardias47, ms); });
+    }
+  }, true);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', guardias47);
+  } else guardias47();
+  [600, 1800, 4000, 9000].forEach(function (ms) { setTimeout(guardias47, ms); });
+  setInterval(guardias47, 700);
+  window.__vg47 = {
+    guardias: guardias47,
+    aplicarCoins: aplicarCoins47,
+    conteosCodigos: conteosCodigos,
+    verificarTotalCodigos: verificarTotalCodigos,
+    pintarConteosCuentas: pintarConteosCuentas,
+    modoCuentas: function () {
+      return modoCuentas && { plat: modoCuentas.plat, total: modoCuentas.total,
+        mostrados: modoCuentas.mostrados, buffer: modoCuentas.buffer.length,
+        f: modoCuentas.f };
+    }
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v47-pedidos">
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV47Pedidos) return;
+  window.__vgTiendaBugsV47Pedidos = true;
+
+  /* v47 parcial — «pedidos este mes» sin cifra falsa.
+     Va como ÚLTIMO script, antes del último </body>, después de v46.
+     No envuelve window.fetch, no hace peticiones, no lee sesión ni
+     localStorage y no inventa ningún número.
+
+     Causa (ver README.md): el número no salía de pedidos reales ni de
+     la sesión. Dos IIFE viejos (líneas ~16778 y ~17181 de la base v46)
+     pintaban 347 + floor(vg_visits * 0.7), incrementando el contador
+     local vg_visits dos veces por carga. Por eso cada navegador/
+     perfil veía una cifra distinta (515 vs 1,649) y crecía con las
+     visitas de ese perfil. No hay fuente pública real verificable:
+     el conteo anónimo de orders en Supabase devuelve 0 por RLS y no
+     existe RPC público de conteo. Hasta que exista esa fuente única
+     (p. ej. un RPC público de conteo exacto del mes, igual para
+     invitado y sesión), la insignia va sin cifra. */
+
+  var TEXTO = 'Seguimiento en Mis Pedidos';
+
+  function aplicar() {
+    try {
+      var cont = document.getElementById('vgLiveBadges');
+      if (!cont) return false;
+      var numero = document.getElementById('vgBadgeOrders');
+      var badge = null;
+      if (numero && cont.contains(numero)) {
+        badge = numero.closest ? numero.closest('.vg-live-badge') : numero.parentNode;
+      }
+      if (!badge) {
+        var badges = cont.querySelectorAll('.vg-live-badge');
+        for (var i = 0; i < badges.length; i++) {
+          if (/pedidos este mes/i.test(badges[i].textContent || '')) { badge = badges[i]; break; }
+        }
+        if (!badge && badges.length) badge = badges[0];
+      }
+      if (!badge) return false;
+      if (badge.getAttribute('data-vg47-pedidos') === '1' &&
+          (badge.textContent || '').replace(/\s+/g, ' ').trim() === TEXTO &&
+          !document.getElementById('vgBadgeOrders')) {
+        return true;
+      }
+      /* Se conserva el punto de la insignia; fuera el span del número
+         (#vgBadgeOrders) y el texto «pedidos este mes». Las otras dos
+         insignias (entrega estimada, pago seguro) no se tocan. */
+      badge.innerHTML = '<span class="dot"></span>' + TEXTO;
+      badge.setAttribute('data-vg47-pedidos', '1');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  aplicar();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', aplicar);
+  }
+
+  /* Los escritores viejos corren durante el parseo, antes que este
+     módulo, y no hay ningún otro escritor de #vgBadgeOrders en la
+     base (3 apariciones: semilla HTML + los dos IIFE). Aun así se
+     re-aplica unos segundos por si otro módulo recrea/mueve el nodo
+     de insignias al montar el inicio; aplicar() es idempotente. */
+  var intentos = 0;
+  var timer = setInterval(function () {
+    intentos++;
+    aplicar();
+    if (intentos >= 20) clearInterval(timer);
+  }, 500);
+})();
+
+</script>
 </body>
 </html>
