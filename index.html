@@ -81160,5 +81160,104 @@ window.__vg46Ui={aplicar:aplicar46,reconciliarUrl:reconciliarUrl46,verificarAdmi
 })();
 
 </script>
+<script id="vg-tienda-bugs-v48">
+(function(){'use strict';if(window.__vgTiendaBugsV48)return;window.__vgTiendaBugsV48=true;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function seguro(fn){try{return fn()}catch(e){}}
+function dinero(n){return '$'+Number(n||0).toLocaleString('es-MX')+' MXN'}
+function carrito(){try{var c=JSON.parse(localStorage.getItem('vg_cart_v2')||'[]');return Array.isArray(c)?c:[]}catch(e){return Array.isArray(window.cart)?window.cart:[]}}
+function esCuenta(x){return !!(x&&(x.vg_tr||x.tr_slug||x.tr_slugs||x.cuenta_nueva||/cuenta nueva/i.test(String(x.title||'')+' '+String(x.opt||''))))}
+function totales(){var cuenta=0,otros=0;carrito().forEach(function(x){var v=Number(x.price||0)*Number(x.qty||1);if(esCuenta(x))cuenta+=v;else otros+=v});return{cuenta:cuenta,otros:otros,total:cuenta+otros}}
+function bloqueado(){var t=totales();return t.cuenta>0&&t.cuenta<200}
+function textoMinimo(){var t=totales();if(t.cuenta<=0)return '';
+ if(t.cuenta>=200)return 'Compra mínima de $200 MXN en juegos en cuenta nueva cumplida: llevas '+dinero(t.cuenta)+' en cuenta nueva.';
+ var s='Compra mínima $200 MXN solo en juegos en cuenta nueva: llevas '+dinero(t.cuenta)+' en cuenta nueva y te faltan '+dinero(200-t.cuenta)+'.';
+ if(t.otros>0)s+=' Los demás productos ('+dinero(t.otros)+') no cuentan para ese mínimo.';
+ return s}
+function aplicarCarrito(){
+ var modal=$('#cartModal');if(!modal)return;
+ var t=totales(),txt=textoMinimo();
+ /* Una sola nota clara: reescribe las notas de mínimo existentes y
+    retira duplicadas (v38/v42/nativa) en vez de sumar otra. */
+ var notas=$$('.vg-tr-carrito-nota,#vg42MinimoCarrito,.vg48-minimo',modal);
+ if(txt){
+   var nota=notas[0];
+   if(!nota){nota=document.createElement('div');nota.className='vg48-minimo';
+     var totalEl=$('#cartTotal',modal),ancla=totalEl&&(totalEl.closest('.cart-total')||totalEl.parentNode);
+     if(ancla&&ancla.parentNode)ancla.parentNode.insertBefore(nota,ancla);else modal.appendChild(nota);}
+   notas.slice(1).forEach(function(n){n.remove()});
+   nota.id='vg48MinimoCarrito';nota.className='vg48-minimo';
+   nota.style.cssText='display:block;margin:10px 0;padding:10px 12px;border:1px solid rgba(255,80,80,.55);border-radius:10px;background:rgba(255,60,60,.12);color:#ffb3b3;font-weight:700;line-height:1.35';
+   if(nota.textContent!==txt)nota.textContent=txt;
+ }else notas.forEach(function(n){n.remove()});
+ var mal=bloqueado();
+ $$('button',modal).forEach(function(b){
+   if(!/ir a pagar|comprar \/ ver métodos|comprar ahora|pagar/i.test(b.textContent||''))return;
+   if(mal){b.disabled=true;b.setAttribute('aria-disabled','true');
+     b.title='Agrega '+dinero(200-t.cuenta)+' más en juegos en cuenta nueva para pagar';
+     b.style.opacity='.45';b.style.cursor='not-allowed';b.dataset.vg48Bloqueado='1';}
+   else if(b.dataset.vg48Bloqueado){b.disabled=false;b.removeAttribute('aria-disabled');
+     b.removeAttribute('title');b.style.opacity='';b.style.cursor='';delete b.dataset.vg48Bloqueado;}
+ });
+}
+/* Bloqueo real aunque otro módulo re-habilite el botón o llame directo */
+document.addEventListener('click',function(ev){
+ if(!bloqueado()||!ev.target.closest)return;
+ var b=ev.target.closest('#cartModal button');
+ if(b&&/ir a pagar|comprar \/ ver métodos|comprar ahora|pagar/i.test(b.textContent||'')){
+   ev.preventDefault();ev.stopImmediatePropagation();seguro(aplicarCarrito);
+   if(window.showToast)window.showToast(textoMinimo());
+ }
+},true);
+function envolverPago(){
+ ['openPaymentForCart'].forEach(function(n){
+   var orig=window[n];
+   if(typeof orig==='function'&&!orig.__vg48){
+     var fn=function(){if(bloqueado()){seguro(aplicarCarrito);
+       if(window.showToast)window.showToast(textoMinimo());return;}
+       return orig.apply(this,arguments)};
+     fn.__vg48=true;window[n]=fn;
+   }});
+}
+/* ================= COINS: mensaje cuando el filtro deja resto vacío ==== */
+function seccion(){var p=new URLSearchParams(location.search).get('seccion')||'';
+ return p||(document.body&&document.body.dataset&&document.body.dataset.seccion)||''}
+function maxPrecio(){
+ var v=null;seguro(function(){v=window.vgPriceMax});
+ if(v==null||v===Infinity){var i=$('#vgPrecioMax');if(i&&i.value)v=Number(i.value)}
+ if(v==null||!isFinite(v)){var on=$('#vgLatA2 [data-vg-lat="precio"].on');
+   if(on&&on.getAttribute('data-v')!=='all')v=Number(on.getAttribute('data-v'))}
+ return (v!=null&&isFinite(v)&&v>0)?Number(v):null}
+function aplicarCoins(){
+ var banners=$$('.vg-coins-banner[data-vgcoins-banner]');
+ var msg=$('#vg48CoinsMsg');
+ if(seccion()!=='gaming'&&seccion()!=='coins'){if(msg)msg.remove();return}
+ if(!banners.length){if(msg)msg.remove();return}
+ var max=maxPrecio();
+ var visibles=banners.filter(function(b){
+   return !b.classList.contains('vg47-oculto')&&!b.classList.contains('vg46-oculto')&&
+     b.style.display!=='none'&&b.offsetParent!==null});
+ if(max===null){if(msg)msg.remove();return}
+ var txt=visibles.length
+   ? 'Mostrando solo paquetes COINS hasta '+dinero(max)+'. Las demás monedas no tienen paquetes en este rango; toca «Todos los precios» para verlas todas.'
+   : 'No hay paquetes COINS hasta '+dinero(max)+'. Toca «Todos los precios» para ver todas las monedas.';
+ if(!msg){msg=document.createElement('div');msg.id='vg48CoinsMsg';
+   msg.style.cssText='margin:12px 0;padding:12px 14px;border:1px solid rgba(94,234,212,.4);border-radius:12px;background:rgba(20,184,166,.10);color:#a7f3d0;font-weight:700;line-height:1.4';
+   var primero=banners[0];primero.parentNode.insertBefore(msg,primero);}
+ if(msg.textContent!==txt)msg.textContent=txt;
+ /* el resto oculto no debe dejar hueco vacío */
+ banners.forEach(function(b){if(visibles.indexOf(b)<0)b.style.display='none';
+   else if(b.style.display==='none'&&!b.classList.contains('vg47-oculto'))b.style.display=''});
+}
+function guardias(){seguro(aplicarCarrito);seguro(envolverPago);seguro(aplicarCoins)}
+function arrancar(){guardias();setInterval(guardias,700);
+ document.addEventListener('click',function(){[0,150,500].forEach(function(ms){setTimeout(guardias,ms)})},true);
+ document.addEventListener('input',function(){setTimeout(guardias,150)},true);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
+window.__vg48={totales:totales,bloqueado:bloqueado,textoMinimo:textoMinimo,aplicarCarrito:aplicarCarrito,aplicarCoins:aplicarCoins};
+})();
+
+</script>
 </body>
 </html>
