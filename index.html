@@ -86116,5 +86116,1001 @@ window.__vg48={totales:totales,bloqueado:bloqueado,textoMinimo:textoMinimo,aplic
 })();
 
 </script>
+<script id="vg-tienda-bugs-v52-busqueda">
+/* vg-tienda-bugs-v52-busqueda — fragmento SIN desplegar.
+   Base: tienda-bugs-v51/index.html md5
+   aa319b217d0ff021d40c2315a84cbc6c (servida en Prueba1).
+   Integración prevista: último <script> antes del ÚLTIMO </body>
+   (el archivo tiene dos), DESPUÉS de vg-tienda-bugs-v51-*.
+   Autónomo e idempotente. NUNCA envuelve window.fetch (accessor
+   con guardia de vg-cuentas-interna-v35-early; envolverlo
+   recursa, v42/v43): solo lo LLAMA, y con parte=pagina, que la
+   guardia deja pasar al fetch nativo.
+
+   Defecto: buscador global «Halo5» (v51 lo normaliza a «Halo 5»
+   en la caja) mostraba Halo Infinite código $455 y Créditos Halo
+   Infinite $70, sin los Halo 5 de Xbox Cuentas ($75/$565).
+   Causa real (reproducida en Chrome headless local contra la API
+   real de Prueba1, base v51): el catálogo de Cuentas ya NO vive
+   en memoria en el inicio. vg-cuentas-interna-v35-early devuelve
+   vacío a propósito el fetch pelado /api/catalogo-retro-tr y la
+   sección carga por servidor (parte=pagina), así que
+   vgTR.state.juegos queda [] (listo=false), el índice extra
+   vgExtraSearchIndex() no trae entradas Xbox Cuentas y
+   __vg50Busqueda.exactosXbox(['halo','5']) devuelve []: v50/v51
+   solo inyectan exactos y retiran falsos positivos cuando hay
+   exactos en memoria, y no hay ninguno. El panel pinta entonces
+   los falsos por descripción («500 créditos» casa el token 5
+   por prefijo; Halo Infinite casa «halo» + descripción).
+   Con «Halo 5» con espacio pasaba lo mismo; «Halo» solo tampoco
+   traía ningún Cuentas. No era la normalización de v51 (la caja
+   sí queda «Halo 5»), era la fuente de exactos seca.
+
+   Arreglo: los exactos de Xbox Cuentas se piden al servidor con
+   la MISMA ruta de la sección (parte=pagina&busqueda=<consulta
+   normalizada>, por_pagina=30), se filtran por título exacto
+   (cada token casa una palabra del título; el número casa la
+   palabra entera o su romano, no el prefijo de «500»), se
+   mezclan con los exactos en memoria de v50 (código y, si algún
+   día vuelve, Cuentas) y se inyectan primero (Cuentas antes que
+   código, como v46/v50) con data-vg50-grupo/slug. El clic en el
+   exacto Cuentas lo lleva v52 con el juego crudo del servidor
+   (vg37Ficha, la ficha real de la sección): el destino de v50
+   llama vgxrVer(slug) contra el mismo catálogo en memoria vacío
+   y no abría nada. Si hay
+   exactos y la consulta trae número, se retiran los resultados
+   cuyo título no trae ese número (fuera Halo Infinite y
+   Créditos en «Halo5»/«Halo 5»). La cabecera cuenta lo
+   realmente mostrado, como v50.
+   La búsqueda del servidor es por frase («Halo Guardians» da 0
+   porque el título es «Halo 5: Guardians»): si la frase no trae
+   exactos y hay más de un token, se reintenta una vez con el
+   token alfabético más largo y se filtra por título en local.
+   Una petición por consulta estable (debounce 250 ms, caché
+   5 min, en-vuelo deduplicado, fallo cacheado 30 s); nada se
+   pide sin panel/consulta o con consultas genéricas de
+   plataforma («xbox», «xbox one»…).
+
+   No se rompe: «Halo» conserva Infinite código + Créditos y suma
+   los Halo de Cuentas primero; «Halo Infinite» conserva código
+   + Créditos y suma su Cuentas; «créditos» no trae exactos de
+   Cuentas y el panel queda intacto (sin número en la consulta
+   nunca se retira nada). */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV52Busqueda) return;
+  window.__vgTiendaBugsV52Busqueda = true;
+
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dinero(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN';
+  }
+  function llano(s) {
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  /* v51 ya normaliza la caja; esto cubre el valor programático
+     («Halo5» puesto por código) y no depende de que v51 exista. */
+  function normalizar(q) {
+    var s = String(q == null ? '' : q);
+    var v51 = seguro(function () {
+      return window.__vg51Busqueda &&
+        window.__vg51Busqueda.normalizarConsulta;
+    });
+    if (typeof v51 === 'function') return v51(s);
+    return s.replace(/([A-Za-zÀ-ÖØ-öø-ÿ])[-_](?=[0-9])/g, '$1 ')
+      .replace(/([A-Za-zÀ-ÖØ-öø-ÿ]{2,})([0-9])/g, '$1 $2')
+      .replace(/([0-9])([A-Za-zÀ-ÖØ-öø-ÿ]{2,})/g, '$1 $2');
+  }
+
+  var VACIAS = { de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, un: 1,
+    una: 1, y: 1, o: 1, a: 1, en: 1, con: 1, para: 1, por: 1,
+    the: 1, of: 1, and: 1, for: 1, to: 1, in: 1, on: 1 };
+  /* Consulta solo-plataforma/genérica: no pedir ni inyectar
+     Cuentas al azar («xbox» trae 497 por frase). */
+  var GENERICAS = { xbox: 1, one: 1, series: 1, '360': 1, cuenta: 1,
+    cuentas: 1, codigo: 1, juego: 1, juegos: 1, nuevo: 1, nueva: 1 };
+  var ROMANO = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6',
+    vii: '7', viii: '8', ix: '9', x: '10', xi: '11', xii: '12' };
+  var ARABIGO = { '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v',
+    '6': 'vi', '7': 'vii', '8': 'viii', '9': 'ix', '10': 'x',
+    '11': 'xi', '12': 'xii' };
+
+  function tokensDe(qNorm) {
+    return llano(qNorm).split(' ').filter(function (t) {
+      return t && !VACIAS[t] && (t.length > 1 || /^[0-9]$/.test(t));
+    });
+  }
+  function consultaUtil(qNorm, tokens) {
+    if (!qNorm || qNorm.length < 2 || !tokens.length) return false;
+    if (!tokens.some(function (t) { return /[a-z]/.test(t) && t.length >= 2; })) {
+      return false;
+    }
+    if (tokens.every(function (t) { return GENERICAS[t]; })) return false;
+    if (tokens.length === 1 && tokens[0].length < 3) return false;
+    return true;
+  }
+  /* Título exacto: cada token casa una palabra del título. El
+     número (o su romano) casa la palabra ENTERA: «500» no es el
+     5 de «Halo 5». La palabra casa por prefijo («halo» en
+     «halo», «guard» en «guardians»), como v50. */
+  function tituloCasa(titulo, tokens) {
+    var palabras = llano(titulo).split(' ').filter(Boolean);
+    return tokens.every(function (tok) {
+      if (/^[0-9]+$/.test(tok)) {
+        var variantes = [tok];
+        if (ARABIGO[tok]) variantes.push(ARABIGO[tok]);
+        return palabras.some(function (pal) {
+          return variantes.indexOf(pal) >= 0;
+        });
+      }
+      var vars = [tok];
+      if (ROMANO[tok]) vars.push(ROMANO[tok]);
+      return palabras.some(function (pal) {
+        return vars.some(function (v) {
+          return /^[0-9]+$/.test(v) ? pal === v : pal.indexOf(v) === 0;
+        });
+      });
+    });
+  }
+  function tituloTraeNumero(titulo, numeros) {
+    return tituloCasa(titulo, numeros);
+  }
+
+  /* ================= Exactos de Cuentas por servidor ============ */
+  var cache = {};      /* qNorm -> {exactos:[], t:ms, fallo:bool} */
+  var enVuelo = {};    /* qNorm -> Promise */
+  var TTL_OK = 5 * 60 * 1000;
+  var TTL_FALLO = 30 * 1000;
+
+  function pedirPagina(busqueda) {
+    var url = '/api/catalogo-retro-tr?parte=pagina&pagina=1' +
+      '&por_pagina=30&busqueda=' + encodeURIComponent(busqueda);
+    return window.fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+        return r.json();
+      })
+      .then(function (d) {
+        return (d && Array.isArray(d.juegos)) ? d.juegos : [];
+      });
+  }
+  function aExactos(juegos, tokens) {
+    var salida = [];
+    (juegos || []).forEach(function (g) {
+      if (!g || !g.title || !tituloCasa(g.title, tokens)) return;
+      salida.push({
+        grupo: 'tr', title: g.title, image: g.image || 'portada.png',
+        precio: Number(g.venta_mxn || 0), slug: g.slug || '',
+        descripcion: (g.platform || 'Xbox') + ' · cuenta nueva',
+        categoria: 'Xbox Cuentas', g: g
+      });
+    });
+    return salida;
+  }
+  function buscarCuentas(qNorm, tokens) {
+    var ahora = Date.now();
+    var enCache = cache[qNorm];
+    if (enCache && ahora - enCache.t < (enCache.fallo ? TTL_FALLO : TTL_OK)) {
+      return Promise.resolve(enCache.exactos);
+    }
+    if (enVuelo[qNorm]) return enVuelo[qNorm];
+    var promesa = pedirPagina(qNorm).then(function (juegos) {
+      var exactos = aExactos(juegos, tokens);
+      if (exactos.length || tokens.length < 2) return exactos;
+      /* La frase del servidor no casó («Halo Guardians»): un
+         reintento con el token alfabético más largo y filtro
+         exacto por título en local. */
+      var largo = tokens.filter(function (t) {
+        return /[a-z]/.test(t) && t.length >= 3;
+      }).sort(function (a, b) { return b.length - a.length; })[0];
+      if (!largo || llano(qNorm) === largo) return exactos;
+      return pedirPagina(largo).then(function (juegos2) {
+        return aExactos(juegos2, tokens);
+      });
+    }).then(function (exactos) {
+      cache[qNorm] = { exactos: exactos, t: Date.now(), fallo: false };
+      delete enVuelo[qNorm];
+      return exactos;
+    }, function () {
+      /* Sin red/API: el panel queda como estaba; no martillar. */
+      cache[qNorm] = { exactos: [], t: Date.now(), fallo: true };
+      delete enVuelo[qNorm];
+      return [];
+    });
+    enVuelo[qNorm] = promesa;
+    return promesa;
+  }
+  function exactosCacheados(qNorm) {
+    var enCache = cache[qNorm];
+    if (!enCache) return null;
+    if (Date.now() - enCache.t >= (enCache.fallo ? TTL_FALLO : TTL_OK)) {
+      return null;
+    }
+    return enCache.exactos;
+  }
+
+  /* Exactos totales: Cuentas por servidor + memoria v50
+     (código; Cuentas si volviera a memoria), sin duplicados,
+     Cuentas primero y tope 6 por grupo, como v50. */
+  function exactosTotales(qNorm, tokens) {
+    var deServidor = exactosCacheados(qNorm);
+    if (deServidor === null) return null; /* aún no llegan */
+    var porClave = {}, salida = [];
+    function agregar(item) {
+      if (!item || !item.title) return;
+      /* v50 casa el número por prefijo («500»): revalidar con la
+         regla estricta para no inyectar falsos exactos. */
+      if (!tituloCasa(item.title, tokens)) return;
+      var clave = item.grupo + '|' + llano(item.title);
+      if (porClave[clave]) return;
+      porClave[clave] = 1;
+      salida.push(item);
+    }
+    deServidor.forEach(agregar);
+    var deMemoria = seguro(function () {
+      return (window.__vg50Busqueda &&
+        typeof window.__vg50Busqueda.exactosXbox === 'function')
+        ? (window.__vg50Busqueda.exactosXbox(tokens) || []) : [];
+    }) || [];
+    deMemoria.forEach(agregar);
+    var orden = { tr: 0, xbox: 1 };
+    salida.sort(function (a, b) {
+      return ((orden[a.grupo] == null ? 2 : orden[a.grupo]) -
+              (orden[b.grupo] == null ? 2 : orden[b.grupo])) ||
+        (a.title.length - b.title.length) || (a.precio - b.precio);
+    });
+    var porGrupo = {};
+    return salida.filter(function (item) {
+      porGrupo[item.grupo] = (porGrupo[item.grupo] || 0) + 1;
+      return porGrupo[item.grupo] <= 6;
+    });
+  }
+
+  function itemHTML(item) {
+    var entrega = item.grupo === 'tr'
+      ? 'SE ENTREGA EN CUENTA NUEVA' : 'SE ENTREGA EN CÓDIGO';
+    var destino = item.idIndice != null
+      ? ' onclick="openSearchResultProduct(' + Number(item.idIndice) + ')"'
+      : ' data-vg50-grupo="' + item.grupo + '" data-vg50-slug="' +
+        esc(item.slug || '') + '" data-vg50-titulo="' + esc(item.title) + '"';
+    return '<article class="search-result-item" data-vg52-exacto="1"' +
+      destino + '>' +
+      '<div class="search-result-thumb"><img loading="lazy" ' +
+      'decoding="async" src="' + esc(item.image) + '" alt="' +
+      esc(item.title) + '" referrerpolicy="no-referrer" ' +
+      'onerror="this.src=\'portada.png\'"></div>' +
+      '<div class="search-result-main"><strong>' + esc(item.title) +
+      '</strong><p>' + esc(item.descripcion) + '</p>' +
+      '<div class="search-result-tags">' +
+      '<span class="search-result-tag">' + esc(item.categoria) + '</span>' +
+      '<span class="search-result-tag vg-busq-entrega">' + entrega +
+      '</span>' +
+      '<span class="search-result-tag">Entrega 20 min - 2 hrs</span>' +
+      '</div></div>' +
+      '<div class="search-result-side"><div class="from">Desde</div>' +
+      '<div class="price">' + dinero(item.precio) + '</div></div>' +
+      '</article>';
+  }
+
+  /* ================= Reparación del panel global ================ */
+  var ultimaFirma = '';
+  function repararPanel() {
+    var panel = document.getElementById('searchResultsPanel');
+    if (!panel || !panel.classList.contains('active')) return;
+    var caja = document.getElementById('globalSearch');
+    var q = caja ? String(caja.value || '').trim() : '';
+    if (!q) return;
+    var qNorm = normalizar(q).trim();
+    var tokens = tokensDe(qNorm);
+    if (!consultaUtil(qNorm, tokens)) return;
+
+    var exactos = exactosTotales(qNorm, tokens);
+    if (exactos === null) {
+      /* Pedir con el mismo debounce del tecleo (la guardia no
+         dispara una petición por consulta intermedia tipo
+         «Hal»); al llegar, programarPedido repinta con la
+         consulta vigente en la caja. */
+      programarPedido();
+      return;
+    }
+    if (!exactos.length) return; /* sin exactos: panel intacto */
+
+    var items = Array.prototype.slice.call(
+      panel.querySelectorAll('.search-result-item'));
+    var firma = qNorm + '|' + items.map(function (it) {
+      var s = it.querySelector('strong');
+      return llano(s && s.textContent);
+    }).join(',') + '|' + exactos.map(function (e) {
+      return e.grupo + ':' + llano(e.title) + ':' + e.precio;
+    }).join(',');
+    var cabecera = panel.querySelector('.search-results-head small');
+    var conteoOk = cabecera &&
+      cabecera.textContent.indexOf(items.length + ' coincidencia') === 0;
+    if (firma === ultimaFirma && conteoOk) return;
+
+    var cambio = false;
+    /* Fuera falsos positivos por descripción: con exactos y
+       número en la consulta, el título mostrado debe traer ese
+       número entero («Halo Infinite»/«Créditos Halo Infinite»
+       fuera en «Halo 5»). Sin número no se retira nada. */
+    var numeros = tokens.filter(function (t) { return /^[0-9]+$/.test(t); });
+    if (numeros.length) {
+      items.slice().forEach(function (it) {
+        var s = it.querySelector('strong');
+        var titulo = s && s.textContent;
+        if (titulo && !tituloTraeNumero(titulo, numeros)) {
+          it.remove();
+          cambio = true;
+        }
+      });
+      items = Array.prototype.slice.call(
+        panel.querySelectorAll('.search-result-item'));
+    }
+
+    var mostrados = {};
+    items.forEach(function (it) {
+      var s = it.querySelector('strong');
+      var tags = llano(it.textContent);
+      var grupo = /cuenta nueva|xbox cuentas/.test(tags) ? 'tr'
+        : /en codigo|xbox one/.test(tags) ? 'xbox' : 'serv';
+      mostrados[grupo + '|' + llano(s && s.textContent)] = 1;
+    });
+    var faltan = exactos.filter(function (item) {
+      return !mostrados[item.grupo + '|' + llano(item.title)];
+    });
+    if (faltan.length) {
+      var lista = panel.querySelector('.search-result-list');
+      if (!lista) {
+        var sin = panel.querySelector('.search-no-results');
+        if (sin) sin.remove();
+        lista = document.createElement('div');
+        lista.className = 'search-result-list';
+        panel.appendChild(lista);
+      }
+      var html = '';
+      var grupoPrevio = null;
+      faltan.forEach(function (item) {
+        if (item.grupo === 'tr' && item.slug && item.g) {
+          crudoPorSlug[item.slug] = item.g;
+        }
+        if (item.grupo !== grupoPrevio) {
+          grupoPrevio = item.grupo;
+          html += '<div class="vg-busq-grupo-titulo">' +
+            (item.grupo === 'tr'
+              ? 'Xbox Cuentas — cuenta nueva'
+              : 'Xbox One / Series — código') + '</div>';
+        }
+        html += itemHTML(item);
+      });
+      /* Exactos primero; v46 reordena por grupo (tr primero) y
+         deduplica en su guardia, sin pelear con esto. */
+      lista.insertAdjacentHTML('afterbegin', html);
+      cambio = true;
+    }
+
+    items = Array.prototype.slice.call(
+      panel.querySelectorAll('.search-result-item'));
+    if (cabecera) {
+      var texto = items.length
+        ? items.length + ' coincidencia(s) para "' + q + '"'
+        : 'Sin coincidencias para "' + q + '"';
+      if (cabecera.textContent !== texto) {
+        cabecera.textContent = texto;
+        cambio = true;
+      }
+    }
+    panel.classList.toggle('vg49-sin-resultados', !items.length);
+    ultimaFirma = firma;
+    if (cambio) {
+      /* v46/v49/v50 pueden reordenar/deduplicar lo inyectado:
+         una pasada más deja el conteo sobre lo final mostrado.
+         Si un pintor repinta el panel sin exactos, la firma
+         cambia y la guardia vuelve a inyectar. */
+      ultimaFirma = '';
+      setTimeout(function () { seguro(repararPanel); }, 350);
+    }
+  }
+
+  /* Destino del exacto Cuentas inyectado por v52: el handler de
+     v50 llama vgxrVer(slug), que busca en el catálogo en memoria
+     (vacío en el inicio, misma raíz del defecto) y no abre nada.
+     Con el juego crudo del servidor se abre la ficha real de la
+     sección (vg37Ficha, como el clic en tarjeta .vg35-card) y la
+     búsqueda interna queda en el título, para que al cerrar la
+     ficha la sección muestre ese juego. Captura en window: corre
+     antes que el handler de v50 en document. Los exactos código
+     y los inyectados por v50 siguen su camino de siempre. */
+  var crudoPorSlug = {};
+  window.addEventListener('click', function (ev) {
+    var it = ev.target && ev.target.closest &&
+      ev.target.closest('.search-result-item[data-vg52-exacto][data-vg50-grupo]');
+    if (!it) return;
+    var grupo52 = it.getAttribute('data-vg50-grupo');
+    var slug52 = it.getAttribute('data-vg50-slug');
+    var crudo = slug52 && crudoPorSlug[slug52];
+    if (grupo52 === 'tr' && crudo &&
+        typeof window.vg37Ficha === 'function') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var panel52 = document.getElementById('searchResultsPanel');
+      if (panel52) { panel52.classList.remove('active'); panel52.innerHTML = ''; }
+      var caja52 = document.getElementById('globalSearch');
+      if (caja52) { caja52.value = ''; caja52.blur(); }
+      if (typeof window.showSection === 'function') {
+        seguro(function () { window.showSection('retro'); });
+      }
+      setTimeout(function () {
+        var interno = document.getElementById('vg35Buscar');
+        if (interno && crudo.title && interno.value !== crudo.title) {
+          interno.value = crudo.title;
+          interno.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        var el = document.createElement('div');
+        el.setAttribute('data-g', JSON.stringify(crudo));
+        seguro(function () { window.vg37Ficha(el); });
+      }, 350);
+      return;
+    }
+    if (window.__vg50Busqueda) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var grupo = it.getAttribute('data-vg50-grupo');
+    var slug = it.getAttribute('data-vg50-slug');
+    var titulo = it.getAttribute('data-vg50-titulo') || '';
+    var panel = document.getElementById('searchResultsPanel');
+    if (panel) { panel.classList.remove('active'); panel.innerHTML = ''; }
+    var caja = document.getElementById('globalSearch');
+    if (caja) { caja.value = ''; caja.blur(); }
+    if (grupo === 'tr') {
+      if (typeof window.showSection === 'function') {
+        seguro(function () { window.showSection('retro'); });
+      }
+      if (slug && typeof window.vgxrVer === 'function') {
+        setTimeout(function () { seguro(function () { window.vgxrVer(slug); }); }, 320);
+      } else {
+        setTimeout(function () {
+          var interno = document.getElementById('vg35Buscar');
+          if (interno && titulo) {
+            interno.value = titulo;
+            interno.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }, 400);
+      }
+    } else if (slug && typeof window.vgXboxFijar === 'function') {
+      seguro(function () { window.vgXboxFijar(slug); });
+    } else if (typeof window.showSection === 'function') {
+      seguro(function () { window.showSection('xbox'); });
+    }
+  }, true);
+
+  /* Guardias acotadas como v46-v51: observer solo del panel,
+     input con debounce (pide exactos de la consulta estable) e
+     intervalo corto. Sin observer de todo el body. */
+  var reparando = false;
+  function guardia() {
+    if (reparando) return;
+    reparando = true;
+    seguro(repararPanel);
+    reparando = false;
+  }
+  var pendiente = null;
+  function programar() {
+    if (pendiente) return;
+    pendiente = setTimeout(function () { pendiente = null; guardia(); }, 60);
+  }
+  var pedirTimer = null;
+  function programarPedido() {
+    if (pedirTimer) clearTimeout(pedirTimer);
+    pedirTimer = setTimeout(function () {
+      pedirTimer = null;
+      var caja = document.getElementById('globalSearch');
+      var qNorm = caja ? normalizar(String(caja.value || '')).trim() : '';
+      var tokens = tokensDe(qNorm);
+      if (!consultaUtil(qNorm, tokens)) return;
+      if (exactosCacheados(qNorm) !== null) { guardia(); return; }
+      buscarCuentas(qNorm, tokens).then(function () { guardia(); });
+    }, 250);
+  }
+  function arrancar() {
+    guardia();
+    seguro(function () {
+      var panel = document.getElementById('searchResultsPanel');
+      if (panel && typeof MutationObserver === 'function') {
+        new MutationObserver(programar)
+          .observe(panel, { childList: true, subtree: true });
+      }
+    });
+    setInterval(guardia, 900);
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'globalSearch') {
+        ultimaFirma = '';
+        programarPedido();
+        [0, 150, 450].forEach(function (ms) { setTimeout(guardia, ms); });
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg52Busqueda = {
+    repararPanel: repararPanel,
+    buscarCuentas: function (q) {
+      var qNorm = normalizar(q).trim();
+      return buscarCuentas(qNorm, tokensDe(qNorm));
+    },
+    exactosTotales: function (q) {
+      var qNorm = normalizar(q).trim();
+      return exactosTotales(qNorm, tokensDe(qNorm));
+    },
+    normalizar: normalizar,
+    tituloCasa: tituloCasa
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v52-tira">
+/* vg-tienda-bugs-v52 tira cruzada Xbox código (fragmento, SIN desplegar).
+   Integración prevista: pegar como ÚLTIMO <script> antes del ÚLTIMO
+   </body>, DESPUÉS de los módulos v51. Autónomo e idempotente
+   (window.__vgTiendaBugsV52Tira, window.__vg52Tira para pruebas):
+   sin función Vercel nueva, sin API/DB, cero red y nunca envuelve
+   la función de red global (accessor con guardia que recursa).
+
+   La tira identificada en el DOM real de la v51 es #vgX95Extra
+   («Xbox One / Series — código», vg-xbox-seccion-fase91-js): la
+   fila cruzada de resultados en código que pintarExtraBusqueda()
+   inserta DESPUÉS de #productsGrid cuando hay búsqueda global
+   (>= 2 letras) fuera de la sección Xbox. Su hermana es la nota
+   #vgX95SinCodigos. Causa de que persistiera en COINS / Hasta $100:
+
+   1) Nadie la retira al cambiar de sección. El envoltorio de
+      showSection de fase91, al salir de Xbox, solo esconde el pie
+      y quita los filtros de género (esconderPie/quitarFiltros) y
+      vgXboxLimpiarFiltros (registrado en vgLimpiadoresDeSeccion,
+      que limpiarBusqueda() corre en cada showSection) tampoco la
+      toca. La única limpieza era pintarExtraBusqueda() al correr
+      el envoltorio de renderProducts de fase91… pero vg-coins-v6
+      se instaló DESPUÉS y su envoltorio de renderProducts, en
+      COINS (gaming), pinta las monedas y RETORNA sin llamar al
+      original: la cadena nunca llega a fase91. Resultado medido
+      en Chrome headless sobre la v51: buscar «Halo» en Todo crea
+      la tira; clic en COINS la deja visible (932x69, búsqueda ya
+      limpia, 7 monedas) y «Hasta $100» la deja entera (932x445)
+      con tarjetas por encima del tope junto a la única moneda
+      que sí pasa el filtro. Lo mismo aplica a cualquier sección
+      cuyo pintado cortocircuita renderProducts (COINS es el caso
+      reportado) y a la nota «sin códigos».
+   2) Al filtrar por precio donde la tira sí vive (búsqueda en
+      Todo/Streaming/Software/Cuentas), fase91 solo mira
+      window.vgPriceMax (topeDePrecio): el rango «Rango»/chips
+      paso2 vive en el let léxico + inputs y pone
+      window.vgPriceMax = Infinity, así que un «Hasta $100» por
+      chip/input dejaba tarjetas caras en la tira.
+
+   Arreglo, sin matar su función donde sí vive:
+   - La tira (y su nota) solo es válida con búsqueda global
+     vigente (>= 2 letras) y fuera de COINS (gaming) y de Xbox
+     código (xbox, donde la sección ya es esa). Fuera de ahí se
+     retira del DOM; fase91 la repinta sola en la próxima
+     búsqueda/render que la pida, porque su pintor sigue intacto.
+   - Donde sí vive, sus tarjetas se filtran por el rango de
+     precio real de la sesión (la secuencia lateral/chip/input
+     de v50 si está; si no, intersección de lateral, chips,
+     inputs y estado léxico/global), reversible: al ampliar el
+     rango vuelven, el botón cuenta solo las visibles y si
+     ninguna pasa la tira se esconde entera.
+   - Defensa de la misma familia: el banner Game Pass
+     #vgGpBanner/.vg-gp-banner («DESTACADO · XBOX CÓDIGO», fuera
+     de la rejilla) y las tarjetas .vg-gp-xbox-card de
+     #productsGrid solo viven en Xbox código; fuera se retiran
+     (vg-coins-v6 / vg-gp-seccion-js los repintan al volver) y
+     dentro respetan búsqueda, plataforma, género y el mismo
+     rango de precio. En las rutas probadas (cat-btn, móvil,
+     Atrás/Adelante, cambio inmediato, lateral Hasta $100) la v51
+     ya los limpiaba; esto cubre rutas que no pasan por esos
+     envoltorios sin cambiar su comportamiento en Xbox.
+
+   Disparo: envoltorios propios sobre showSection/renderProducts/
+   vgXboxPintarExtra (conservan this/argumentos/retorno y corren
+   la guardia al salir), MutationObserver que solo reacciona si
+   entra un nodo de la familia, clic/input/change/popstate y un
+   intervalo corto de respaldo. Todo barato e idempotente: si no
+   hay nodos de la familia, la guardia no toca el DOM. */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV52Tira) return;
+  window.__vgTiendaBugsV52Tira = true;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  }
+  function seguro(fn) { try { return fn(); } catch (e) {} }
+  function norm(v) {
+    return String(v || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  var SEL_EXTRA = '#vgX95Extra';
+  var SEL_NOTA = '#vgX95SinCodigos';
+  var SEL_GP_BANNER = '#vgGpBanner, .vg-gp-banner';
+  var SEL_GP_CARDS = '#productsGrid .vg-gp-xbox-card';
+  var SEL_FAMILIA = '#vgX95Extra, #vgX95SinCodigos, #vgGpBanner, ' +
+    '.vg-gp-banner, .vg-gp-xbox-card';
+
+  /* ---------- sección y búsqueda vigentes ---------- */
+  function seccion() {
+    var cat = '';
+    seguro(function () { cat = String(window.activeCategory || ''); });
+    if (!cat) {
+      seguro(function () {
+        cat = new URLSearchParams(location.search).get('seccion') || '';
+      });
+    }
+    cat = String(cat || 'all').toLowerCase();
+    return {
+      coins: 'gaming', gaming: 'gaming',
+      'xbox-one-series': 'xbox', xbox: 'xbox',
+      'xbox-cuentas': 'retro', retro: 'retro',
+      'actas-gob': 'actas', inicio: 'all', todos: 'all'
+    }[cat] || cat;
+  }
+  function busquedaGlobal() {
+    var caja = document.getElementById('globalSearch');
+    return String((caja && caja.value) || '').trim();
+  }
+
+  /* ---------- rango de precio real de la sesión (MXN) ---------- */
+  function lexVal(cual) {
+    try {
+      var v = cual === 'min' ? vgPriceMin : vgPriceMax;
+      return (typeof v === 'number' && isFinite(v)) ? v : null;
+    } catch (e) { return null; }
+  }
+  function tasaUSD() {
+    var t = seguro(function () {
+      return typeof window.vgTasaUSD === 'function'
+        ? Number(window.vgTasaUSD()) : 0;
+    });
+    return (t && isFinite(t) && t > 0) ? t : 0;
+  }
+  function inputMXN(id) {
+    var i = document.getElementById(id);
+    if (!i || i.value === '') return null;
+    var n = Number(i.value);
+    if (!isFinite(n)) return null;
+    /* v50 marca en qué moneda está escrito el valor del input */
+    if (i.dataset && i.dataset.vg50Moneda === 'USD') {
+      var t = tasaUSD();
+      return t ? n * t : null;
+    }
+    return n;
+  }
+  function rango() {
+    /* La secuencia lateral/chip/input de v50 manda si está: es la
+       misma fuente que filtra COINS y evita que un mínimo/tope
+       heredado de otra superficie vacíe o resucite tarjetas. */
+    var r50 = seguro(function () {
+      return window.__vg50Coins && typeof window.__vg50Coins.rango === 'function'
+        ? window.__vg50Coins.rango() : null;
+    });
+    if (r50 && typeof r50.max === 'number') {
+      return {
+        min: Number(r50.min) > 0 ? Number(r50.min) : 0,
+        max: r50.max
+      };
+    }
+    var min = 0, max = Infinity;
+    var lat = $('#vgLatA2 [data-vg-lat="precio"].on');
+    var latV = lat && lat.getAttribute('data-v');
+    if (latV && latV !== 'all' && isFinite(Number(latV))) {
+      max = Math.min(max, Number(latV));
+    }
+    var chip = $('.vg-paso2-chip.active');
+    if (chip) {
+      var cMin = chip.getAttribute('data-min');
+      var cMax = chip.getAttribute('data-max');
+      if (cMin !== '' && cMin !== null && isFinite(Number(cMin))) {
+        min = Math.max(min, Number(cMin));
+      }
+      if (cMax !== '' && cMax !== null && isFinite(Number(cMax))) {
+        max = Math.min(max, Number(cMax));
+      }
+    }
+    var fchip = $('.vg-filter-chip.active');
+    var fV = fchip && fchip.getAttribute('data-price');
+    if (fV && fV !== 'all' && isFinite(Number(fV))) {
+      max = Math.min(max, Number(fV));
+    }
+    [lexVal('min'), inputMXN('vgPrecioMin')].forEach(function (v) {
+      if (v !== null && v > min) min = v;
+    });
+    [lexVal('max'), inputMXN('vgPrecioMax'),
+     (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax))
+       ? window.vgPriceMax : null].forEach(function (v) {
+      if (v !== null && v < max) max = v;
+    });
+    if (min > max) min = 0; /* heredado imposible: manda el «Hasta» */
+    return { min: min, max: max };
+  }
+  function enRango(precio, r) {
+    if (precio === null || precio === undefined) return true;
+    if (precio < r.min || precio > r.max) return false;
+    /* el rango paso2 léxico también cuenta aunque otra superficie
+       haya puesto el global en Infinity */
+    var okPaso2 = seguro(function () {
+      return typeof window.vgPaso2EnRango === 'function'
+        ? window.vgPaso2EnRango(precio) : true;
+    });
+    return okPaso2 !== false;
+  }
+
+  /* ---------- precio pintado de un nodo (MXN) ---------- */
+  function precioDeTexto(txt) {
+    var ms = [], m, re = /\$\s*([\d,]+(?:\.\d+)?)\s*(MXN|USD)?/gi;
+    while ((m = re.exec(String(txt || '')))) {
+      ms.push({
+        n: Number(m[1].replace(/,/g, '')),
+        cur: (m[2] || 'MXN').toUpperCase()
+      });
+    }
+    ms = ms.filter(function (x) { return isFinite(x.n) && x.n > 0; });
+    if (!ms.length) return null;
+    /* el precio de venta es el menor; el de lista va tachado y es
+       mayor. Si hay importes MXN se prefieren (el equivalente USD
+       que agrega el conversor no es otro precio). */
+    var mxn = ms.filter(function (x) { return x.cur === 'MXN'; });
+    var lista = mxn.length ? mxn : ms;
+    var elegido = lista[0];
+    lista.forEach(function (x) { if (x.n < elegido.n) elegido = x; });
+    if (elegido.cur === 'USD') {
+      var t = tasaUSD();
+      return t ? Math.round(elegido.n * t) : null;
+    }
+    return elegido.n;
+  }
+  function precioNodo(el) {
+    var span = $('.vg-xbox-price, .vg-gp-precio', el);
+    var p = span ? precioDeTexto(span.textContent) : null;
+    return p !== null ? p : precioDeTexto(el.textContent);
+  }
+
+  /* ---------- CSS propio (solo esconde lo que la guardia marca) ---------- */
+  var estilo = document.createElement('style');
+  estilo.id = 'vg-tienda-bugs-v52-tira-css';
+  estilo.textContent =
+    '.vg52-tira-oculta{display:none!important}' +
+    'html.vg52-gp-fuera #vgGpBanner,' +
+    'html.vg52-gp-fuera .vg-gp-banner,' +
+    'html.vg52-gp-fuera #productsGrid .vg-gp-xbox-card' +
+    '{display:none!important}';
+  (document.head || document.documentElement).appendChild(estilo);
+
+  /* ---------- la tira cruzada #vgX95Extra y su nota ---------- */
+  function extraValida(sec, q) {
+    /* Vive en resultados de búsqueda fuera de Xbox código; en
+       COINS nunca (es el defecto) y sin búsqueda vigente tampoco:
+       cambiar de sección limpia la caja, así que la tira de la
+       búsqueda anterior no debe quedarse en la sección nueva. */
+    return q.length >= 2 && sec !== 'gaming' && sec !== 'xbox';
+  }
+  function aplicarExtra(sec, q, r) {
+    var extra = $(SEL_EXTRA);
+    var nota = $(SEL_NOTA);
+    if (!extraValida(sec, q)) {
+      if (extra) extra.remove();
+      if (nota) nota.remove();
+      return;
+    }
+    if (!extra) return;
+    var tarjetas = $$('.vg-x95-grid > *', extra);
+    if (!tarjetas.length) tarjetas = $$('.vg-xbox-game-card', extra);
+    var visibles = 0;
+    tarjetas.forEach(function (card) {
+      var ok = enRango(precioNodo(card), r);
+      card.classList.toggle('vg52-tira-oculta', !ok);
+      if (ok) visibles++;
+    });
+    extra.classList.toggle('vg52-tira-oculta',
+      tarjetas.length > 0 && visibles === 0);
+    var boton = $('.vg-x95-ir', extra);
+    if (boton && tarjetas.length) {
+      var texto = visibles === 1
+        ? 'Ver el que coincide →'
+        : 'Ver los ' + visibles + ' que coinciden →';
+      if (boton.textContent !== texto) boton.textContent = texto;
+    }
+  }
+
+  /* ---------- banner/tarjetas Game Pass (misma familia) ---------- */
+  function gpOk(el, q, r) {
+    var platFila = $('#vgLatA2 [data-vg-lat="platx"].on');
+    var plat = platFila ? platFila.getAttribute('data-v') : 'todos';
+    if (plat && plat !== 'todos' && plat !== 'all' &&
+        !/one.*series|series.*one/i.test(plat)) return false;
+    var genFila = $('#vgLatA2 [data-vg-lat="gen"].on');
+    var gen = genFila ? genFila.getAttribute('data-v') : 'todos';
+    if (gen && gen !== 'todos' && gen !== 'all') return false;
+    if (!enRango(precioNodo(el), r)) return false;
+    if (q) {
+      var texto = norm(el.textContent) + ' game pass ultimate xbox codigo';
+      var tokens = norm(q).split(/\s+/).filter(Boolean);
+      for (var i = 0; i < tokens.length; i++) {
+        if (texto.indexOf(tokens[i]) < 0) return false;
+      }
+    }
+    return true;
+  }
+  function aplicarGP(sec, r) {
+    var banners = $$(SEL_GP_BANNER);
+    var tarjetas = $$(SEL_GP_CARDS);
+    if (sec !== 'xbox') {
+      /* Fuera de Xbox código no viven: se retiran y sus escritores
+         (vg-coins-v6 / vg-gp-seccion-js) los repintan al volver.
+         La clase de <html> también se limpia para no tapar el
+         banner legítimo cuando la sección vuelva a ser Xbox. */
+      banners.forEach(function (el) { el.remove(); });
+      tarjetas.forEach(function (el) { el.remove(); });
+      document.documentElement.classList.remove('vg52-gp-fuera');
+      return;
+    }
+    if (!banners.length && !tarjetas.length) {
+      document.documentElement.classList.remove('vg52-gp-fuera');
+      return;
+    }
+    var cajaXbox = document.getElementById('vgBuscadorXboxInput');
+    var q = String((cajaXbox && cajaXbox.value) || '').trim() ||
+      busquedaGlobal();
+    var algunoOk = false;
+    banners.concat(tarjetas).forEach(function (el) {
+      var ok = gpOk(el, q, r);
+      if (ok) {
+        algunoOk = true;
+        el.classList.remove('vg52-tira-oculta');
+        if (el.dataset && el.dataset.vg52Oculta === '1') {
+          el.style.removeProperty('display');
+          delete el.dataset.vg52Oculta;
+        }
+      } else {
+        el.classList.add('vg52-tira-oculta');
+        el.style.setProperty('display', 'none', 'important');
+        if (el.dataset) el.dataset.vg52Oculta = '1';
+      }
+    });
+    /* si ninguno pasa, la clase en <html> tapa también los nodos
+       que los escritores viejos recreen después (outerHTML /
+       insertAdjacentHTML), sin esperar a la siguiente guardia */
+    document.documentElement.classList.toggle('vg52-gp-fuera', !algunoOk);
+  }
+
+  /* ---------- guardia ---------- */
+  var aplicando = false;
+  function aplicar() {
+    if (aplicando) return;
+    /* salida barata: sin nodos de la familia no se toca nada */
+    if (!$(SEL_FAMILIA) &&
+        !document.documentElement.classList.contains('vg52-gp-fuera')) {
+      return;
+    }
+    aplicando = true;
+    seguro(function () {
+      var sec = seccion();
+      var q = busquedaGlobal();
+      var r = rango();
+      aplicarExtra(sec, q, r);
+      aplicarGP(sec, r);
+    });
+    aplicando = false;
+  }
+  var pendiente = null;
+  function programar(ms) {
+    if (pendiente) return;
+    pendiente = setTimeout(function () {
+      pendiente = null;
+      aplicar();
+    }, ms || 0);
+  }
+
+  /* ---------- envoltorios (sin tocar la red global) ---------- */
+  function envolver(nombre, marca) {
+    var orig = window[nombre];
+    if (typeof orig !== 'function' || orig[marca]) return false;
+    var env = function () {
+      var r;
+      try {
+        r = orig.apply(this, arguments);
+      } finally {
+        /* la guardia corre aunque el pintor original lance, y
+           también cuando un envoltorio interno cortocircuita
+           (p. ej. COINS en renderProducts): este envoltorio es el
+           último y siempre se entera del cambio */
+        seguro(aplicar);
+        programar(60);
+      }
+      return r;
+    };
+    env[marca] = true;
+    window[nombre] = env;
+    return true;
+  }
+  function instalarEnvoltorios() {
+    envolver('showSection', '__vg52Tira');
+    envolver('renderProducts', '__vg52Tira');
+    envolver('vgXboxPintarExtra', '__vg52Tira');
+    envolver('vgApplyPriceFilter', '__vg52Tira');
+  }
+
+  /* ---------- disparos ---------- */
+  seguro(function () {
+    if (typeof MutationObserver !== 'function' || !document.body) return;
+    var obs = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType === 1 &&
+              ((n.matches && n.matches(SEL_FAMILIA)) ||
+               (n.querySelector && n.querySelector(SEL_FAMILIA)))) {
+            aplicar();
+            return;
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest &&
+        ev.target.closest('#vgLatA2 [data-vg-lat], .vg-paso2-chip, ' +
+          '.vg-filter-chip, [data-seccion], .cat-btn, .side-item')) {
+      [0, 150, 500].forEach(function (ms) {
+        setTimeout(function () { seguro(aplicar); }, ms);
+      });
+    }
+  }, true);
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ['globalSearch', 'vgPrecioMin', 'vgPrecioMax',
+        'vgBuscadorXboxInput'].indexOf(ev.target.id) >= 0) {
+      programar(80);
+      setTimeout(function () { seguro(aplicar); }, 400);
+    }
+  }, true);
+  window.addEventListener('popstate', function () {
+    [0, 150, 600].forEach(function (ms) {
+      setTimeout(function () { seguro(aplicar); }, ms);
+    });
+  });
+
+  instalarEnvoltorios();
+  aplicar();
+  /* respaldo: envoltorios tardíos de módulos viejos pueden quedar
+     por encima de los nuestros; la guardia periódica es barata
+     (sin nodos de la familia retorna sin tocar el DOM) */
+  var intentos = 0;
+  var tInst = setInterval(function () {
+    instalarEnvoltorios();
+    if (++intentos >= 20) clearInterval(tInst);
+  }, 1000);
+  setInterval(function () { seguro(aplicar); }, 700);
+  [300, 1200, 3000].forEach(function (ms) {
+    setTimeout(function () { seguro(aplicar); }, ms);
+  });
+
+  window.__vg52Tira = {
+    aplicar: aplicar,
+    seccion: seccion,
+    rango: rango,
+    extraValida: extraValida
+  };
+})();
+
+</script>
 </body>
 </html>
