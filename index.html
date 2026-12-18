@@ -87112,5 +87112,349 @@ window.__vg48={totales:totales,bloqueado:bloqueado,textoMinimo:textoMinimo,aplic
 })();
 
 </script>
+<script id="vg-tienda-bugs-v53-busqueda">
+/* vg-tienda-bugs-v53-busqueda — SIN desplegar.
+   Base: tienda-bugs-v52/index.html md5
+   ceebbb3d95fb82aa7d68a554a4585942 (servida en Prueba1).
+   Integración: último <script> antes del ÚLTIMO </body>,
+   DESPUÉS de vg-tienda-bugs-v52-*. Autónomo e idempotente.
+   NUNCA envuelve window.fetch (accessor con guardia; envolverlo
+   recursa, v42/v43): solo lo llama vía __vg52Busqueda o directo
+   con parte=pagina.
+
+   Defecto: buscador global «Halo5» mostraba Halo 5 $149 y
+   Deluxe $249, cuando Xbox Cuentas vende $75/$565, y filas sin
+   etiqueta de sección Cuentas.
+   Causa reproducida en Chrome headless con datos reales: si el
+   catálogo de Cuentas en memoria (vgTR.state.juegos / índice
+   extra) trae precios viejos, v50 inyecta esos exactos primero
+   y v52, al llegar los exactos del servidor ($75/$565), los da
+   por «ya mostrados» (misma clave grupo|título en `mostrados`)
+   y nunca reemplaza la fila: el precio viejo gana para siempre.
+   Las filas del pintor base además pueden venir sin encabezado
+   de grupo ni etiqueta «SE ENTREGA EN CUENTA NUEVA».
+
+   Arreglo: el servidor manda. Para cada exacto de Xbox Cuentas
+   pedido a la misma ruta de la sección (parte=pagina), la fila
+   del panel con ese título se reconcilia: si el precio mostrado
+   no es el venta_mxn del servidor, o falta la etiqueta
+   «Xbox Cuentas» / «SE ENTREGA EN CUENTA NUEVA», la fila se
+   reemplaza por la fila correcta (precio real, etiquetas y
+   destino a la ficha vg37Ficha con el juego crudo). Duplicados
+   del mismo título fuera. Encabezado «Xbox Cuentas — cuenta
+   nueva» garantizado antes de la primera fila de Cuentas.
+   Sin exactos del servidor no se toca nada. */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV53Busqueda) return;
+  window.__vgTiendaBugsV53Busqueda = true;
+
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dinero(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN';
+  }
+  function llano(s) {
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function normalizar(q) {
+    var s = String(q == null ? '' : q);
+    var fn = seguro(function () {
+      return (window.__vg52Busqueda && window.__vg52Busqueda.normalizar) ||
+        (window.__vg51Busqueda && window.__vg51Busqueda.normalizarConsulta);
+    });
+    if (typeof fn === 'function') return fn(s);
+    return s.replace(/([A-Za-zÀ-ÖØ-öø-ÿ])[-_](?=[0-9])/g, '$1 ')
+      .replace(/([A-Za-zÀ-ÖØ-öø-ÿ]{2,})([0-9])/g, '$1 $2')
+      .replace(/([0-9])([A-Za-zÀ-ÖØ-öø-ÿ]{2,})/g, '$1 $2');
+  }
+  var VACIAS = { de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, un: 1,
+    una: 1, y: 1, o: 1, a: 1, en: 1, con: 1, para: 1, por: 1,
+    the: 1, of: 1, and: 1, for: 1, to: 1, in: 1, on: 1 };
+  var GENERICAS = { xbox: 1, one: 1, series: 1, '360': 1, cuenta: 1,
+    cuentas: 1, codigo: 1, juego: 1, juegos: 1, nuevo: 1, nueva: 1 };
+  function tokensDe(qNorm) {
+    return llano(qNorm).split(' ').filter(function (t) {
+      return t && !VACIAS[t] && (t.length > 1 || /^[0-9]$/.test(t));
+    });
+  }
+  function consultaUtil(qNorm, tokens) {
+    if (!qNorm || qNorm.length < 2 || !tokens.length) return false;
+    if (!tokens.some(function (t) { return /[a-z]/.test(t) && t.length >= 2; })) {
+      return false;
+    }
+    if (tokens.every(function (t) { return GENERICAS[t]; })) return false;
+    if (tokens.length === 1 && tokens[0].length < 3) return false;
+    return true;
+  }
+
+  /* ===== Exactos de Cuentas: servidor, vía v52 si está ===== */
+  var cache = {};   /* qNorm -> {exactos:[], t:ms} */
+  var enVuelo = {};
+  var TTL = 5 * 60 * 1000;
+  function pedirDirecto(qNorm, tokens) {
+    var tituloCasa = seguro(function () {
+      return window.__vg52Busqueda && window.__vg52Busqueda.tituloCasa;
+    });
+    var url = '/api/catalogo-retro-tr?parte=pagina&pagina=1' +
+      '&por_pagina=30&busqueda=' + encodeURIComponent(qNorm);
+    return window.fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+        return r.json();
+      })
+      .then(function (d) {
+        var juegos = (d && Array.isArray(d.juegos)) ? d.juegos : [];
+        return juegos.filter(function (g) {
+          return g && g.title &&
+            (typeof tituloCasa !== 'function' || tituloCasa(g.title, tokens));
+        }).map(function (g) {
+          return {
+            grupo: 'tr', title: g.title, image: g.image || 'portada.png',
+            precio: Number(g.venta_mxn || 0), slug: g.slug || '',
+            descripcion: (g.platform || 'Xbox') + ' · cuenta nueva',
+            categoria: 'Xbox Cuentas', g: g
+          };
+        });
+      });
+  }
+  function buscarServidor(qNorm, tokens) {
+    var ahora = Date.now();
+    var enCache = cache[qNorm];
+    if (enCache && ahora - enCache.t < TTL) {
+      return Promise.resolve(enCache.exactos);
+    }
+    if (enVuelo[qNorm]) return enVuelo[qNorm];
+    var promesa;
+    var viaV52 = seguro(function () {
+      return window.__vg52Busqueda && window.__vg52Busqueda.buscarCuentas;
+    });
+    if (typeof viaV52 === 'function') {
+      promesa = Promise.resolve(viaV52(qNorm));
+    } else {
+      promesa = pedirDirecto(qNorm, tokens);
+    }
+    promesa = promesa.then(function (exactos) {
+      exactos = (exactos || []).filter(function (e) {
+        return e && e.grupo === 'tr' && e.title;
+      });
+      cache[qNorm] = { exactos: exactos, t: Date.now() };
+      delete enVuelo[qNorm];
+      return exactos;
+    }, function () {
+      delete enVuelo[qNorm];
+      return [];
+    });
+    enVuelo[qNorm] = promesa;
+    return promesa;
+  }
+  function exactosCacheados(qNorm) {
+    var enCache = cache[qNorm];
+    if (!enCache || Date.now() - enCache.t >= TTL) return null;
+    return enCache.exactos;
+  }
+
+  /* ===== Fila correcta: precio real + etiqueta de sección ===== */
+  var crudoPorSlug = {};
+  function itemHTML(item) {
+    return '<article class="search-result-item" data-vg53-exacto="1"' +
+      ' data-vg50-grupo="tr" data-vg50-slug="' + esc(item.slug || '') +
+      '" data-vg50-titulo="' + esc(item.title) + '">' +
+      '<div class="search-result-thumb"><img loading="lazy" ' +
+      'decoding="async" src="' + esc(item.image) + '" alt="' +
+      esc(item.title) + '" referrerpolicy="no-referrer" ' +
+      'onerror="this.src=\'portada.png\'"></div>' +
+      '<div class="search-result-main"><strong>' + esc(item.title) +
+      '</strong><p>' + esc(item.descripcion) + '</p>' +
+      '<div class="search-result-tags">' +
+      '<span class="search-result-tag">Xbox Cuentas</span>' +
+      '<span class="search-result-tag vg-busq-entrega">' +
+      'SE ENTREGA EN CUENTA NUEVA</span>' +
+      '<span class="search-result-tag">Entrega 20 min - 2 hrs</span>' +
+      '</div></div>' +
+      '<div class="search-result-side"><div class="from">Desde</div>' +
+      '<div class="price">' + dinero(item.precio) + '</div></div>' +
+      '</article>';
+  }
+  function precioMostrado(fila) {
+    var el = fila.querySelector('.price');
+    if (!el) return null;
+    var n = Number(String(el.textContent).replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+  function filaCorrecta(fila, item) {
+    if (!fila) return false;
+    if (precioMostrado(fila) !== Number(item.precio)) return false;
+    var texto = llano(fila.textContent);
+    return texto.indexOf('xbox cuentas') >= 0 &&
+      texto.indexOf('se entrega en cuenta nueva') >= 0;
+  }
+
+  function reconciliar() {
+    var panel = document.getElementById('searchResultsPanel');
+    if (!panel || !panel.classList.contains('active')) return;
+    var caja = document.getElementById('globalSearch');
+    var q = caja ? String(caja.value || '').trim() : '';
+    if (!q) return;
+    var qNorm = normalizar(q).trim();
+    var tokens = tokensDe(qNorm);
+    if (!consultaUtil(qNorm, tokens)) return;
+    var exactos = exactosCacheados(qNorm);
+    if (exactos === null) { programarPedido(); return; }
+    if (!exactos.length) return;
+
+    var lista = panel.querySelector('.search-result-list');
+    if (!lista) return;
+    var cambio = false;
+
+    exactos.forEach(function (item) {
+      if (item.slug && item.g) crudoPorSlug[item.slug] = item.g;
+      var clave = llano(item.title);
+      var filas = Array.prototype.slice.call(
+        lista.querySelectorAll('.search-result-item')).filter(function (it) {
+        var s = it.querySelector('strong');
+        return s && llano(s.textContent) === clave;
+      });
+      /* Duplicados del mismo juego fuera: queda una fila. */
+      filas.slice(1).forEach(function (it) { it.remove(); cambio = true; });
+      var fila = filas[0] || null;
+      if (!fila) {
+        lista.insertAdjacentHTML('afterbegin', itemHTML(item));
+        cambio = true;
+      } else if (!filaCorrecta(fila, item)) {
+        /* Precio viejo o sin etiqueta: la fila del servidor
+           reemplaza a la mostrada, en su mismo lugar. */
+        var tmp = document.createElement('div');
+        tmp.innerHTML = itemHTML(item);
+        fila.replaceWith(tmp.firstChild);
+        cambio = true;
+      }
+    });
+
+    /* Encabezado de sección garantizado antes de la primera
+       fila de Cuentas (exacta o ya correcta). */
+    var titulosTr = {};
+    exactos.forEach(function (e) { titulosTr[llano(e.title)] = 1; });
+    var primeraTr = Array.prototype.slice.call(
+      lista.querySelectorAll('.search-result-item')).filter(function (it) {
+      var s = it.querySelector('strong');
+      return s && titulosTr[llano(s.textContent)];
+    })[0];
+    if (primeraTr) {
+      var previo = primeraTr.previousElementSibling;
+      var hayEncabezado = previo &&
+        previo.classList.contains('vg-busq-grupo-titulo') &&
+        /cuenta nueva|xbox cuentas/i.test(previo.textContent);
+      if (!hayEncabezado) {
+        primeraTr.insertAdjacentHTML('beforebegin',
+          '<div class="vg-busq-grupo-titulo">' +
+          'Xbox Cuentas — cuenta nueva</div>');
+        cambio = true;
+      }
+    }
+
+    if (cambio) {
+      var items = panel.querySelectorAll('.search-result-item');
+      var cabecera = panel.querySelector('.search-results-head small');
+      if (cabecera && items.length) {
+        cabecera.textContent =
+          items.length + ' coincidencia(s) para "' + q + '"';
+      }
+    }
+  }
+
+  /* Destino de la fila reconciliada: ficha real de la sección
+     con el juego crudo del servidor, como el clic en tarjeta.
+     Captura en window, antes que v50/v52 en document. */
+  window.addEventListener('click', function (ev) {
+    var it = ev.target && ev.target.closest &&
+      ev.target.closest('.search-result-item[data-vg53-exacto]');
+    if (!it) return;
+    var slug = it.getAttribute('data-vg50-slug');
+    var crudo = slug && crudoPorSlug[slug];
+    if (!crudo || typeof window.vg37Ficha !== 'function') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var panel = document.getElementById('searchResultsPanel');
+    if (panel) { panel.classList.remove('active'); panel.innerHTML = ''; }
+    var caja = document.getElementById('globalSearch');
+    if (caja) { caja.value = ''; caja.blur(); }
+    if (typeof window.showSection === 'function') {
+      seguro(function () { window.showSection('retro'); });
+    }
+    setTimeout(function () {
+      var interno = document.getElementById('vg35Buscar');
+      if (interno && crudo.title && interno.value !== crudo.title) {
+        interno.value = crudo.title;
+        interno.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      var el = document.createElement('div');
+      el.setAttribute('data-g', JSON.stringify(crudo));
+      seguro(function () { window.vg37Ficha(el); });
+    }, 350);
+  }, true);
+
+  var reconciliando = false;
+  function guardia() {
+    if (reconciliando) return;
+    reconciliando = true;
+    seguro(reconciliar);
+    reconciliando = false;
+  }
+  var pendiente = null;
+  function programar() {
+    if (pendiente) return;
+    pendiente = setTimeout(function () { pendiente = null; guardia(); }, 60);
+  }
+  var pedirTimer = null;
+  function programarPedido() {
+    if (pedirTimer) clearTimeout(pedirTimer);
+    pedirTimer = setTimeout(function () {
+      pedirTimer = null;
+      var caja = document.getElementById('globalSearch');
+      var qNorm = caja ? normalizar(String(caja.value || '')).trim() : '';
+      var tokens = tokensDe(qNorm);
+      if (!consultaUtil(qNorm, tokens)) return;
+      if (exactosCacheados(qNorm) !== null) { guardia(); return; }
+      buscarServidor(qNorm, tokens).then(function () { guardia(); });
+    }, 150);
+  }
+  function arrancar() {
+    guardia();
+    seguro(function () {
+      var panel = document.getElementById('searchResultsPanel');
+      if (panel && typeof MutationObserver === 'function') {
+        new MutationObserver(programar)
+          .observe(panel, { childList: true, subtree: true });
+      }
+    });
+    setInterval(guardia, 700);
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'globalSearch') {
+        programarPedido();
+        [0, 150, 450].forEach(function (ms) { setTimeout(guardia, ms); });
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg53Busqueda = {
+    reconciliar: reconciliar,
+    buscarServidor: function (q) {
+      var qNorm = normalizar(q).trim();
+      return buscarServidor(qNorm, tokensDe(qNorm));
+    },
+    filaCorrecta: filaCorrecta
+  };
+})();
+
+</script>
 </body>
 </html>
