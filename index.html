@@ -82584,5 +82584,1764 @@ window.__vg48={totales:totales,bloqueado:bloqueado,textoMinimo:textoMinimo,aplic
 })();
 
 </script>
+<script id="vg-tienda-bugs-v50-tokens">
+/* vg-tienda-bugs-v50-tokens — fragmento SIN desplegar.
+   Base: tienda-bugs-v49/index.html md5 4ff6b6b6c34a7ba6080bd9487de4bcf5.
+   Integracion prevista: ultimo <script> antes del ultimo </body>,
+   despues de los modulos v49. No envuelve fetch, no inventa
+   saldo: solo limita a >=0 lo ya pintado y deriva
+   faltan = costo - max(0, saldo), acotado a [0, costo].
+
+   Defecto 1 (tokens): v46 limitarTokens (L78498) y v49 (L81539)
+   muestran el saldo negativo como 0, pero los pintores de regalos
+   calculan con el saldo crudo:
+     - cliente nuevo renderRegalos (L68893-68903):
+       falta = max(0, costo - s) con s = saldo() crudo (L68586);
+       pct ya va acotado 0..100, falta no tiene techo.
+     - panel vg17 pintarRecompensas (L22583-22611):
+       falta = max(0, costo - saldo); pct = min(100, ...) sin piso,
+       la barra queda con width negativo (invalido: se ve llena).
+   Con saldo interno -197286.25 y costo 5: saldo en pantalla 0,
+   "Te faltan 197291.25 tokens". Este modulo corrige TODOS los
+   textos/calculos derivados del cliente (ver notas-tokens.md):
+   saldo, ganados en total, faltan, barra %, costo, clase listo,
+   sesion local, copia wallet de vgGetWallet() y alertas de saldo
+   insuficiente. No toca movimientos (un canje negativo es
+   historial legitimo) ni paneles admin (ahi el negativo es el
+   dato que Miguel necesita ver para corregir la fila en la base;
+   el clamp .vg6-saldo de v49 ya existia y no se amplia).
+
+   Defecto 4 (Carrito recortado a 1920px): el boton es el ultimo
+   .cart-pill sin id (L10213, Favoritos es #vgFavNavBtn) y su badge
+   .cart-count va absoluto right:-14px (L74810) fuera del boton,
+   sin espacio reservado: cualquier recorte del contenedor
+   (overflow-x:hidden de .topbar L9500 / body) se come badge y
+   borde derecho. CSS acotado solo >=761px: reserva el hueco del
+   badge con margin, boton sin encoger y contenedores visibles.
+   Movil <=760px intacto (nav-actions ni se muestra, L74851). */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV50Tokens) return;
+  window.__vgTiendaBugsV50Tokens = true;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+
+  /* ================= CSS acotado: Carrito en PC ================= */
+  var CSS = [
+    '@media(min-width:761px){',
+    /* Contenedores: que nada recorte el extremo derecho */
+    ' html body header.topbar.topbar,',
+    ' html body header.topbar .nav,',
+    ' html body header.topbar .nav .nav-actions{overflow:visible!important}',
+    ' html body header.topbar .nav{box-sizing:border-box!important;',
+    '  width:100%!important;max-width:min(1600px,100%)!important;',
+    '  padding-right:30px!important}',
+    ' html body header.topbar .nav .nav-actions{flex-wrap:nowrap!important;',
+    '  min-width:0!important}',
+    /* Boton Carrito (no Favoritos): completo, sin encoger, con el',
+    ' hueco del badge reservado dentro del flujo */
+    ' html body header.topbar .nav .nav-actions>button.pill.cart-pill:not(#vgFavNavBtn){',
+    '  flex:0 0 auto!important;width:auto!important;',
+    '  min-width:max-content!important;max-width:none!important;',
+    '  overflow:visible!important;white-space:nowrap!important;',
+    '  margin-right:16px!important;position:relative!important}',
+    ' html body header.topbar .nav .nav-actions>button.pill.cart-pill:not(#vgFavNavBtn) .cart-count{',
+    '  right:-14px!important;z-index:2!important}',
+    '}'
+  ].join('\n');
+  function inyectarCss() {
+    if (document.getElementById('vg-tienda-bugs-v50-tokens-css')) return;
+    var st = document.createElement('style');
+    st.id = 'vg-tienda-bugs-v50-tokens-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  inyectarCss();
+
+  /* ================= Utilidades de numero ================= */
+  /* Primer numero del texto, con signo. null si no hay (p. ej. "—"). */
+  function numero(texto) {
+    var m = String(texto == null ? '' : texto).replace(/,/g, '')
+      .match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    var v = Number(m[0]);
+    return isFinite(v) ? v : null;
+  }
+  function fmt(v) { /* mismo formato que num() de los pintores */
+    return (Math.round(Number(v || 0) * 100) / 100).toString();
+  }
+  function clampSaldo(v) { return Math.max(0, Number(v) || 0); }
+  /* faltan = costo - max(0, saldo), nunca > costo, nunca negativo */
+  function faltan(costo, saldo) {
+    var c = clampSaldo(costo);
+    return Math.min(c, Math.max(0, c - clampSaldo(saldo)));
+  }
+  function enAdmin(el) {
+    return !!(el && el.closest &&
+      el.closest('#vgAdminModal,#vgPanelNuevo,.vg-admin-modal'));
+  }
+  function ponerTexto(el, nuevo) {
+    if (el && el.textContent !== nuevo) { el.textContent = nuevo; return 1; }
+    return 0;
+  }
+  /* Reemplaza el primer numero negativo del texto por 0, conservando
+     el resto ("🪙 -197286.25" -> "🪙 0", "-5 ganados" -> "0 ganados"). */
+  function limitarTexto(el) {
+    if (!el || enAdmin(el)) return 0;
+    var texto = el.textContent || '';
+    if (!/-\s*\d/.test(texto)) return 0;
+    return ponerTexto(el, texto.replace(/-\s*[\d][\d.,]*/, '0'));
+  }
+
+  /* ================= 1) Saldos y totales en pantalla ================= */
+  var SELECTORES_SALDO = [
+    '#vgtkSaldo', '.vgtk-saldo b', '.vgtk-saldo small',
+    '#vgDashTokensBadge', '#vgDashTokensBig', '#vgWalletTokensBig',
+    '#vgRedeemBalanceFinal', '#vgDashRefTokens',
+    '#vgClienteNuevo .vgcn-hero .big', '#vgClienteNuevo .vgcn-hero small'
+  ].join(',');
+
+  function limitarSaldos() {
+    var cambios = 0;
+    $$(SELECTORES_SALDO).forEach(function (el) { cambios += limitarTexto(el); });
+    /* KPI cliente nuevo: solo si el contexto es tokens (saldo/ganado),
+       no tocar compras ni favoritos. */
+    $$('#vgClienteNuevo .vgcn-kpi').forEach(function (kpi) {
+      if (!/token|saldo/i.test(kpi.textContent || '')) return;
+      var b = $('b', kpi);
+      if (b) cambios += limitarTexto(b);
+    });
+    /* Stats vg17 (renderTokens L22510-22512): la etiqueta manda.
+       v49 no cubria .vg17-stat: ahi el negativo se veia tal cual. */
+    $$('.vg17-stat').forEach(function (stat) {
+      var etiqueta = ($('span', stat) || {}).textContent || '';
+      if (!/token|ganado/i.test(etiqueta)) return;
+      var b = $('b', stat);
+      if (b) cambios += limitarTexto(b);
+    });
+    return cambios;
+  }
+
+  /* Sesion local y copia wallet en memoria: limitar la copia del
+     cliente para que el siguiente repintado ya nazca en 0. La fila
+     en la base NO se toca (eso es de Miguel/admin en Supabase). */
+  function limitarCopias() {
+    seguro(function () {
+      ['vg_auth_session_v1', 'vg_pro_session_v2', 'vg_pro_session', 'vg_user']
+        .forEach(function (k) {
+          var o = JSON.parse(localStorage.getItem(k) || 'null');
+          if (!o) return;
+          var sucio = false;
+          [o, o.user].forEach(function (obj) {
+            if (!obj || typeof obj !== 'object') return;
+            ['tokens', 'balance'].forEach(function (campo) {
+              if (obj[campo] != null && Number(obj[campo]) < 0) {
+                obj[campo] = 0; sucio = true;
+              }
+            });
+          });
+          if (sucio) localStorage.setItem(k, JSON.stringify(o));
+        });
+    });
+    seguro(function () {
+      if (typeof window.vgGetWallet !== 'function') return;
+      var w = window.vgGetWallet();
+      if (!w) return;
+      if (Number(w.balance) < 0) w.balance = 0;
+      if (Number(w.total_earned) < 0) w.total_earned = 0;
+    });
+  }
+
+  /* Saldo ya mostrado (limitado) de la misma vista que la tarjeta.
+     null si la vista no lo muestra ("—" o aun cargando): entonces
+     falta se acota con el costo, sin inventar saldo. */
+  function saldoVgcn() {
+    var el = $('#vgClienteNuevo .vgcn-hero .big');
+    return el ? numero(el.textContent) : null;
+  }
+  function saldoVg17() {
+    var stats = $$('.vg17-stat');
+    for (var i = 0; i < stats.length; i++) {
+      var etiqueta = ($('span', stats[i]) || {}).textContent || '';
+      if (/tokens disponibles/i.test(etiqueta)) {
+        var b = $('b', stats[i]);
+        return b ? numero(b.textContent) : null;
+      }
+    }
+    return null;
+  }
+
+  /* ================= 2) Tarjetas de regalo ================= */
+  function limitarBarra(tarjeta, costo, falta, saldo) {
+    var barra = $('.vgcn-bar i, .vgtk-barra i', tarjeta);
+    if (!barra) return 0;
+    var pct;
+    if (costo > 0 && falta != null) {
+      pct = Math.round((costo - falta) / costo * 100);
+    } else if (costo > 0 && saldo != null) {
+      pct = Math.round(clampSaldo(saldo) / costo * 100);
+    } else {
+      pct = numero(barra.style && barra.style.width);
+      if (pct == null) return 0;
+    }
+    pct = Math.max(0, Math.min(100, pct));
+    var destino = pct + '%';
+    if (barra.style.width !== destino) { barra.style.width = destino; return 1; }
+    return 0;
+  }
+
+  /* Cliente nuevo: .vgcn-gift (renderRegalos L68892-68905) */
+  function limitarRegalosVgcn() {
+    var cambios = 0;
+    var saldo = saldoVgcn();
+    $$('#vgClienteNuevo .vgcn-gift').forEach(function (tarjeta) {
+      var costoEl = $('.vgcn-cost', tarjeta);
+      var costoCrudo = costoEl ? numero(costoEl.textContent) : null;
+      if (costoCrudo == null) return;
+      var costo = clampSaldo(costoCrudo);
+      if (costoCrudo < 0) cambios += limitarTexto(costoEl);
+      var falta = null;
+      $$('button', tarjeta).forEach(function (btn) {
+        var m = (btn.textContent || '')
+          .match(/Te faltan\s+(-?[\d.,]+)\s+tokens?/i);
+        if (!m) return;
+        falta = (saldo != null)
+          ? faltan(costo, saldo)
+          : Math.min(costo, Math.max(0, numero(m[1]) || 0));
+        cambios += ponerTexto(btn,
+          'Te faltan ' + fmt(falta) + ' token' + (falta === 1 ? '' : 's'));
+        if (!btn.disabled) { btn.disabled = true; cambios++; }
+      });
+      cambios += limitarBarra(tarjeta, costo, falta, saldo);
+    });
+    return cambios;
+  }
+
+  /* Panel vg17: .vgtk-prem (pintarRecompensas L22582-22613) */
+  function limitarRegalosVg17() {
+    var cambios = 0;
+    var saldo = saldoVg17();
+    $$('.vgtk-prem').forEach(function (tarjeta) {
+      if (enAdmin(tarjeta)) return;
+      var costoEl = $('.costo', tarjeta);
+      var costoCrudo = costoEl ? numero(costoEl.textContent) : null;
+      if (costoCrudo == null) return;
+      var costo = clampSaldo(costoCrudo);
+      if (costoCrudo < 0) cambios += limitarTexto(costoEl);
+      var falta = null;
+      var faltaEl = $('.vgtk-falta', tarjeta);
+      if (faltaEl) {
+        var m = (faltaEl.textContent || '')
+          .match(/Te faltan\s+(-?[\d.,]+)\s+tokens?/i);
+        if (m) {
+          falta = (saldo != null)
+            ? faltan(costo, saldo)
+            : Math.min(costo, Math.max(0, numero(m[1]) || 0));
+          cambios += ponerTexto(faltaEl,
+            'Te faltan ' + fmt(falta) + ' token' + (falta === 1 ? '' : 's'));
+        }
+        /* Con falta > 0 no puede verse "listo" (alcanza derivado) */
+        if (falta != null && falta > 0 && tarjeta.classList.contains('listo')) {
+          tarjeta.classList.remove('listo'); cambios++;
+        }
+      }
+      cambios += limitarBarra(tarjeta, costo, falta, saldo);
+    });
+    return cambios;
+  }
+
+  /* Otros derivados ya pintados:
+     - premio seccion referidos .vgtk-premio (L25168): el resaltado
+       "alcanza" con saldo crudo negativo ya nace apagado; solo se
+       limita un costo negativo si apareciera.
+     - canje viejo .vg-redeem-card/-final (L18157, L18493): locked/
+       disabled ya nacen bien con saldo negativo; solo costo/titulo. */
+  function limitarOtros() {
+    var cambios = 0;
+    $$('.vgtk-premio b, .vg-redeem-cost span, .vg-redeem-cost-final')
+      .forEach(function (el) {
+        if (!enAdmin(el)) cambios += limitarTexto(el);
+      });
+    $$('.vg-redeem-card[title]').forEach(function (el) {
+      var t = el.getAttribute('title') || '';
+      var nuevo = t.replace(/(Necesitas\s+)-[\d.,]+/i, '$10');
+      if (nuevo !== t) { el.setAttribute('title', nuevo); cambios++; }
+    });
+    /* Red de seguridad: cualquier "Te faltan -X tokens" suelto del
+       cliente que no viva en las tarjetas conocidas. Sin costo a la
+       vista solo se garantiza nunca negativo; el techo lo ponen las
+       tarjetas de arriba, que son los unicos pintores de falta. */
+    $$('.vgtk-falta, #vgClienteNuevo button').forEach(function (el) {
+      var texto = el.textContent || '';
+      var nuevo = texto.replace(/(Te faltan\s+)-[\d.,]+/i, '$10');
+      if (nuevo !== texto) cambios += ponerTexto(el, nuevo);
+    });
+    return cambios;
+  }
+
+  /* ================= 3) Alertas de saldo insuficiente ================= */
+  /* Los cierres alertan con el saldo crudo:
+       L18510 "Tokens insuficientes. Tienes -197286.3 y necesitas 5."
+       L22659 "No te alcanza: tienes -197286.25 tokens y cuesta 5."
+       L69022 idem via error -> alert L69032.
+     Envoltura estrecha de alert: solo reescribe el numero negativo
+     tras "tienes" en mensajes de tokens; todo lo demas pasa igual. */
+  function envolverAlert() {
+    if (typeof window.alert !== 'function' || window.alert.__vg50) return;
+    var orig = window.alert;
+    var nueva = function (mensaje) {
+      var texto = mensaje;
+      if (typeof texto === 'string' && /token/i.test(texto)) {
+        texto = texto
+          .replace(/(tienes\s+)-[\d.,]+/gi, '$10')
+          .replace(/(Te faltan\s+)-[\d.,]+/gi, '$10');
+      }
+      return orig.call(window, texto);
+    };
+    nueva.__vg50 = true;
+    window.alert = nueva;
+  }
+
+  /* ================= Guardias acotadas ================= */
+  var aplicando = false;
+  function aplicar() {
+    if (aplicando || !document.body) return 0;
+    aplicando = true;
+    var cambios = 0;
+    try {
+      inyectarCss();
+      seguro(limitarCopias);
+      cambios += seguro(limitarSaldos) || 0;
+      cambios += seguro(limitarRegalosVgcn) || 0;
+      cambios += seguro(limitarRegalosVg17) || 0;
+      cambios += seguro(limitarOtros) || 0;
+      seguro(envolverAlert);
+    } finally {
+      aplicando = false;
+    }
+    return cambios;
+  }
+  var marcoPendiente = false;
+  function programar() {
+    if (marcoPendiente) return;
+    marcoPendiente = true;
+    var correr = function () { marcoPendiente = false; aplicar(); };
+    /* rAF: antes del siguiente pintado, el derivado malo no se ve */
+    if (window.requestAnimationFrame) requestAnimationFrame(correr);
+    else setTimeout(correr, 0);
+  }
+  function arrancar() {
+    aplicar();
+    [400, 1200, 3000].forEach(function (ms) { setTimeout(aplicar, ms); });
+    if (document.body && typeof MutationObserver === 'function') {
+      new MutationObserver(programar)
+        .observe(document.body, { childList: true, subtree: true });
+    }
+    setInterval(aplicar, 900);
+    document.addEventListener('click', function () {
+      [0, 150, 500].forEach(function (ms) { setTimeout(aplicar, ms); });
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg50Tokens = {
+    aplicar: aplicar,
+    faltan: faltan,
+    clampSaldo: clampSaldo
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v50-busqueda">
+/* vg-tienda-bugs-v50-busqueda — fragmento SIN desplegar.
+   Base: tienda-bugs-v49/index.html md5 4ff6b6b6c34a7ba6080bd9487de4bcf5.
+   Integración prevista: último <script> antes del ÚLTIMO </body>,
+   después de vg-tienda-bugs-v49-ui. No edita el index por sí solo.
+   NUNCA envuelve window.fetch (accessor con guardia, v42/v43) y no
+   hace red propia: lee los catálogos que ya están en memoria.
+
+   Defecto 2) Atrás desde la ficha Xbox caía a inicio perdiendo
+   sección/búsqueda/filtros. Causas en la base:
+   - Entrar a la sección solo hace replaceState (?seccion=xbox sobre
+     la entrada de inicio), no push: no existe entrada propia de la
+     sección a la que volver.
+   - La ficha se abre por dos clics en captura (v43 fichaXbox sin
+     URL y v44 abrirFicha44 con pushState a los 30 ms) y la guardia
+     fichaSinOpciones44 (intervalo 1.2 s) puede hacer replaceState
+     a ?seccion=xbox&juego=slug sobre la entrada de la sección en
+     esa ventana; entonces el push de v44 es a la misma URL y no
+     crea entrada: Atrás sale de la sección.
+   - Al volver, varios popstate llaman showSection/showHome, cuyos
+     envoltorios (v42/v44) resetean búsqueda, precio y orden.
+   - El early v45 protege ?juego= re-agregándolo a cualquier
+     replaceState a ?seccion=xbox, lo que puede reabrir la ficha.
+   Arreglo: al abrir la ficha desde una tarjeta Xbox se guarda una
+   foto del estado (búsqueda global/interna, precio, plataforma,
+   género, orden, scroll), la entrada actual queda como base
+   ?seccion=xbox con esa foto en history.state y se empuja la
+   entrada de la ficha (?seccion=xbox&juego=slug) en el acto, sin
+   depender de la carrera v43/v44/guardia. En popstate sin juego
+   se cierra la ficha, se libera la protección v45 y se restaura
+   la foto en varias pasadas (los popstate viejos corren hasta
+   ~1.6 s y la congelación de URL de v46 dura 2 s), salvo que el
+   cliente haga clic/teclee (intención nueva). Si el Atrás cae en
+   / sin sección con la ficha abierta, se fuerza ?seccion=xbox.
+   Entrada directa a ?juego=slug: se inserta la base ?seccion=xbox
+   debajo de la ficha para que Atrás vuelva a la sección.
+
+   Defecto 3) Buscador global «Halo 5» decía 2 coincidencias sin
+   Halo 5. Datos reales (API Prueba1, 2026-12-17): en código no
+   hay Halo 5 (solo Halo Infinite) y en cuenta nueva hay 2
+   (Halo 5: Guardians $75 y Edición Digital Deluxe $565). El panel
+   los perdía porque filtrarPanel() excluye Xbox Cuentas cuando la
+   sección activa es Xbox código (y también por tope de precio y
+   plataforma heredados), el índice extra puede no traer Cuentas
+   si ese catálogo aún no cargó, y el conteo de la cabecera es el
+   total previo a la deduplicación v46/v49, no lo mostrado. Los
+   falsos positivos salen de la descripción («500 créditos» casa
+   el token 5 por prefijo). Arreglo: tras pintarse el panel se
+   buscan coincidencias exactas por TÍTULO en los catálogos en
+   memoria (índice extra + vgTR.state.juegos + catálogo código),
+   se inyectan las que falten (cuenta y/o código, según existan)
+   con su destino real, se retiran los resultados cuyo título no
+   trae el número buscado cuando sí hay exactos, y la cabecera se
+   reescribe con el número de resultados realmente mostrados. */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV50Busqueda) return;
+  window.__vgTiendaBugsV50Busqueda = true;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dinero(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN';
+  }
+  function llano(s) {
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function catActual() {
+    var c = String(window.activeCategory || '').toLowerCase();
+    if (c === 'xbox-one-series') return 'xbox';
+    if (c) return c;
+    var sec = seguro(function () {
+      return new URLSearchParams(location.search).get('seccion') || '';
+    }) || '';
+    sec = String(sec).toLowerCase();
+    return sec === 'xbox-one-series' ? 'xbox' : sec;
+  }
+  function fichaAbierta() {
+    var m = $('#productModal');
+    return !!(m && m.classList.contains('active'));
+  }
+  function cerrarFicha() {
+    var m = $('#productModal');
+    if (m && m.classList.contains('active')) {
+      m.classList.remove('active');
+      m.setAttribute('aria-hidden', 'true');
+    }
+    seguro(function () { document.body.style.removeProperty('overflow'); });
+  }
+
+  /* ================= 2) Foto del estado de la sección Xbox ========= */
+  var foto = null;            /* última foto válida de ?seccion=xbox */
+  var restaurandoHasta = 0;   /* ventana de restauración tras Atrás */
+  var intencionEn = 0;        /* clic/tecla del cliente tras Atrás */
+  var baseDirectaHecha = false;
+  var fichaXboxEnCurso = false; /* ficha abierta por tarjeta/directa */
+
+  function valorInput(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '') : '';
+  }
+  function fotoActual() {
+    var plat = 'todos', gen = 'todos';
+    seguro(function () {
+      if (typeof window.vgXboxPlataformaActiva === 'function') {
+        plat = window.vgXboxPlataformaActiva() || 'todos';
+      }
+    });
+    seguro(function () {
+      if (typeof window.vgXboxGeneroActivo === 'function') {
+        gen = window.vgXboxGeneroActivo() || 'todos';
+      }
+    });
+    var latOn = function (tipo) {
+      var fila = $('#vgLatA2 [data-vg-lat="' + tipo + '"].on');
+      return fila ? fila.getAttribute('data-v') : null;
+    };
+    return {
+      qGlobal: valorInput('globalSearch'),
+      qInterna: valorInput('vgBuscadorXboxInput'),
+      precioMin: valorInput('vgPrecioMin'),
+      precioMax: valorInput('vgPrecioMax'),
+      plat: plat,
+      gen: gen,
+      sort: valorInput('sortSelect') || 'default',
+      latPrecio: latOn('precio'),
+      latPlat: latOn('platx'),
+      latGen: latOn('gen'),
+      scrollY: seguro(function () { return window.scrollY || 0; }) || 0
+    };
+  }
+  function guardarFoto() {
+    if (catActual() !== 'xbox' || fichaAbierta()) return;
+    foto = fotoActual();
+    seguro(function () {
+      sessionStorage.setItem('vg50_xbox_foto', JSON.stringify(foto));
+    });
+  }
+  function fotoGuardada() {
+    if (foto) return foto;
+    var st = seguro(function () { return history.state; });
+    if (st && st.vg50Base) { foto = st.vg50Base; return foto; }
+    var raw = seguro(function () {
+      return sessionStorage.getItem('vg50_xbox_foto');
+    });
+    if (raw) {
+      var parsed = seguro(function () { return JSON.parse(raw); });
+      if (parsed && typeof parsed === 'object') { foto = parsed; return foto; }
+    }
+    return null;
+  }
+
+  function juegosCodigo() {
+    var listas = [];
+    if (window.vgXBoxCurrentState &&
+        Array.isArray(window.vgXBoxCurrentState.games)) {
+      listas.push(window.vgXBoxCurrentState.games);
+    }
+    ['vgXboxJuegos', 'vgXboxTodos'].forEach(function (nombre) {
+      var lista = seguro(function () {
+        return typeof window[nombre] === 'function' ? window[nombre]() : null;
+      });
+      if (Array.isArray(lista) && lista.length) listas.push(lista);
+    });
+    return listas;
+  }
+  function juegoCodigoPorId(id) {
+    var listas = juegosCodigo();
+    for (var i = 0; i < listas.length; i++) {
+      for (var j = 0; j < listas[i].length; j++) {
+        if (String(listas[i][j].id) === String(id)) return listas[i][j];
+      }
+    }
+    return null;
+  }
+
+  /* Al abrir la ficha: base ?seccion=xbox + entrada de ficha propia.
+     Corre en captura sobre la tarjeta; v43 ya abrió el modal y v44
+     empuja a los 30 ms a la misma URL (sin duplicar entrada). */
+  function prepararFichaDesdeTarjeta(card) {
+    if (catActual() !== 'xbox') return;
+    var id = card.getAttribute('data-vg42-xbox-id');
+    if (!id) {
+      var b = card.querySelector('[onclick*="buyXboxCurrentGame"]');
+      var m = b && String(b.getAttribute('onclick') || '')
+        .match(/buyXboxCurrentGame\('([^']+)'\)/);
+      id = m && m[1];
+    }
+    var g = id && juegoCodigoPorId(id);
+    if (!g || !g.slug) return;
+    var p = seguro(function () { return new URLSearchParams(location.search); });
+    if (p && (p.get('juego') || p.get('producto'))) return; /* ya en ficha */
+    foto = fotoActual();
+    seguro(function () {
+      sessionStorage.setItem('vg50_xbox_foto', JSON.stringify(foto));
+    });
+    seguro(function () {
+      history.replaceState({ vg50Base: foto }, '', '/?seccion=xbox');
+    });
+    fichaXboxEnCurso = true;
+    seguro(function () {
+      history.pushState(
+        { vg50Ficha: { slug: g.slug, id: String(g.id) } }, '',
+        '/?seccion=xbox&juego=' + encodeURIComponent(g.slug));
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (Date.now() < restaurandoHasta) intencionEn = Date.now();
+    var card = t.closest('.vg-xbox-game-card:not(.vg-gp-xbox-card)');
+    if (card && !t.closest('button,a')) prepararFichaDesdeTarjeta(card);
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    if (Date.now() < restaurandoHasta) intencionEn = Date.now();
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var t = ev.target;
+    if (t && t.closest) {
+      var card = t.closest('.vg-xbox-game-card:not(.vg-gp-xbox-card)');
+      if (card) prepararFichaDesdeTarjeta(card);
+    }
+  }, true);
+  /* Foto fresca mientras se busca/filtra en la sección (sin ficha). */
+  var fotoTimer = null;
+  function programarFoto() {
+    if (fotoTimer) return;
+    fotoTimer = setTimeout(function () { fotoTimer = null; guardarFoto(); }, 150);
+  }
+  document.addEventListener('input', function (ev) {
+    if (Date.now() < restaurandoHasta) intencionEn = Date.now();
+    if (['globalSearch', 'vgBuscadorXboxInput', 'vgPrecioMin',
+         'vgPrecioMax'].indexOf(ev.target.id) >= 0) programarFoto();
+  }, true);
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'sortSelect') programarFoto();
+  }, true);
+
+  function ponerInput(id, valor) {
+    var el = document.getElementById(id);
+    if (el && String(el.value || '') !== String(valor || '')) {
+      el.value = valor || '';
+      return true;
+    }
+    return false;
+  }
+  function restaurarFoto(f) {
+    if (!f) return;
+    cerrarFicha();
+    /* Que el early v45 no re-agregue ?juego= ni reabra la ficha. */
+    window.__vg45JuegoLibre = true;
+    window.__vg45JuegoPendiente = null;
+    var cambio = false;
+    if (catActual() !== 'xbox' && typeof window.showSection === 'function') {
+      /* showSection resetea búsqueda/filtros: se reaplica la foto
+         después, en esta misma pasada y en las siguientes. */
+      seguro(function () { window.showSection('xbox'); });
+      cambio = true;
+    }
+    cambio = ponerInput('vgBuscadorXboxInput', f.qInterna) || cambio;
+    cambio = ponerInput('globalSearch', f.qGlobal) || cambio;
+    cambio = ponerInput('vgPrecioMin', f.precioMin) || cambio;
+    cambio = ponerInput('vgPrecioMax', f.precioMax) || cambio;
+    cambio = ponerInput('sortSelect', f.sort || 'default') || cambio;
+    var min = f.precioMin === '' ? null : Number(f.precioMin);
+    var max = f.precioMax === '' ? Infinity : Number(f.precioMax);
+    seguro(function () { window.vgPriceMin = min; });
+    seguro(function () { window.vgPriceMax = max; });
+    /* Variables léxicas del script base (las que filtra renderProducts). */
+    seguro(function () { vgPriceMin = min; }); /* eslint-disable-line no-undef */
+    seguro(function () { /* eslint-disable-line no-undef */
+      vgPriceMax = isFinite(max) ? max : null;
+    });
+    seguro(function () {
+      if (typeof window.vgXboxQuitarFijado === 'function') {
+        window.vgXboxQuitarFijado();
+      }
+    });
+    var platAhora = seguro(function () {
+      return typeof window.vgXboxPlataformaActiva === 'function'
+        ? window.vgXboxPlataformaActiva() : null;
+    });
+    if (f.plat && platAhora !== null && platAhora !== f.plat &&
+        typeof window.vgXboxPlataforma === 'function') {
+      seguro(function () { window.vgXboxPlataforma(f.plat); });
+      cambio = true;
+    }
+    var genAhora = seguro(function () {
+      return typeof window.vgXboxGeneroActivo === 'function'
+        ? window.vgXboxGeneroActivo() : null;
+    });
+    if (f.gen && genAhora !== null && genAhora !== f.gen &&
+        typeof window.vgXboxGenero === 'function') {
+      seguro(function () { window.vgXboxGenero(f.gen); });
+      cambio = true;
+    }
+    /* Lateral coherente con la foto (precio/plataforma/género). */
+    [['precio', f.latPrecio], ['platx', f.latPlat], ['gen', f.latGen]]
+      .forEach(function (par) {
+        if (par[1] == null) return;
+        $$('#vgLatA2 [data-vg-lat="' + par[0] + '"]').forEach(function (fila) {
+          fila.classList.toggle('on',
+            fila.getAttribute('data-v') === String(par[1]));
+        });
+      });
+    var panel = $('#searchResultsPanel');
+    if (panel) panel.classList.remove('active');
+    if (cambio && typeof window.renderProducts === 'function') {
+      seguro(function () { window.renderProducts(); });
+    }
+    /* URL canónica de la sección; v46 congela escrituras 2 s tras
+       popstate, por eso hay una pasada a los 2.2 s. */
+    var p = seguro(function () { return new URLSearchParams(location.search); });
+    if (!p || p.get('seccion') !== 'xbox' || p.get('juego') ||
+        p.get('producto')) {
+      seguro(function () {
+        history.replaceState({ vg50Base: f }, '', '/?seccion=xbox');
+      });
+    }
+  }
+
+  window.addEventListener('popstate', function () {
+    var p = seguro(function () { return new URLSearchParams(location.search); });
+    if (!p) return;
+    if (p.get('juego') || p.get('producto')) return; /* Adelante: reabren v44/v45/v46 */
+    var sec = String(p.get('seccion') || '').toLowerCase();
+    if (sec && sec !== 'xbox' && sec !== 'xbox-one-series') return;
+    var f = fotoGuardada();
+    var st = seguro(function () { return history.state; });
+    /* Solo si venía de la ficha Xbox: bandera propia, base con foto
+       en history.state, o ficha abierta sobre ?seccion=xbox. Un
+       Atrás normal a la sección no se secuestra. */
+    var veniaDeFicha = fichaXboxEnCurso || !!(st && st.vg50Base) ||
+      (fichaAbierta() && !!f && (sec === 'xbox' || sec === 'xbox-one-series'));
+    if (!veniaDeFicha) return;
+    fichaXboxEnCurso = false;
+    /* Atrás a ?seccion=xbox (o caída a / con la ficha abierta):
+       sección + búsqueda/filtros previos, sin reabrir la ficha. */
+    var popEn = Date.now();
+    intencionEn = 0;
+    restaurandoHasta = popEn + 2600;
+    [0, 60, 180, 400, 900, 1600, 2200].forEach(function (ms) {
+      setTimeout(function () {
+        if (intencionEn > popEn) return; /* el cliente ya navegó */
+        var q = seguro(function () {
+          return new URLSearchParams(location.search);
+        });
+        if (q && (q.get('juego') || q.get('producto'))) return;
+        restaurarFoto(f || fotoActual());
+        if (ms === 400 && f && f.scrollY) {
+          seguro(function () { window.scrollTo(0, f.scrollY); });
+        }
+      }, ms);
+    });
+  });
+
+  /* Entrada directa a ?juego=slug: insertar la base de la sección
+     debajo de la ficha (una vez, ya abierta o a los 2.5 s, para no
+     pelear con los reafirmados de v45). */
+  function insertarBaseDirecta() {
+    if (baseDirectaHecha) return;
+    var p = seguro(function () { return new URLSearchParams(location.search); });
+    var slug = p && p.get('juego');
+    if (!slug) { baseDirectaHecha = true; return; }
+    if (fotoGuardada()) { baseDirectaHecha = true; return; }
+    baseDirectaHecha = true;
+    fichaXboxEnCurso = true;
+    var f = fotoActual();
+    f.qGlobal = ''; f.qInterna = '';
+    foto = f;
+    window.__vg45JuegoLibre = true;
+    window.__vg45JuegoPendiente = null;
+    seguro(function () {
+      history.replaceState({ vg50Base: f }, '', '/?seccion=xbox');
+    });
+    seguro(function () {
+      history.pushState({ vg50Ficha: { slug: slug } }, '',
+        '/?seccion=xbox&juego=' + encodeURIComponent(slug));
+    });
+  }
+  seguro(function () {
+    var p = new URLSearchParams(location.search);
+    if (p.get('juego')) {
+      var intentos = 0;
+      var espera = setInterval(function () {
+        intentos++;
+        if (fichaAbierta() || intentos >= 10) {
+          clearInterval(espera);
+          setTimeout(insertarBaseDirecta, fichaAbierta() ? 1800 : 0);
+        }
+      }, 400);
+    }
+  });
+
+  /* ================= 3) Buscador global: exactos + conteo ========= */
+  var ROMANO = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6',
+    vii: '7', viii: '8', ix: '9', x: '10', xi: '11', xii: '12' };
+  var ARABIGO = { '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v',
+    '6': 'vi', '7': 'vii', '8': 'viii', '9': 'ix', '10': 'x',
+    '11': 'xi', '12': 'xii' };
+  var VACIAS = { de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, un: 1,
+    una: 1, y: 1, o: 1, a: 1, en: 1, con: 1, para: 1, por: 1,
+    the: 1, of: 1, and: 1, for: 1, to: 1, in: 1, on: 1 };
+
+  function tokensDe(q) {
+    return llano(q).split(' ').filter(function (t) {
+      return t && !VACIAS[t] && (t.length > 1 || /^[0-9]$/.test(t));
+    });
+  }
+  function tituloCasa(titulo, tokens) {
+    var palabras = llano(titulo).split(' ').filter(Boolean);
+    return tokens.every(function (tok) {
+      var variantes = [tok];
+      if (ROMANO[tok]) variantes.push(ROMANO[tok]);
+      if (ARABIGO[tok]) variantes.push(ARABIGO[tok]);
+      return palabras.some(function (pal) {
+        return variantes.some(function (v) { return pal.indexOf(v) === 0; });
+      });
+    });
+  }
+  function grupoDeEntrada(e) {
+    if (!e) return 'serv';
+    if (e._vgTR || e.categoryName === 'Xbox Cuentas' ||
+        e.categoryName === 'Xbox Retro') return 'tr';
+    if (e.category === 'xbox' || e.categoryName === 'Xbox One / Series') {
+      return 'xbox';
+    }
+    return 'serv';
+  }
+  /* Exactos por título desde los catálogos en memoria. Solo grupos
+     cuenta/código: servicios/actas/fortnite ya los pinta el panel. */
+  function exactosXbox(tokens) {
+    var porClave = {}, salida = [];
+    function agregar(item) {
+      var clave = item.grupo + '|' + llano(item.title);
+      if (porClave[clave]) return;
+      porClave[clave] = 1;
+      salida.push(item);
+    }
+    /* a) índice extra ya construido (destino openSearchResultProduct) */
+    var indice = seguro(function () {
+      return typeof window.vgExtraSearchIndex === 'function'
+        ? (window.vgExtraSearchIndex() || []) : [];
+    }) || [];
+    indice.forEach(function (e) {
+      var grupo = grupoDeEntrada(e);
+      if (grupo === 'serv' || !e.title || !tituloCasa(e.title, tokens)) return;
+      var precio = 0;
+      if (e.options && e.options.length) {
+        precio = Math.min.apply(null, e.options.map(function (o) {
+          return Number(o.price || 0);
+        }).filter(function (n) { return n > 0; }).concat([Infinity]));
+        if (!isFinite(precio)) precio = 0;
+      }
+      agregar({
+        grupo: grupo, title: e.title, image: e.image || 'portada.png',
+        precio: precio, idIndice: e.id,
+        descripcion: e.description || '',
+        categoria: e.categoryName ||
+          (grupo === 'tr' ? 'Xbox Cuentas' : 'Xbox One / Series')
+      });
+    });
+    /* b) catálogo cuenta crudo (aunque el índice no lo traiga) */
+    var cuentas = seguro(function () {
+      return (window.vgTR && window.vgTR.state &&
+        Array.isArray(window.vgTR.state.juegos))
+        ? window.vgTR.state.juegos : [];
+    }) || [];
+    cuentas.forEach(function (g) {
+      if (!g || !g.title || !tituloCasa(g.title, tokens)) return;
+      agregar({
+        grupo: 'tr', title: g.title, image: g.image || 'portada.png',
+        precio: Number(g.venta_mxn || 0), slug: g.slug || '',
+        descripcion: (g.platform || 'Xbox') + ' · cuenta nueva',
+        categoria: 'Xbox Cuentas'
+      });
+    });
+    /* c) catálogo código crudo (solo activos) */
+    var vistosCod = {};
+    juegosCodigo().forEach(function (lista) {
+      lista.forEach(function (g) {
+        if (!g || !g.title || vistosCod[String(g.id)]) return;
+        vistosCod[String(g.id)] = 1;
+        if (g.status && String(g.status) !== 'active') return;
+        if (!tituloCasa(g.title, tokens)) return;
+        agregar({
+          grupo: 'xbox', title: g.title, image: g.image || 'portada.png',
+          precio: Number(g.price || 0), slug: g.slug || '',
+          descripcion: [g.platform, g.edicion, 'entrega por código']
+            .filter(Boolean).join(' · '),
+          categoria: 'Xbox One / Series'
+        });
+      });
+    });
+    var orden = { tr: 0, xbox: 1 };
+    salida.sort(function (a, b) {
+      return (orden[a.grupo] - orden[b.grupo]) ||
+        (a.title.length - b.title.length) || (a.precio - b.precio);
+    });
+    /* Mismo tope por grupo que el panel (limitarPanelPorGrupo: 6). */
+    var porGrupo = { tr: 0, xbox: 0 };
+    return salida.filter(function (item) {
+      return porGrupo[item.grupo]++ < 6;
+    });
+  }
+
+  function itemHTML(item) {
+    var entrega = item.grupo === 'tr'
+      ? 'SE ENTREGA EN CUENTA NUEVA' : 'SE ENTREGA EN CÓDIGO';
+    var destino = item.idIndice != null
+      ? ' onclick="openSearchResultProduct(' + Number(item.idIndice) + ')"'
+      : ' data-vg50-grupo="' + item.grupo + '" data-vg50-slug="' +
+        esc(item.slug || '') + '" data-vg50-titulo="' + esc(item.title) + '"';
+    return '<article class="search-result-item" data-vg50-exacto="1"' +
+      destino + '>' +
+      '<div class="search-result-thumb"><img loading="lazy" ' +
+      'decoding="async" src="' + esc(item.image) + '" alt="' +
+      esc(item.title) + '" referrerpolicy="no-referrer" ' +
+      'onerror="this.src=\'portada.png\'"></div>' +
+      '<div class="search-result-main"><strong>' + esc(item.title) +
+      '</strong><p>' + esc(item.descripcion) + '</p>' +
+      '<div class="search-result-tags">' +
+      '<span class="search-result-tag">' + esc(item.categoria) + '</span>' +
+      '<span class="search-result-tag vg-busq-entrega">' + entrega +
+      '</span>' +
+      '<span class="search-result-tag">Entrega 20 min - 2 hrs</span>' +
+      '</div></div>' +
+      '<div class="search-result-side"><div class="from">Desde</div>' +
+      '<div class="price">' + dinero(item.precio) + '</div></div>' +
+      '</article>';
+  }
+
+  var ultimaFirmaPanel = '';
+  function repararPanel() {
+    var panel = $('#searchResultsPanel');
+    if (!panel || !panel.classList.contains('active')) return;
+    var caja = document.getElementById('globalSearch');
+    var q = caja ? String(caja.value || '').trim() : '';
+    if (!q) return;
+    var tokens = tokensDe(q);
+    if (!tokens.length) return;
+    var items = $$('.search-result-item', panel);
+    /* Firma barata: si nada cambió (consulta, mostrados, catálogos)
+       no se recalcula el índice completo en cada guardia. */
+    var firma = q + '|' + items.map(function (it) {
+      return llano(it.querySelector('strong') &&
+        it.querySelector('strong').textContent);
+    }).join(',') + '|' +
+      seguro(function () {
+        return (window.vgTR && window.vgTR.state)
+          ? window.vgTR.state.juegos.length : 0;
+      }) + '|' +
+      seguro(function () {
+        return (window.vgXBoxCurrentState &&
+          window.vgXBoxCurrentState.games)
+          ? window.vgXBoxCurrentState.games.length : 0;
+      }) + '|' + (window.__vgCuentasTotal || 0) + '|' +
+      (window.__vgTRListo ? 1 : 0);
+    var cabecera = panel.querySelector('.search-results-head small');
+    var conteoOk = cabecera &&
+      cabecera.textContent.indexOf(items.length + ' coincidencia') === 0;
+    if (firma === ultimaFirmaPanel && conteoOk) return;
+
+    var exactos = exactosXbox(tokens);
+    var lista = panel.querySelector('.search-result-list');
+    var cambio = false;
+
+    if (exactos.length) {
+      /* Fuera falsos positivos por descripción: si la consulta trae
+         número y el título mostrado no lo trae, no es ese juego. */
+      var numeros = tokens.filter(function (t) { return /^[0-9]+$/.test(t); });
+      if (numeros.length) {
+        items.slice().forEach(function (it) {
+          var titulo = it.querySelector('strong') &&
+            it.querySelector('strong').textContent;
+          if (titulo && !tituloCasa(titulo, numeros)) {
+            it.remove();
+            cambio = true;
+          }
+        });
+        items = $$('.search-result-item', panel);
+      }
+      /* Inyectar exactos que el panel perdió (sección/precio/
+         plataforma heredados o índice sin Cuentas todavía). */
+      var mostrados = {};
+      items.forEach(function (it) {
+        var titulo = it.querySelector('strong') &&
+          it.querySelector('strong').textContent;
+        var tags = llano(it.textContent);
+        var grupo = /cuenta nueva|xbox cuentas/.test(tags) ? 'tr'
+          : /en codigo|xbox one/.test(tags) ? 'xbox' : 'serv';
+        mostrados[grupo + '|' + llano(titulo)] = 1;
+      });
+      var faltan = exactos.filter(function (item) {
+        return !mostrados[item.grupo + '|' + llano(item.title)];
+      });
+      if (faltan.length) {
+        if (!lista) {
+          var sin = panel.querySelector('.search-no-results');
+          if (sin) sin.remove();
+          lista = document.createElement('div');
+          lista.className = 'search-result-list';
+          panel.appendChild(lista);
+        }
+        var html = '';
+        var grupoPrevio = null;
+        faltan.forEach(function (item) {
+          if (item.grupo !== grupoPrevio) {
+            grupoPrevio = item.grupo;
+            html += '<div class="vg-busq-grupo-titulo">' +
+              (item.grupo === 'tr'
+                ? 'Xbox Cuentas — cuenta nueva'
+                : 'Xbox One / Series — código') + '</div>';
+          }
+          html += itemHTML(item);
+        });
+        lista.insertAdjacentHTML('afterbegin', html);
+        cambio = true;
+      }
+    }
+
+    /* Conteo = resultados mostrados, tras dedupe v46/v49 e inyección. */
+    items = $$('.search-result-item', panel);
+    if (cabecera) {
+      var texto = items.length
+        ? items.length + ' coincidencia(s) para "' + q + '"'
+        : 'Sin coincidencias para "' + q + '"';
+      if (cabecera.textContent !== texto) {
+        cabecera.textContent = texto;
+        cambio = true;
+      }
+    }
+    panel.classList.toggle('vg49-sin-resultados', !items.length);
+    ultimaFirmaPanel = firma;
+    if (cambio) {
+      /* v46/v49 pueden deduplicar/reordenar lo inyectado: una
+         pasada más para dejar el conteo sobre lo final mostrado. */
+      ultimaFirmaPanel = '';
+      setTimeout(function () { seguro(repararPanel); }, 350);
+    }
+  }
+
+  /* Destino de exactos inyectados sin id de índice: mismo camino
+     que usan los envoltorios del índice (cuenta: sección + ficha
+     vgxrVer; código: fijar en su sección). */
+  document.addEventListener('click', function (ev) {
+    var it = ev.target && ev.target.closest &&
+      ev.target.closest('.search-result-item[data-vg50-grupo]');
+    if (!it) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var grupo = it.getAttribute('data-vg50-grupo');
+    var slug = it.getAttribute('data-vg50-slug');
+    var titulo = it.getAttribute('data-vg50-titulo') || '';
+    var panel = $('#searchResultsPanel');
+    if (panel) { panel.classList.remove('active'); panel.innerHTML = ''; }
+    var caja = document.getElementById('globalSearch');
+    if (caja) { caja.value = ''; caja.blur(); }
+    if (grupo === 'tr') {
+      if (typeof window.showSection === 'function') {
+        seguro(function () { window.showSection('retro'); });
+      }
+      if (slug && typeof window.vgxrVer === 'function') {
+        setTimeout(function () {
+          seguro(function () { window.vgxrVer(slug); });
+        }, 320);
+      } else {
+        setTimeout(function () {
+          var interno = document.getElementById('vg35Buscar');
+          if (interno && titulo) {
+            interno.value = titulo;
+            interno.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }, 400);
+      }
+    } else if (slug && typeof window.vgXboxFijar === 'function') {
+      seguro(function () { window.vgXboxFijar(slug); });
+    } else if (typeof window.showSection === 'function') {
+      seguro(function () { window.showSection('xbox'); });
+    }
+  }, true);
+
+  /* Guardias como v46-v49: observer acotado al panel + intervalo +
+     input con retardos. Sin observer de todo el body. */
+  var reparando = false;
+  function guardiaPanel() {
+    if (reparando) return;
+    reparando = true;
+    seguro(repararPanel);
+    reparando = false;
+  }
+  var pendientePanel = null;
+  function programarPanel() {
+    if (pendientePanel) return;
+    pendientePanel = setTimeout(function () {
+      pendientePanel = null;
+      guardiaPanel();
+    }, 60);
+  }
+  function arrancar() {
+    guardarFoto();
+    guardiaPanel();
+    seguro(function () {
+      var panel = document.getElementById('searchResultsPanel');
+      if (panel && typeof MutationObserver === 'function') {
+        new MutationObserver(programarPanel)
+          .observe(panel, { childList: true, subtree: true });
+      }
+    });
+    setInterval(function () {
+      guardiaPanel();
+      if (catActual() === 'xbox' && !fichaAbierta() &&
+          Date.now() >= restaurandoHasta) guardarFoto();
+    }, 700);
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'globalSearch') {
+        ultimaFirmaPanel = '';
+        [0, 150, 450].forEach(function (ms) {
+          setTimeout(guardiaPanel, ms);
+        });
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg50Busqueda = {
+    repararPanel: repararPanel,
+    exactosXbox: exactosXbox,
+    fotoActual: fotoActual,
+    restaurarFoto: restaurarFoto,
+    guardarFoto: guardarFoto
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v50-coins">
+/* vg-tienda-bugs-v50 COINS + campo de precio en USD (fragmento, SIN
+   desplegar). Integración prevista: pegar como ÚLTIMO <script> antes
+   del ÚLTIMO </body>, DESPUÉS de vg-tienda-bugs-v49-ui. Autónomo e
+   idempotente: sin función Vercel nueva, sin API/DB, cero red y NUNCA
+   envuelve window.fetch (accessor con guardia de vg35-early).
+
+   Defectos que ataca (auditoría en vivo sobre v49 servida):
+   5) COINS «Hasta $100» solo mostraba Halo $70 pese a paquetes reales
+      de $30 en Diamantes/COD/Robux/Mobile/FC y $90 en Pavos. v49 solo
+      miraba los paquetes YA pintados en el banner y peleaba por
+      especificidad (0,2,0) sin quitar clases ajenas: si el banner se
+      pintó desde la semilla intermedia (Diamantes desde $195, COD
+      $200, Pavos $350, Robux $195, ML $225, FC $185) y los paquetes
+      baratos viven en window.SERVICES fusionado con la base, v49 no
+      los veía y el filtro dejaba solo Halo. Aquí la verdad es la
+      UNIÓN: paquetes pintados + options reales de SERVICES (todas
+      las filas de esa moneda, por id del banner o por título), y el
+      paquete real que falte en el DOM se inyecta clonando la plantilla
+      del propio banner (nombre, precio y compra reales, sin inventar
+      precios). Visibilidad forzada con especificidad mayor que
+      v46/v47/v49, quitando sus clases de oculto e inline en lo que
+      debe verse. «Hasta $X» del lateral manda sobre un mínimo
+      heredado (se limpia), y el mensaje se cuenta desde los paquetes
+      reales en rango, en la moneda activa.
+   6) En USD el campo «Precio mínimo» seguía en pesos (etiqueta
+      «Desde $», aria «en pesos», valor sin convertir y el filtro
+      leía ese número como MXN). Aquí etiqueta/aria/step y VALOR se
+      convierten a USD con window.vgTasaUSD() y el filtro es
+      consistente: el rango canónico sigue en MXN (lex vgPriceMin/Max
+      + window.vgPrice*), el input muestra USD y al teclear en USD se
+      convierte a MXN antes de que paso2 lo lea (intercambio en fase
+      capture, restauración en bubble), así paso2/v46/v47/v49 y
+      filteredServices filtran por el equivalente real. Al volver a
+      MXN el valor se reconvierte a pesos. Sin tasa no se inventa:
+      se deja el campo como está. */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV50Coins) return;
+  window.__vgTiendaBugsV50Coins = true;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function seguro(fn) { try { return fn(); } catch (e) {} }
+  function norm(v) {
+    return String(v || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  var SEL_BANNER = '.vg-coins-banner[data-vgcoins-banner]';
+  var SEL_PACK = '.vg-coins-pack,.vg-coins-packx,.vg-coins-packf,' +
+    '.vg-coins-packh,.vg-coins-packr';
+  /* título real de cada moneda (para filas duplicadas en SERVICES
+     cuyo id no es el del banner); FF y ML se distinguen a propósito */
+  var TITULO_MONEDA = [
+    [/diamantes free fire|free fire/, 'ff'],
+    [/codpoints|warzone/, 'cod'],
+    [/pavos|fortnite/, 'pavos'],
+    [/halo/, 'halo'],
+    [/robux|roblox/, 'robux'],
+    [/mobile legends|mlbb/, 'ml'],
+    [/fc points|fc 27|fc27/, 'fc']
+  ];
+  var MONEDA_DE_ID = { '1': 'ff', '2': 'cod', '9500001': 'pavos',
+    '3': 'halo', '4': 'robux', '9500022': 'ml', '9500025': 'fc' };
+
+  if (!document.getElementById('vg50-coins-css')) {
+    var estilo = document.createElement('style');
+    estilo.id = 'vg50-coins-css';
+    estilo.textContent =
+      /* especificidad (1,2,0)/(0,3,0): gana a .vg46-oculto,
+         .vg47-oculto, .vg49-oculto (0,1,0) y a .vg49-visible (0,2,0);
+         banner y paquetes son flex en vg-coins-v6 */
+      '#vgCoins .vg-coins-banner.vg50-visible,' +
+      '.vg-coins-banner.vg50-visible{display:flex!important}' +
+      '#vgCoins .vg-coins-banner .vg50-visible,' +
+      '.vg-coins-banner .vg50-visible{display:flex!important}' +
+      '#vgCoins .vg-coins-banner.vg50-oculto,' +
+      '.vg-coins-banner.vg50-oculto,' +
+      '#vgCoins .vg-coins-banner .vg50-oculto,' +
+      '.vg-coins-banner .vg50-oculto{display:none!important}' +
+      /* mensajes de v48 (falso) y v49 (cuenta solo DOM): fuera */
+      '#vg48CoinsMsg,#vg49CoinsMsg{display:none!important}' +
+      '#vg50CoinsMsg{margin:12px 0;padding:12px 14px;' +
+      'border:1px solid rgba(94,234,212,.4);border-radius:12px;' +
+      'background:rgba(20,184,166,.10);color:#a7f3d0;' +
+      'font-weight:700;line-height:1.4}';
+    (document.head || document.documentElement).appendChild(estilo);
+  }
+
+  /* ---------- moneda y tasa (las de vg-moneda-universal) ---------- */
+  function monedaActual() {
+    var m = seguro(function () {
+      return window.vgMonedaActual && window.vgMonedaActual();
+    });
+    return m === 'USD' ? 'USD' : 'MXN';
+  }
+  function tasaUSD() {
+    var t = seguro(function () {
+      return Number(window.vgTasaUSD && window.vgTasaUSD());
+    });
+    return (t && isFinite(t) && t > 5 && t < 60) ? t : null;
+  }
+  function dineroMXN(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN';
+  }
+  /* importe canónico MXN escrito en la moneda activa */
+  function dinero(n) {
+    if (monedaActual() === 'USD' && tasaUSD()) {
+      var f = seguro(function () { return window.vgFormatPrecio(n); });
+      if (f && /USD/.test(f)) return f;
+      return '$' + (Number(n || 0) / tasaUSD()).toLocaleString('en-US',
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    }
+    return dineroMXN(n);
+  }
+
+  /* ---------- defecto 6: campo Precio mínimo/máximo en USD -------- */
+  var seq = 0, seqLateral = 0, seqChip = 0, seqInput = 0;
+  var seqChipConvertido = 0;
+  var ultimaTasa = null;
+
+  function inputsPrecio() {
+    return [
+      { id: 'vgPrecioMin', el: document.getElementById('vgPrecioMin'),
+        desde: true },
+      { id: 'vgPrecioMax', el: document.getElementById('vgPrecioMax'),
+        desde: false }
+    ].filter(function (x) { return x.el; });
+  }
+  function lexVal(nombre) {
+    return seguro(function () {
+      var v = nombre === 'min' ? vgPriceMin : vgPriceMax;
+      return (typeof v === 'number' && isFinite(v)) ? v : null;
+    }) || null;
+  }
+  function ponerLex(nombre, v) {
+    seguro(function () { if (nombre === 'min') vgPriceMin = v; else vgPriceMax = v; });
+  }
+  function etiquetar(inp, moneda) {
+    var usd = moneda === 'USD';
+    var aria = inp.desde
+      ? (usd ? 'Precio mínimo en USD' : 'Precio mínimo en pesos')
+      : (usd ? 'Precio máximo en USD' : 'Precio máximo en pesos');
+    if (inp.el.getAttribute('aria-label') !== aria) {
+      inp.el.setAttribute('aria-label', aria);
+    }
+    inp.el.setAttribute('step', usd ? '0.01' : '1');
+    inp.el.setAttribute('inputmode', usd ? 'decimal' : 'numeric');
+    var label = inp.el.closest && inp.el.closest('label');
+    if (label) {
+      var txt = (inp.desde ? 'Desde ' : 'Hasta ') + (usd ? 'USD $' : '$');
+      for (var i = 0; i < label.childNodes.length; i++) {
+        var n = label.childNodes[i];
+        if (n.nodeType === 3 && /desde|hasta/i.test(n.nodeValue)) {
+          if (n.nodeValue !== txt) n.nodeValue = txt;
+          break;
+        }
+      }
+    }
+  }
+  /* convierte etiqueta+valor a la moneda activa; dataset.vg50Moneda
+     dice en qué moneda está ESCRITO el valor, para no reconvertir */
+  function sincronizarInputs(forzarDesdeMXN) {
+    var moneda = monedaActual(), tasa = tasaUSD();
+    if (moneda === 'USD' && !tasa) return; /* sin tasa no se inventa */
+    inputsPrecio().forEach(function (inp) {
+      etiquetar(inp, moneda);
+      var escrita = forzarDesdeMXN ? 'MXN'
+        : (inp.el.dataset.vg50Moneda || 'MXN');
+      if (inp.el.value !== '' && escrita !== moneda && tasa) {
+        var v = Number(inp.el.value);
+        if (isFinite(v)) {
+          inp.el.value = moneda === 'USD'
+            ? (v / tasa).toFixed(2)
+            : String(Math.round(v * tasa));
+        }
+      } else if (moneda === 'USD' && tasa && ultimaTasa &&
+                 Math.abs(tasa - ultimaTasa) > 0.01 &&
+                 document.activeElement !== inp.el && inp.el.value !== '') {
+        /* la tasa viva cambió: el canónico MXN (lex) manda */
+        var lex = lexVal(inp.desde ? 'min' : 'max');
+        if (lex !== null && lex > 0) inp.el.value = (lex / tasa).toFixed(2);
+      }
+      inp.el.dataset.vg50Moneda = moneda;
+    });
+    if (tasa) ultimaTasa = tasa;
+  }
+  /* valor del input ya en MXN canónico (según la moneda escrita) */
+  function inputMXN(id) {
+    var i = document.getElementById(id);
+    if (!i || i.value === '') return null;
+    var n = Number(i.value);
+    if (!isFinite(n)) return null;
+    var escrita = i.dataset.vg50Moneda || monedaActual();
+    if (escrita === 'USD') {
+      var t = tasaUSD();
+      return t ? n * t : null;
+    }
+    return n;
+  }
+
+  /* ---------- estado del rango (canónico MXN) --------------------- */
+  function rango() {
+    var lat = $('#vgLatA2 [data-vg-lat="precio"].on');
+    var latV = lat && lat.getAttribute('data-v');
+    /* «Hasta $X»/«Todos» del lateral es la última acción: manda y
+       un mínimo heredado no puede vaciar el resultado */
+    if (latV && seqLateral > 0 && seqLateral >= seqInput &&
+        seqLateral >= seqChip) {
+      var mxLat = latV === 'all' ? Infinity : Number(latV);
+      if (isFinite(mxLat) || mxLat === Infinity) {
+        return { min: 0, max: mxLat, filtrando: isFinite(mxLat) };
+      }
+    }
+    var chip = $('.vg-paso2-chip.active');
+    if (chip && seqChip > 0 && seqChip >= seqInput &&
+        seqChip >= seqLateral) {
+      var cMin = chip.getAttribute('data-min');
+      var cMax = chip.getAttribute('data-max');
+      var mnC = cMin === '' || cMin === null ? 0 : Number(cMin);
+      var mxC = cMax === '' || cMax === null ? Infinity : Number(cMax);
+      return { min: mnC, max: mxC,
+               filtrando: mnC > 0 || isFinite(mxC) };
+    }
+    var min = 0, max = Infinity;
+    var minInp = inputMXN('vgPrecioMin'), maxInp = inputMXN('vgPrecioMax');
+    var inputManda = seqInput > 0 && seqInput >= seqChip &&
+      seqInput >= seqLateral;
+    if (inputManda && minInp !== null) {
+      /* lo tecleado (USD→MXN exacto) manda sobre el lex redondeado
+         que paso2 dejó al leer el intercambio */
+      min = minInp;
+    } else {
+      [lexVal('min'),
+       (typeof window.vgPriceMin === 'number' && isFinite(window.vgPriceMin))
+         ? window.vgPriceMin : null,
+       minInp].forEach(function (v) {
+        if (v !== null && v > min) min = v;
+      });
+    }
+    if (inputManda && maxInp !== null) {
+      max = maxInp;
+    } else {
+      [lexVal('max'),
+       (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax))
+         ? window.vgPriceMax : null,
+       maxInp].forEach(function (v) {
+        if (v !== null && v < max) max = v;
+      });
+    }
+    if (min > max) min = 0; /* heredado imposible: manda el «Hasta» */
+    return { min: min, max: max, filtrando: min > 0 || isFinite(max) };
+  }
+
+  /* ---------- paquetes reales: DOM ∪ SERVICES --------------------- */
+  function precioDeTexto(txt) {
+    var ms = [], m, re = /\$\s*([\d,]+(?:\.\d+)?)\s*(MXN|USD)?/gi;
+    while ((m = re.exec(String(txt || '')))) {
+      ms.push({ n: Number(m[1].replace(/,/g, '')),
+                cur: (m[2] || 'MXN').toUpperCase() });
+    }
+    if (!ms.length) return null;
+    var mxn = ms.filter(function (x) { return x.cur === 'MXN'; });
+    var elegido = mxn.length ? mxn[mxn.length - 1] : ms[ms.length - 1];
+    if (!isFinite(elegido.n) || elegido.n <= 0) return null;
+    if (elegido.cur === 'USD') {
+      var t = tasaUSD();
+      return t ? Math.round(elegido.n * t) : null;
+    }
+    return elegido.n;
+  }
+  function paquetesDOM(banner) {
+    return $$(SEL_PACK, banner).map(function (el) {
+      /* el precio vive en su span (.vg-coins-p/-px/-pf/-ph/-pr):
+         leerlo de ahí evita confundirlo con un $ del nombre */
+      var span = $('.vg-coins-p,.vg-coins-px,.vg-coins-pf,' +
+                   '.vg-coins-ph,.vg-coins-pr', el);
+      var precio = span ? precioDeTexto(span.textContent) : null;
+      if (precio === null) precio = precioDeTexto(el.textContent);
+      return { el: el, precio: precio };
+    });
+  }
+  function serviciosTodos() {
+    var out = [], vistos = [];
+    [seguro(function () { return SERVICES; }), window.SERVICES]
+      .forEach(function (arr) {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (s) {
+          if (s && vistos.indexOf(s) < 0) { vistos.push(s); out.push(s); }
+        });
+      });
+    return out;
+  }
+  function monedaDeServicio(s) {
+    var porId = MONEDA_DE_ID[String(s && s.id)];
+    if (porId) return porId;
+    var t = norm((s && (s.title || s.displayTitle)) || '');
+    for (var i = 0; i < TITULO_MONEDA.length; i++) {
+      if (TITULO_MONEDA[i][0].test(t)) return TITULO_MONEDA[i][1];
+    }
+    return null;
+  }
+  /* options reales de la moneda del banner, de TODAS sus filas */
+  function opcionesReales(banner) {
+    var id = banner.getAttribute('data-vgcoins-banner');
+    var moneda = MONEDA_DE_ID[String(id)];
+    var out = [];
+    serviciosTodos().forEach(function (s) {
+      var esDelBanner = String(s.id) === String(id);
+      if (!esDelBanner && (!moneda || monedaDeServicio(s) !== moneda)) return;
+      (s.options || []).forEach(function (o, idx) {
+        var p = Number(o && o.price || 0);
+        if (p > 0 && o.name) {
+          out.push({ nombre: String(o.name), precio: p,
+                     servicioId: s.id, idx: idx, propio: esDelBanner });
+        }
+      });
+    });
+    return out;
+  }
+  /* compra del paquete inyectado: si la opción es del servicio del
+     banner, la vía normal; si viene de una fila duplicada, se abre
+     su ficha con esa opción (nunca se cobra otra opción) */
+  window.__vg50CoinsComprar = function (servicioId, idx, bannerId) {
+    if (String(servicioId) === String(bannerId) &&
+        typeof window.vgCoinsComprar === 'function') {
+      window.vgCoinsComprar(Number(bannerId), Number(idx));
+      return;
+    }
+    seguro(function () {
+      if (typeof window.openProduct === 'function') {
+        window.openProduct(Number(servicioId));
+        seguro(function () { selectedOptionIndex = Number(idx) || 0; });
+        if (typeof window.renderOptions === 'function') {
+          window.renderOptions();
+        }
+      }
+    });
+  };
+  function inyectarFaltantes(banner) {
+    var packs = paquetesDOM(banner);
+    if (!packs.length) return;
+    var cont = packs[0].el.parentNode;
+    if (!cont) return;
+    var nombres = {};
+    packs.forEach(function (p) {
+      nombres[norm(p.el.textContent)] = true;
+    });
+    var plantilla = packs.slice().sort(function (a, b) {
+      return (a.precio || Infinity) - (b.precio || Infinity);
+    })[0].el;
+    opcionesReales(banner).forEach(function (o) {
+      var clave = norm(o.nombre);
+      var yaEsta = Object.keys(nombres).some(function (t) {
+        return t.indexOf(clave) >= 0;
+      });
+      if (yaEsta) return;
+      var yaInyectado = $$('[data-vg50-pack]', banner).some(function (el) {
+        return el.getAttribute('data-vg50-pack') ===
+          o.servicioId + ':' + o.idx;
+      });
+      if (yaInyectado) return;
+      var clon = plantilla.cloneNode(true);
+      clon.classList.remove('reco', 'vg46-oculto', 'vg47-oculto',
+        'vg49-oculto', 'vg49-visible', 'vg50-oculto', 'vg50-visible');
+      clon.removeAttribute('style');
+      clon.setAttribute('data-vg50-pack', o.servicioId + ':' + o.idx);
+      $$('.vg-coins-reco-badge,.vg-coins-reco-badgex,' +
+         '.vg-coins-reco-badgef,.vg-coins-reco-badgeh,' +
+         '.vg-coins-reco-badger', clon).forEach(function (b) { b.remove(); });
+      var spanPrecio = $('.vg-coins-p,.vg-coins-px,.vg-coins-pf,' +
+                         '.vg-coins-ph,.vg-coins-pr', clon);
+      if (spanPrecio) spanPrecio.textContent = dinero(o.precio);
+      /* nombre: el nodo de texto que traía el nombre viejo */
+      var walker = document.createTreeWalker(clon, NodeFilter.SHOW_TEXT);
+      var nodo;
+      while ((nodo = walker.nextNode())) {
+        if (nodo.parentElement &&
+            nodo.parentElement.closest('svg,button')) continue;
+        if (nodo.nodeValue && nodo.nodeValue.trim() &&
+            nodo.nodeValue.indexOf('$') < 0 &&
+            !/recargar|equipar|desbloquear|obtener|quiero/i
+              .test(nodo.nodeValue)) {
+          nodo.nodeValue = nodo.nodeValue.replace(/[^·•]+/, o.nombre + ' ');
+          break;
+        }
+      }
+      var btn = $('button', clon);
+      if (btn) {
+        btn.removeAttribute('onclick');
+        btn.onclick = function () {
+          window.__vg50CoinsComprar(o.servicioId, o.idx,
+            banner.getAttribute('data-vgcoins-banner'));
+        };
+      }
+      /* los baratos primero, como se leen los paquetes */
+      var antes = paquetesDOM(banner).filter(function (p) {
+        return p.precio !== null && p.precio > o.precio;
+      })[0];
+      if (antes) cont.insertBefore(clon, antes.el);
+      else cont.appendChild(clon);
+      nombres[norm(clon.textContent)] = true;
+    });
+  }
+
+  function corregirDesde(banner, packs) {
+    var precios = packs.map(function (p) { return p.precio; })
+      .filter(function (p) { return p !== null; });
+    opcionesReales(banner).forEach(function (o) { precios.push(o.precio); });
+    if (!precios.length) return null; /* sin dato real: no se inventa */
+    var min = Math.min.apply(null, precios);
+    banner.dataset.vg50Desde = String(min);
+    var sub = $('.vg-coins-sub', banner);
+    if (!sub) return min;
+    var esperado = 'Desde ' + dinero(min);
+    var m = String(sub.textContent)
+      .match(/Desde\s*\$\s*([\d,]+(?:\.\d+)?)\s*(MXN|USD)?/i);
+    if (m) {
+      var actual = Number(m[1].replace(/,/g, ''));
+      var cur = (m[2] || 'MXN').toUpperCase();
+      var equivale = cur === 'MXN'
+        ? (monedaActual() === 'MXN' && actual === min)
+        : (monedaActual() === 'USD' && tasaUSD() &&
+           Math.abs(actual * tasaUSD() - min) < 1);
+      if (!equivale) {
+        sub.textContent = sub.textContent.replace(
+          /Desde\s*\$\s*[\d,]+(?:\.\d+)?\s*(MXN|USD)?/i, esperado);
+      }
+    } else if (sub.dataset.vg50DesdePuesto !== String(min)) {
+      sub.dataset.vg50DesdePuesto = String(min);
+      sub.textContent = sub.textContent.replace(/\s+$/, '') +
+        ' • ' + esperado;
+    }
+    return min;
+  }
+
+  function marcar(el, visible) {
+    el.classList.toggle('vg50-visible', visible);
+    el.classList.toggle('vg50-oculto', !visible);
+    if (visible) {
+      el.classList.remove('vg46-oculto', 'vg47-oculto', 'vg49-oculto');
+      if (el.style && el.style.display === 'none') {
+        el.style.removeProperty('display');
+      }
+    }
+  }
+
+  function aplicar() {
+    sincronizarInputs(false);
+    var banners = $$(SEL_BANNER);
+    var msg = document.getElementById('vg50CoinsMsg');
+    if (!banners.length) { if (msg) msg.remove(); return null; }
+    var r = rango();
+    var q = norm($('#globalSearch') && $('#globalSearch').value);
+    var monedasVisibles = 0, paquetesVisibles = 0, paquetesFuera = 0;
+
+    banners.forEach(function (b) {
+      inyectarFaltantes(b);
+      var packs = paquetesDOM(b);
+      corregirDesde(b, packs);
+      var texto = norm(b.textContent);
+      var okQ = !q || q.split(/\s+/).every(function (w) {
+        return texto.indexOf(w) >= 0;
+      });
+      var enRango = packs.filter(function (p) {
+        return p.precio !== null && p.precio >= r.min && p.precio <= r.max;
+      });
+      var hayPrecio = packs.some(function (p) { return p.precio !== null; });
+      var okBanner = okQ && (enRango.length > 0 ||
+                             (!r.filtrando && !hayPrecio));
+      marcar(b, okBanner);
+      if (okBanner) monedasVisibles++;
+      packs.forEach(function (p) {
+        var okPack = okBanner &&
+          (p.precio !== null ? (p.precio >= r.min && p.precio <= r.max)
+                             : !r.filtrando);
+        marcar(p.el, okPack);
+        $$('.vg-coins-pf-row', p.el).forEach(function (fila) {
+          marcar(fila, okPack);
+        });
+        if (okPack) paquetesVisibles++;
+        else if (okQ && p.precio !== null) paquetesFuera++;
+      });
+    });
+
+    var vacio = document.getElementById('emptyState');
+    if (vacio && monedasVisibles) vacio.style.display = 'none';
+
+    if (!r.filtrando) {
+      if (msg) msg.remove();
+      return { min: r.min, max: r.max, filtrando: false,
+               monedasVisibles: monedasVisibles,
+               paquetesVisibles: paquetesVisibles };
+    }
+    var rangoTxt = r.min > 0 && isFinite(r.max)
+      ? 'de ' + dinero(r.min) + ' a ' + dinero(r.max)
+      : isFinite(r.max) ? 'hasta ' + dinero(r.max)
+      : 'desde ' + dinero(r.min);
+    var txt = monedasVisibles
+      ? 'Mostrando paquetes COINS ' + rangoTxt + ': ' + monedasVisibles +
+        ' de ' + banners.length + ' monedas tienen paquetes en este rango (' +
+        paquetesVisibles + (paquetesVisibles === 1 ? ' paquete' : ' paquetes') + ').' +
+        (paquetesFuera
+          ? ' Los paquetes fuera de este rango están ocultos; toca «Todos los precios» para verlos todos.'
+          : '')
+      : 'No hay paquetes COINS ' + rangoTxt +
+        '. Toca «Todos los precios» para ver todas las monedas.';
+    if (!msg) {
+      msg = document.createElement('div');
+      msg.id = 'vg50CoinsMsg';
+      banners[0].parentNode.insertBefore(msg, banners[0]);
+    }
+    if (msg.dataset.vg50Txt !== txt) {
+      msg.dataset.vg50Txt = txt;
+      msg.textContent = txt;
+    }
+    return { min: r.min, max: r.max, filtrando: true,
+             monedasVisibles: monedasVisibles,
+             paquetesVisibles: paquetesVisibles };
+  }
+
+  /* ---------- guardias y eventos ---------------------------------- */
+  var aplicando = false, pendiente = null;
+  function guardias() {
+    if (aplicando) return;
+    aplicando = true;
+    seguro(aplicar);
+    aplicando = false;
+  }
+  function programar() {
+    if (pendiente) return;
+    pendiente = setTimeout(function () { pendiente = null; guardias(); }, 60);
+  }
+  function arrancar() {
+    guardias();
+    seguro(function () {
+      new MutationObserver(programar)
+        .observe(document.body, { childList: true, subtree: true });
+    });
+    setInterval(guardias, 350);
+
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest) return;
+      var fila = ev.target.closest('#vgLatA2 [data-vg-lat="precio"]');
+      if (fila) {
+        seqLateral = ++seq;
+        $$('#vgLatA2 [data-vg-lat="precio"]').forEach(function (f) {
+          f.classList.toggle('on', f === fila);
+        });
+        /* «Hasta»/«Todos» manda: fuera el mínimo heredado */
+        ponerLex('min', null);
+        seguro(function () { window.vgPriceMin = null; });
+        var inpMin = document.getElementById('vgPrecioMin');
+        if (inpMin && inpMin.value !== '') inpMin.value = '';
+        $$('.vg-paso2-chip.active').forEach(function (c) {
+          c.classList.remove('active');
+        });
+        var v = fila.getAttribute('data-v');
+        if (v === 'all') {
+          ponerLex('max', null);
+          seguro(function () { window.vgPriceMax = Infinity; });
+          var inpMax = document.getElementById('vgPrecioMax');
+          if (inpMax && inpMax.value !== '') inpMax.value = '';
+        } else if (isFinite(Number(v))) {
+          ponerLex('max', Number(v));
+          seguro(function () { window.vgPriceMax = Number(v); });
+        }
+      }
+      if (ev.target.closest('.vg-paso2-chip')) seqChip = ++seq;
+      if (ev.target.closest('#vgLimpiarFiltros')) {
+        seqLateral = ++seq;
+        ponerLex('min', null); ponerLex('max', null);
+        seguro(function () {
+          window.vgPriceMin = null; window.vgPriceMax = Infinity;
+        });
+      }
+      [0, 150, 450].forEach(function (ms) {
+        setTimeout(function () {
+          /* paso2 escribe los inputs del chip en MXN: si la moneda
+             es USD hay que mostrarlos convertidos, UNA sola vez por
+             clic (reconvertir en cada timeout los encogía) */
+          if (seqChip === seq && seqChipConvertido !== seqChip) {
+            seqChipConvertido = seqChip;
+            seguro(function () { sincronizarInputs(true); });
+          } else if (monedaActual() === 'USD') {
+            seguro(function () { sincronizarInputs(false); });
+          }
+          guardias();
+        }, ms);
+      });
+    }, true);
+
+    /* teclear en USD: paso2 lee el input tal cual y lo tomaría por
+       pesos; en capture se le pone el equivalente MXN y en bubble
+       se restaura lo tecleado en USD (el canónico lex queda en MXN) */
+    var intercambio = null;
+    document.addEventListener('input', function (ev) {
+      var id = ev.target && ev.target.id;
+      if (['globalSearch', 'vgPrecioMin', 'vgPrecioMax'].indexOf(id) < 0) return;
+      seqInput = ++seq;
+      if (id !== 'globalSearch' && monedaActual() === 'USD' && tasaUSD() &&
+          ev.target.value !== '' && isFinite(Number(ev.target.value))) {
+        intercambio = { el: ev.target, display: ev.target.value };
+        ev.target.value = String(Math.round(Number(ev.target.value) * tasaUSD()));
+      }
+    }, true);
+    document.addEventListener('input', function (ev) {
+      if (intercambio && ev.target === intercambio.el) {
+        intercambio.el.value = intercambio.display;
+        intercambio.el.dataset.vg50Moneda = 'USD';
+        intercambio = null;
+        /* si paso2 intercambió min/max, el otro input quedó en MXN */
+        inputsPrecio().forEach(function (inp) {
+          if (inp.el !== ev.target && inp.el.value !== '' &&
+              inp.el.dataset.vg50Moneda === 'USD' && tasaUSD()) {
+            var lex = lexVal(inp.desde ? 'min' : 'max');
+            if (lex !== null && Number(inp.el.value) === lex && lex > 0) {
+              inp.el.value = (lex / tasaUSD()).toFixed(2);
+            }
+          }
+        });
+      }
+      [0, 150, 450].forEach(function (ms) { setTimeout(guardias, ms); });
+    }, false);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg50Coins = {
+    aplicar: aplicar, guardias: guardias, rango: rango,
+    sincronizarInputs: sincronizarInputs, inputMXN: inputMXN,
+    paquetesDOM: paquetesDOM, opcionesReales: opcionesReales,
+    precioDeTexto: precioDeTexto
+  };
+})();
+
+</script>
 </body>
 </html>
