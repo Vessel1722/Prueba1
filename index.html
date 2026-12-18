@@ -81259,5 +81259,1330 @@ window.__vg48={totales:totales,bloqueado:bloqueado,textoMinimo:textoMinimo,aplic
 })();
 
 </script>
+<script id="vg-tienda-bugs-v49-cache">
+/* =====================================================================
+   vg-tienda-bugs-v49-cache (fragmento, SIN desplegar)
+   Integración: pegar como ÚLTIMO <script> antes del ÚLTIMO </body>,
+   después de vg-tienda-bugs-v48. Autónomo e idempotente.
+   NUNCA envuelve window.fetch (es un accessor con guardia de
+   vg-cuentas-interna-v35-early: envolverlo recursa, v42).
+   Alcance, solo estos cuatro defectos:
+   1) Tienda vieja en la sesión de Miguel (categorías TODOS/COINS/
+      ROBUX/SKINS, ~20 productos) frente al invitado actual: esas
+      etiquetas ya no existen en CATEGORIES (index v48 L10520-10530:
+      Todos/COINS/Fortnite/Xbox One-Series/Xbox Cuentas/Streaming/
+      Software/Actas Gob/Redes), así que ese HTML sale de caché:
+      el service worker registrado en vg-app-js-v44 (L27147-27163,
+      navigator.serviceWorker.register('/sw.js')) y/o su Cache
+      Storage. v49 purga UNA vez registros SW + cachés del origen y
+      claves viejas de catálogo, y recarga una sola vez controlada
+      (parámetro vg_recarga=49 como candado anti-bucle). NO toca
+      sesión (vg_auth_session_v1, vg_pro_session_v2, vg_user,
+      claves sb- de Supabase) ni carrito (vg_cart_v2) ni favoritos.
+   2) Modal Entrar: botón «Mostrar» suelto/duplicado. Causa real:
+      envolverPassword (L70738) se llama con qs('#vgLgNewPass')
+      (L71059) pero ese id está duplicado: es el <div> vista
+      (L71011) y también su <input> (L71015); qs devuelve el div y
+      el botón queda envolviendo la vista entera, suelto. Además
+      ocultarTodo/volverALogin (L70687/L70705) apagan/encienden
+      TODOS los .vg-lg-show sin mirar su vista. v49 desenvuelve
+      huérfanos, deduplica por campo y sincroniza visibilidad.
+   3) Tokens -197286 transitorio: el saldo negativo viene de la
+      base (vg_mi_wallet/vg_mis_recompensas, saldo() L68586) y el
+      clamp v46 (limitarTokens L78498) corre con debounce 60 ms +
+      intervalo 900 ms (L78692-78718), así que se pinta un instante.
+      v49 limita en microtask/rAF antes del pintado. Solo pantalla
+      y sesión local: la fila negativa en la base NO se corrige aquí.
+   4) USD al revés ($195.77) y textos MXN que quedan: conviven dos
+      conversores, vg-currency-clean-v32 (L11902, tasa fija 17,
+      data-vg-mxn) y vg-moneda-universal-v1 (L69329, tasa viva
+      vgTasaUSD(), respaldo 19.85, caché vg_usd_rate) que se pisan
+      y se desincronizan (universal guarda guardada al parsear y
+      revierte clics, ver v46 L79589-79627; su barrido solo mira
+      .vg-a138-precio/.vgk-price). v49 no inventa tasa: usa
+      vgTasaUSD()/vgFormatPrecio()/vgFijarMoneda() existentes,
+      reafirma la moneda elegida y corrige dirección/etiqueta:
+      base MXN / tasa = USD; USD * tasa = MXN.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV49) return;
+  window.__vgTiendaBugsV49 = true;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function seguro(fn) { try { return fn(); } catch (e) { return undefined; } }
+
+  var estado = {
+    purga: null, recargaIntentada: false, tiendaVieja: false,
+    mostrarArreglados: 0, tokensLimitados: 0, preciosCorregidos: 0
+  };
+
+  /* ================= 1) Caché / SW: purga única + recarga ================= */
+  var FLAG_PURGA = 'vg49_purga_cache';
+  var PARAM_RECARGA = 'vg_recarga';
+  /* Solo claves de catálogo viejo conocidas (las mismas que ya retira
+     el módulo early L106-113). Jamás sesión, carrito ni favoritos. */
+  var CLAVES_VIEJAS = ['vgTRCatalogoV1', 'vgTRCatalogoRawV2', 'vgTRCatalogoRawV2_t'];
+
+  function esTiendaVieja() {
+    var etiquetas = $$('#catRow .cat-btn, #sideList .side-item').map(function (b) {
+      return String(b.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    });
+    var tiene = function (txt) {
+      return etiquetas.some(function (e) { return e.indexOf(txt) >= 0; });
+    };
+    /* ROBUX/SKINS como categoría no existen en el menú actual. */
+    return tiene('ROBUX') && tiene('SKINS');
+  }
+
+  function recargaBloqueada() {
+    if ($('#paymentModal.active,#vg10Auth.active,#vgAuthModal.active,#cartModal.active')) return true;
+    var a = document.activeElement;
+    return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '') && a.value);
+  }
+
+  function purgar() {
+    var res = { registros: 0, caches: 0, claves: 0, controlador: false };
+    CLAVES_VIEJAS.forEach(function (k) {
+      seguro(function () {
+        if (localStorage.getItem(k) != null) { localStorage.removeItem(k); res.claves++; }
+      });
+    });
+    var pasos = [];
+    if ('serviceWorker' in navigator) {
+      res.controlador = !!seguro(function () { return navigator.serviceWorker.controller; });
+      if (navigator.serviceWorker.getRegistrations) {
+        pasos.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all((regs || []).map(function (reg) {
+            return seguro(function () { return reg.unregister(); }) || Promise.resolve(false);
+          })).then(function (oks) {
+            res.registros = oks.filter(Boolean).length;
+          });
+        }).catch(function () {}));
+      }
+    }
+    if (window.caches && caches.keys) {
+      pasos.push(caches.keys().then(function (nombres) {
+        return Promise.all((nombres || []).map(function (n) {
+          return caches.delete(n).catch(function () { return false; });
+        })).then(function (oks) {
+          res.caches = oks.filter(Boolean).length;
+        });
+      }).catch(function () {}));
+    }
+    return Promise.all(pasos).then(function () { return res; });
+  }
+
+  var revisandoCache = false;
+  function revisarCache(intentos) {
+    if (revisandoCache || estado.recargaIntentada) return Promise.resolve(estado.purga);
+    intentos = intentos || 0;
+    var params = seguro(function () { return new URLSearchParams(location.search); });
+    var yaRecargo = !!(params && params.get(PARAM_RECARGA) === '49');
+    estado.tiendaVieja = seguro(esTiendaVieja) || false;
+
+    if (yaRecargo) {
+      /* Candado anti-bucle: tras la recarga controlada no se repite,
+         aunque localStorage falle. Solo se limpia el parámetro. */
+      seguro(function () { localStorage.setItem(FLAG_PURGA, '1'); });
+      seguro(function () {
+        var url = new URL(location.href);
+        url.searchParams.delete(PARAM_RECARGA);
+        history.replaceState({}, '', url.pathname + url.search + url.hash);
+      });
+      if (estado.tiendaVieja) return purgar().then(function (r) { estado.purga = r; return r; });
+      return Promise.resolve(null);
+    }
+
+    var flag = seguro(function () { return localStorage.getItem(FLAG_PURGA); });
+    if (flag === '1' && !estado.tiendaVieja) return Promise.resolve(null);
+
+    revisandoCache = true;
+    return purgar().then(function (res) {
+      estado.purga = res;
+      var habiaAlgo = res.registros > 0 || res.caches > 0 || res.claves > 0 || res.controlador;
+      if (!habiaAlgo && !estado.tiendaVieja) {
+        seguro(function () { localStorage.setItem(FLAG_PURGA, '1'); });
+        revisandoCache = false;
+        return res;
+      }
+      if (recargaBloqueada() && intentos < 20) {
+        /* No recargar encima de pago/login/carrito abierto ni de un
+           campo con texto: reintentar acotado (20 x 3 s). */
+        revisandoCache = false;
+        setTimeout(function () { revisarCache(intentos + 1); }, 3000);
+        return res;
+      }
+      if (recargaBloqueada()) {
+        seguro(function () { localStorage.setItem(FLAG_PURGA, 'pendiente'); });
+        revisandoCache = false;
+        return res;
+      }
+      seguro(function () { localStorage.setItem(FLAG_PURGA, '1'); });
+      estado.recargaIntentada = true;
+      seguro(function () {
+        var url = new URL(location.href);
+        url.searchParams.set(PARAM_RECARGA, '49');
+        location.replace(url.href);
+      });
+      revisandoCache = false;
+      return res;
+    }).catch(function () { revisandoCache = false; return null; });
+  }
+
+  var cacheProgramada = false;
+  function programarCache() {
+    if (cacheProgramada) return;
+    cacheProgramada = true;
+    /* Tras window load + 600 ms: vg-app-js-v44 registra /sw.js en
+       load (L27148); purgar antes competiría con ese registro. */
+    var lanzar = function () { setTimeout(function () { revisarCache(0); }, 600); };
+    if (document.readyState === 'complete') lanzar();
+    else {
+      window.addEventListener('load', lanzar, { once: true });
+      setTimeout(function () { if (!estado.purga && !estado.recargaIntentada) revisarCache(0); }, 6000);
+    }
+  }
+
+  /* ================= 2) Modal Entrar: «Mostrar» suelto/duplicado ================= */
+  function botonMostrar(input) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vg-lg-show';
+    b.textContent = 'Mostrar';
+    b.setAttribute('aria-label', 'Mostrar contraseña');
+    b.dataset.vg49Show = '1';
+    b.addEventListener('click', function () {
+      var ver = input.type === 'password';
+      input.type = ver ? 'text' : 'password';
+      b.textContent = ver ? 'Ocultar' : 'Mostrar';
+      b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      seguro(function () { input.focus(); });
+    });
+    return b;
+  }
+
+  function arreglarMostrar() {
+    var card = $('#vg10Auth .vg10-auth-card') || $('#vg10Auth');
+    if (!card) return 0;
+    var cambios = 0;
+
+    /* a) Desenvolver huérfanos: wrap que envuelve una vista entera
+       (id duplicado vgLgNewPass) o que no envuelve exactamente un
+       input. Su botón «Mostrar» es el suelto: fuera. */
+    $$('.vg-lg-passwrap', card).forEach(function (wrap) {
+      var inputs = $$('input', wrap);
+      var vista = $('.vg-lg-view,#vgAuthLogin,#vgAuthReg', wrap);
+      if (!vista && inputs.length === 1) return;
+      $$('.vg-lg-show', wrap).forEach(function (b) { b.remove(); cambios++; });
+      while (wrap.firstChild) wrap.parentNode.insertBefore(wrap.firstChild, wrap);
+      wrap.remove();
+      cambios++;
+    });
+
+    /* b) Botones sueltos fuera de su wrap y duplicados por campo. */
+    $$('.vg-lg-show', card).forEach(function (b) {
+      var wrap = b.parentNode;
+      if (!wrap || !wrap.classList || !wrap.classList.contains('vg-lg-passwrap')) {
+        b.remove(); cambios++;
+      }
+    });
+    $$('.vg-lg-passwrap', card).forEach(function (wrap) {
+      $$('.vg-lg-show', wrap).slice(1).forEach(function (b) { b.remove(); cambios++; });
+    });
+
+    /* c) Cada contraseña con exactamente un «Mostrar» (incluye el
+       input#vgLgNewPass que envolverPassword nunca alcanzó). */
+    $$('#vgAuthLPass,#vgAuthRPass,input#vgLgNewPass,#vgLgNewPass2,input[type="password"]', card)
+      .forEach(function (input) {
+        var wrap = input.parentNode;
+        if (wrap && wrap.classList && wrap.classList.contains('vg-lg-passwrap')) {
+          if (!$('.vg-lg-show', wrap)) { wrap.appendChild(botonMostrar(input)); cambios++; }
+          return;
+        }
+        if (!input.parentNode) return;
+        var nuevo = document.createElement('div');
+        nuevo.className = 'vg-lg-passwrap';
+        input.parentNode.insertBefore(nuevo, input);
+        nuevo.appendChild(input);
+        nuevo.appendChild(botonMostrar(input));
+        cambios++;
+      });
+
+    /* d) Visibilidad según su vista, no la de todas: si la vista
+       está oculta el botón también; si está visible, sin el
+       display:none que ocultarTodo dejó puesto. */
+    $$('.vg-lg-show', card).forEach(function (b) {
+      var oculto = false, nodo = b.parentNode;
+      while (nodo && nodo !== card) {
+        if (nodo.style && nodo.style.display === 'none') { oculto = true; break; }
+        nodo = nodo.parentNode;
+      }
+      var destino = oculto ? 'none' : '';
+      if (b.style.display !== destino) { b.style.display = destino; cambios++; }
+    });
+
+    estado.mostrarArreglados += cambios;
+    return cambios;
+  }
+
+  /* ================= 3) Tokens: nunca negativos ni un instante ================= */
+  var SELECTORES_TOKENS = [
+    '#vgtkSaldo', '#vgDashTokensBadge', '#vgDashTokensBig', '#vgWalletTokensBig',
+    '#vgRedeemBalanceFinal', '#vgDashRefTokens', '.vgtk-saldo b', '.vg6-saldo',
+    '#vgClienteNuevo .vgcn-hero .big', '#vgClienteNuevo .vgcn-kpi b'
+  ].join(',');
+
+  function limitarTokens() {
+    var cambios = 0;
+    $$(SELECTORES_TOKENS).forEach(function (el) {
+      var texto = el.textContent || '';
+      var m = texto.match(/-\s*[\d][\d.,]*/);
+      if (!m) return;
+      /* En hero/kpi solo si el contexto es tokens (no tocar nombres
+         ni otros números con guion). */
+      if (el.closest && el.closest('#vgClienteNuevo')) {
+        var ctx = (el.parentNode && el.parentNode.textContent) || '';
+        if (!/🪙|token/i.test(ctx) && !/🪙/.test(texto)) return;
+      }
+      var nuevo = texto.replace(/-\s*[\d][\d.,]*/, '0');
+      if (nuevo !== texto) { el.textContent = nuevo; cambios++; }
+    });
+    seguro(function () {
+      ['vg_auth_session_v1', 'vg_pro_session_v2', 'vg_pro_session', 'vg_user'].forEach(function (k) {
+        var o = JSON.parse(localStorage.getItem(k) || 'null');
+        if (!o) return;
+        var sucio = false;
+        ['tokens', 'balance'].forEach(function (campo) {
+          if (o[campo] != null && Number(o[campo]) < 0) { o[campo] = 0; sucio = true; }
+        });
+        if (sucio) localStorage.setItem(k, JSON.stringify(o));
+      });
+    });
+    estado.tokensLimitados += cambios;
+    return cambios;
+  }
+
+  /* ================= 4) USD: dirección y etiquetas con la tasa existente ================= */
+  function monedaDeseada() {
+    var v = seguro(function () { return sessionStorage.getItem('vg49_moneda'); }) ||
+      seguro(function () { return sessionStorage.getItem('vg46_moneda'); }) ||
+      seguro(function () { return localStorage.getItem('vg_currency'); }) ||
+      seguro(function () { return window.vgMonedaActual && window.vgMonedaActual(); }) ||
+      'MXN';
+    return v === 'USD' ? 'USD' : 'MXN';
+  }
+  function tasaExistente() {
+    var t = seguro(function () {
+      return typeof window.vgTasaUSD === 'function' ? Number(window.vgTasaUSD()) : 0;
+    });
+    return (t > 5 && t < 60) ? t : null; /* sin tasa existente no se inventa */
+  }
+  function fmtUSD(v, tasa) {
+    var signo = v < 0 ? '-' : '';
+    return signo + '$' + (Math.abs(v) / tasa).toLocaleString('en-US',
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+  }
+  function fmtMXN(v) {
+    var signo = v < 0 ? '-' : '';
+    return signo + '$' + Math.abs(v).toLocaleString('es-MX',
+      { maximumFractionDigits: 0 }) + ' MXN';
+  }
+  function esperado(baseMXN, deseada, tasa) {
+    /* Preferir la función existente si su moneda coincide con la
+       elegida; si está desincronizada, misma fórmula que
+       vg-moneda-universal-v1 (fmtUSD L69360 / fmtMXN L69356). */
+    var actual = seguro(function () { return window.vgMonedaActual && window.vgMonedaActual(); });
+    if (actual === deseada && typeof window.vgFormatPrecio === 'function') {
+      var f = seguro(function () { return window.vgFormatPrecio(baseMXN); });
+      if (f) return f;
+    }
+    if (deseada === 'USD') return tasa ? fmtUSD(baseMXN, tasa) : null;
+    return fmtMXN(baseMXN);
+  }
+
+  var EXCLUIR_MONEDA = '#vgAdminModal,.vg-admin-modal,#vgpnHost,#paymentModal,' +
+    '[data-vg-no-moneda],script,style,noscript,textarea,input,select,option,' +
+    '.vg-currency-toggle,.vg-mobile-currency-row,.vg6-chat-mensajes';
+  var RE_IMPORTE = /-?\$\s*[\d,]+(?:\.\d+)?(?:\s*(?:MXN|USD))?/i;
+  var ultimaFijada = 0;
+  var aplicandoMoneda = false;
+
+  function aplicarMoneda() {
+    if (aplicandoMoneda || !document.body) return 0;
+    aplicandoMoneda = true;
+    var cambios = 0;
+    try {
+      var deseada = monedaDeseada();
+      var tasa = tasaExistente();
+
+      /* Reafirmar la elección en el conversor universal si quedó
+         revertida (clic durante la carga, L69350-69562). */
+      var actual = seguro(function () { return window.vgMonedaActual && window.vgMonedaActual(); });
+      if (actual && actual !== deseada && typeof window.vgFijarMoneda === 'function' &&
+          Date.now() - ultimaFijada > 500) {
+        ultimaFijada = Date.now();
+        seguro(function () { window.vgFijarMoneda(deseada); });
+        tasa = tasaExistente();
+      }
+
+      /* Botones en sincronía con la moneda elegida. */
+      $$('.vg-currency-option,.vg-mobile-currency-row button').forEach(function (btn) {
+        var on = btn.getAttribute('data-currency') === deseada;
+        if (btn.classList.contains('active') !== on) btn.classList.toggle('active', on);
+      });
+
+      /* a) Nodos con base autoritativa data-vg-mxn: el texto debe
+         ser base/tasa en USD (nunca base*tasa ni base con USD). */
+      $$('[data-vg-mxn]').forEach(function (el) {
+        if (el.children && el.children.length) return;
+        if (el.closest && el.closest(EXCLUIR_MONEDA)) return;
+        var base = Number(el.getAttribute('data-vg-mxn'));
+        if (!isFinite(base)) return;
+        var texto = el.textContent || '';
+        if (texto.indexOf('$') < 0) return;
+        var esp = esperado(base, deseada, tasa);
+        if (!esp) return;
+        var nuevo = texto.replace(RE_IMPORTE, esp);
+        /* Etiqueta que queda colgando: «$9.82 USD MXN» / «$195 MXN USD». */
+        if (deseada === 'USD') nuevo = nuevo.replace(/\s+MXN\b/g, '');
+        else nuevo = nuevo.replace(/\s+USD\b/g, '');
+        if (nuevo !== texto) { el.textContent = nuevo; cambios++; }
+      });
+
+      /* b) Textos sueltos en zonas de precio: «$X MXN» en USD se
+         convierte dividiendo; «$X USD» en MXN, multiplicando.
+         Pago/admin fuera (equivalente MXN y USDT son intencionales). */
+      if (tasa) {
+        var raices = [];
+        ['#homeView', '#marketView', '#cartModal', '#productModal',
+         '#offersShowcase', '#vgXboxCurrentModal'].forEach(function (sel) {
+          var r = $(sel);
+          if (r && raices.indexOf(r) < 0) raices.push(r);
+        });
+        var vistos = 0;
+        raices.forEach(function (raiz) {
+          if (vistos > 6000) return;
+          var walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (nodo) {
+              var t = nodo.nodeValue || '';
+              return (t.indexOf('$') >= 0 || /\d\s*MXN\b/i.test(t))
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+          });
+          var nodos = [], n;
+          while ((n = walker.nextNode()) && vistos <= 6000) { nodos.push(n); vistos++; }
+          nodos.forEach(function (nodo) {
+            var padre = nodo.parentElement;
+            if (!padre || (padre.closest && padre.closest(EXCLUIR_MONEDA))) return;
+            if (padre.closest && padre.closest('[data-vg-mxn]')) return; /* ya en a) */
+            var texto = nodo.nodeValue || '';
+            if (texto.indexOf('≈') >= 0) return; /* equivalente intencional */
+            var nuevo = texto;
+            if (deseada === 'USD') {
+              nuevo = nuevo.replace(/(-?)\$\s*([\d,]+(?:\.\d+)?)\s*MXN\b/gi,
+                function (todo, signo, num) {
+                  return fmtUSD((signo === '-' ? -1 : 1) * Number(num.replace(/,/g, '')), tasa);
+                });
+              nuevo = nuevo.replace(/\b([\d,]+)\s*MXN\b/gi, function (todo, num) {
+                return fmtUSD(Number(num.replace(/,/g, '')), tasa);
+              });
+              nuevo = nuevo.replace(/(\$\s*[\d,]+(?:\.\d+)?\s*USD)\s+MXN\b/gi, '$1');
+            } else {
+              nuevo = nuevo.replace(/(-?)\$\s*([\d,]+(?:\.\d+)?)\s*USD\b/gi,
+                function (todo, signo, num) {
+                  var v = (signo === '-' ? -1 : 1) * Number(num.replace(/,/g, ''));
+                  return fmtMXN(Math.round(v * tasa));
+                });
+              nuevo = nuevo.replace(/(\$\s*[\d,]+(?:\.\d+)?\s*MXN)\s+USD\b/gi, '$1');
+            }
+            if (nuevo !== texto) { nodo.nodeValue = nuevo; cambios++; }
+          });
+        });
+      }
+    } finally {
+      aplicandoMoneda = false;
+    }
+    estado.preciosCorregidos += cambios;
+    return cambios;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest
+      ? ev.target.closest('.vg-currency-option,.vg-mobile-currency-row button') : null;
+    if (!btn) return;
+    var destino = btn.getAttribute('data-currency');
+    if (destino !== 'USD' && destino !== 'MXN') return;
+    seguro(function () { sessionStorage.setItem('vg49_moneda', destino); });
+    [0, 200, 700].forEach(function (ms) { setTimeout(function () { seguro(aplicarMoneda); }, ms); });
+  }, true);
+
+  /* ================= Guardias acotadas ================= */
+  var marcoPendiente = false;
+  function programarMarco() {
+    if (marcoPendiente) return;
+    marcoPendiente = true;
+    var correr = function () {
+      marcoPendiente = false;
+      seguro(limitarTokens);
+      seguro(arreglarMostrar);
+    };
+    /* rAF: corre antes del siguiente pintado, el negativo no se ve. */
+    if (window.requestAnimationFrame) requestAnimationFrame(correr);
+    else setTimeout(correr, 0);
+  }
+  var monedaPendiente = null;
+  function programarMoneda() {
+    if (monedaPendiente) return;
+    monedaPendiente = setTimeout(function () {
+      monedaPendiente = null;
+      seguro(aplicarMoneda);
+    }, 250);
+  }
+
+  function arrancar() {
+    seguro(limitarTokens);
+    seguro(arreglarMostrar);
+    seguro(aplicarMoneda);
+    programarCache();
+    if (document.body && typeof MutationObserver === 'function') {
+      new MutationObserver(function () {
+        programarMarco();
+        programarMoneda();
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    document.addEventListener('click', function () {
+      [0, 200].forEach(function (ms) {
+        setTimeout(function () { seguro(limitarTokens); seguro(arreglarMostrar); }, ms);
+      });
+    }, true);
+    [800, 2500].forEach(function (ms) { setTimeout(function () { seguro(aplicarMoneda); }, ms); });
+    setInterval(function () { seguro(aplicarMoneda); }, 2000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+
+  window.__vg49 = {
+    estado: estado,
+    esTiendaVieja: esTiendaVieja,
+    purgar: purgar,
+    revisarCache: revisarCache,
+    arreglarMostrar: arreglarMostrar,
+    limitarTokens: limitarTokens,
+    aplicarMoneda: aplicarMoneda,
+    monedaDeseada: monedaDeseada
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v49-coins">
+/* vg-tienda-bugs-v49 COINS (fragmento, SIN desplegar)
+   Integración prevista: pegar como ÚLTIMO <script> antes del ÚLTIMO
+   </body>, después de vg-tienda-bugs-v48. Autónomo e idempotente:
+   sin función Vercel nueva, sin API/DB, cero red y NUNCA envuelve
+   window.fetch (accessor con guardia de vg35-early).
+
+   Defecto: el «Desde $X» de cada banner COINS no era el paquete más
+   barato pintado (Diamantes desde $195 con paquetes de $30/$85,
+   CODPoints $295 con $30, Pavos $350 con $90, Robux $195 con $30,
+   Mobile Legends $225 con $30, FC 27 $185 con $30) y el filtro
+   «Hasta $100/$300» decidía por ese «desde» intermedio, escondiendo
+   monedas que sí tienen paquetes en el rango; el mensaje de v48
+   («las demás monedas no tienen paquetes en este rango») era falso.
+
+   Arreglo: la verdad son los paquetes YA PINTADOS en el DOM de cada
+   banner (.vg-coins-pack/-packx/-packf/-packh/-packr). De ahí salen
+   el «Desde» (mínimo real), la visibilidad del banner (visible si
+   algún paquete cae en el rango) y la de cada paquete (fuera de
+   rango = oculto). Sin precios hardcodeados: el único fallback,
+   documentado, es el mínimo de options del servicio en
+   window.SERVICES cuando el banner no trae paquetes con precio
+   legible; si tampoco hay eso, no se inventa nada y el «Desde» se
+   deja como está.
+
+   Convivencia v43–v48 (sin pelear):
+   - v43/v44 filtran leyendo el «Desde $X» del texto del banner:
+     al corregirlo aquí, su filtro y su orden por precio ya usan el
+     mínimo real.
+   - v46/v47 filtran por el mínimo de window.SERVICES y ponen
+     .vg46-oculto/.vg47-oculto (display:none!important, especificidad
+     0,1,0) en sus intervalos/observer. Aquí no se les quitan sus
+     clases: se marca lo visible con .vg49-visible de especificidad
+     mayor (0,2,0) y lo oculto con .vg49-oculto; sus reaplicaciones
+     no cambian el resultado y no hay parpadeo de clases ajenas.
+   - v48 pone su mensaje en #vg48CoinsMsg contando visibles por
+     offsetParent/clases ajenas: queda oculto por CSS y manda el
+     mensaje propio #vg49CoinsMsg, contado desde los paquetes.
+   - vg-moneda-universal puede convertir los $ a USD: los precios de
+     paquete en USD se reconvierten con window.vgTasaUSD() si existe
+     y el «Desde»/mensaje no se reescriben si ya equivalen al mínimo
+     (sin bucle contra su observer). */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV49Coins) return;
+  window.__vgTiendaBugsV49Coins = true;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function seguro(fn) { try { return fn(); } catch (e) {} }
+  function norm(v) {
+    return String(v || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX') + ' MXN'; }
+
+  var SEL_BANNER = '.vg-coins-banner[data-vgcoins-banner]';
+  /* paquetes exteriores por plantilla: genérica, Xbox/FC (packx),
+     Fortnite (packf, con .vg-coins-pf-row DENTRO: no contar doble),
+     Halo (packh) y Robux (packr) */
+  var SEL_PACK = '.vg-coins-pack,.vg-coins-packx,.vg-coins-packf,' +
+    '.vg-coins-packh,.vg-coins-packr';
+
+  if (!document.getElementById('vg49-coins-css')) {
+    var estilo = document.createElement('style');
+    estilo.id = 'vg49-coins-css';
+    estilo.textContent =
+      '.vg49-oculto{display:none!important}' +
+      /* especificidad (0,2,0) > .vg46-oculto/.vg47-oculto (0,1,0) y
+         > display inline de v43/v44/v48: lo que v49 deja visible se
+         ve aunque un módulo anterior lo haya tapado por el «desde»
+         intermedio; banner y paquetes son flex en vg-coins-v6 */
+      '.vg-coins-banner.vg49-visible{display:flex!important}' +
+      '.vg-coins-banner .vg49-visible{display:flex!important}' +
+      /* el mensaje de v48 contaba con el criterio falso: fuera */
+      '#vg48CoinsMsg{display:none!important}' +
+      '#vg49CoinsMsg{margin:12px 0;padding:12px 14px;' +
+      'border:1px solid rgba(94,234,212,.4);border-radius:12px;' +
+      'background:rgba(20,184,166,.10);color:#a7f3d0;' +
+      'font-weight:700;line-height:1.4}';
+    (document.head || document.documentElement).appendChild(estilo);
+  }
+
+  function seccion() {
+    if (window.activeCategory) return String(window.activeCategory);
+    var s = new URLSearchParams(location.search).get('seccion') || '';
+    return { coins: 'gaming' }[s] || s;
+  }
+
+  /* ---------- precios reales desde los paquetes pintados ---------- */
+  function tasaUSD() {
+    var t = seguro(function () { return Number(window.vgTasaUSD && window.vgTasaUSD()); });
+    return (t && isFinite(t) && t > 5 && t < 60) ? t : null;
+  }
+  /* último importe del texto del paquete («100 Diamantes · $30 MXN»);
+     si hay importe en MXN manda ese; en USD se reconvierte a MXN */
+  function precioDeTexto(txt) {
+    var ms = [], m, re = /\$\s*([\d,]+(?:\.\d+)?)\s*(MXN|USD)?/gi;
+    while ((m = re.exec(String(txt || '')))) {
+      ms.push({ n: Number(m[1].replace(/,/g, '')), cur: (m[2] || 'MXN').toUpperCase() });
+    }
+    if (!ms.length) return null;
+    var mxn = ms.filter(function (x) { return x.cur === 'MXN'; });
+    var elegido = mxn.length ? mxn[mxn.length - 1] : ms[ms.length - 1];
+    if (!isFinite(elegido.n) || elegido.n <= 0) return null;
+    if (elegido.cur === 'USD') {
+      var t = tasaUSD();
+      return t ? Math.round(elegido.n * t) : null;
+    }
+    return elegido.n;
+  }
+  function paquetesDe(banner) {
+    return $$(SEL_PACK, banner).map(function (el) {
+      return { el: el, precio: precioDeTexto(el.textContent) };
+    });
+  }
+  /* fallback documentado: mínimo de options en window.SERVICES,
+     solo si el DOM no trae ningún paquete con precio legible */
+  function minServicio(id) {
+    var s = (Array.isArray(window.SERVICES) ? window.SERVICES : [])
+      .filter(function (x) { return String(x.id) === String(id); })[0];
+    var min = null;
+    ((s && s.options) || []).forEach(function (o) {
+      var p = Number(o && o.price || 0);
+      if (p > 0 && (min === null || p < min)) min = p;
+    });
+    return min;
+  }
+  function servicioDe(id) {
+    return (Array.isArray(window.SERVICES) ? window.SERVICES : [])
+      .filter(function (x) { return String(x.id) === String(id); })[0] || null;
+  }
+
+  /* ---------- estado del filtro (mismas fuentes que v46/v47/v48) --- */
+  function lex(nombre) {
+    return seguro(function () {
+      /* vgPriceMin/vgPriceMax viven como variables léxicas del index */
+      var v = nombre === 'min' ? vgPriceMin : vgPriceMax;
+      return (typeof v === 'number' && isFinite(v)) ? v : null;
+    }) || null;
+  }
+  function inpVal(id) {
+    var i = document.getElementById(id);
+    if (!i || i.value === '') return null;
+    var n = Number(i.value);
+    return isFinite(n) ? n : null;
+  }
+  function rango() {
+    var min = 0, max = Infinity, hayMax = false;
+    [lex('min'), inpVal('vgPrecioMin'),
+     (typeof window.vgPriceMin === 'number' && isFinite(window.vgPriceMin))
+       ? window.vgPriceMin : null].forEach(function (v) {
+      if (v !== null && v > min) min = v;
+    });
+    [lex('max'), inpVal('vgPrecioMax'),
+     (typeof window.vgPriceMax === 'number' && isFinite(window.vgPriceMax))
+       ? window.vgPriceMax : null].forEach(function (v) {
+      if (v !== null) { hayMax = true; if (v < max) max = v; }
+    });
+    if (!hayMax && window.vgPriceMax !== Infinity) {
+      /* fallback v48: fila lateral marcada, solo si nada más manda
+         («Todos los precios» pone window.vgPriceMax=Infinity) */
+      var on = $('#vgLatA2 [data-vg-lat="precio"].on');
+      var v = on && on.getAttribute('data-v');
+      if (v && v !== 'all' && isFinite(Number(v))) { max = Number(v); hayMax = true; }
+    }
+    if (min > max) min = 0; /* mínimo heredado imposible: manda el «Hasta» (v47) */
+    return { min: min, max: max, filtrando: min > 0 || isFinite(max) };
+  }
+
+  /* ---------- «Desde» = mínimo real de los paquetes del banner ----- */
+  function corregirDesde(banner, packs) {
+    var precios = packs.map(function (p) { return p.precio; })
+      .filter(function (p) { return p !== null; });
+    var min = precios.length ? Math.min.apply(null, precios)
+      : minServicio(banner.getAttribute('data-vgcoins-banner'));
+    if (min === null) return null; /* sin dato real: no se inventa */
+    if (banner.dataset.vg49Desde !== String(min)) {
+      banner.dataset.vg49Desde = String(min);
+    }
+    var sub = $('.vg-coins-sub', banner);
+    if (!sub) return min;
+    var m = String(sub.textContent).match(/Desde\s*\$\s*([\d,]+(?:\.\d+)?)\s*(MXN|USD)?/i);
+    if (m) {
+      var actual = Number(m[1].replace(/,/g, ''));
+      var cur = (m[2] || 'MXN').toUpperCase();
+      var equivale = cur === 'MXN' ? actual === min
+        : (tasaUSD() && Math.round(actual * tasaUSD()) === min);
+      if (!equivale) {
+        sub.textContent = sub.textContent.replace(
+          /Desde\s*\$\s*[\d,]+(?:\.\d+)?\s*(MXN|USD)?/i,
+          'Desde ' + dinero(min));
+      }
+    } else if (sub.dataset.vg49DesdePuesto !== String(min)) {
+      sub.dataset.vg49DesdePuesto = String(min);
+      sub.textContent = sub.textContent.replace(/\s+$/, '') +
+        ' • Desde ' + dinero(min);
+    }
+    return min;
+  }
+
+  function marcar(el, visible) {
+    if (el.classList.contains('vg49-visible') !== visible) {
+      el.classList.toggle('vg49-visible', visible);
+    }
+    if (el.classList.contains('vg49-oculto') === visible) {
+      el.classList.toggle('vg49-oculto', !visible);
+    }
+  }
+
+  function aplicar() {
+    var banners = $$(SEL_BANNER);
+    var msg = document.getElementById('vg49CoinsMsg');
+    if (!banners.length) { if (msg) msg.remove(); return null; }
+    var r = rango();
+    var q = norm($('#globalSearch') && $('#globalSearch').value);
+    var monedasVisibles = 0, paquetesVisibles = 0, paquetesFuera = 0;
+
+    banners.forEach(function (b) {
+      var packs = paquetesDe(b);
+      corregirDesde(b, packs);
+      var s = servicioDe(b.getAttribute('data-vgcoins-banner'));
+      var texto = norm((s && s.title) + ' ' + (s && s.description) + ' ' + b.textContent);
+      var okQ = !q || q.split(/\s+/).every(function (w) {
+        return texto.indexOf(w) >= 0;
+      });
+      var enRango = packs.filter(function (p) {
+        return p.precio !== null && p.precio >= r.min && p.precio <= r.max;
+      });
+      var hayPrecio = packs.some(function (p) { return p.precio !== null; });
+      /* banner visible si algún paquete real cae en el rango; sin
+         precios legibles solo se muestra sin filtro de precio */
+      var okBanner = okQ && (enRango.length > 0 || (!r.filtrando && !hayPrecio));
+      marcar(b, okBanner);
+      if (okBanner) monedasVisibles++;
+      packs.forEach(function (p) {
+        var okPack = okBanner &&
+          (p.precio !== null ? (p.precio >= r.min && p.precio <= r.max)
+                             : !r.filtrando);
+        marcar(p.el, okPack);
+        /* la fila interna de Fortnite hereda la visibilidad del
+           paquete (v46/v47 la tapan por su cuenta) */
+        $$('.vg-coins-pf-row', p.el).forEach(function (fila) {
+          marcar(fila, okPack);
+        });
+        if (okPack) paquetesVisibles++;
+        else if (okQ && p.precio !== null) paquetesFuera++;
+      });
+    });
+
+    var vacio = document.getElementById('emptyState');
+    if (vacio && (seccion() === 'gaming' || seccion() === '')) {
+      var disp = monedasVisibles ? 'none' : 'block';
+      if (vacio.style.display !== disp) vacio.style.display = disp;
+    }
+
+    /* mensaje verdadero, contado desde los paquetes reales */
+    if (!r.filtrando) { if (msg) msg.remove(); return estado(r, monedasVisibles, paquetesVisibles); }
+    var rangoTxt = r.min > 0 && isFinite(r.max)
+      ? 'de ' + dinero(r.min) + ' a ' + dinero(r.max)
+      : isFinite(r.max) ? 'hasta ' + dinero(r.max)
+      : 'desde ' + dinero(r.min);
+    var txt = monedasVisibles
+      ? 'Mostrando paquetes COINS ' + rangoTxt + ': ' + monedasVisibles +
+        ' de ' + banners.length + ' monedas tienen paquetes en este rango (' +
+        paquetesVisibles + (paquetesVisibles === 1 ? ' paquete' : ' paquetes') + ').' +
+        (paquetesFuera
+          ? ' Los paquetes fuera de este rango están ocultos; toca «Todos los precios» para verlos todos.'
+          : '')
+      : 'No hay paquetes COINS ' + rangoTxt +
+        '. Toca «Todos los precios» para ver todas las monedas.';
+    if (!msg) {
+      msg = document.createElement('div');
+      msg.id = 'vg49CoinsMsg';
+      banners[0].parentNode.insertBefore(msg, banners[0]);
+    }
+    if (msg.dataset.vg49Txt !== txt) {
+      msg.dataset.vg49Txt = txt;
+      msg.textContent = txt;
+    }
+    return estado(r, monedasVisibles, paquetesVisibles);
+  }
+  function estado(r, monedas, paquetes) {
+    return { min: r.min, max: r.max, filtrando: r.filtrando,
+             monedasVisibles: monedas, paquetesVisibles: paquetes };
+  }
+
+  /* ---------- guardias: observer + intervalo, como v46–v48 -------- */
+  var aplicando = false, pendiente = null;
+  function guardias() {
+    if (aplicando) return;
+    aplicando = true;
+    seguro(aplicar);
+    aplicando = false;
+  }
+  function programar() {
+    if (pendiente) return;
+    pendiente = setTimeout(function () { pendiente = null; guardias(); }, 60);
+  }
+  function arrancar() {
+    guardias();
+    seguro(function () {
+      new MutationObserver(programar)
+        .observe(document.body, { childList: true, subtree: true });
+    });
+    setInterval(guardias, 350);
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest(
+          '#vgLatA2 [data-vg-lat],.vg-paso2-chip,[data-seccion],.cat-btn')) {
+        [0, 150, 450].forEach(function (ms) { setTimeout(guardias, ms); });
+      }
+    }, true);
+    document.addEventListener('input', function (ev) {
+      if (['globalSearch', 'vgPrecioMin', 'vgPrecioMax'].indexOf(ev.target.id) >= 0) {
+        [0, 150, 450].forEach(function (ms) { setTimeout(guardias, ms); });
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg49Coins = {
+    aplicar: aplicar, guardias: guardias, rango: rango,
+    paquetesDe: paquetesDe, precioDeTexto: precioDeTexto
+  };
+})();
+
+</script>
+<script id="vg-tienda-bugs-v49-ui">
+/* vg-tienda-bugs-v49-ui — fragmento SIN desplegar.
+   Base: tienda-bugs-v48/index.html md5 4f9c1549df846321d80182990853da2f.
+   Integración prevista: último <script> antes del último </body>,
+   después de vg-tienda-bugs-v48. No envuelve window.fetch, no inventa
+   datos/precios: solo estabiliza/deduplica DOM ya pintado y sincroniza
+   ficha<->URL. Todo idempotente y acotado a selectores conocidos. */
+(function () {
+  'use strict';
+  if (window.__vgTiendaBugsV49Ui) return;
+  window.__vgTiendaBugsV49Ui = true;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function seguro(fn) { try { return fn(); } catch (e) {} }
+  function norm(v) {
+    return String(v || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  /* ================= CSS acotado =================
+     Causas (ver notas-ui.md): fade de pintarReco (opacity 0 300 ms) +
+     restauración v43; .vgk-sub nowrap/ellipsis y pricebar sin wrap;
+     máscara de la marquesina recortando extremos; doble corazón
+     (.vg-fav-btn svg + .vg-heart-btn emoji inyectado); panel de
+     búsqueda con grid 92px/1fr/auto sin minmax(0,1fr) => «Desde» y
+     precio se truncan en panel angosto. */
+  var CSS = [
+    /* Recomendado: sin fade, texto nunca encimado */
+    '#vgkReco{opacity:1!important;transition:none!important}',
+    '#vgkReco .vgk-reco-item{min-height:104px;min-width:0}',
+    '#vgkReco .vgk-reco-ov{box-sizing:border-box;max-width:100%}',
+    '#vgkReco .vgk-reco-ov b{display:block;overflow-wrap:anywhere;',
+    ' display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '#vgkReco .vgk-reco-ov span{display:block;white-space:nowrap}',
+    /* Tarjetas VG del inicio: nada se encima ni se sale */
+    '#vgInicioKinguin .vgk-card,#vgInicioKinguin .vgk-info{min-width:0}',
+    '#vgInicioKinguin .vgk-info h3{overflow-wrap:anywhere}',
+    '#vgInicioKinguin .vgk-info .vgk-sub{white-space:normal;overflow-wrap:anywhere;',
+    ' display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+    '#vgInicioKinguin .vgk-pricebar{flex-wrap:wrap;min-width:0}',
+    '#vgInicioKinguin .vgk-price,#vgInicioKinguin .vgk-mx{white-space:nowrap}',
+    '#vgInicioKinguin .vgk-add,#vgInicioKinguin .vgk-ver{flex:none}',
+    '#vgInicioKinguin .vgk-seal-disc,#vgInicioKinguin .vgk-seal-new{',
+    ' max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    /* Marquesina: sin máscara que corte, renglón completo */
+    '#vgInicioKinguin .vgk-marquee{-webkit-mask-image:none!important;mask-image:none!important}',
+    '#vgInicioKinguin .vgk-marquee-track{line-height:1.35;will-change:transform}',
+    '#vgInicioKinguin .vgk-marquee-track span{flex:none;white-space:nowrap}',
+    /* Todo Vessel Games: tiles sin texto encimado */
+    '#vgkTiles .vgk-tile,#vgkCatPanel button{min-width:0}',
+    '#vgkTiles .vgk-tile>span,#vgkCatPanel button>span{min-width:0}',
+    '#vgkTiles .vgk-tile b,#vgkTiles .vgk-tile small{overflow-wrap:anywhere}',
+    /* Doble corazón: si ya está el SVG, el emoji inyectado no se ve
+       (el JS además lo retira; esto evita el parpadeo al reinyectar) */
+    '.imgbox:has(.vg-fav-btn) .vg-heart-btn{display:none!important}',
+    /* Buscador: «Desde»/precio completos, panel dentro de pantalla */
+    '#searchResultsPanel{box-sizing:border-box;max-width:calc(100vw - 18px)!important}',
+    '#searchResultsPanel .search-result-item{grid-template-columns:92px minmax(0,1fr) auto!important}',
+    '#searchResultsPanel .search-result-main{min-width:0}',
+    '#searchResultsPanel .search-result-main strong,',
+    '#searchResultsPanel .search-result-main p{overflow-wrap:anywhere}',
+    '#searchResultsPanel .search-result-side{min-width:max-content}',
+    '#searchResultsPanel .search-result-side .from{white-space:nowrap;letter-spacing:.03em}',
+    '#searchResultsPanel .search-result-side .price{white-space:nowrap}',
+    '@media(max-width:760px){',
+    ' #searchResultsPanel .search-result-item{grid-template-columns:74px minmax(0,1fr)!important}',
+    ' #searchResultsPanel .search-result-side{grid-column:2;min-width:0}}',
+    /* Sin resultados: «Ver todos» no aplica */
+    '#searchResultsPanel.vg49-sin-resultados .search-see-all{display:none!important}'
+  ].join('\n');
+  function inyectarCss() {
+    if (document.getElementById('vg-tienda-bugs-v49-ui-css')) return;
+    var st = document.createElement('style');
+    st.id = 'vg-tienda-bugs-v49-ui-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  inyectarCss();
+
+  /* ================= 1) Recomendado quieto =================
+     vg-inicio-kinguin-v1 rota cada 12 s (pintarReco(true): fade a
+     opacity 0, a los 300 ms cambia innerHTML); v43 recoQuieto()
+     restaura su foto en cuanto cambia. Resultado: parpadeo, texto
+     encimado durante el cruce y clics sobre tarjetas que cambian.
+     v49 congela la primera tanda completa (4) por identidad
+     (data-vgk-prod) y restaura esa tanda si el rotador la cambia.
+     Si la identidad es la misma no toca el HTML: v46-precios puede
+     seguir corrigiendo el precio. Los clics son delegados en la raíz
+     (enlazar(root) -> [data-vgk-prod]), así que restaurar el HTML
+     no rompe clics. No se congela una tanda incompleta (<4) para no
+     fijar un estado parcial de carga. */
+  var recoCongelado = null; /* {ids:'1|2|3|4', html} */
+  function recoIds(box) {
+    return $$('.vgk-reco-item', box).map(function (b) {
+      return b.getAttribute('data-vgk-prod') || norm(b.textContent);
+    }).join('|');
+  }
+  function estabilizarReco() {
+    var box = $('#vgkReco');
+    if (!box) return;
+    box.style.opacity = '1';
+    var items = $$('.vgk-reco-item', box);
+    if (!recoCongelado) {
+      if (items.length >= 4) {
+        recoCongelado = { ids: recoIds(box), html: box.innerHTML };
+      }
+      return;
+    }
+    if (recoIds(box) !== recoCongelado.ids) {
+      box.innerHTML = recoCongelado.html;
+      box.style.opacity = '1';
+    }
+  }
+
+  /* ================= 2) Doble corazón =================
+     Conviven dos sistemas: la tarjeta nace con .vg-fav-btn (SVG,
+     vgToggleFavorite) y vg-features-v3 injectHearts() agrega
+     .vg-heart-btn (emoji, vgToggleFav) a todo .imgbox sin mirar si
+     ya hay .vg-fav-btn. Se deja UN corazón por tarjeta: el SVG si
+     existe; si no, el primero. Identidad = tarjeta contenedora. */
+  function dedupeCorazones() {
+    $$('.imgbox').forEach(function (box) {
+      var svg = $$('.vg-fav-btn', box);
+      var emoji = $$('.vg-heart-btn', box);
+      if (svg.length) {
+        emoji.forEach(function (b) { b.remove(); });
+        svg.slice(1).forEach(function (b) { b.remove(); });
+      } else {
+        emoji.slice(1).forEach(function (b) { b.remove(); });
+      }
+    });
+  }
+
+  /* ================= 3) Marquesina completa =================
+     pintarCinta() duplica los ítems una vez y la animación mueve
+     -50%: si una mitad no cubre el ancho visible, se ve cortada/
+     hueco al final del ciclo. Se reconstruye la pista con dos
+     mitades idénticas, cada una repetida hasta cubrir el contenedor
+     (mínimo 1 vez). Firma por textos visibles: si otro módulo
+     cambia un conteo (v44/v46), se reconstruye; si no, no se toca
+     (no reinicia la animación en cada guardia). */
+  var cintaFirma = '';
+  function arreglarMarquesina() {
+    var track = $('#vgkCinta');
+    if (!track || !track.parentNode) return;
+    var spans = $$('span', track);
+    if (!spans.length) return;
+    var textos = spans.map(function (sp) { return sp.textContent; });
+    /* mitad base: pintarCinta deja items+items; si ya repetimos,
+       la base es el conjunto único en orden de primera aparición */
+    var base = [], vistos = {};
+    textos.forEach(function (t) {
+      if (!vistos[t]) { vistos[t] = 1; base.push(t); }
+    });
+    var anchoCont = track.parentNode.clientWidth || 0;
+    var firma = base.join('|') + '@' + anchoCont;
+    if (firma === cintaFirma) return;
+    /* medir una mitad con el DOM actual antes de reconstruir */
+    var mitadActual = track.scrollWidth / 2;
+    var rep = 1;
+    if (anchoCont > 0 && mitadActual > 0) {
+      /* ancho de una pasada base aprox.: mitad actual / pasadas ya
+         presentes en esa mitad */
+      var pasadas = Math.max(1, Math.round((textos.length / 2) / base.length));
+      var anchoBase = mitadActual / pasadas;
+      if (anchoBase > 0) rep = Math.max(1, Math.ceil(anchoCont / anchoBase));
+    }
+    if (rep === 1 && textos.length === base.length * 2) {
+      cintaFirma = firma; return; /* ya está bien: no reiniciar */
+    }
+    var mitad = '';
+    for (var i = 0; i < rep; i++) {
+      mitad += base.map(function (t) {
+        var d = document.createElement('span');
+        d.textContent = t;
+        return d.outerHTML;
+      }).join('');
+    }
+    track.innerHTML = mitad + mitad;
+    cintaFirma = firma;
+  }
+
+  /* ================= 4) Todo: nombres duplicados =================
+     «Todo Vessel Games» (#vgkTiles) y el panel de categorías
+     (#vgkCatPanel) se pintan desde TILES; construir() no verifica
+     si #vgInicioKinguin ya existe, así que una segunda construcción
+     duplica todo el inicio (Gaming, Gaming…). Se deja una raíz y,
+     dentro de cada lista, un tile por identidad visible
+     (nombre + destino), conservando el primero. */
+  function dedupeTodo() {
+    var raices = $$('#vgInicioKinguin');
+    raices.slice(1).forEach(function (r) { r.remove(); });
+    [['#vgkTiles', '.vgk-tile'], ['#vgkCatPanel', 'button']].forEach(function (par) {
+      var lista = $(par[0]);
+      if (!lista) return;
+      var vistos = {};
+      $$(par[1], lista).forEach(function (b) {
+        var nombre = norm((b.querySelector('b') || b).textContent)
+          .replace(/\s*(game pass|skins|diamantes|codpoints|juegos|netflix|office|actas|seguidores).*$/, '');
+        var destino = b.getAttribute('data-vgk-ir') ||
+          ('prod:' + (b.getAttribute('data-vgk-prod') || '')) ||
+          b.getAttribute('data-vgk-cotizar') || '';
+        var clave = nombre + '|' + destino;
+        if (nombre && vistos[clave]) b.remove();
+        else vistos[clave] = 1;
+      });
+    });
+  }
+
+  /* ================= 5) Textos pegados =================
+     Observados: «quenunca», «cuentasin» (descripciones Game Pass:
+     «cuentas que nunca…», «tu cuenta sin suscripción…» cuando un
+     pintor concatena nodos sin espacio). Corrección genérica pero
+     cerrada: solo pares conocidos de palabras funcionales, con
+     límite de palabra a ambos lados, solo en nodos de texto de
+     descripciones/tarjetas visibles. Nunca en script/style/input,
+     enlaces, títulos de juego ni precios. */
+  var PEGADOS = [
+    ['que', 'nunca'], ['cuenta', 'sin'], ['cuentas', 'que'],
+    ['cuenta', 'que'], ['cuentas', 'nuevas'], ['cuenta', 'nueva'],
+    ['solo', 'cuentas'], ['sin', 'suscripcion'], ['sin', 'suscripción'],
+    ['no', 'acumulable'], ['para', 'tu'], ['en', 'codigo'],
+    ['en', 'código'], ['de', 'tu'], ['con', 'entrega'],
+    ['entrega', 'inmediata'], ['una', 'vez'], ['se', 'entrega']
+  ];
+  var RE_PEGADO = new RegExp(
+    '\\b(' + PEGADOS.map(function (p) { return p[0] + p[1]; }).join('|') + ')\\b', 'gi');
+  var MAPA_PEGADO = {};
+  PEGADOS.forEach(function (p) { MAPA_PEGADO[(p[0] + p[1]).toLowerCase()] = p[0] + ' ' + p[1]; });
+  function despegarTexto(t) {
+    return String(t || '').replace(RE_PEGADO, function (m) {
+      var r = MAPA_PEGADO[m.toLowerCase()] || m;
+      return /^[A-ZÁÉÍÓÚÑ]/.test(m)
+        ? r.charAt(0).toUpperCase() + r.slice(1) : r;
+    });
+  }
+  var SEL_TEXTO = '.offer-card p,.vgk-sub,.vgk-tile small,.card .desc,' +
+    '#productModal p,.search-result-main p,.vg-gp-xbox-card p';
+  function despegar() {
+    $$(SEL_TEXTO).forEach(function (el) {
+      if (el.dataset.vg49Despegado === el.textContent) return;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var nodos = [];
+      while (walker.nextNode()) nodos.push(walker.currentNode);
+      nodos.forEach(function (n) {
+        var nuevo = despegarTexto(n.nodeValue);
+        if (nuevo !== n.nodeValue) n.nodeValue = nuevo;
+      });
+      /* pegado entre nodos: «…que» + <b>nunca…</b> sin espacio */
+      nodos.forEach(function (n) {
+        var sig = n.nextSibling;
+        if (!sig || sig.nodeType !== 1) return;
+        var junto = (n.nodeValue.match(/([A-Za-zÁÉÍÓÚÑáéíóúñ]+)$/) || [])[1];
+        var inicio = (sig.textContent.match(/^([A-Za-zÁÉÍÓÚÑáéíóúñ]+)/) || [])[1];
+        if (junto && inicio &&
+            MAPA_PEGADO[(junto + inicio).toLowerCase()] &&
+            !/\s$/.test(n.nodeValue)) {
+          n.nodeValue += ' ';
+        }
+      });
+      el.dataset.vg49Despegado = el.textContent;
+    });
+  }
+
+  /* ================= 6) Buscador =================
+     El panel (vg-search-live-dropdown-v12) concatena SERVICES +
+     vgExtraSearchIndex() sin deduplicar por identidad visible:
+     Netflix entra dos veces con distinto id/onclick, y la dedupe
+     v46 (onclick+título) no lo caza. Aquí: un resultado por
+     título + etiquetas visibles (categoría/entrega) + precio
+     visible. Mismo título con entrega distinta (código vs cuenta
+     nueva) se conserva porque la etiqueta difiere. Encabezados de
+     grupo que queden sin resultados se retiran. Sin resultados,
+     «Ver todos» se oculta (CSS por clase). */
+  function arreglarBuscador() {
+    var panel = $('#searchResultsPanel');
+    if (!panel) return;
+    var sin = !!panel.querySelector('.search-no-results');
+    panel.classList.toggle('vg49-sin-resultados', sin);
+    var lista = panel.querySelector('.search-result-list');
+    if (!lista) return;
+    var vistos = {};
+    $$('.search-result-item', lista).forEach(function (it) {
+      var titulo = norm(it.querySelector('strong') &&
+        it.querySelector('strong').textContent);
+      var tags = $$('.search-result-tag', it).map(function (t) {
+        return norm(t.textContent);
+      }).filter(function (t) { return t && !/entrega 20 min/.test(t); }).join('|');
+      var precio = norm(it.querySelector('.search-result-side .price') &&
+        it.querySelector('.search-result-side .price').textContent);
+      var clave = titulo + '|' + tags + '|' + precio;
+      if (titulo && vistos[clave]) it.remove();
+      else vistos[clave] = 1;
+    });
+    /* encabezados huérfanos tras deduplicar */
+    $$('.vg-busq-grupo-titulo', lista).forEach(function (h) {
+      var sig = h.nextElementSibling;
+      if (!sig || sig.classList.contains('vg-busq-grupo-titulo')) h.remove();
+    });
+  }
+
+  /* ================= 7) Ficha <-> URL (atrás/adelante) =================
+     Conviven varios popstate parciales (v42/v44/v45/v46 y ruteadores
+     viejos): atrás puede dejar la ficha abierta con URL sin
+     ?producto=, o URL con ?producto= y otra sección en pantalla.
+     Regla v49 (refuerza v46 sin pelear con él): la URL manda.
+       ?producto=N  -> ficha de N abierta (si está abierta otra, se
+                       reabre la de la URL vía openProduct)
+       ?juego=slug  -> lo reabren v44/v45; aquí solo no cerrar
+       sin ambos    -> ficha cerrada y sección = ?seccion (o inicio)
+     Y al cerrar la ficha con X/fondo/Escape, ?producto=/?juego= no
+     quedan huérfanos en la URL (replaceState conservando seccion).
+     Un clic legítimo en tarjeta tras el popstate cancela la
+     reconciliación pendiente para no pelear con el cliente. */
+  var ultimoProducto = null;   /* id abierto vía openProduct */
+  var popstateEn = 0;
+  var clicTarjetaEn = 0;
+  function envolverOpenProduct() {
+    if (typeof window.openProduct !== 'function' ||
+        window.openProduct.__vg49) return;
+    var orig = window.openProduct;
+    var nueva = function (id) {
+      ultimoProducto = String(id);
+      return orig.apply(this, arguments);
+    };
+    nueva.__vg49 = true;
+    window.openProduct = nueva;
+  }
+  var SLUG_A_CAT = {
+    inicio: 'all', todos: 'all', all: 'all', coins: 'gaming',
+    gaming: 'gaming', 'actas-gob': 'actas', actas: 'actas',
+    'xbox-cuentas': 'retro', retro: 'retro', 'xbox-retro': 'retro',
+    cuentas: 'retro', 'xbox-one-series': 'xbox', xbox: 'xbox'
+  };
+  function catActual() {
+    var c = String(window.activeCategory || 'all').toLowerCase();
+    return SLUG_A_CAT[c] || c;
+  }
+  function fichaAbierta() {
+    var m = $('#productModal');
+    return !!(m && m.classList.contains('active'));
+  }
+  function cerrarFicha() {
+    var m = $('#productModal');
+    if (m && m.classList.contains('active')) {
+      m.classList.remove('active');
+      m.setAttribute('aria-hidden', 'true');
+    }
+    seguro(function () { document.body.style.removeProperty('overflow'); });
+    ultimoProducto = null;
+  }
+  function reconciliarFicha() {
+    if (clicTarjetaEn > popstateEn) return; /* intención nueva */
+    var p = new URLSearchParams(location.search);
+    var producto = p.get('producto') || p.get('product') || p.get('servicio');
+    var juego = p.get('juego');
+    var sec = (p.get('seccion') || '').toLowerCase();
+    if (producto) {
+      if ((!fichaAbierta() || ultimoProducto !== String(producto)) &&
+          typeof window.openProduct === 'function') {
+        seguro(function () { window.openProduct(Number(producto)); });
+      }
+      return;
+    }
+    if (juego) return; /* v44/v45 reabren por slug */
+    if (fichaAbierta()) cerrarFicha();
+    var destino = sec ? (SLUG_A_CAT[sec] || sec) : 'all';
+    if (destino === catActual()) return;
+    if (destino === 'all') {
+      if (typeof window.showHome === 'function') seguro(window.showHome);
+      else if (typeof window.showSection === 'function') {
+        seguro(function () { window.showSection('all'); });
+      }
+      return;
+    }
+    if (typeof window.showSection === 'function') {
+      seguro(function () { window.showSection(destino); });
+    }
+  }
+  window.addEventListener('popstate', function () {
+    popstateEn = Date.now();
+    [60, 300, 800, 1600].forEach(function (ms) {
+      setTimeout(function () { seguro(reconciliarFicha); }, ms);
+    });
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.closest && t.closest(
+      '[data-vgk-prod],[data-vgk-ver],.card,.vgk-card,.search-result-item')) {
+      clicTarjetaEn = Date.now();
+    }
+  }, true);
+  /* cerrar con X/fondo/Escape: limpiar parámetro huérfano */
+  var fichaEstuvoAbierta = false;
+  function vigilarCierreFicha() {
+    var abierta = fichaAbierta();
+    if (abierta) { fichaEstuvoAbierta = true; return; }
+    if (!fichaEstuvoAbierta) return;
+    fichaEstuvoAbierta = false;
+    if (Date.now() - popstateEn < 2200) return; /* la URL ya manda */
+    setTimeout(function () {
+      if (fichaAbierta()) return;
+      var p = new URLSearchParams(location.search);
+      if (!p.get('producto') && !p.get('juego')) return;
+      p.delete('producto'); p.delete('product');
+      p.delete('servicio'); p.delete('juego');
+      var q = p.toString();
+      seguro(function () {
+        history.replaceState({}, '', location.pathname + (q ? '?' + q : ''));
+      });
+      ultimoProducto = null;
+    }, 350);
+  }
+
+  /* ================= Aplicación idempotente ================= */
+  var aplicando = false;
+  function aplicar() {
+    if (aplicando) return;
+    aplicando = true;
+    seguro(inyectarCss);
+    seguro(envolverOpenProduct);
+    seguro(estabilizarReco);
+    seguro(dedupeCorazones);
+    seguro(dedupeTodo);
+    seguro(arreglarMarquesina);
+    seguro(despegar);
+    seguro(arreglarBuscador);
+    seguro(vigilarCierreFicha);
+    aplicando = false;
+  }
+  var pendiente = null;
+  function programar() {
+    if (pendiente) return;
+    pendiente = setTimeout(function () { pendiente = null; aplicar(); }, 80);
+  }
+  function arrancar() {
+    aplicar();
+    [400, 1200, 3000, 7000].forEach(function (ms) {
+      setTimeout(aplicar, ms);
+    });
+    if (document.body && typeof MutationObserver === 'function') {
+      new MutationObserver(programar)
+        .observe(document.body, { childList: true, subtree: true });
+    }
+    setInterval(aplicar, 900);
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'globalSearch') {
+        [0, 120, 400].forEach(function (ms) {
+          setTimeout(function () { seguro(arreglarBuscador); }, ms);
+        });
+      }
+    }, true);
+    window.addEventListener('resize', function () {
+      cintaFirma = ''; seguro(arreglarMarquesina);
+    }, { passive: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else arrancar();
+
+  window.__vg49Ui = {
+    aplicar: aplicar,
+    estabilizarReco: estabilizarReco,
+    dedupeCorazones: dedupeCorazones,
+    dedupeTodo: dedupeTodo,
+    arreglarMarquesina: arreglarMarquesina,
+    despegar: despegar,
+    despegarTexto: despegarTexto,
+    arreglarBuscador: arreglarBuscador,
+    reconciliarFicha: reconciliarFicha
+  };
+})();
+
+</script>
 </body>
 </html>
