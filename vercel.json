@@ -11,10 +11,6 @@
       "schedule": "0 13 * * *"
     },
     {
-      "path": "/api/cron-precios-tr",
-      "schedule": "0 15 * * *"
-    },
-    {
       "path": "/api/revisar-temporadas-coins",
       "schedule": "0 14 * * *"
     }
