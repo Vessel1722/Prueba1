@@ -17,12 +17,6 @@
 // ═══════════════ LAS REGLAS ═══════════════
 const CFG = {
   cuota: 0.16,                  // cuota de servicio de Kinguin (medida: 15.5%)
-  /* Regla de Miguel, 2026-12-22: la ganancia mínima baja de $100 a $20.
-     Con el piso de $100 había juegos que no salían nunca: uno de $35 de
-     costo con Xbox a $120 se puede vender a $90 y ganar $55, y eso está
-     bien. El chiste es ganar desde $20 en adelante, siempre que el precio
-     final quede debajo del de Xbox. Los escalones y la banda barata dan
-     $100+ por sí solos, así que este piso solo ata en la rama del 90%. */
   gananciaMinima: 20,
   /* En los juegos de dos pesos los extras se acumulaban y salía un precio que
      espantaba: uno de $35 de costo terminaba en $220. Debajo de este costo se
@@ -54,6 +48,26 @@ const GANANCIA_FIJA_250 = new Set([
   'forza-horizon-4-deluxe-edition-deluxe',
 ]);
 
+/* BARATOS DE MIGUEL (2026-12-12): códigos de costo $10–$40 que Miguel
+   aprobó vender a $85 (margen $45–$75, bajo la ganancia mínima histórica
+   de $100: decisión suya). Lista cerrada por slug a propósito: una banda
+   general por costo repriciaría a $85 los ~101 baratos que ya están
+   activos con la fórmula normal. La venta nunca pasa el precio Xbox:
+   si Xbox cobra $85 o menos, baja al 90% redondeado a $5 (y si eso
+   pasara el precio Xbox, al múltiplo de $5 de abajo); si el margen cae
+   bajo $15, no se publica. */
+const BARATOS_MIGUEL = new Set([
+  'oh-my-eggs-standard', 'chromagun-standard', 'limb-hunter-standard',
+  'space-adventure-mercury-standard', 'space-adventure-venus-standard',
+  'grizzland-standard', 'weakwood-throne-standard', 'yuoni-standard',
+  'whispering-willows-standard', 'cris-tales-standard',
+  'hellbreachers-standard', 'virginia-standard', 'sonic-mania-standard',
+  '1-square-standard', 'blacksad-under-the-skin-standard',
+  'bunny-park-standard', 'ravva-and-the-cyclops-curse-standard',
+  'robozarro-standard', 'battlefield-1-standard', 'legal-dungeon-standard',
+  'xcom-2-standard', 'wingstormx-standard',
+]);
+
 function ganancia(costo, ofertas, listaMXN, slug) {
   if (slug && GANANCIA_FIJA_250.has(slug)) return 250;
   if (CFG.bandaBarata && costo <= CFG.bandaBarata.hasta) return CFG.bandaBarata.ganancia;
@@ -77,15 +91,20 @@ const redondear = (n) => Math.ceil(n / 5) * 5;
    slug (4º, opcional): si está en GANANCIA_FIJA_250, la ganancia es $250
    fija. Sin slug, el comportamiento es el de siempre. */
 function precioDeVenta(costo, ofertas, listaMXN, slug) {
+  if (slug && BARATOS_MIGUEL.has(slug)) {
+    let venta = 85;
+    if (listaMXN > 0 && venta >= listaMXN) {
+      venta = redondear(listaMXN * CFG.debajoDeStore);
+      if (venta > listaMXN) venta = Math.floor(listaMXN / 5) * 5;
+    }
+    if (venta - costo < 15) return { venta: null, motivo: 'barato de Miguel sin margen de $15 contra el precio Xbox' };
+    return { venta, ajustado: venta !== 85 };
+  }
   let venta = redondear(costo + ganancia(costo, ofertas, listaMXN, slug));
   if (venta > CFG.topeVenta) return { venta: null, motivo: 'pasa del tope de $' + CFG.topeVenta };
 
   if (listaMXN > 0 && venta >= listaMXN) {
     const rebajado = redondear(listaMXN * CFG.debajoDeStore);
-    /* Regla de Miguel, 2026-12-22: aquí el mínimo es plano, los $20 de
-       gananciaMinima. Antes se pedía máx($100, 12% del costo) y eso
-       escondía juegos que al 90% de Xbox sí dejaban ganancia (aunque
-       fuera $20–$99) y le salían más baratos al cliente que en Xbox. */
     const minimo = CFG.gananciaMinima;
     if (rebajado - costo >= minimo) return { venta: rebajado, ajustado: true };
     return { venta: null, motivo: 'no queda debajo del precio de la Microsoft Store' };
@@ -557,15 +576,7 @@ function plataformaPorGeneracion(gens, actual) {
    328 carátulas entre juegos de la misma saga. De aquí solo sale el número
    de la ficha y el precio; la foto se queda como está. */
 const EDICIONES = /\b(standard|deluxe|gold|ultimate|premium|complete|legendary|definitive|goty|game of the year|digital|collector'?s?|anniversary|special|enhanced|vault|legend|tournament|super deluxe|year \d|edici[oó]n|est[aá]ndar|completa?|definitiva|mejorada|especial|coleccionista)\b/gi;
-/* Frases de edición de varias palabras: EDICIONES quita palabra a
-   palabra, pero «Edición Juego del Año» dejaba sueltos 'juego' y 'año'
-   y «Game of the Year» dejaba 'game'/'year' según el lado, así que el
-   núcleo nunca coincidía y la ficha no se encontraba (Sekiro GOTY,
-   2026-12-21: la única ficha de Xbox MX es «Edición Juego del Año» y
-   mismoJuego() la rechazaba siempre). Se quitan como frase, en ambos
-   lados, antes de tokenizar. */
-const FRASES_EDICION = /\b(edici[oó]n\s+)?juego\s+del\s+a[ñn]o\b|\bedici[oó]n\s+del\s+a[ñn]o\b|\bgame\s+of\s+the\s+year\b/gi;
-const sinEdicion = (t) => String(t).replace(FRASES_EDICION, ' ').replace(EDICIONES, ' ').replace(/\bedition\b/gi, ' ').replace(/[-–:+]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+const sinEdicion = (t) => String(t).replace(EDICIONES, ' ').replace(/\bedition\b/gi, ' ').replace(/[-–:+]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -636,9 +647,6 @@ function edicionQueNoEs(nuestroTitulo, nuestraEdicion, suyo) {
   const suyoNorm = norm(suyo);
   if (somosNormales) {
     if (EDICION_CARA.test(norm(nuestroTitulo))) return false;
-    /* GOTY por frase («Juego del Año» / «Game of the Year»): EDICION_CARA
-       solo caza la sigla; sin esto, la normal emparejaba con la GOTY. */
-    if (/juego del ano|game of the year/.test(suyoNorm)) return true;
     return EDICION_CARA.test(suyoNorm);
   }
   /* Y al revés. "NBA 2K25: Tournament Edition" emparejaba con la "NBA 2K25
@@ -761,6 +769,10 @@ async function validarIngesta(mapa, filas, preciosMS, opciones) {
   const opts = opciones || {};
   const limite = Math.max(0, Number(opts.limite || 120));
   const concurrencia = Math.max(1, Number(opts.concurrencia || 8));
+  /* LOTE VERIFICADO (?solo=, 2026-12-12): slugs verificados a mano
+     (ms_id, Poster oficial y precio Xbox directo). Solo afecta a este
+     modo; sin solo, la puerta 2 se comporta como siempre. */
+  const soloLote = new Set(opts.solo || []);
   const precios = preciosMS || {};
   const gens = precios.__gen || {};
   /* Si la lectura de precios de Microsoft ya falló en bloques, la Store
@@ -780,6 +792,21 @@ async function validarIngesta(mapa, filas, preciosMS, opciones) {
   for (const [slug, o] of mapa) {
     const f = porSlug.get(slug);
     if (f && f.status !== 'hidden') { admitidos.set(slug, o); continue; }
+    if (soloLote.size && !soloLote.has(slug)) {
+      /* Fuera del lote: el endpoint lo poda con ?solo=; no gastar
+         búsquedas ni cupo limite en slugs que no se van a procesar. */
+      admitidos.set(slug, o); continue;
+    }
+    if (soloLote.size && o.ms_id) {
+      /* Ficha probada a mano: el ms_id del payload verificado manda,
+         sin búsqueda por título (el autosuggest no empareja indies
+         oscuros y rechazaba altas ya verificadas). El precio de lista
+         del payload se respeta; si Microsoft lo devolvió hoy para ese
+         ms_id, manda el de hoy. */
+      if (precios[o.ms_id]) o.precio_lista = precios[o.ms_id];
+      o.plataforma = plataformaPorGeneracion(gens[o.ms_id], o.plataforma);
+      admitidos.set(slug, o); continue;
+    }
     /* Nuevo o escondido: hay que probar que existe ficha One/Series. */
     const idMS = f && f.ms_id;
     if (idMS && (precios[idMS] || gens[idMS])) {
@@ -922,9 +949,222 @@ async function esAdmin(req) {
   }
 }
 
+
+/* ───────── Kinguin ESA oficial (13 dic 2026) ─────────
+ * El endpoint público de arriba (kinguin.net/services/library) bloquea las
+ * IP de centro de datos de Vercel con HTTP 403: por eso «Revisar precios de
+ * hoy» en el panel siempre fallaba aunque Miguel ya tiene tienda ESA.
+ * Esta ruta usa la API oficial para tiendas externas (gateway.kinguin.net)
+ * con la llave en la variable de entorno KINGUIN_ESA_API_KEY de Vercel.
+ * Es el espejo en JS de vessel-precios/esa/esa_repaso.py (agrupar): mismos
+ * filtros (cuenta/acceso, prepaid, India, <1 EUR, beta/demo, moneda de
+ * juego y llaves misteriosas, DLC suelto), edición derivada del título y
+ * mapeo título->slug exacto de la tienda cuando el título coincide único.
+ * Devuelve el mismo Map que agrupar() para no tocar el resto del cron. */
+const EXCLUIR_PERMANENTES = new Set([
+  'wwe-2k24-deluxe-edition-deluxe',
+  'the-golf-club-2019-featuring-pga-tour-standard',
+  'wwe-2k18-standard',
+  'final-fantasy-xiv-online-complete-collector-s-edition-complete-collector-s',
+  'wwe-2k23-deluxe-edition-deluxe',
+  'star-wars-episode-i-racer-standard',
+  'spintires-mudrunner-standard',
+  'tom-clancy-s-the-division-season-pass-standard',
+]);
+const REGION_INDIA_ESA = new Set([16, 145]);
+const GENEROS_ESA = {
+  Action: 'Acción', Adventure: 'Aventura', Strategy: 'Estrategia', RPG: 'RPG',
+  MMO: 'MMO', Racing: 'Carreras', Sport: 'Deportes', FPS: 'Shooter',
+  Simulation: 'Simulación', Indie: 'Indie', Casual: 'Casual', Puzzle: 'Puzzle',
+  'Open World': 'Mundo abierto', Horror: 'Terror', Platformer: 'Plataformas',
+  'Story rich': 'Historia', Fighting: 'Lucha', 'Hack and Slash': 'Hack and slash',
+  'Co-op': 'Cooperativo', 'Third-Person Shooter': 'Shooter', Survival: 'Supervivencia',
+  'Visual Novel': 'Novela visual', 'Point & click': 'Aventura', Anime: 'Anime',
+  Fantasy: 'Fantasía',
+};
+const EDICIONES_ESA = [
+  'Digital Deluxe', 'Super Deluxe', 'Cross-Gen Deluxe', 'Cross-Gen Digital',
+  "Complete Collector's", "Collector's", "Spacer's Choice", "Director's Cut",
+  'Game of the Year', 'GOTY', 'Deluxe', 'Ultimate', 'Gold', 'Complete',
+  'Definitive', 'Enhanced', 'Special', 'Premium', 'Legendary', 'Elite',
+  'Platinum', 'Anniversary', 'Extended', 'Essentials', 'Digital',
+  'Cross-Gen', 'Console', 'Supporter', 'Standard',
+];
+
+function derivarEdicionESA(titulo) {
+  const t = String(titulo || '').trim();
+  if (/\b(Game of the Year|G\.?O\.?T\.?Y\.?)\s*(Edition)?\s*$/i.test(t)) return 'GOTY';
+  for (const ed of EDICIONES_ESA) {
+    const re = new RegExp('\\b' + ed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(Edition|Bundle)\\s*$', 'i');
+    if (re.test(t)) return ed;
+  }
+  let m = t.match(/[-:]\s*([A-Za-z][A-Za-z' ]{1,30}?)\s+Edition\s*$/);
+  if (m && m[1].trim().split(/\s+/).length <= 3) {
+    return m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  m = t.match(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+){0,2})\s+Edition\s*$/);
+  if (m) return m[1].trim();
+  if (/\bCross-Gen\b/i.test(t)) return 'Cross-Gen';
+  return 'Standard';
+}
+
+function regionESA(p) {
+  const lim = String(p.regionalLimitations || '').trim();
+  const excluidos = p.countryLimitation || [];
+  if (['REGION FREE', 'REST OF THE WORLD', 'GLOBAL'].indexOf(lim.toUpperCase()) >= 0 || !excluidos.length) return 'Global';
+  if (excluidos.indexOf('MX') < 0 && ['AMERICAS', 'LATAM'].indexOf(lim.toUpperCase()) >= 0) return 'Latam';
+  const mapa = {
+    Argentina: 'Argentina', 'Turkey (Türkiye)': 'Turquía', Brazil: 'Brasil',
+    'United States': 'Estados Unidos', 'United Kingdom': 'Reino Unido',
+    Canada: 'Canadá', Australia: 'Australia', Germany: 'Alemania',
+  };
+  if (mapa[lim]) return mapa[lim];
+  if (lim.toUpperCase().indexOf('EUROPE') >= 0) return 'Europa';
+  return 'Otra región';
+}
+
+function plataformaESA(p) {
+  const nombre = p.name || '';
+  const one = /xbox\s*one/i.test(nombre);
+  const series = /xbox\s*series/i.test(nombre);
+  if (one && series) return 'Xbox One / Series';
+  if (series) return 'Xbox Series';
+  if (one) return 'Xbox One';
+  return String(p.platform || '').indexOf('Series') >= 0 ? 'Xbox Series' : 'Xbox One';
+}
+
+function normalizarTituloESA(t) {
+  return String(t || '').toLowerCase().normalize('NFD')
+    .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+async function bajarCatalogoESA(tipoCambio, filasTienda) {
+  const llave = String(process.env.KINGUIN_ESA_API_KEY || '').trim();
+  if (!llave) {
+    const e = new Error('Falta la llave de la API de Kinguin en Vercel (variable KINGUIN_ESA_API_KEY). ' +
+      'Sin ella no se pueden revisar los precios de hoy; no se cambió ningún precio.');
+    e.codigo = 'falta_llave_esa';
+    throw e;
+  }
+  const BASE = 'https://gateway.kinguin.net/esa/api/v2/products';
+  async function esaGet(platform, page) {
+    const url = BASE + '?limit=100&page=' + page + '&platform=' + encodeURIComponent(platform);
+    const r = await fetch(url, { headers: { 'X-Api-Key': llave, accept: 'application/json' } });
+    if (!r.ok) throw new Error('ESA HTTP ' + r.status + ' en ' + platform + ' página ' + page);
+    return r.json();
+  }
+
+  const productos = [];
+  const vistos = new Set();
+  const fallos = [];
+  for (const platform of ['Xbox One', 'Xbox Series X|S']) {
+    const primera = await esaGet(platform, 1);
+    const total = (primera.page && primera.page.totalElements) || 0;
+    const paginas = (primera.page && primera.page.totalPages) || 1;
+    const lote = ((primera._embedded || {}).products || []).slice();
+    const resto = await enTanda(
+      Array.from({ length: Math.max(0, paginas - 1) }, (_, i) => i + 2), 12,
+      async (pg) => ((await esaGet(platform, pg))._embedded || {}).products || []);
+    for (const l of resto) {
+      if (l) lote.push.apply(lote, l);
+      else fallos.push(platform + ': página sin respuesta');
+    }
+    if (lote.length < total) fallos.push(platform + ': bajaron ' + lote.length + ' de ' + total);
+    for (const p of lote) {
+      if (!p || vistos.has(p.productId)) continue;
+      vistos.add(p.productId);
+      productos.push(p);
+    }
+  }
+  if (fallos.length) {
+    const e = new Error('No se pudo bajar el catálogo de la API de Kinguin (' + fallos[0] +
+      (fallos.length > 1 ? ' · +' + (fallos.length - 1) + ' fallos más' : '') + ')');
+    e.codigo = 'kinguin_no_disponible';
+    throw e;
+  }
+
+  // Título normalizado -> fila de la tienda (solo si es único), como el .py.
+  const porTitulo = new Map();
+  for (const f of filasTienda || []) {
+    const k = normalizarTituloESA(f.title);
+    if (!porTitulo.has(k)) porTitulo.set(k, []);
+    porTitulo.get(k).push(f);
+  }
+  for (const [k, v] of porTitulo) {
+    if (v.length === 1) porTitulo.set(k, v[0]); else porTitulo.delete(k);
+  }
+
+  const mapa = new Map();
+  const rechazados = [];
+  const rechazadosPorSlug = new Map();
+  const filtros = { cuentaAccess: 0, prepaid: 0, india: 0, menor1eur: 0, betaDemo: 0, monedaMystery: 0, dlcSuelto: 0 };
+  function anotarRechazo(p, motivo) {
+    const titulo = tituloLimpio(p.name);
+    if (titulo.length < 3) return;
+    const slug = slugDe(titulo, derivarEdicionESA(titulo));
+    const previo = rechazadosPorSlug.get(slug);
+    if (previo) { previo.ofertas++; return; }
+    const r = { slug, titulo, motivo, ofertas: 1 };
+    rechazadosPorSlug.set(slug, r);
+    rechazados.push(r);
+  }
+
+  for (const p of productos) {
+    const nombre = p.name || '';
+    const motivoRechazo = tituloRechazado(nombre);
+    if (motivoRechazo) { anotarRechazo(p, motivoRechazo); continue; }
+    if (/\b(Account|Access)\b/i.test(nombre)) { filtros.cuentaAccess++; continue; }
+    const tags = (p.tags || []).map((t) => String(t).toLowerCase());
+    if (tags.indexOf('prepaid') >= 0 || /game pass|subscription card|xbox live gold/i.test(nombre)) { filtros.prepaid++; continue; }
+    if (REGION_INDIA_ESA.has(p.regionId)) { filtros.india++; continue; }
+    if ((p.price || 0) < 1) { filtros.menor1eur++; continue; }
+    if (/beta|early access|\bdemo\b/i.test(nombre)) { filtros.betaDemo++; continue; }
+    if (/\b(FUT|FIFA|FC) Points\b|Apex Coins|\bV-?Bucks\b|\bCOD ?Points\b|mystery (key|box)|random (key|game)/i.test(nombre)) { filtros.monedaMystery++; continue; }
+    const titulo = tituloLimpio(nombre);
+    if (titulo.length < 3) continue;
+    if (tags.indexOf('dlc') >= 0 && tags.indexOf('base') < 0 && !porTitulo.has(normalizarTituloESA(titulo))) { filtros.dlcSuelto++; continue; }
+
+    const fila = porTitulo.get(normalizarTituloESA(titulo));
+    const edicion = fila ? (fila.edicion || 'Standard') : derivarEdicionESA(titulo);
+    const slug = fila ? fila.slug : slugDe(titulo, edicion);
+    const costoBase = (p.price || 0) * tipoCambio;
+    const generos = [];
+    for (const g of p.genres || []) {
+      const es = GENEROS_ESA[g];
+      if (es && generos.indexOf(es) < 0) generos.push(es);
+    }
+    const portada = ((p.images || {}).cover || {}).url || '';
+    const url = p.kinguinId
+      ? 'https://www.kinguin.net/category/' + p.kinguinId
+      : 'https://www.kinguin.net/listing?phrase=' + encodeURIComponent(nombre) + '&platforms=10,20&hideUnavailable=1&active=1';
+    const previo = mapa.get(slug);
+    if (!previo) {
+      mapa.set(slug, {
+        slug, titulo: fila ? fila.title : titulo, edicion, costoBase, ofertas: 1,
+        generos, region: regionESA(p), url, plataforma: plataformaESA(p),
+        // Portada solo para altas: en filas existentes no se propone tocar
+        // la imagen (guardia de portadas verificadas).
+        portada: fila ? '' : portada,
+      });
+    } else {
+      previo.ofertas++;
+      for (const g of generos) if (previo.generos.indexOf(g) < 0) previo.generos.push(g);
+      if (costoBase < previo.costoBase) {
+        previo.costoBase = costoBase;
+        previo.region = regionESA(p);
+        previo.url = url;
+        if (portada && !fila) previo.portada = portada;
+      }
+    }
+  }
+  mapa.rechazados = rechazados;
+  return { mapa, totalProductos: productos.length, filtros };
+}
+
 module.exports = {
-  CFG, GANANCIA_FIJA_250, ganancia, redondear, precioDeVenta, slugDe,
-  tipoDeCambio, agrupar, bajarCatalogo, buscarUno, enTanda,
+  CFG, GANANCIA_FIJA_250, BARATOS_MIGUEL, ganancia, redondear, precioDeVenta, slugDe,
+  tipoDeCambio, agrupar, bajarCatalogo, bajarCatalogoESA, EXCLUIR_PERMANENTES, buscarUno, enTanda,
   preciosDeMicrosoft, buscarEnMicrosoft, supa, esAdmin,
   tituloRechazado, generacionesDeMicrosoft, plataformaPorGeneracion, validarIngesta,
 };
